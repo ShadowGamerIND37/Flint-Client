@@ -14,7 +14,7 @@ def stamp = layout.buildDirectory.file("mixin-audit/result.txt")
 
 // The Minecraft jar in the jar's names: 26.x is unobfuscated (Mojang's names), 1.21.x/1.19.x run on intermediary, 1.8.9 on
 // Ornithe's calamus intermediary.
-def mcJar = providers.provider {
+def mcJars = providers.provider {
 	def found = null
 	def pick = { String dir, String prefix ->
 		def base = new File(loomMaven, dir)
@@ -30,15 +30,18 @@ def mcJar = providers.provider {
 		}
 	}
 	if (auditLine.startsWith("26.")) {
-		// Loom adds a loom/mapping suffix to both the cache directory and merged jar filename. Search the whole
-		// merged-deobf cache, but constrain the artifact name to this exact Minecraft line.
-		pick("minecraft-merged-deobf", "minecraft-merged-deobf-" + auditLine)
+		// Loom 1.18 stores 26.x as separate client-only and common jars. Audit both in Mojang's names.
+		return ["clientonly", "common"].collect { kind ->
+			found = null
+			pick("minecraft-${kind}-deobf", "minecraft-${kind}-deobf-${auditLine}")
+			found?.absolutePath
+		}.findAll { it != null }
 	} else if (auditLine == "1.8.9") {
 		pick("minecraft-merged-calamus-gen2-intermediary-v2-intermediary", "minecraft-merged-calamus-gen2-intermediary-v2-intermediary-1.8.9-")
 	} else {
 		pick("minecraft-merged-intermediary", "minecraft-merged-intermediary-" + auditLine + "-")
 	}
-	found?.absolutePath ?: ""
+	found == null ? [] : [found.absolutePath]
 }
 
 def audit = tasks.register("mixinAudit", Exec) {
@@ -49,7 +52,7 @@ def audit = tasks.register("mixinAudit", Exec) {
 	inputs.file(jarFile)
 	inputs.file(new File(auditRoot, "allowlist.txt"))
 	inputs.file(new File(auditRoot, "MixinAudit.java"))
-	inputs.property("mc", mcJar)
+	inputs.property("mc", mcJars)
 	outputs.file(stamp)
 	def asmPath = asmJars.elements.map { it.collect { e -> e.asFile.absolutePath }.join(File.pathSeparator) }
 	def script = new File(auditRoot, "MixinAudit.java").absolutePath
@@ -57,8 +60,8 @@ def audit = tasks.register("mixinAudit", Exec) {
 	def line = auditLine
 	def out = stamp
 	doFirst {
-		def mc = mcJar.get()
-		if (mc.isEmpty()) {
+		def minecraftJars = mcJars.get()
+		if (minecraftJars.isEmpty()) {
 			def cachedMinecraftJars = []
 			if (loomMaven.isDirectory()) {
 				loomMaven.eachFileRecurse { f ->
@@ -72,7 +75,9 @@ def audit = tasks.register("mixinAudit", Exec) {
 		}
 		out.get().asFile.parentFile.mkdirs()
 		standardOutput = new FileOutputStream(out.get().asFile)
-		commandLine javaExe, "-cp", asmPath.get(), script, "--line", line, "--allow", allow, jarFile.get().asFile.absolutePath, mc
+		def command = [javaExe, "-cp", asmPath.get(), script, "--line", line, "--allow", allow, jarFile.get().asFile.absolutePath]
+		command.addAll(minecraftJars)
+		commandLine command
 	}
 	ignoreExitValue = true
 	doLast {
