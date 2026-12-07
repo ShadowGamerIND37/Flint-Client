@@ -6,6 +6,10 @@ name: Windows beta build
 
 on:
   workflow_dispatch:
+  # Also build this Arena work branch on push, so it remains testable when manual dispatch is unavailable.
+  push:
+    branches:
+      - arena/73127d88-flint-client
 
 permissions:
   contents: read
