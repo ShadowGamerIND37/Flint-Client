@@ -29,8 +29,12 @@ deobf_part() { # Loom-split clientonly/common jar for a Minecraft line
 audit 26.3 build/libs/flint-game-runtime-$v.jar "$(deobf_part clientonly 26.3)" "$(deobf_part common 26.3)"
 audit 26.2 build/mc-26.2/libs/flint-game-runtime-$v+26.2.jar "$(deobf_part clientonly 26.2)" "$(deobf_part common 26.2)"
 audit 26.1 build/mc-26.1/libs/flint-game-runtime-$v+26.1.jar "$(deobf_part clientonly 26.1.2)" "$(deobf_part common 26.1.2)"
+intermediary_part() { # Loom-split clientonly/common jar for an intermediary Minecraft line
+  kind=$1 version=$2
+  find "$LM/minecraft-$kind-intermediary" -type f \( -name "minecraft-$kind-intermediary-$version.jar" -o -name "minecraft-$kind-intermediary-$version-*.jar" \) -print 2>/dev/null | sort -V | head -1
+}
 for mc in 1.21.11 1.21.10 1.21.1 1.19.2 1.19; do
-  audit $mc build/mc-$mc/libs/flint-game-runtime-$v+$mc.jar "$(ls $LM/minecraft-merged-intermediary/$mc-loom.*/minecraft-merged-intermediary-$mc-*.jar 2>/dev/null | head -1)"
+  audit "$mc" "build/mc-$mc/libs/flint-game-runtime-$v+$mc.jar" "$(intermediary_part clientonly "$mc")" "$(intermediary_part common "$mc")"
 done
 audit 1.8.9 build/mc-1.8.9/libs/flint-game-runtime-$v+1.8.9.jar "$(ls $LM/minecraft-merged-calamus-gen2-intermediary-v2-intermediary/1.8.9-*/*.jar 2>/dev/null | head -1)"
 exit $status
