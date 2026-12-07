@@ -108,7 +108,7 @@ jobs:
           $result = $LASTEXITCODE
           if ($result -ne 0) {
             Write-Output "::error title=Release build exit code::$result"
-            Get-ChildItem "game-runtime/build/test-results/test/TEST-*.xml" -ErrorAction SilentlyContinue | ForEach-Object {
+            Get-ChildItem "game-runtime" -Recurse -File -Filter "TEST-*.xml" -ErrorAction SilentlyContinue | ForEach-Object {
               [xml]$report = Get-Content $_.FullName -Raw
               foreach ($case in $report.testsuite.testcase) {
                 foreach ($failure in @($case.failure) + @($case.error)) {
