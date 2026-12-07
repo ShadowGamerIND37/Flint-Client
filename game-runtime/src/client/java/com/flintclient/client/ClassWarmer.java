@@ -9,18 +9,18 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * Loads Flint's own classes of a few packages on a worker thread, without initialising them, so the render thread finds
+ * Loads TGGClient's own classes of a few packages on a worker thread, without initialising them, so the render thread finds
  * them ready when a screen first needs them: the Right Shift menu's first opening otherwise reads, transforms and defines
  * a few hundred classes between the key and its first frame. Loading never runs a class's static code, so it is safe beside
  * the game; Mixin's own classes are never touched, and a class that can't load here is simply left for its first use.
- * Reads Flint's own jar only (nothing when running from folders, as in development). Platform-free (1.8.9 shares it).
+ * Reads TGGClient's own jar only (nothing when running from folders, as in development). Platform-free (1.8.9 shares it).
  */
 public final class ClassWarmer {
 	private ClassWarmer() {
 	}
 
 	/**
-	 * Loads every class in Flint's jar (the one {@code anchor} came from) whose path starts with one of {@code prefixes}
+	 * Loads every class in TGGClient's jar (the one {@code anchor} came from) whose path starts with one of {@code prefixes}
 	 * ({@code "com/flintclient/client/control/rshift/"}); returns how many loaded. Call it on a worker.
 	 */
 	public static int load(Class<?> anchor, List<String> prefixes) {
@@ -41,7 +41,7 @@ public final class ClassWarmer {
 				}
 			}
 		} catch (Exception | LinkageError e) {
-			FlintLog.LOGGER.debug("Flint: couldn't list its classes to load ahead", e);
+			FlintLog.LOGGER.debug("TGGClient: couldn't list its classes to load ahead", e);
 			return 0;
 		}
 		int loaded = 0;

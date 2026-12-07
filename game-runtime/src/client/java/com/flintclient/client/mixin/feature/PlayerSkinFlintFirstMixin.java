@@ -12,10 +12,10 @@ import org.spongepowered.asm.mixin.Shadow;
 
 /**
  * A player's skin as everything that draws them asks for it ({@code AbstractClientPlayer.getSkin}: the renderer, the cape and
- * elytra layers, Wavy Capes, the inventory doll), with the Flint Store cape kept on a player Flint shows one on. Mods that change
+ * elytra layers, Wavy Capes, the inventory doll), with the TGGClient Store cape kept on a player TGGClient shows one on. Mods that change
  * the cape here, after the player info answered (Essential: its own cape, a Minecraft cape picked in it, or none for its "cape
- * off"), are wrapped whole ({@code @WrapMethod} goes around every other mod's injections into the method), so for a Flint cape's
- * wearer the skin Flint chose at the player info ({@code PlayerInfoMixin}) is the answer ({@link FlintFirst#storeCapeSkin}).
+ * off"), are wrapped whole ({@code @WrapMethod} goes around every other mod's injections into the method), so for a TGGClient cape's
+ * wearer the skin TGGClient chose at the player info ({@code PlayerInfoMixin}) is the answer ({@link FlintFirst#storeCapeSkin}).
  * Anyone else gets exactly what the method and the mods answered.
  */
 @Mixin(value = AbstractClientPlayer.class, priority = 1100)

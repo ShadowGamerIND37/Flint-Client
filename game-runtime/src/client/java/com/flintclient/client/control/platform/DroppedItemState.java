@@ -1,7 +1,7 @@
 package com.flintclient.client.control.platform;
 
 /**
- * Fields Flint adds to Minecraft 26.3's item entity render state (by mixin): what Item Physics and 2D Items decided for
+ * Fields TGGClient adds to Minecraft 26.3's item entity render state (by mixin): what Item Physics and 2D Items decided for
  * this frame's dropped item. Set when the state is extracted, read when it is submitted.
  */
 public interface DroppedItemState {

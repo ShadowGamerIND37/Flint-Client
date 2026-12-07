@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.Unique;
 /**
  * Room on a living thing's render state for Mob Overlay's fill ({@link MobFillState}), Nametags' chat bubbles
  * ({@link NametagState}), Health Indicators' hearts, the entity itself for Animations, and whether its elytra is drawn as its
- * Flint Store cape ({@link com.flintclient.client.control.platform.CapeWingsState}).
+ * TGGClient Store cape ({@link com.flintclient.client.control.platform.CapeWingsState}).
  */
 @Mixin(LivingEntityRenderState.class)
 abstract class LivingEntityRenderStateMixin implements MobFillState, NametagState, com.flintclient.client.control.platform.Mc263HealthIndicators.Health,

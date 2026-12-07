@@ -1,6 +1,6 @@
 //! Adding one server to a profile's Multiplayer list (`servers.dat`), for a partner server the player chose to play on
 //! (partners/play.rs). The file is read and written with Auto Sync's NBT code (`autosync::gamefiles`, `nbt`), so every
-//! existing server and every tag Flint doesn't know stays byte for byte; the write is one transaction with a backup
+//! existing server and every tag TGGClient doesn't know stays byte for byte; the write is one transaction with a backup
 //! (`apply::commit`). A server already in the visible list is never added again, and no existing entry is ever changed.
 //! The caller holds the profile and has made sure its game isn't running.
 
@@ -62,10 +62,10 @@ fn read_list(dir: &Path) -> Result<Option<(Vec<u8>, gamefiles::ServerList)>, Str
     let path = dir.join(SERVERS_FILE);
     let bytes = match std::fs::metadata(&path) {
         Err(_) => return Ok(None),
-        Ok(meta) if meta.len() > MAX_FILE => return Err("This profile's server list is too large for Flint to change.".into()),
-        Ok(_) => std::fs::read(&path).map_err(|e| format!("Flint couldn't read this profile's server list: {e}"))?,
+        Ok(meta) if meta.len() > MAX_FILE => return Err("This profile's server list is too large for TGGClient to change.".into()),
+        Ok(_) => std::fs::read(&path).map_err(|e| format!("TGGClient couldn't read this profile's server list: {e}"))?,
     };
-    let list = gamefiles::read_servers(&bytes).map_err(|_| "This profile's server list is damaged, so Flint left it as it is.".to_owned())?;
+    let list = gamefiles::read_servers(&bytes).map_err(|_| "This profile's server list is damaged, so TGGClient left it as it is.".to_owned())?;
     Ok(Some((bytes, list)))
 }
 
@@ -90,7 +90,7 @@ pub fn add_server(dir: &Path, name: &str, address: &str) -> Result<Listed, Strin
     let expect = current.as_ref().map(|(b, _)| super::backup::sha256(b));
     match apply::commit(dir, &[FileWrite::bytes(SERVERS_FILE, bytes, expect)], "Partner server added", &Hooks::default()) {
         Ok(_) => Ok(Listed::Added),
-        Err(TxnError::Conflict(_)) => Err("This profile's server list changed while Flint was adding the server. Try again.".into()),
+        Err(TxnError::Conflict(_)) => Err("This profile's server list changed while TGGClient was adding the server. Try again.".into()),
         Err(TxnError::Refused(why) | TxnError::Failed(why)) => Err(why),
     }
 }
@@ -119,7 +119,7 @@ mod tests {
     fn file(servers: Vec<Compound>) -> Vec<u8> {
         let mut root = Root::default();
         root.body.set("servers", Tag::List(10, servers.into_iter().map(Tag::Compound).collect()));
-        // A tag of the file's own that Flint doesn't know.
+        // A tag of the file's own that TGGClient doesn't know.
         root.body.set("modData", Tag::IntArray(vec![7, 8]));
         nbt::write(&root)
     }

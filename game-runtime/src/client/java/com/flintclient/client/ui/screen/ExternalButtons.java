@@ -27,13 +27,13 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The buttons other mods put on Minecraft's title screen (Flashback's replays, Replay Mod's viewer, Mod Menu's Mods…), for Flint's
+ * The buttons other mods put on Minecraft's title screen (Flashback's replays, Replay Mod's viewer, Mod Menu's Mods…), for TGGClient's
  * main menu, which replaces that screen and so never gets them. They are found the way they are made: a Minecraft title screen is
  * laid out out of sight ({@link McCompat#initScreen}: its own init, every mod's hooks on it, Fabric API's screen events), and
- * whatever is on it that Minecraft's own title screen doesn't have is another mod's. Each becomes a small icon on Flint's menu
+ * whatever is on it that Minecraft's own title screen doesn't have is another mod's. Each becomes a small icon on TGGClient's menu
  * (the mod's own icon, "Flashback · External"), and pressing it presses that mod's own button ({@link McCompat#clickWidget}),
- * so it opens exactly what the mod opens; coming back lands on Flint's menu (the screen that button returns to is a Minecraft
- * title screen, which Flint's menu takes the place of).
+ * so it opens exactly what the mod opens; coming back lands on TGGClient's menu (the screen that button returns to is a Minecraft
+ * title screen, which TGGClient's menu takes the place of).
  *
  * <p>Nothing here depends on a particular mod: a mod that changes or drops its button changes or drops its icon, and anything
  * that fails (a mod's hook throwing on the hidden screen, an unreadable icon) leaves that button out and is logged once.
@@ -45,10 +45,10 @@ public final class ExternalButtons {
 	private static final Set<String> VANILLA = Set.of("menu.singleplayer", "menu.multiplayer", "menu.online", "menu.options", "menu.quit",
 		"menu.playdemo", "menu.resetdemo", "title.credits", "options.language", "options.accessibility",
 		"accessibility.onboarding.accessibility.button", "narrator.button.language", "narrator.button.accessibility", "gui.friends.open");
-	/** Mods whose buttons are Flint's own business or never another mod's. */
+	/** Mods whose buttons are TGGClient's own business or never another mod's. */
 	private static final Set<String> SKIPPED = Set.of("minecraft", "java", "fabricloader", FlintClient.MOD_ID);
 
-	/** True while the hidden title screen is laid out (Flint's own additions to Minecraft's title screen stay off it). */
+	/** True while the hidden title screen is laid out (TGGClient's own additions to Minecraft's title screen stay off it). */
 	private static boolean probing;
 	private static boolean warned;
 	/** Each mod's icon, read once per session (empty: it has none). */
@@ -69,7 +69,7 @@ public final class ExternalButtons {
 			try {
 				return widget.active && widget.visible && McCompat.clickWidget(widget);
 			} catch (RuntimeException | LinkageError e) {
-				FlintClient.LOGGER.warn("Flint: {}'s title screen button failed", name, e);
+				FlintClient.LOGGER.warn("TGGClient: {}'s title screen button failed", name, e);
 				return false;
 			}
 		}
@@ -136,7 +136,7 @@ public final class ExternalButtons {
 
 	/**
 	 * Essential's control (its mod id {@code essential}, or its classes in {@code gg.essential}): Essential draws its own menus over
-	 * stand-in widgets labelled "&lt;essential_...&gt;", so they never come onto Flint's menus (owner round 6: Minecraft's own menus,
+	 * stand-in widgets labelled "&lt;essential_...&gt;", so they never come onto TGGClient's menus (owner round 6: Minecraft's own menus,
 	 * the Vanilla mode, keep them).
 	 */
 	public static boolean essential(AbstractWidget widget) {
@@ -150,7 +150,7 @@ public final class ExternalButtons {
 		return widget.getMessage().getString().strip().toLowerCase(Locale.ROOT).startsWith("<essential");
 	}
 
-	/** A control labelled with a raw "&lt;...&gt;" placeholder (a mod's stand-in its own layer draws over): never shown on Flint's menus. */
+	/** A control labelled with a raw "&lt;...&gt;" placeholder (a mod's stand-in its own layer draws over): never shown on TGGClient's menus. */
 	public static boolean placeholder(AbstractWidget widget) {
 		String words = widget.getMessage().getString().strip();
 		return words.length() >= 2 && words.startsWith("<") && words.endsWith(">");
@@ -162,7 +162,7 @@ public final class ExternalButtons {
 		return mod == null ? null : mod.getMetadata().getId();
 	}
 
-	/** Minecraft's own title screen control (one of its texts), or Flint's own. */
+	/** Minecraft's own title screen control (one of its texts), or TGGClient's own. */
 	private static boolean vanilla(AbstractWidget widget) {
 		if (widget instanceof com.flintclient.client.ui.widget.FlintButton) {
 			return true;
@@ -232,7 +232,7 @@ public final class ExternalButtons {
 	}
 
 	/**
-	 * The mod's own icon (fabric.mod.json's) as a white mark ({@link WhiteMark}: it sits with Flint's white icons, not in the
+	 * The mod's own icon (fabric.mod.json's) as a white mark ({@link WhiteMark}: it sits with TGGClient's white icons, not in the
 	 * mod's colours), uploaded once per session; null when it has none, it can't be read or no mark is left of it.
 	 */
 	private static @Nullable Icon icon(ModContainer mod) {
@@ -283,7 +283,7 @@ public final class ExternalButtons {
 	private static void warn(String what, Throwable error) {
 		if (!warned) {
 			warned = true;
-			FlintClient.LOGGER.warn("Flint: other mods' title screen buttons are left off Flint's menu ({})", what, error);
+			FlintClient.LOGGER.warn("TGGClient: other mods' title screen buttons are left off TGGClient's menu ({})", what, error);
 		}
 	}
 

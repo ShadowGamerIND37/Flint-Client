@@ -1,5 +1,5 @@
 /**
- * Flint AI's emblem: the Flint shard with a small spark. Still at rest; while Flint AI works the
+ * TGGClient AI's emblem: the TGGClient shard with a small spark. Still at rest; while TGGClient AI works the
  * spark glints and the shard breathes (CSS only, transform/opacity, paused when the window is in
  * the background or motion is reduced). Colours follow the theme accent.
  */

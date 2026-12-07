@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Music Player on the HUD: a card in the HUD look with the album art on the left; beside it the song (scrolling smoothly when
  * it is too long, or ending in "…"), the artist and the app, and a row with the previous, play/pause and next buttons and the
- * time played and the song's length; along the bottom, a thin progress bar that runs on smoothly between Flint's answers. With
+ * time played and the song's length; along the bottom, a thin progress bar that runs on smoothly between TGGClient's answers. With
  * chat open the buttons light up under the pointer and take clicks, and a click on the bar moves in the song
  * ({@link HudRenderer#chatClick}). Colours follow the HUD style (its text, softer text and accent), the module's own four, or
  * the HUD style's text with the bar and buttons in a colour taken from the album art (once per picture, gliding between songs).
@@ -38,7 +38,7 @@ final class MusicPlayerView extends ModuleView {
 	private static final int GLYPH_NEXT = 0xF051;
 	private static final int GLYPH_NOTE = 0xF001;
 	/*
-	 * Motion's timings, by MusicPlayer.MOTION_*: Calm, Snappy (Flint's first feel) and Off (and Minecraft's reduced motion).
+	 * Motion's timings, by MusicPlayer.MOTION_*: Calm, Snappy (TGGClient's first feel) and Off (and Minecraft's reduced motion).
 	 * A long title: still for MARQUEE_PAUSES at its start, then sliding at MARQUEE_SPEEDS units a second (easing into and out of
 	 * the slide over MARQUEE_RAMPS), a gap before it repeats. The card fades in and out over CARD_FADES; new album art over
 	 * ART_FADES; a new song's name and artist over TEXT_FADES. BAR_GLIDES, SETTLES and HOVERS are time constants (seconds)
@@ -68,11 +68,11 @@ final class MusicPlayerView extends ModuleView {
 	private static final String NOTHING = "Nothing playing";
 	private static final String PLAY_SOMETHING = "Play a song in Spotify, Apple Music or any app";
 	private static final String MUSIC_PLAYER = "Music Player";
-	private static final String NO_LINK = "Start Minecraft from the Flint app";
+	private static final String NO_LINK = "Start Minecraft from the TGGClient app";
 	/** The game's link dies with the app that started it (a new one doesn't know this game), so: start the game again. */
-	private static final String OFFLINE = "The Flint app was closed";
-	private static final String APP_CLOSED = "Flint app closed";
-	private static final String OFFLINE_HINT = "Restart Minecraft from the Flint app";
+	private static final String OFFLINE = "The TGGClient app was closed";
+	private static final String APP_CLOSED = "TGGClient app closed";
+	private static final String OFFLINE_HINT = "Restart Minecraft from the TGGClient app";
 	private static final String LOOKING = "Looking for music…";
 	private static final String DASH = "—";
 	/** The settings page's sample: fixed, so the look can be judged steadily. */
@@ -664,7 +664,7 @@ final class MusicPlayerView extends ModuleView {
 		return motion == MusicPlayer.MOTION_CALM ? ease(alpha) : alpha;
 	}
 
-	/** The player's text is in Flint's font setting (the Flint app's Font), as the whole HUD's: see {@link HudFaces#UI}. */
+	/** The player's text is in TGGClient's font setting (the TGGClient app's Font), as the whole HUD's: see {@link HudFaces#UI}. */
 	@Override
 	void measure(HudPen p, ModuleState state) {
 		measureView(p, state);

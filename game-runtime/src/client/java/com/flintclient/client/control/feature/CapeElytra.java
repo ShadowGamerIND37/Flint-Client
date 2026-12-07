@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The cape-derived elytra: a Store cape drawn on Minecraft's own elytra, static or animated, as Flint's websites preview it.
+ * The cape-derived elytra: a Store cape drawn on Minecraft's own elytra, static or animated, as TGGClient's websites preview it.
  * Mapping {@code cape-derived-elytra}, version 2 ("vanilla elytra"): the authoritative spec is the handoff
  * {@code cape-elytra-vanilla-v2.md}, and this class is its reference implementation. Change both together and bump
  * {@link #VERSION}.
@@ -108,9 +108,9 @@ public final class CapeElytra {
 
 	/**
 	 * Whether a player's elytra is drawn with their cape (the contract's §8.2–8.3): the viewer's "Cape design on elytra" setting is
-	 * on, the player wears a Flint Store cape that is loaded and verified, they show their cape (Minecraft's own rule for capes
+	 * on, the player wears a TGGClient Store cape that is loaded and verified, they show their cape (Minecraft's own rule for capes
 	 * on elytras), Minecraft gives them no elytra texture of their own, and the elytra is the vanilla elytra (an item drawn with
-	 * another equipment asset keeps its own look). Otherwise Minecraft's elytra, exactly as without Flint.
+	 * another equipment asset keeps its own look). Otherwise Minecraft's elytra, exactly as without TGGClient.
 	 */
 	public static boolean use(boolean setting, boolean storeCape, boolean showCape, boolean minecraftElytraTexture, boolean vanillaElytra) {
 		return setting && storeCape && showCape && !minecraftElytraTexture && vanillaElytra;

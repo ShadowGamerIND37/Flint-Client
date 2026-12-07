@@ -5,7 +5,7 @@ import com.flintclient.client.control.ControlState;
 import com.flintclient.client.control.model.GameOptions;
 
 /**
- * Which fullscreen Minecraft's Fullscreen (F11, Video Settings) gets, on every line: Flint's Borderless fullscreen while the
+ * Which fullscreen Minecraft's Fullscreen (F11, Video Settings) gets, on every line: TGGClient's Borderless fullscreen while the
  * resolution is the screen's own ("Current", or the desktop's own mode picked from the list), and real exclusive fullscreen
  * at the video mode the player picked otherwise, so the display really switches to it (its resolution and refresh rate), as
  * in vanilla Minecraft: a borderless window can't be another resolution than the screen, and drawing one there left the
@@ -19,7 +19,7 @@ public final class FullscreenMode {
 	private FullscreenMode() {
 	}
 
-	/** Flint's Borderless fullscreen switch (on by default). */
+	/** TGGClient's Borderless fullscreen switch (on by default). */
 	public static boolean borderlessOn() {
 		return ControlState.settings().gameBool(GameOptions.BORDERLESS_FULLSCREEN);
 	}
@@ -37,13 +37,13 @@ public final class FullscreenMode {
 		return switchOn && screensOwn(chosen, w, h, hz, desktopW, desktopH, desktopHz);
 	}
 
-	/** What Minecraft's window is (or is to be): its own windowed or exclusive mode, or Flint's borderless window. */
+	/** What Minecraft's window is (or is to be): its own windowed or exclusive mode, or TGGClient's borderless window. */
 	public enum Kind {
 		WINDOWED, BORDERLESS, EXCLUSIVE
 	}
 
 	/**
-	 * What Minecraft's fullscreen flag ({@code fullscreen}) and its Fullscreen Resolution make the window, with Flint's switch
+	 * What Minecraft's fullscreen flag ({@code fullscreen}) and its Fullscreen Resolution make the window, with TGGClient's switch
 	 * {@code switchOn}: windowed, the borderless window at the screen's own mode ({@link #borderless}), or exclusive.
 	 */
 	public static Kind kind(boolean fullscreen, boolean switchOn, boolean chosen, int w, int h, int hz, int desktopW, int desktopH, int desktopHz) {
@@ -54,7 +54,7 @@ public final class FullscreenMode {
 	}
 
 	/**
-	 * Whether the fullscreen window must be made again after Flint's switch changed (through Minecraft's own
+	 * Whether the fullscreen window must be made again after TGGClient's switch changed (through Minecraft's own
 	 * changeFullscreenVideoMode, as when Video Settings closes): only while fullscreen, and only when what it would be now
 	 * ({@code wanted}) differs from what it is ({@code applied}). Windowed, nothing happens: the next F11 makes the right one.
 	 */
@@ -83,7 +83,7 @@ public final class FullscreenMode {
 	public static void log(String what) {
 		if (!what.equals(lastLogged)) {
 			lastLogged = what;
-			FlintLog.LOGGER.info("Flint: fullscreen: {}", what);
+			FlintLog.LOGGER.info("TGGClient: fullscreen: {}", what);
 		}
 	}
 }

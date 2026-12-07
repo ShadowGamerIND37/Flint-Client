@@ -19,7 +19,7 @@ import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The background behind every Flint screen: Flint's menu artwork, scaled to cover the window (aspect
+ * The background behind every TGGClient screen: TGGClient's menu artwork, scaled to cover the window (aspect
  * ratio kept, centred, cropped only on the overflowing side; never stretched, never letterboxed),
  * under a light dark veil so text and controls stay readable. One textured quad and one fill.
  *

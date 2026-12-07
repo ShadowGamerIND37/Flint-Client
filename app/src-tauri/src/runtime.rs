@@ -1,10 +1,10 @@
-//! Flint's in-game runtime (`game-runtime/`): a small Fabric mod whose first feature is Flint's own
+//! TGGClient's in-game runtime (`game-runtime/`): a small Fabric mod whose first feature is TGGClient's own
 //! main menu. The release build compiles it once per Minecraft line and this app embeds the jars, packed together; at
 //! launch the jar for the profile's version is unpacked and copied into the profile's `mods` folder for supported
 //! profiles (Fabric on a Minecraft version it was built and tested for) and removed everywhere else,
 //! so Fabric never sees a runtime on a version it can't load on.
 //!
-//! The file is Flint's own: it never appears in the profile's content list, and Settings → "Flint main
+//! The file is TGGClient's own: it never appears in the profile's content list, and Settings → "TGGClient main
 //! menu in Minecraft" decides whether it is installed. Wherever it is installed, each launch also
 //! writes its config (`config/flint-performance.json`, see perfcore.rs) beside it.
 
@@ -32,7 +32,7 @@ fn embedded(line: &str) -> &'static [u8] {
         return &[];
     };
     UNPACKED[index].get_or_init(|| {
-        // Checked when the app was built (build.rs unpacks the stream) and by the tests; a copy of Flint damaged on disk
+        // Checked when the app was built (build.rs unpacks the stream) and by the tests; a copy of TGGClient damaged on disk
         // is the only way here, and that line then counts as missing (the launch stops with a message).
         unpack(index).unwrap_or_else(|error| {
             eprintln!("[flint] the in-game runtime for Minecraft {line} didn't unpack: {error}");
@@ -77,8 +77,8 @@ const SUPPORTED_VERSIONS: &[(&str, &str)] = &[
     ("1.8.9", "1.8.9"),
 ];
 
-/// The newest line. Its jar also takes Minecraft releases Flint has no build for yet (a 26.4 added to the launcher
-/// before Flint ships a 26.4 runtime): its fabric.mod.json requires >=line, and on a version it wasn't built for the
+/// The newest line. Its jar also takes Minecraft releases TGGClient has no build for yet (a 26.4 added to the launcher
+/// before TGGClient ships a 26.4 runtime): its fabric.mod.json requires >=line, and on a version it wasn't built for the
 /// runtime switches off whatever no longer fits Minecraft instead of stopping the game.
 const NEWEST_LINE: &str = "26.3";
 
@@ -118,11 +118,11 @@ enum Want<'a> {
     Runtime(&'a [u8]),
     /// No runtime (the setting is off, or the profile isn't on a version the runtime supports).
     Nothing,
-    /// The runtime belongs in this profile, but this copy of Flint was built without its line's jar.
+    /// The runtime belongs in this profile, but this copy of TGGClient was built without its line's jar.
     NotBuilt(&'static str),
 }
 
-/// `jar` gives a line's jar (empty when this copy of Flint has none); it is only asked for the line the profile needs.
+/// `jar` gives a line's jar (empty when this copy of TGGClient has none); it is only asked for the line the profile needs.
 fn wanted<'a>(enabled: bool, profile: &Profile, jar: impl FnOnce(&'static str) -> &'a [u8]) -> Want<'a> {
     let line = match line(&profile.game_version) {
         Some(line) if enabled && supports(profile) => line,
@@ -136,22 +136,22 @@ fn wanted<'a>(enabled: bool, profile: &Profile, jar: impl FnOnce(&'static str) -
 
 fn not_built(line: &str) -> String {
     format!(
-        "This copy of Flint was built without its in-game menu for Minecraft {line}, so the game wasn't started without it. Turn off “Flint main menu in Minecraft” in Settings → Minecraft to play this profile without it."
+        "This copy of TGGClient was built without its in-game menu for Minecraft {line}, so the game wasn't started without it. Turn off “TGGClient main menu in Minecraft” in Settings → Minecraft to play this profile without it."
     )
 }
 
-/// Settings → "Flint main menu in Minecraft" (on unless turned off).
+/// Settings → "TGGClient main menu in Minecraft" (on unless turned off).
 pub fn enabled(state: &AppState) -> bool {
     crate::data::load_settings(state)["inGameMenu"].as_bool().unwrap_or(true)
 }
 
-/// Lines that run on a newer Java than their Minecraft version asks for, with Flint: (line, Mojang's Java runtime
+/// Lines that run on a newer Java than their Minecraft version asks for, with TGGClient: (line, Mojang's Java runtime
 /// component, its major version, the oldest Java the line can run on, which a custom Java in Settings must be, and the
 /// component used where Mojang has no build of the first for the computer).
 ///
 /// Every version runs on the Java the official Minecraft Launcher gives it (the owner's call on 2026-11-03, after crashes
 /// on Java 25): 26.x on Mojang's Java 25, 1.21.x on Mojang's Java 21 and 1.19.x on Mojang's Java 17 (their own; no entry
-/// here). The one exception is 1.8.9 with Flint: Flint's 1.8.9 runtime shares Flint's Java 21 code
+/// here). The one exception is 1.8.9 with TGGClient: TGGClient's 1.8.9 runtime shares TGGClient's Java 21 code
 /// (docs/LEGACY189_SHARED_MENU_PLAN.md), so it runs on Mojang's Java 21 (`java-runtime-delta`) instead of its own Java 8;
 /// vanilla 1.8.9, and 1.8.9 with the in-game menu turned off, keep Mojang's Java 8.
 ///
@@ -159,7 +159,7 @@ pub fn enabled(state: &AppState) -> bool {
 /// 7.0-7.9 s on Java 25), but Java 25 is where the random crashes were.
 const JAVA_FOR_LINE: &[(&str, &str, u64, u64, &str)] = &[("1.8.9", "java-runtime-delta", 21, 21, "java-runtime-delta")];
 
-/// The Java a launch runs on instead of its version file's, if any: only when the profile gets Flint's runtime.
+/// The Java a launch runs on instead of its version file's, if any: only when the profile gets TGGClient's runtime.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct JavaChoice {
     /// Mojang's runtime component.
@@ -185,7 +185,7 @@ const MOJANG_JAVAS: [(&str, u64); 3] = [("java-runtime-gamma", 17), ("java-runti
 
 /// The Java a launch runs on when a mod in the profile is built for a newer Java than `major` (the one the launch would use):
 /// Mojang's oldest runtime that runs it, one of the official launcher's own runtimes (Sarcio and Argentum for 1.8.9 are
-/// built for Java 25 while Flint's 1.8.9 runs on Java 21: without this a player who adds one gets UnsupportedClassVersionError
+/// built for Java 25 while TGGClient's 1.8.9 runs on Java 21: without this a player who adds one gets UnsupportedClassVersionError
 /// at start). None: the launch's Java runs every mod (`needed` 0 is "not known").
 pub fn java_for_mods(major: u64, needed: u64) -> Option<JavaChoice> {
     if needed <= major {
@@ -205,7 +205,7 @@ pub fn sync(state: &AppState, profile: &Profile, tuning: &LaunchTuning) -> CmdRe
     }
 }
 
-/// Does ahead, when Flint opens, what the session's first Play of this profile would otherwise wait for: its line's jar
+/// Does ahead, when TGGClient opens, what the session's first Play of this profile would otherwise wait for: its line's jar
 /// unpacked from the app (a tenth to a quarter of a second) and the copy in the profile's mods folder read and compared
 /// with it once (`in_place`). Only reads; Play still checks and writes as before.
 pub fn warm(state: &AppState, profile: &Profile) {
@@ -214,8 +214,8 @@ pub fn warm(state: &AppState, profile: &Profile) {
     }
 }
 
-/// What Flint's runtime for this profile requires of `key` (`fabricloader`, `java`, `minecraft`) in its own
-/// fabric.mod.json, when the profile gets the runtime: read from the jar Flint ships, so a new line's minimum is known
+/// What TGGClient's runtime for this profile requires of `key` (`fabricloader`, `java`, `minecraft`) in its own
+/// fabric.mod.json, when the profile gets the runtime: read from the jar TGGClient ships, so a new line's minimum is known
 /// without a change here.
 pub fn requirement(state: &AppState, profile: &Profile, key: &str) -> Option<serde_json::Value> {
     match wanted(enabled(state), profile, embedded) {
@@ -243,8 +243,8 @@ fn verify_dir(mods: &Path, want: Want<'_>) -> CmdResult<()> {
     let target = mods.join(FILE_NAME);
     match want {
         Want::Runtime(jar) if in_place(&target, jar) => Ok(()),
-        Want::Runtime(_) => Err("Flint's in-game menu couldn't be put in place in this profile's mods folder, so the game wasn't started. Try again.".into()),
-        Want::Nothing if target.exists() => Err("An old copy of Flint's in-game menu is still in this profile's mods folder and couldn't be removed. Close anything using the profile's files and try again.".into()),
+        Want::Runtime(_) => Err("TGGClient's in-game menu couldn't be put in place in this profile's mods folder, so the game wasn't started. Try again.".into()),
+        Want::Nothing if target.exists() => Err("An old copy of TGGClient's in-game menu is still in this profile's mods folder and couldn't be removed. Close anything using the profile's files and try again.".into()),
         Want::Nothing => Ok(()),
         Want::NotBuilt(line) => Err(not_built(line)),
     }
@@ -270,7 +270,7 @@ fn sync_dir(mods: &Path, jar: Option<&[u8]>) -> CmdResult<()> {
     let Some(jar) = jar else {
         for stale in [target.clone(), mods.join(format!("{FILE_NAME}.disabled"))] {
             if stale.exists() {
-                std::fs::remove_file(&stale).map_err(|e| format!("Couldn't remove Flint's in-game menu from the profile: {e}"))?;
+                std::fs::remove_file(&stale).map_err(|e| format!("Couldn't remove TGGClient's in-game menu from the profile: {e}"))?;
             }
         }
         return Ok(());
@@ -281,13 +281,13 @@ fn sync_dir(mods: &Path, jar: Option<&[u8]>) -> CmdResult<()> {
     std::fs::create_dir_all(mods).map_err(|e| format!("Couldn't prepare the mods folder: {e}"))?;
     // Written beside the target and renamed into place, so the game never sees a half-written jar.
     let staging = mods.join(format!(".{FILE_NAME}.part"));
-    std::fs::write(&staging, jar).map_err(|e| format!("Couldn't install Flint's in-game menu: {e}"))?;
-    std::fs::rename(&staging, &target).map_err(|e| format!("Couldn't install Flint's in-game menu: {e}"))?;
+    std::fs::write(&staging, jar).map_err(|e| format!("Couldn't install TGGClient's in-game menu: {e}"))?;
+    std::fs::rename(&staging, &target).map_err(|e| format!("Couldn't install TGGClient's in-game menu: {e}"))?;
     // Read back: the launch only goes on with the whole jar in place.
     verify_dir(mods, Want::Runtime(jar))
 }
 
-/// Whether `target` holds exactly `jar`. Read and compared byte for byte, except when this run of Flint already did that
+/// Whether `target` holds exactly `jar`. Read and compared byte for byte, except when this run of TGGClient already did that
 /// for this jar and the file as it is now (same size and modification time): a launch looks at the jar twice, and every
 /// later launch again, so its megabytes are read once per change instead of at each look.
 fn in_place(target: &Path, jar: &[u8]) -> bool {
@@ -467,7 +467,7 @@ mod tests {
     #[test]
     fn every_version_keeps_the_official_launchers_java_but_1_8_9_with_flint_which_needs_21() {
         let java21 = Some(JavaChoice { component: "java-runtime-delta", major: 21, minimum: 21, fallback: "java-runtime-delta" });
-        assert_eq!(java_override(true, &profile("1.8.9", "fabric")), java21, "1.8.9 with Flint's runtime: Mojang's Java 21");
+        assert_eq!(java_override(true, &profile("1.8.9", "fabric")), java21, "1.8.9 with TGGClient's runtime: Mojang's Java 21");
         for version in ["1.8.9", "1.19", "1.19.2", "1.21.1", "1.21.10", "1.21.11"] {
             if version != "1.8.9" {
                 assert_eq!(java_override(true, &profile(version, "fabric")), None, "{version}: its own Java (17 or 21), as the official launcher");
@@ -485,7 +485,7 @@ mod tests {
     #[test]
     fn a_mod_built_for_a_newer_java_raises_the_launch_to_mojangs_runtime_for_it() {
         let java25 = Some(JavaChoice { component: "java-runtime-epsilon", major: 25, minimum: 25, fallback: "java-runtime-epsilon" });
-        assert_eq!(java_for_mods(21, 25), java25, "Argentum (Java 25) on Flint's 1.8.9 (Java 21)");
+        assert_eq!(java_for_mods(21, 25), java25, "Argentum (Java 25) on TGGClient's 1.8.9 (Java 21)");
         assert_eq!(java_for_mods(8, 21), Some(JavaChoice { component: "java-runtime-delta", major: 21, minimum: 21, fallback: "java-runtime-delta" }));
         assert_eq!(java_for_mods(17, 18), Some(JavaChoice { component: "java-runtime-delta", major: 21, minimum: 18, fallback: "java-runtime-delta" }), "the oldest runtime that runs it");
         for (major, needed) in [(21, 21), (21, 8), (25, 25), (21, 0)] {

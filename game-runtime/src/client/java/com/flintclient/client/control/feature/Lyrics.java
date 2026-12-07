@@ -64,7 +64,7 @@ public final class Lyrics {
 		}
 		HttpRequest request;
 		try {
-			request = HttpRequest.newBuilder(URI.create(query.toString())).timeout(Duration.ofSeconds(10)).header("User-Agent", "Flint Client")
+			request = HttpRequest.newBuilder(URI.create(query.toString())).timeout(Duration.ofSeconds(10)).header("User-Agent", "TGGClient")
 				.GET().build();
 		} catch (RuntimeException e) {
 			return;

@@ -25,9 +25,9 @@ import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The HUD page's own controls over the editing surface, laid out as the reference's: in the middle Flint's logo, EDIT
- * FLINT MODS and HUDS, with a row of shortcut tiles under them; "?" at the bottom left opens the list of controls; the
- * HUDs palette docks at the right. The middle steps back while a mod is dragged. Only tiles for things Flint has are
+ * The HUD page's own controls over the editing surface, laid out as the reference's: in the middle TGGClient's logo, EDIT
+ * TGGCLIENT MODS and HUDS, with a row of shortcut tiles under them; "?" at the bottom left opens the list of controls; the
+ * HUDs palette docks at the right. The middle steps back while a mod is dragged. Only tiles for things TGGClient has are
  * shown: Library (or Minecraft's settings), Store, Cosmetics, Social, Screenshots.
  */
 final class HudPage extends Node {
@@ -251,7 +251,7 @@ final class HudPage extends Node {
 
 	// ---------- the middle ----------
 
-	/** The logo, EDIT FLINT MODS and HUDS, and the shortcut tiles under them. */
+	/** The logo, EDIT TGGCLIENT MODS and HUDS, and the shortcut tiles under them. */
 	private final class Hub extends Node {
 		/** The page comes in over this long: everything fades in together, rising a few pixels. */
 		private static final float RISE_SECONDS = 0.2F;
@@ -265,7 +265,7 @@ final class HudPage extends Node {
 		private final long openedAt = Clock.millis();
 
 		Hub() {
-			mods = add(new Big("EDIT FLINT MODS", Glyph.GRID, true, screen::openWindow));
+			mods = add(new Big("EDIT TGGCLIENT MODS", Glyph.GRID, true, screen::openWindow));
 			widgets = add(new Big("HUDS", Glyph.PLUS, false, HudPage.this::toggleHuds));
 			for (QuickTile.Entry entry : quickTiles()) {
 				tiles.add(add(new QuickTile(entry)));
@@ -275,7 +275,7 @@ final class HudPage extends Node {
 		}
 
 		/**
-		 * The shortcut tiles under EDIT FLINT MODS and HUDS, left to right; each is drawn by {@link QuickTile}, so a new one is
+		 * The shortcut tiles under EDIT TGGCLIENT MODS and HUDS, left to right; each is drawn by {@link QuickTile}, so a new one is
 		 * one entry here.
 		 */
 		private List<QuickTile.Entry> quickTiles() {
@@ -287,7 +287,7 @@ final class HudPage extends Node {
 			} else {
 				entries.add(new QuickTile.Entry("MC Settings", Glyph.GEAR, () -> screen.openScreen(MenuHost.optionsScreen(screen))));
 			}
-			// The Flint Store and the cosmetics you own, over the game (ui/FlintScreens, the one way in from every screen); closing
+			// The TGGClient Store and the cosmetics you own, over the game (ui/FlintScreens, the one way in from every screen); closing
 			// either comes back here.
 			entries.add(new QuickTile.Entry("Store", Glyph.STORE, () -> {
 				screen.editor().prepareToLeave();
@@ -297,7 +297,7 @@ final class HudPage extends Node {
 				screen.editor().prepareToLeave();
 				com.flintclient.client.ui.FlintScreens.openCosmetics(screen);
 			}));
-			// Flint Friends (Social).
+			// TGGClient Friends (Social).
 			entries.add(new QuickTile.Entry("Social", Glyph.COMMENTS, () -> screen.openScreen(FlintFriendsScreen.friends(screen))));
 			// Waypoints (owner round 5, in place of Screenshots, which the title screen and the pause screen keep): the window's
 			// waypoint list.
@@ -410,7 +410,7 @@ final class HudPage extends Node {
 
 	}
 
-	/** EDIT FLINT MODS (ember) or HUDS: a wide button with an icon before its label. */
+	/** EDIT TGGCLIENT MODS (ember) or HUDS: a wide button with an icon before its label. */
 	private static final class Big extends Pressable {
 		private final Label label;
 		private final Glyph icon;
@@ -505,7 +505,7 @@ final class HudPage extends Node {
 	// ---------- HUDS ----------
 
 	/**
-	 * The HUDs palette: every HUD mod Flint has, searchable. A mod that isn't on screen is added (and selected) with a click;
+	 * The HUDs palette: every HUD mod TGGClient has, searchable. A mod that isn't on screen is added (and selected) with a click;
 	 * one that is gets selected. Escape or Close closes it.
 	 */
 	private final class Huds extends Node {

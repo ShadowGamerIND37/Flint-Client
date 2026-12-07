@@ -10,16 +10,16 @@ import com.flintclient.client.module.social.SocialNotices;
 import net.minecraft.client.Minecraft;
 
 /**
- * Flint Friends' notices in game: a friend's message, a friend request, a request accepted, a friend coming online, each as
+ * TGGClient Friends' notices in game: a friend's message, a friend request, a request accepted, a friend coming online, each as
  * a Friends card ({@link Mc263NoticeToast#showCard}: no message text, only who and what). While playing, with either of
  * Friends' notification switches on (the Friends window's settings and General › Social: {@link GameOptions#FRIEND_NOTICES},
- * {@link GameOptions#FRIEND_MESSAGE_NOTICES}, off by default), the Flint app is asked every 15 s
+ * {@link GameOptions#FRIEND_MESSAGE_NOTICES}, off by default), the TGGClient app is asked every 15 s
  * ({@link FriendsClient}); never without the game link, and never while the Friends window is open (it shows them already).
  * Fault-isolated: a failure turns the notices off for the session, never the game.
  */
 public final class Mc263FriendNotices {
 	private static final HookGuard GUARD = new HookGuard("Friends notices",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 
 	private Mc263FriendNotices() {
 	}

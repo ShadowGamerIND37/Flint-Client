@@ -13,7 +13,7 @@ public final class MenuButton extends FlintButton {
 	public enum Style {
 		/** Dark neutral surface (Singleplayer, Multiplayer, ...). */
 		NEUTRAL,
-		/** Flint orange, the primary accent (Store). */
+		/** TGGClient orange, the primary accent (Store). */
 		ACCENT,
 		/** Subdued crimson for leaving the game (Quit Game). */
 		DANGER

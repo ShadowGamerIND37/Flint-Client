@@ -808,7 +808,7 @@
   gap: 10px;
 }
 
-/* Flint update: a compact chip beside the account, only while an update is available or in progress */
+/* TGGClient update: a compact chip beside the account, only while an update is available or in progress */
 .update-chip {
   --update-share: 0;
   position: relative;

@@ -48,7 +48,7 @@ pub fn media_url(raw: &str, id: &str, sha: &str, projects: &[String]) -> Option<
     (project_ok && crate::store::is_uuid(id) && name == sha && is_sha(sha) && matches!(ext, "png" | "jpg" | "webp")).then(|| Url::parse(raw).ok()).flatten()
 }
 
-/// Every picture the feed lists, by checksum, with the address to fetch it from. Pictures whose address isn't one Flint
+/// Every picture the feed lists, by checksum, with the address to fetch it from. Pictures whose address isn't one TGGClient
 /// fetches are left out (the page shows its own art instead).
 pub fn index(body: &Value, projects: &[String]) -> HashMap<String, Url> {
     let mut out = HashMap::new();
@@ -102,7 +102,7 @@ pub async fn fetch(http: &reqwest::Client, cache: &Path, sha: &str, url: &Url) -
     }
     let bytes = crate::store::read_capped(response, MAX_IMAGE).await.ok()?;
     if sha_hex(&bytes) != sha {
-        eprintln!("[flint] a partner picture didn't match its checksum, so Flint didn't show it");
+        eprintln!("[flint] a partner picture didn't match its checksum, so TGGClient didn't show it");
         return None;
     }
     let kind = content_type(&bytes)?;

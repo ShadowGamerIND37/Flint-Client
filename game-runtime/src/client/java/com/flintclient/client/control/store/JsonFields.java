@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
  * Small helpers for reading fields that may be missing or wrong, and for updating objects in place.
  *
  * <p>Writing follows one rule: a known field is rewritten only when its value differs from what the file's own
- * value reads as. So a value this version can't use (an option added by a newer Flint, say) stays in the file
+ * value reads as. So a value this version can't use (an option added by a newer TGGClient, say) stays in the file
  * until the player actually changes that setting, instead of being replaced by the default on the next save.
  * (The other side of this: an override this version reads as "none" can't be cleared by this version either,
  * since there is nothing for it to show or reset.)

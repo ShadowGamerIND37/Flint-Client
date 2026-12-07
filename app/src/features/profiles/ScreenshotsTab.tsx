@@ -6,7 +6,7 @@ import { Button, EmptyState, IconButton, Spinner } from "../../ui/controls";
 import { Icon } from "../../ui/Icon";
 import { useToast } from "../../ui/overlays";
 
-/** This run's lists per profile: coming back to the tab shows them at once while Flint checks again quietly. */
+/** This run's lists per profile: coming back to the tab shows them at once while TGGClient checks again quietly. */
 const shownLists = new Map<string, Screenshot[]>();
 /** Shown pictures stay at the size the world cards' icons sit in, at 16:9. */
 const PICTURE = { width: 96, height: 54, objectFit: "cover", imageRendering: "auto" } as const;

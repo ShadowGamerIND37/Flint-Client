@@ -5,7 +5,7 @@ import net.minecraft.sounds.SoundSource;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What Flint keeps on each of Minecraft's sound channels (added by {@code mixin.feature.SoundChannelMixin}): its OpenAL
+ * What TGGClient keeps on each of Minecraft's sound channels (added by {@code mixin.feature.SoundChannelMixin}): its OpenAL
  * source, and which sound and category it plays (set on the sound thread, just before the channel is set up).
  */
 public interface TaggedChannel {

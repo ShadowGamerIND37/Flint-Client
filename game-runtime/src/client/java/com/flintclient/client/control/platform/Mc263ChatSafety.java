@@ -59,7 +59,7 @@ import org.jspecify.annotations.Nullable;
 public final class Mc263ChatSafety {
 	private static final int MODULE = Mods.index(NoChatReports.ID);
 	static final HookGuard GUARD = new HookGuard("no chat reports",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
 	/** How safe chatting on the current server is. */
@@ -355,7 +355,7 @@ public final class Mc263ChatSafety {
 					}
 				}
 			} catch (IOException | RuntimeException e) {
-				FlintClient.LOGGER.warn("Flint: couldn't read {}", file, e);
+				FlintClient.LOGGER.warn("TGGClient: couldn't read {}", file, e);
 			}
 		}
 		serverModes = modes;
@@ -375,7 +375,7 @@ public final class Mc263ChatSafety {
 			Files.writeString(tmp, GSON.toJson(root), StandardCharsets.UTF_8);
 			Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
 		} catch (IOException e) {
-			FlintClient.LOGGER.warn("Flint: couldn't write {}", file, e);
+			FlintClient.LOGGER.warn("TGGClient: couldn't write {}", file, e);
 		}
 	}
 

@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
  * Your arrow on the minimap and the world map, shaped and lit as Xaero's: a broad arrowhead (as wide as it is long, its
  * back cut in a shallow notch) turned on the notch, which is where you stand, so the point runs ahead of you. Under it, two
  * dark copies a pixel above and a pixel below, which give it Xaero's soft edge on any terrain. Off the world map's screen,
- * a flat chevron waits on the edge, pointing your way. Drawn by Flint as filled shapes (no texture).
+ * a flat chevron waits on the edge, pointing your way. Drawn by TGGClient as filled shapes (no texture).
  *
  * <p>Sizes are in "arrow units": the shape is 26 across and 26 long (the tip 20 ahead of the notch, the wings 6 behind it).
  * The minimap draws a unit at a quarter of a GUI pixel times the arrow scale (Xaero's 1.5 by default); the world map draws

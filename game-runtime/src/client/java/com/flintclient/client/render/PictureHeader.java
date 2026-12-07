@@ -10,7 +10,7 @@ import javax.imageio.stream.ImageInputStream;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Checks a picture from the Flint app before it is decoded (main menu art: partner banners, showcase slides): what it is by
+ * Checks a picture from the TGGClient app before it is decoded (main menu art: partner banners, showcase slides): what it is by
  * its first bytes, and its size from its header, so a picture that claims to be huge is refused before any pixel is made. JPEG
  * is decoded here with Java's own reader (Minecraft's reads PNG only). Platform-free.
  */

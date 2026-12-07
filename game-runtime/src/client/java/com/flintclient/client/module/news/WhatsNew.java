@@ -27,7 +27,7 @@ public final class WhatsNew {
 	private WhatsNew() {
 	}
 
-	/** The notes for the installed Flint version, or the newest bundled notes; null if none could be read. */
+	/** The notes for the installed TGGClient version, or the newest bundled notes; null if none could be read. */
 	public static @Nullable Note current() {
 		if (!loaded) {
 			loaded = true;

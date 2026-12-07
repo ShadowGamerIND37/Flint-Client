@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The switch-off record of {@link FlintMixinPlugin}'s hook guards, on a Minecraft version Flint wasn't built for: a Flint hook
+ * The switch-off record of {@link FlintMixinPlugin}'s hook guards, on a Minecraft version TGGClient wasn't built for: a TGGClient hook
  * that throws there is switched off for the rest of the run (logged once) and Minecraft carries on as if the hook weren't
- * there. Called from inside Minecraft's classes, so this class lives outside Flint's mixin package. Any thread.
+ * there. Called from inside Minecraft's classes, so this class lives outside TGGClient's mixin package. Any thread.
  */
 public final class HookFailures {
 	private static final List<String> NAMES = new ArrayList<>();
@@ -43,7 +43,7 @@ public final class HookFailures {
 			off[id] = true;
 			name = NAMES.get(id);
 		}
-		FlintClient.LOGGER.error("Flint: the hook {} doesn't fit this Minecraft and is switched off", name, error);
+		FlintClient.LOGGER.error("TGGClient: the hook {} doesn't fit this Minecraft and is switched off", name, error);
 	}
 
 	@SuppressWarnings("unchecked")

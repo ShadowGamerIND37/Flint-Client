@@ -6,7 +6,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 
 /**
- * The size Flint's own menus (the main menu and its pages) are drawn at, independent of Minecraft's GUI scale: it follows the
+ * The size TGGClient's own menus (the main menu and its pages) are drawn at, independent of Minecraft's GUI scale: it follows the
  * window's height, about 370 menu units tall (a maximized 1440p window: 3.7, a 1080p one: 2.7), in tenth steps, from 2
  * (1280×720: small text stays readable; smaller windows go lower only to fit) to 3.7 (the menu stays a menu, not a poster). A player's GUI scale, automatic or chosen, changes nothing
  * here: Minecraft's automatic scale on a large screen (5 or 6) made every part of the menu far larger than it was designed

@@ -21,7 +21,7 @@ import net.minecraft.server.packs.repository.PackRepository;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Packs the Flint app put into this profile while the game runs ({@link PackHandoff}: {@code .flint-packs.json}, looked at once
+ * Packs the TGGClient app put into this profile while the game runs ({@link PackHandoff}: {@code .flint-packs.json}, looked at once
  * a second), shown in the game at once, on the game's thread and only when it is safe: never while resources reload or a world
  * loads (the change waits until it's done).
  *
@@ -45,7 +45,7 @@ public final class Mc263LivePacks {
 	/** At most this many changes wait (a burst beyond it is the launcher's own limit anyway). */
 	private static final int MAX_WAITING = 64;
 	static final HookGuard GUARD = new HookGuard("live packs",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: packs added while playing can't be shown on this Minecraft; they're off for this session", error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: packs added while playing can't be shown on this Minecraft; they're off for this session", error));
 
 	/** A change waiting to be applied; {@code told}: its notice was already shown (turning it on waits for a screen). */
 	private static final class Waiting {
@@ -226,7 +226,7 @@ public final class Mc263LivePacks {
 		if (!IrisPacks.present()) {
 			for (Waiting w : changes) {
 				if (!w.change.removed()) {
-					say(w.change.title() + " added; shaders need Iris (add it in Flint, then restart)");
+					say(w.change.title() + " added; shaders need Iris (add it in TGGClient, then restart)");
 				}
 			}
 			return;
@@ -235,7 +235,7 @@ public final class Mc263LivePacks {
 			try {
 				Mc263GameFolders.refreshShaderList(mc.gui.screen());
 			} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-				FlintClient.LOGGER.debug("Flint: couldn't bring Iris's shader pack list up to date; it is when opened again", e);
+				FlintClient.LOGGER.debug("TGGClient: couldn't bring Iris's shader pack list up to date; it is when opened again", e);
 			}
 			for (Waiting w : changes) {
 				if (!w.told) {
@@ -291,6 +291,6 @@ public final class Mc263LivePacks {
 
 	private static void say(String text) {
 		Mc263NoticeToast.show(text);
-		FlintClient.LOGGER.info("Flint: {}", text);
+		FlintClient.LOGGER.info("TGGClient: {}", text);
 	}
 }

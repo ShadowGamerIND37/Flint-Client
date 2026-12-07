@@ -64,7 +64,7 @@ public final class Mc263HudData {
 
 	/**
 	 * Whether the F3 debug overlay is open. Only the overlay itself counts, not debug lines a player has set to
-	 * always show: those are part of their HUD and must not hide Flint's for good.
+	 * always show: those are part of their HUD and must not hide TGGClient's for good.
 	 */
 	public static boolean debugOverlayOpen() {
 		return Minecraft.getInstance().debugEntries.isOverlayVisible();

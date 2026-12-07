@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Mc263SoundActivity implements SoundEventListener {
 	private static final HookGuard GUARD = new HookGuard("nearby sound activity",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final Mc263SoundActivity LISTENER = new Mc263SoundActivity();
 	/** Each caption's text in the language in use (captions are the sound events' own components, a thousand or so). */
 	private static final Map<Component, String> TEXT = new IdentityHashMap<>();
@@ -63,7 +63,7 @@ public final class Mc263SoundActivity implements SoundEventListener {
 		}
 	}
 
-	/** Whether Flint's list takes the place of Minecraft's subtitles now (it is on and hearing). */
+	/** Whether TGGClient's list takes the place of Minecraft's subtitles now (it is on and hearing). */
 	public static boolean replacesVanilla() {
 		return listening && GUARD.on() && SoundActivity.on();
 	}

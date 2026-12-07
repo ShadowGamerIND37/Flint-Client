@@ -36,7 +36,7 @@ import org.lwjgl.openal.EXTEfx;
  */
 public final class Mc263SoundFilters {
 	private static final HookGuard GUARD = new HookGuard("sound filters",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int FILTERS = Mods.index(SoundFilters.ID);
 
 	private Mc263SoundFilters() {
@@ -205,7 +205,7 @@ public final class Mc263SoundFilters {
 		efx = -1;
 		long device = ALC10.alcGetContextsDevice(ALC10.alcGetCurrentContext());
 		if (device == 0 || !ALC.createCapabilities(device).ALC_EXT_EFX) {
-			FlintClient.LOGGER.info("Flint: this sound device has no effects extension; Sound Filters does nothing");
+			FlintClient.LOGGER.info("TGGClient: this sound device has no effects extension; Sound Filters does nothing");
 			return;
 		}
 		slot = EXTEfx.alGenAuxiliaryEffectSlots();
@@ -214,11 +214,11 @@ public final class Mc263SoundFilters {
 		filter = EXTEfx.alGenFilters();
 		EXTEfx.alFilteri(filter, EXTEfx.AL_FILTER_TYPE, EXTEfx.AL_FILTER_LOWPASS);
 		if (AL10.alGetError() != AL10.AL_NO_ERROR) {
-			FlintClient.LOGGER.info("Flint: the sound device refused the reverb; Sound Filters does nothing");
+			FlintClient.LOGGER.info("TGGClient: the sound device refused the reverb; Sound Filters does nothing");
 			return;
 		}
 		efx = 1;
-		FlintClient.LOGGER.info("Flint: Sound Filters is ready (reverb and filters on this sound device)");
+		FlintClient.LOGGER.info("TGGClient: Sound Filters is ready (reverb and filters on this sound device)");
 	}
 
 	/** Brings the reverb in line with the room and the settings (only when either changed). */

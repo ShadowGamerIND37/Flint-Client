@@ -4,7 +4,7 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Where Recap (Flint's instant replay) is reached: {@link #service()}. Each Minecraft line installs the engine at start-up
+ * Where Recap (TGGClient's instant replay) is reached: {@link #service()}. Each Minecraft line installs the engine at start-up
  * ({@link RecapEngine#install}); until then (or on a line where capture can't run) {@link #service()} returns null and the UI
  * shows the card as unavailable.
  */

@@ -752,7 +752,7 @@
   color: var(--accent-text);
 }
 
-/* Flint's own news: sparks off a fire with the Flint flame over its dark side, the size of Mojang's pictures. */
+/* TGGClient's own news: sparks off a fire with the TGGClient flame over its dark side, the size of Mojang's pictures. */
 .news-item > .news-art {
   position: relative;
   display: block;
@@ -793,7 +793,7 @@
   filter: drop-shadow(0 0 3px rgba(255, 140, 60, 0.35)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
 }
 
-/* Every Flint release is one compact row: a 16:9 picture beside its text, the same width for every row so the text lines
+/* Every TGGClient release is one compact row: a 16:9 picture beside its text, the same width for every row so the text lines
    up and the panel stays small. */
 .news-item.is-flint > .news-art {
   width: calc(46px * 16 / 9);
@@ -926,7 +926,7 @@
   color: var(--text-3);
 }
 
-/* ---------- Sponsored: Flint Admin's launcher slides (ShowcaseCard.tsx), 3:1 ---------- */
+/* ---------- Sponsored: TGGClient Admin's launcher slides (ShowcaseCard.tsx), 3:1 ---------- */
 .side-showcase {
   padding: 10px 10px 6px;
   border-radius: var(--r-lg);

@@ -53,7 +53,7 @@ public final class LauncherWearing {
 			Item item = id == null ? null : shelf.ownedItem(id);
 			CosmeticShelf.CapeArt art = item == null ? null : shelf.capeArt(item);
 			if (id != null && art == null) {
-				FlintLog.LOGGER.info("Flint Store capes: the launcher equipped a cape this game has no picture of yet; it shows with the Store's answer");
+				FlintLog.LOGGER.info("TGGClient Store capes: the launcher equipped a cape this game has no picture of yet; it shows with the Store's answer");
 				return;
 			}
 			capeSerial = art == null ? CapeChoices.choose(wearing.player(), null, null)

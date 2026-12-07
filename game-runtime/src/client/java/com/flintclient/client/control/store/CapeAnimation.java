@@ -29,7 +29,7 @@ import org.jspecify.annotations.Nullable;
  * doesn't read animations would.
  *
  * <p>Timing is the wall clock's ({@link #frameAt}): frame {@code f} shows for its duration and the loop repeats forever, starting
- * at {@code now % loop}, so every Flint player sees the same frame at the same moment. Immutable; pure Java; version-neutral.
+ * at {@code now % loop}, so every TGGClient player sees the same frame at the same moment. Immutable; pure Java; version-neutral.
  */
 public final class CapeAnimation {
 	public static final int ATLAS_WIDTH = 22;
@@ -52,7 +52,7 @@ public final class CapeAnimation {
 	private static final Pattern SHA256 = Pattern.compile("[0-9a-f]{64}");
 
 	/**
-	 * One picture of frames stacked top to bottom: download {@code cdnUrl} when given (Flint's CDN, the same file), else or when
+	 * One picture of frames stacked top to bottom: download {@code cdnUrl} when given (TGGClient's CDN, the same file), else or when
 	 * that fails {@code url}; check its {@code bytes} and {@code sha256}. A PNG, or (with {@code png}, its twin) the Store's
 	 * lossless WebP copy of that PNG: the same pixels in a smaller file (Store {@code animation.webp}), the PNG to fall back on.
 	 */
@@ -386,7 +386,7 @@ public final class CapeAnimation {
 	}
 
 	/**
-	 * A file's {@code cdn_url} (Flint's CDN: the same file by the same hash), or null when it is absent or not an address
+	 * A file's {@code cdn_url} (TGGClient's CDN: the same file by the same hash), or null when it is absent or not an address
 	 * {@code endpoint} allows: the file then comes from its {@code url} only.
 	 */
 	static @Nullable URI cdnUrl(JsonObject file, StoreEndpoint endpoint) {

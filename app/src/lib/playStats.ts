@@ -1,5 +1,5 @@
 /*
- * The Playtime view's numbers, from the play sessions Flint records (playstats.rs) and each profile's own total
+ * The Playtime view's numbers, from the play sessions TGGClient records (playstats.rs) and each profile's own total
  * (`playSeconds`, which also counts play from before sessions were recorded). Days are local calendar days.
  */
 

@@ -8,7 +8,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Friends' credential guard, as the Flint app's ({@code app/src/lib/credentials.ts}, ported rule for rule): before a message
+ * Friends' credential guard, as the TGGClient app's ({@code app/src/lib/credentials.ts}, ported rule for rule): before a message
  * goes out, the game looks for what should never be sent in a chat, even to a friend (an email address, a password, a login
  * for another site, a card number, a key or token, a bank account), so it can ask first. Everything runs here; nothing is
  * sent anywhere. It errs a little on the side of asking: the player can always send anyway. Platform-free.
@@ -30,7 +30,7 @@ public final class PrivateText {
 
 	private static final Pattern EMAIL = Pattern.compile("[\\p{L}\\p{N}._%+-]+@[\\p{L}\\p{N}-]+(?:\\.[\\p{L}\\p{N}-]+)*\\.[\\p{L}]{2,}");
 
-	/* A password named as one: "password: …", "pass=…", "pw …", "my password is …", in the languages Flint speaks. */
+	/* A password named as one: "password: …", "pass=…", "pw …", "my password is …", in the languages TGGClient speaks. */
 	private static final String PASSWORD_WORDS = "passwords?|passwort|passwd|passcode|pass|pwd|pw|contrase(?:ñ|n)a|senha|mot de passe|mdp|has(?:ł|l)o|пароль";
 	private static final Pattern PASSWORD = Pattern.compile("(?<![\\p{L}\\p{N}])(" + PASSWORD_WORDS
 		+ ")(?![\\p{L}\\p{N}])(\\s*(?:[:=]|-+>?)\\s*|\\s+(?:(?:is|ist|est|es|é|это)\\s+)?)([^\\s,;]+)", CI);

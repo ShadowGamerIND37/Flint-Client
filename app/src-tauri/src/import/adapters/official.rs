@@ -65,7 +65,7 @@ impl Adapter for Official {
                             }
                         }
                     }
-                    Err(_) => problems.push(format!("{name} is damaged, so Flint couldn't read its profiles.")),
+                    Err(_) => problems.push(format!("{name} is damaged, so TGGClient couldn't read its profiles.")),
                 },
             }
             present = true;
@@ -136,7 +136,7 @@ fn profile(root: &Path, key: &str, value: &Value, latest: &(Option<String>, Opti
             source.loader_version = detected.loader_version;
             source.notes.extend(detected.note.map(str::to_owned));
         }
-        None => source.problem = Some("Flint couldn't tell which Minecraft version it uses, so it can't import it.".into()),
+        None => source.problem = Some("TGGClient couldn't tell which Minecraft version it uses, so it can't import it.".into()),
     }
     if source.problem.is_none() && !source.game_dir.is_dir() {
         source.problem = Some("Its game folder no longer exists.".into());
@@ -186,7 +186,7 @@ fn from_json(json: &Value, id: &str) -> Detected {
     } else if libraries.iter().any(|l| l.starts_with("com.mumfrey:liteloader")) {
         (ImportLoader::Unknown, None, None)
     } else if libraries.iter().any(|l| l.starts_with("optifine:")) {
-        (ImportLoader::Vanilla, None, Some("OptiFine itself doesn't come over: Flint profiles use Sodium and Iris instead."))
+        (ImportLoader::Vanilla, None, Some("OptiFine itself doesn't come over: TGGClient profiles use Sodium and Iris instead."))
     } else {
         (ImportLoader::Vanilla, None, None)
     };

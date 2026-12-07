@@ -12,8 +12,8 @@ import java.util.concurrent.CompletableFuture;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Daily rewards and the Merit balance through Flint's servers (Backend migration 20261031005100_daily_rewards_store_merit):
- * {@link #status} reads them, {@link #claim} claims today's reward. The account is proven with the token of the Flint presence
+ * Daily rewards and the Merit balance through TGGClient's servers (Backend migration 20261031005100_daily_rewards_store_merit):
+ * {@link #status} reads them, {@link #claim} claims today's reward. The account is proven with the token of the TGGClient presence
  * announce ({@link PresenceClient}). Off the game's thread, through the presence client's transport; answers are untrusted
  * and checked (numbers bounded, times parsed or left out). Version-neutral.
  */
@@ -30,7 +30,7 @@ public final class RewardsClient {
 	 * reward it gives, when the next one comes and when the streak runs out (epoch milliseconds by the server's clock, or -1),
 	 * the server's time when it answered, the largest daily reward, the week of the track to show, what a claim just gave
 	 * (day 0 when nothing was claimed), and why rewards can't be collected now (null when they can): {@code "disabled"} while
-	 * Flint has them switched off, {@code "store_account_required"} before the account's first Store sign-in, or another of
+	 * TGGClient has them switched off, {@code "store_account_required"} before the account's first Store sign-in, or another of
 	 * the server's reasons.
 	 */
 	public record Rewards(long balance, int streak, int best, boolean canClaim, int nextDay, int nextReward, long nextClaimAt,

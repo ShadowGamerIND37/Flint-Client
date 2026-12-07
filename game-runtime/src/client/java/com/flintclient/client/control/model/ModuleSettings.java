@@ -314,7 +314,7 @@ public final class ModuleSettings {
 	}
 
 	public static final class Effects {
-		/** The look: Minecraft's effect tiles in the top-right corner (the default), or Flint's list of icon, name and time. */
+		/** The look: Minecraft's effect tiles in the top-right corner (the default), or TGGClient's list of icon, name and time. */
 		public static final int TILES = 0;
 		public static final int LIST = 1;
 		public static final OptionSetting VIEW = new OptionSetting("view", "Layout",

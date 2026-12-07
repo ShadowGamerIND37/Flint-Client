@@ -44,7 +44,7 @@ import { keptStoreInfo, lastViews, preloadStore, storeDataWarm, storeInfo, store
 import { Wardrobe } from "../wardrobe/Wardrobe";
 
 /**
- * The Flint Store for the active Minecraft account, laid out as a wardrobe: one header (the page's name, the Merit
+ * The TGGClient Store for the active Minecraft account, laid out as a wardrobe: one header (the page's name, the Merit
  * balance, orders, opening the Store website and a menu for the rest), then the character in 3D beside the account's
  * items, one slot at a time. Orders and Merit history open in a side panel; approving a Store sign-in in a browser is in
  * the menu. Everything shown is the Store's answer (src-tauri/src/store); while the Store can't be reached the last answer
@@ -95,7 +95,7 @@ function useNow(ms: number): number {
   return now;
 }
 
-/** The page's name, marked when Flint is connected to a test Store, and the actions on the right. */
+/** The page's name, marked when TGGClient is connected to a test Store, and the actions on the right. */
 function StoreHeader({ test, children }: { test: boolean; children?: ReactNode }) {
   const t = useT();
   return (

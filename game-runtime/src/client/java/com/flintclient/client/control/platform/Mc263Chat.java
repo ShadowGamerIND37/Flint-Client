@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
 public final class Mc263Chat {
 	private static final int CHAT = Mods.index(UtilityMods.Chat.ID);
 	private static final HookGuard GUARD = new HookGuard("chat", (path, error) -> FlintClient.LOGGER.warn(
-		"Flint: the {} hook failed; it's off for this session", path, error));
+		"TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final DateTimeFormatter H24 = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT);
 	private static final DateTimeFormatter H12 = DateTimeFormatter.ofPattern("h:mm a", Locale.ROOT);
 	private static final DateTimeFormatter SECONDS = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT);
@@ -711,7 +711,7 @@ public final class Mc263Chat {
 		}
 	}
 
-	/** {@code message}'s text as it was sent: without the timestamp or repeat count Flint added. */
+	/** {@code message}'s text as it was sent: without the timestamp or repeat count TGGClient added. */
 	public static String plainText(GuiMessage message) {
 		String plain = message.content().getString();
 		if (on()) {

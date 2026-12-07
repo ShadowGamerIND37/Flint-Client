@@ -80,7 +80,7 @@ export default function LibraryPage({ navigate, target }: { navigate: Navigate; 
   // Only what this page shows: download progress elsewhere in the app doesn't re-render the results.
   const store = useStoreSelect((s) => ({ profiles: s.profiles, selectedId: s.selectedId, selected: s.selected, contentRevision: s.contentRevision, touchContent: s.touchContent }));
   const toast = useToast();
-  // Settings → General → Flint Assist: when off, the Library is plain search with no AI entry point.
+  // Settings → General → TGGClient Assist: when off, the Library is plain search with no AI entry point.
   const { flintAssist } = useSettings().settings;
   const initialProfile = target && store.profiles.some((p) => p.id === target.split(":")[0]) ? target.split(":")[0] : store.selectedId ?? ANY;
   const initialTab = (target?.split(":")[1] as Tab | undefined) ?? "mod";
@@ -144,7 +144,7 @@ export default function LibraryPage({ navigate, target }: { navigate: Navigate; 
   /** CurseForge's categories, asked for the first time CurseForge is picked (null until then, or to ask again). */
   const [cfTags, setCfTags] = useState<Category[] | null>(null);
   const [open, setOpen] = useState<LibraryHit | null>(null);
-  /** The kind of the project open in the drawer when it came from Flint AI rather than this tab. */
+  /** The kind of the project open in the drawer when it came from TGGClient AI rather than this tab. */
   const [openKind, setOpenKind] = useState<LibraryKind | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [installing, setInstalling] = useState<InstallTarget | null>(null);
@@ -152,7 +152,7 @@ export default function LibraryPage({ navigate, target }: { navigate: Navigate; 
   const [owned, setOwned] = useState<{ profileId: string; items: InstalledItem[] } | null>(null);
   const [uninstall, setUninstall] = useState<Uninstall | null>(null);
   const [uninstalling, setUninstalling] = useState<string | null>(null);
-  // "<profile>:<tab>:ai" (Repair's Ask Flint AI) opens with Flint AI showing.
+  // "<profile>:<tab>:ai" (Repair's Ask TGGClient AI) opens with TGGClient AI showing.
   const [assisting, setAssisting] = useState(target?.split(":")[2] === "ai");
   const request = useRef(0);
   /** Results seen this session, by site, tab, search and profile: shown at once when they come back into view. */
@@ -164,7 +164,7 @@ export default function LibraryPage({ navigate, target }: { navigate: Navigate; 
   const listRef = useRef<HTMLDivElement>(null);
 
   const profile: Profile | null = profileId === ANY ? null : store.profiles.find((p) => p.id === profileId) ?? null;
-  /** Flint AI always works for one profile: the one picked here, else the one selected for Play. */
+  /** TGGClient AI always works for one profile: the one picked here, else the one selected for Play. */
   const aiProfile = profile ?? store.selected ?? null;
   const kind = tab === "partners" ? null : tab;
   const running = useStoreSelect((s) => !!profile && s.states[profile.id]?.state === "running");
@@ -298,7 +298,7 @@ export default function LibraryPage({ navigate, target }: { navigate: Navigate; 
       ask: () => setUninstall({ profileId: profile.id, projectId: hit.projectId, title: hit.title, items }),
     };
   };
-  // The drawer can come from Flint AI for another profile than the one picked here: Uninstall only for the picked one.
+  // The drawer can come from TGGClient AI for another profile than the one picked here: Uninstall only for the picked one.
   const drawerUninstall = open && (!openKind || aiProfile?.id === profile?.id) ? uninstallFor(open, openKind ?? kind) : null;
 
   /** The same removal as the profile page's Remove: the files go from this profile only. */
@@ -474,7 +474,7 @@ export default function LibraryPage({ navigate, target }: { navigate: Navigate; 
                 }
               />
             ) : unavailable ? (
-              // CurseForge can't be asked right now (Flint's proxy isn't up, offline, or busy): a calm note; Modrinth still works.
+              // CurseForge can't be asked right now (TGGClient's proxy isn't up, offline, or busy): a calm note; Modrinth still works.
               <EmptyState
                 icon={unavailable === "offline" ? "wifiOff" : unavailable === "busy" ? "clock" : "info"}
                 title={t("library.curseforge.unavailable")}

@@ -18,13 +18,13 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The main menu's "Join our Discord" card, above Daily Rewards: the player's own skin as a 3D player wearing the cape Flint's
+ * The main menu's "Join our Discord" card, above Daily Rewards: the player's own skin as a 3D player wearing the cape TGGClient's
  * Discord server gives its members, turning slowly so the cape shows, with a FREE COSMETICS tag. It is a preview, and says so:
  * the cape is drawn on the player here only, nothing is worn or owned by looking at it (the Store decides that, after Discord
  * says the player joined). A click opens the server's invite after Minecraft's link confirmation. Once the player's linked
- * Discord account is in Flint's server, the card goes calm ("You're in!") and opens the Cosmetics window instead.
+ * Discord account is in TGGClient's server, the card goes calm ("You're in!") and opens the Cosmetics window instead.
  *
- * <p>The rewards and the invite are the Flint app's (its Store session; {@code community} on the game link); the card shows only
+ * <p>The rewards and the invite are the TGGClient app's (its Store session; {@code community} on the game link); the card shows only
  * while the Store lists a Discord reward. Where the player can't be drawn, or while the
  * cape's picture loads, the cape's front stands in. Text in Minecraft's font.
  */
@@ -55,18 +55,18 @@ public final class DiscordCard extends FlintButton {
 
 	/**
 	 * Whether the card shows: the Store lists a Discord reward for this account and the player hasn't joined yet. Owner round 6:
-	 * once the player's Discord is linked and in Flint's server (the card's "You're in!"), the card is gone from the menu.
+	 * once the player's Discord is linked and in TGGClient's server (the card's "You're in!"), the card is gone from the menu.
 	 */
 	public static boolean shows(@Nullable Community c) {
 		return c != null && c.discordEnabled() && !"off".equals(c.state()) && !c.discordRewards().isEmpty() && !inServer(c);
 	}
 
-	/** The player's Discord account is linked and in Flint's server (or its rewards already say so). */
+	/** The player's Discord account is linked and in TGGClient's server (or its rewards already say so). */
 	public static boolean inServer(@Nullable Community c) {
 		return c != null && (c.linked() && c.member() || joined(c));
 	}
 
-	/** The linked Discord account is in Flint's server, and its rewards are the player's. */
+	/** The linked Discord account is in TGGClient's server, and its rewards are the player's. */
 	public static boolean joined(@Nullable Community c) {
 		return c != null && c.member() && c.discordRewards().stream().anyMatch(Reward::unlocked);
 	}
@@ -98,7 +98,7 @@ public final class DiscordCard extends FlintButton {
 			broken = true;
 			active = false;
 			visible = false;
-			com.flintclient.client.FlintClient.LOGGER.warn("Flint: the main menu's " + getClass().getSimpleName() + " failed and is hidden", e);
+			com.flintclient.client.FlintClient.LOGGER.warn("TGGClient: the main menu's " + getClass().getSimpleName() + " failed and is hidden", e);
 		}
 	}
 
@@ -200,7 +200,7 @@ public final class DiscordCard extends FlintButton {
 			s = "Your Discord rewards are unlocked";
 		} else if (now != null && now.pending()) {
 			t = "Almost in";
-			s = "Finish joining Flint's Discord";
+			s = "Finish joining TGGClient's Discord";
 		} else {
 			t = "Join our Discord";
 			List<Reward> rewards = now == null ? List.of() : now.discordRewards();
@@ -228,7 +228,7 @@ public final class DiscordCard extends FlintButton {
 			return McCompat.previewPlayer(c.frame(), cape, x, y, w, h, yaw, lean);
 		} catch (RuntimeException | LinkageError e) {
 			previewFailed = true;
-			com.flintclient.client.FlintClient.LOGGER.warn("Flint: the Discord card's player preview failed; it shows the cape instead", e);
+			com.flintclient.client.FlintClient.LOGGER.warn("TGGClient: the Discord card's player preview failed; it shows the cape instead", e);
 			return false;
 		}
 	}

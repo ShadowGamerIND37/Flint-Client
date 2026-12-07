@@ -1,2 +1,2 @@
-/** User-facing Flint features and their lifecycle. */
+/** User-facing TGGClient features and their lifecycle. */
 package com.flintclient.client.module;

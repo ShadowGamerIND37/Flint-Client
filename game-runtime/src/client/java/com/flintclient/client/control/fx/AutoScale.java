@@ -188,7 +188,7 @@ public final class AutoScale {
 	/** Logs a change, so a QA run can line the frame times up with it. */
 	private void step(int from, long now) {
 		lastChange = now;
-		com.flintclient.client.FlintLog.LOGGER.info(String.format(java.util.Locale.ROOT, "Flint Visual Polish: Auto %.2fx -> %.2fx (fps %.0f, target %d, card %.2f ms, at %d)",
+		com.flintclient.client.FlintLog.LOGGER.info(String.format(java.util.Locale.ROOT, "TGGClient Visual Polish: Auto %.2fx -> %.2fx (fps %.0f, target %d, card %.2f ms, at %d)",
 			STEPS[from], STEPS[level], fps, target, gpuEmaMs, System.currentTimeMillis()));
 	}
 

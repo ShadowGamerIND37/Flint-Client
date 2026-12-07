@@ -1,5 +1,5 @@
 /*
- * Numbers, sizes, dates and ages in the interface language (lib/i18n.ts). English keeps Flint's own
+ * Numbers, sizes, dates and ages in the interface language (lib/i18n.ts). English keeps TGGClient's own
  * compact forms ("4.2 MB", "5 min ago", "3 mo ago"); other languages use the browser's Intl formats for
  * their locale ("4,2 МБ", "vor 5 Min.").
  */

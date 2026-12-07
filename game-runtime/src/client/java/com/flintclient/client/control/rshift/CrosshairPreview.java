@@ -303,7 +303,7 @@ final class CrosshairPreview extends Node {
 			this.path = path;
 		}
 
-		/** The backdrop chosen: 0 dark (the default), 1 light, 2 a Minecraft day; kept with Flint's menu settings. */
+		/** The backdrop chosen: 0 dark (the default), 1 light, 2 a Minecraft day; kept with TGGClient's menu settings. */
 		static int mode() {
 			com.flintclient.client.control.store.ControlSettings s = ControlState.settings();
 			return s.sectionCollapsed("crosshair-preview/light") ? 1 : s.sectionCollapsed("crosshair-preview/scene") ? 2 : 0;

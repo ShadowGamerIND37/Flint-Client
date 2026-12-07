@@ -36,7 +36,7 @@ import net.minecraft.world.phys.AABB;
 /**
  * Minecraft's side of Item Physics and 2D Items: called from {@code ItemEntityRenderer} while it extracts and submits a dropped
  * item. Only the pose, the size, the number of copies and the model the item is drawn with change; the entity itself is never
- * touched (beyond Flint's own remembered numbers). Render thread; fault-isolated (a failure leaves dropped items vanilla).
+ * touched (beyond TGGClient's own remembered numbers). Render thread; fault-isolated (a failure leaves dropped items vanilla).
  */
 public final class Mc263Items {
 	static final int PHYSICS = 1;
@@ -62,7 +62,7 @@ public final class Mc263Items {
 	private static final int PHYSICS_MODULE = Mods.index(VisualMods.ItemPhysics.ID);
 	private static final int ICONS_MODULE = Mods.index(VisualMods.Items2d.ID);
 	private static final HookGuard GUARD = new HookGuard("dropped item rendering",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	/** Item ids (Item Customizer's lists), looked up once per item. */
 	private static final Map<Item, String> IDS = new IdentityHashMap<>();
 	private static final RandomSource RANDOM = RandomSource.create();
@@ -193,7 +193,7 @@ public final class Mc263Items {
 		return IDS.computeIfAbsent(item, i -> BuiltInRegistries.ITEM.getKey(i).toString());
 	}
 
-	/** Replaces vanilla's lift (bob and model offset) for a dropped item Flint draws; false: vanilla's. */
+	/** Replaces vanilla's lift (bob and model offset) for a dropped item TGGClient draws; false: vanilla's. */
 	public static boolean lift(PoseStack pose, ItemEntityRenderState state) {
 		DroppedItemState extra = (DroppedItemState) state;
 		int mode = extra.flint$mode();
@@ -223,7 +223,7 @@ public final class Mc263Items {
 		return true;
 	}
 
-	/** Replaces vanilla's spin for a dropped item Flint draws; false: vanilla's. Leaves the model centred on the pivot. */
+	/** Replaces vanilla's spin for a dropped item TGGClient draws; false: vanilla's. Leaves the model centred on the pivot. */
 	public static boolean turn(PoseStack pose, ItemEntityRenderState state, float spin, CameraRenderState camera) {
 		DroppedItemState extra = (DroppedItemState) state;
 		int mode = extra.flint$mode();
@@ -254,7 +254,7 @@ public final class Mc263Items {
 		return true;
 	}
 
-	/** Whether the size ({@link DroppedItemState#flint$scale}) was already applied by {@link #turn} (Flint's own pose). */
+	/** Whether the size ({@link DroppedItemState#flint$scale}) was already applied by {@link #turn} (TGGClient's own pose). */
 	public static boolean scaledByFlint(ItemEntityRenderState state) {
 		int mode = ((DroppedItemState) state).flint$mode();
 		return mode != 0 && mode != STATIC;

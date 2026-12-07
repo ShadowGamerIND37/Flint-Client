@@ -1,4 +1,4 @@
-# Contributing to Flint Client
+# Contributing to TGGClient
 
 Thanks for helping. The most useful contributions are bug reports with clear steps,
 fixes for those bugs, and small, focused improvements.

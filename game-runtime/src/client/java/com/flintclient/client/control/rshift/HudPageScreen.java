@@ -13,10 +13,10 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * What Right Shift opens in a world, as the reference's HUD page: the live game with every HUD mod editable (drag to move,
- * scroll to scale, right-drag to select several; see {@link HudEditor}), and over it Flint's logo, EDIT FLINT MODS (the
+ * scroll to scale, right-drag to select several; see {@link HudEditor}), and over it TGGClient's logo, EDIT TGGCLIENT MODS (the
  * window), HUDS (the palette of HUD mods to add) and shortcut tiles, with the controls under "?". Right Shift again (a
  * fresh press, never while typing) saves and returns to the game, as Escape does once the palette, the controls panel and
- * the selection are closed. It doesn't pause the game; Flint's HUD is drawn by the editor while it is open. If drawing the
+ * the selection are closed. It doesn't pause the game; TGGClient's HUD is drawn by the editor while it is open. If drawing the
  * editor fails, it closes at the next tick (see {@link HudEditor}). Render thread.
  */
 public final class HudPageScreen extends KitScreen implements MenuParent {
@@ -36,9 +36,9 @@ public final class HudPageScreen extends KitScreen implements MenuParent {
 	private final MenuClose fade = new MenuClose();
 
 	public HudPageScreen(@Nullable Object parent) {
-		super("Flint HUD", MIN_WIDTH, MIN_HEIGHT);
+		super("TGGClient HUD", MIN_WIDTH, MIN_HEIGHT);
 		this.parent = parent;
-		// The player found the menu: the "RShift · Flint menu" hint isn't shown again (not when it is only readied out of sight).
+		// The player found the menu: the "RShift · TGGClient menu" hint isn't shown again (not when it is only readied out of sight).
 		if (!MenuRehearsal.constructing()) {
 			com.flintclient.client.control.store.MenuHint.opened();
 		}
@@ -91,7 +91,7 @@ public final class HudPageScreen extends KitScreen implements MenuParent {
 		return editor;
 	}
 
-	/** EDIT FLINT MODS and the tiles that lead into the window: saves, then opens it; Escape or Close there come back here. */
+	/** EDIT TGGCLIENT MODS and the tiles that lead into the window: saves, then opens it; Escape or Close there come back here. */
 	void openWindow() {
 		editor.prepareToLeave();
 		MenuHost.openWindow(this);

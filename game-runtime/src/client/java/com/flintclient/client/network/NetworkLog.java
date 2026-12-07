@@ -7,7 +7,7 @@ import java.util.Locale;
  * reason key, so they can't contain a host, address, port, server name or anything the server said.
  */
 final class NetworkLog {
-	static final String PREFIX = "Flint Network Core: ";
+	static final String PREFIX = "TGGClient Network Core: ";
 	private static final long MILLI = 1_000_000L;
 	private static final long SECOND = 1_000_000_000L;
 	private static final long MINUTE = 60 * SECOND;

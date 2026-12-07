@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Settings that replaced older ones read the older ones when the file doesn't have them yet, so a layout saved by
- * an earlier Flint looks the same after the update. The layout schema stays 1: new settings simply default when
+ * an earlier TGGClient looks the same after the update. The layout schema stays 1: new settings simply default when
  * missing, and nothing here ever writes an old key back ({@link #retiredKeys} are removed when the module is next
  * saved). Applied by the layout reader to each module once its settings and style overrides are read. Pure.
  * <ul>
@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  * <li>Hearts {@code sameBarAbsorption} (absorption over your hearts, on by default) is retired, not read: golden hearts get their own
  * row above, as Minecraft draws them, until {@code sameRowAbsorption} is turned on.</li>
  * <li>Inventory {@code search} (the search bar, on by default) is retired, not read: its {@code searchBar} starts off.</li>
- * <li>Motion Blur (Flint 1.0.3: two modes and one strength): {@code motionBlurStrength} (0 to 2, 1 the default) becomes
+ * <li>Motion Blur (TGGClient 1.0.3: two modes and one strength): {@code motionBlurStrength} (0 to 2, 1 the default) becomes
  * {@code strength} (5 to 100%, 50% the default) at the same intensity. Every older algorithm ({@code blurAlgorithm}: velocity
  * based, its default, frame blending, hybrid, accumulation, or the day-one {@code classic}) becomes Smooth, the new default,
  * and Natural Motion Blur's fine settings ({@code refreshRateScaling}, {@code blurProfile}, {@code quality},
@@ -42,7 +42,7 @@ import org.jspecify.annotations.Nullable;
  * <li>The style's "Show label" off → {@code labelPosition} Hidden (Ping, CPS), {@code showLabel} off (FPS) or
  * {@code labels} off (Coordinates), when the file has no such setting yet. Those modules' own setting decides the label from then
  * on, so the override is dropped then (it leaves the file on the next save).</li>
- * <li>Item Customizer (Flint 1.0.4, View Model's id): View Model's group switches ({@code position}, {@code rotation},
+ * <li>Item Customizer (TGGClient 1.0.4, View Model's id): View Model's group switches ({@code position}, {@code rotation},
  * {@code scale}, off by default) are retired, a group that was off going back to Minecraft's place, and its {@code shieldHeight}
  * becomes a Shields entry. Animations' swing duration ({@code modifySwingDuration}, {@code swingDurationMultiplier}) becomes its
  * Swing Speed Modifier (speed = 1 / duration) and Item Physics' item scales ({@code itemScale}, {@code uhcOverlay} with
@@ -82,7 +82,7 @@ public final class ModuleMigrations {
 	private static final List<String> TOASTS_RETIRED = List.of("enabled", "advancement", "recipe", "system", "tutorial");
 	/** Wavy Capes' movement was {@code capeMovement} (Simulation 3D by default); it is {@code movement} now, Realistic by default. */
 	private static final List<String> WAVY_CAPES_RETIRED = List.of("capeMovement");
-	/** Motion Blur before its two modes (Flint 1.0.2): Natural Motion Blur's algorithms and fine settings, its 0–2 strength. */
+	/** Motion Blur before its two modes (TGGClient 1.0.2): Natural Motion Blur's algorithms and fine settings, its 0–2 strength. */
 	private static final List<String> MOTION_BLUR_RETIRED = List.of("blurAlgorithm", "motionBlurStrength", "refreshRateScaling", "blurProfile",
 		"quality", "movementBlur");
 	/** Block Indicator looked past your reach ({@code indicatorRange}, 1 to 32 blocks); it follows your reach now. */
@@ -348,7 +348,7 @@ public final class ModuleMigrations {
 		}
 	}
 
-	// ---------- Item Customizer (Flint 1.0.4) ----------
+	// ---------- Item Customizer (TGGClient 1.0.4) ----------
 
 	/** View Model's switches for its three groups and the shield's own height, before it became Item Customizer. */
 	private static final List<String> VIEW_MODEL_RETIRED = List.of("position", "rotation", "scale", "shieldHeight");

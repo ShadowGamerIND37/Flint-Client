@@ -50,7 +50,7 @@ public final class Mc263Maps {
 	static final int MINIMAP = Mods.index(Minimap.ID);
 	static final int WORLD_MAP = Mods.index(WorldMap.ID);
 	private static final HookGuard GUARD = new HookGuard("maps",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} path failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} path failed; it's off for this session", path, error));
 	/** Chunk offsets around you out to 32, nearest first. */
 	private static final int[] RING = ring(32);
 	private static final int CAVES_KEPT = 4;

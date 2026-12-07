@@ -1,4 +1,4 @@
-//! Flint's own settings in a profile's `config/` folder, which the in-game runtime reads once at start:
+//! TGGClient's own settings in a profile's `config/` folder, which the in-game runtime reads once at start:
 //! HUD layouts (`config/flintclient/layouts/<id>.json`, each self-contained), the Control Center's
 //! preferences (`config/flintclient/control-center.json`) and the server shortcuts
 //! (`config/flintclient.json`). `flint-performance.json` is derived per machine at every launch and is never
@@ -6,7 +6,7 @@
 //!
 //! The rules follow the runtime's own store (JsonStore): a file that isn't a JSON object is damaged and is
 //! never replaced; a file whose `schema` is newer than the copy being written, or isn't a whole number from
-//! 1 up, is never written; keys Flint doesn't sync are kept.
+//! 1 up, is never written; keys TGGClient doesn't sync are kept.
 
 use super::plan::{ChangeKind, FileWrite, PlanChange, PlanSkip};
 use super::registry::SyncCategory;
@@ -21,7 +21,7 @@ pub const SHORTCUTS: &str = "config/flintclient.json";
 const MAX_LAYOUTS: usize = 500;
 const MAX_FILE: u64 = 4 * 1024 * 1024;
 
-/// A Flint JSON file as found on disk.
+/// A TGGClient JSON file as found on disk.
 #[derive(Clone, Debug, PartialEq)]
 pub enum JsonFile {
     Missing,
@@ -94,7 +94,7 @@ pub fn valid_layout_id(id: &str) -> bool {
     (1..=40).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
 }
 
-/// Flint's files in one profile.
+/// TGGClient's files in one profile.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct FlintDocs {
     /// Layouts by id, sorted.
@@ -116,7 +116,7 @@ impl Default for JsonFileOrMissing {
 /// Files read for a plan, by path relative to the profile folder, with their bytes (None when missing).
 pub type Seen = Vec<(String, Option<Vec<u8>>)>;
 
-/// Reads Flint's files under `profile_dir`; also returns what was read, for the plan's fingerprint.
+/// Reads TGGClient's files under `profile_dir`; also returns what was read, for the plan's fingerprint.
 pub fn load(profile_dir: &Path) -> (FlintDocs, Seen) {
     let mut seen = Vec::new();
     let mut docs = FlintDocs::default();
@@ -149,7 +149,7 @@ pub fn layout_path(id: &str) -> String {
     format!("{LAYOUTS_DIR}/{id}.json")
 }
 
-/// What copying Flint's files would change in one destination.
+/// What copying TGGClient's files would change in one destination.
 #[derive(Default)]
 pub struct FlintPlan {
     pub changes: Vec<PlanChange>,
@@ -158,7 +158,7 @@ pub struct FlintPlan {
     pub writes: Vec<FileWrite>,
 }
 
-/// Plans the chosen Flint categories from `source` into `target`. `excluded` holds setting ids the person
+/// Plans the chosen TGGClient categories from `source` into `target`. `excluded` holds setting ids the person
 /// left out.
 pub fn plan(source: &FlintDocs, source_name: &str, target: &FlintDocs, categories: &[SyncCategory], excluded: &HashSet<String>) -> FlintPlan {
     let mut out = FlintPlan::default();
@@ -207,7 +207,7 @@ fn plan_layouts(source: &FlintDocs, source_name: &str, target: &FlintDocs, exclu
             continue;
         };
         let Some(Schema::Known(schema)) = file.schema() else {
-            skip(out, Some(setting_id), label, category, format!("The copy in {source_name} has a version number Flint doesn't recognise."));
+            skip(out, Some(setting_id), label, category, format!("The copy in {source_name} has a version number TGGClient doesn't recognise."));
             continue;
         };
         if left_out(excluded, &setting_id, out, &label, category) {
@@ -217,7 +217,7 @@ fn plan_layouts(source: &FlintDocs, source_name: &str, target: &FlintDocs, exclu
         let kind = match existing {
             None | Some(JsonFile::Missing) => ChangeKind::Add,
             Some(JsonFile::Damaged(_) | JsonFile::Unreadable(_)) => {
-                skip(out, Some(setting_id), label, category, "The copy in this profile is damaged; Flint won't replace it.");
+                skip(out, Some(setting_id), label, category, "The copy in this profile is damaged; TGGClient won't replace it.");
                 continue;
             }
             Some(other @ JsonFile::Ok { bytes: current, .. }) => {
@@ -228,7 +228,7 @@ fn plan_layouts(source: &FlintDocs, source_name: &str, target: &FlintDocs, exclu
                 match other.schema() {
                     Some(Schema::Known(theirs)) if theirs <= schema => ChangeKind::Change,
                     _ => {
-                        skip(out, Some(setting_id), label, category, "The copy in this profile was saved by a newer Flint; Flint won't replace it.");
+                        skip(out, Some(setting_id), label, category, "The copy in this profile was saved by a newer TGGClient; TGGClient won't replace it.");
                         continue;
                     }
                 }
@@ -299,7 +299,7 @@ fn plan_control_center(source: &FlintDocs, source_name: &str, target: &FlintDocs
         return;
     };
     let Some(Schema::Known(src_schema)) = src.schema() else {
-        refuse(out, format!("{source_name}'s Control Center preferences have a version number Flint doesn't recognise."));
+        refuse(out, format!("{source_name}'s Control Center preferences have a version number TGGClient doesn't recognise."));
         return;
     };
     let mut root = match dst {
@@ -311,16 +311,16 @@ fn plan_control_center(source: &FlintDocs, source_name: &str, target: &FlintDocs
         JsonFile::Ok { root, .. } => match dst.schema() {
             Some(Schema::Known(theirs)) if theirs == src_schema => root.clone(),
             Some(Schema::Known(theirs)) if theirs < src_schema => {
-                refuse(out, format!("{source_name}'s Control Center preferences were saved by a newer Flint than this profile's."));
+                refuse(out, format!("{source_name}'s Control Center preferences were saved by a newer TGGClient than this profile's."));
                 return;
             }
             _ => {
-                refuse(out, "This profile's Control Center preferences were saved by a newer Flint; Flint won't change them.".into());
+                refuse(out, "This profile's Control Center preferences were saved by a newer TGGClient; TGGClient won't change them.".into());
                 return;
             }
         },
         JsonFile::Damaged(_) | JsonFile::Unreadable(_) => {
-            refuse(out, "This profile's Control Center preferences are damaged; Flint won't replace them.".into());
+            refuse(out, "This profile's Control Center preferences are damaged; TGGClient won't replace them.".into());
             return;
         }
     };
@@ -399,7 +399,7 @@ fn plan_control_center(source: &FlintDocs, source_name: &str, target: &FlintDocs
     }
 }
 
-/// Stable formatting for files Flint rewrites: two-space JSON with a final newline, as the runtime writes.
+/// Stable formatting for files TGGClient rewrites: two-space JSON with a final newline, as the runtime writes.
 pub fn pretty(root: &Map<String, Json>) -> Vec<u8> {
     let mut bytes = serde_json::to_vec_pretty(root).expect("a JSON object always serialises");
     bytes.push(b'\n');
@@ -442,7 +442,7 @@ fn plan_shortcuts(source: &FlintDocs, source_name: &str, target: &FlintDocs, exc
         JsonFile::Missing => Map::new(),
         JsonFile::Ok { root, .. } => root.clone(),
         JsonFile::Damaged(_) | JsonFile::Unreadable(_) => {
-            skip(out, Some(id.into()), label, category, "This profile's server shortcuts file is damaged; Flint won't replace it.");
+            skip(out, Some(id.into()), label, category, "This profile's server shortcuts file is damaged; TGGClient won't replace it.");
             return;
         }
     };
@@ -522,7 +522,7 @@ mod tests {
         let plan = plan(&source, "Main", &target, &[SyncCategory::HudLayouts], &none());
         assert!(plan.writes.is_empty());
         let reasons: Vec<&str> = plan.skipped.iter().map(|s| s.reason.as_str()).collect();
-        assert!(reasons[0].contains("newer Flint"));
+        assert!(reasons[0].contains("newer TGGClient"));
         assert!(reasons[1].contains("damaged"));
     }
 

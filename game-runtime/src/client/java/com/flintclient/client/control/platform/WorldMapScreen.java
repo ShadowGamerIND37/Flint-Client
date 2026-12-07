@@ -41,7 +41,7 @@ import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint's World Map: everywhere you have explored with the maps on, full screen.
+ * TGGClient's World Map: everywhere you have explored with the maps on, full screen.
  *
  * <ul>
  * <li>Drag to move, scroll to zoom (smoothly, toward the mouse), arrows or WASD to move, + and - to zoom, Space to come back
@@ -54,7 +54,7 @@ import org.jspecify.annotations.Nullable;
  * waypoint where you stand.</li>
  * <li>Under the mouse: its coordinates, height and biome, from the map. A scale bar, bottom right.</li>
  * </ul>
- * Drawn with Flint's canvas in physical pixels; textures fill in nearest first while you look (a coarser one shows until a
+ * Drawn with TGGClient's canvas in physical pixels; textures fill in nearest first while you look (a coarser one shows until a
  * region's is ready). Render thread.
  */
 public final class WorldMapScreen extends Screen {
@@ -62,14 +62,14 @@ public final class WorldMapScreen extends Screen {
 	private static final int MINIMAP_MOD = Mods.index(Minimap.ID);
 	/** At most this many mob heads a frame on the map; past it, dots. */
 	private static final int MAX_MOB_ICONS = 128;
-	// The Right Shift menu's colours (its MenuStyle): near-black surfaces, grey text, Flint orange.
+	// The Right Shift menu's colours (its MenuStyle): near-black surfaces, grey text, TGGClient orange.
 	private static final int BG = 0xFF080808;
 	private static final int PANEL = 0xF20F0F0F;
 	private static final int EDGE = 0xFF1F1F1F;
 	private static final int TEXT = 0xFFF0F0F0;
 	private static final int MUTED = 0xFF9A9A9A;
 	private static final int FAINT = 0xFF6E6E6E;
-	/** Flint's orange on Ember; the theme's accent on the others ({@link #accent}). */
+	/** TGGClient's orange on Ember; the theme's accent on the others ({@link #accent}). */
 	private static final int EMBER_ACCENT = 0xFFFF8139;
 	private static final int HOVER = 0x16FFFFFF;
 	private static final int DANGER = 0xFFFF5A5A;

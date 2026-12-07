@@ -22,8 +22,8 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
- * Flint's mixin configs' plugin. On the Minecraft version a jar was built for it changes nothing. On a newer one (the
- * launcher gave Flint's newest runtime to, say, 26.4) every Flint hook merged into a Minecraft class is guarded: when it
+ * TGGClient's mixin configs' plugin. On the Minecraft version a jar was built for it changes nothing. On a newer one (the
+ * launcher gave TGGClient's newest runtime to, say, 26.4) every TGGClient hook merged into a Minecraft class is guarded: when it
  * throws (typically a Minecraft method or field it calls is gone) it is switched off for the rest of the run and Minecraft
  * goes on as if the hook weren't there: a hook that changes a value hands the value back unchanged, one that wraps a call
  * makes the original call, one that decides whether a call happens lets it happen. The game keeps running with that one
@@ -49,8 +49,8 @@ public final class FlintMixinPlugin implements IMixinConfigPlugin {
 		if (!FlintFeatures.RECAP && FlintFeatures.recapMixin(mixinClassName)) {
 			return false;
 		}
-		// Anti-tamper: on an unverified launch (enforcement on) none of Flint's hooks are merged into Minecraft, so a copy
-		// run from another launcher gets none of Flint's features — a clean stand-down with nothing left half-wired to throw.
+		// Anti-tamper: on an unverified launch (enforcement on) none of TGGClient's hooks are merged into Minecraft, so a copy
+		// run from another launcher gets none of TGGClient's features — a clean stand-down with nothing left half-wired to throw.
 		// The verdict is computed once in FlintPreLaunch before any Minecraft class loads; here it is only read.
 		return com.flintclient.client.integrity.Integrity.active();
 	}
@@ -80,7 +80,7 @@ public final class FlintMixinPlugin implements IMixinConfigPlugin {
 		}
 	}
 
-	/** Already guarded (a second Flint mixin on the same class is applied later). */
+	/** Already guarded (a second TGGClient mixin on the same class is applied later). */
 	private static boolean guarded(MethodNode method) {
 		for (AbstractInsnNode insn : method.instructions) {
 			if (insn instanceof MethodInsnNode call && call.owner.equals(GUARD)) {

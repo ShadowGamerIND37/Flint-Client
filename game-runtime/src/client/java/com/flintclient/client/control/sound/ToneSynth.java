@@ -3,7 +3,7 @@ package com.flintclient.client.control.sound;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint's two interface sounds, synthesised rather than shipped, so they're original, cost no asset and work without
+ * TGGClient's two interface sounds, synthesised rather than shipped, so they're original, cost no asset and work without
  * any resource pack. Both are short and quiet on purpose: they confirm an action and get out of the way.
  * <ul>
  * <li><b>Open</b>, a soft tactile tick and a warm chime: 2.5 ms of noise band-limited around 3 kHz at about -26 dBFS

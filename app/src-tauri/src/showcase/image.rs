@@ -6,7 +6,7 @@ use super::slide::{launcher_shape, Format, Slide};
 use sha2::{Digest, Sha256};
 use std::time::Duration;
 
-/// Flint Admin and the showcase-media bucket allow 2 MB.
+/// TGGClient Admin and the showcase-media bucket allow 2 MB.
 pub const MAX_IMAGE: usize = 2 * 1024 * 1024;
 const TIMEOUT: Duration = Duration::from_secs(15);
 

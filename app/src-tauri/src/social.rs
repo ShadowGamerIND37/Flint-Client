@@ -1,29 +1,29 @@
-//! Friends: Flint players adding each other, seeing who is online and messaging, through Flint's Supabase project
+//! Friends: TGGClient players adding each other, seeing who is online and messaging, through TGGClient's Supabase project
 //! (PostgREST RPC functions, `POST {url}/rest/v1/rpc/<name>` with the project's publishable key).
 //!
-//! - **Proof of account** with a challenge Flint's server issues (Backend 20261104006500): `flint_signin_challenge` hands out
-//!   a single-use server id, Flint joins it at Mojang's session server with the account's own Minecraft access token (sent to
+//! - **Proof of account** with a challenge TGGClient's server issues (Backend 20261104006500): `flint_signin_challenge` hands out
+//!   a single-use server id, TGGClient joins it at Mojang's session server with the account's own Minecraft access token (sent to
 //!   Mojang only), then `flint_social_signin_v2` asks Mojang `hasJoined` for that challenge and answers a Friends session
 //!   token. (The first version let the launcher pick the server id, which any Minecraft server the player joins also
 //!   learns; 20261104006400 turned it off.) Nothing about it is ever shown to the player.
 //! - **The session is kept** for each account in the system credential store (Windows Credential Manager, the macOS
-//!   Keychain, the Linux Secret Service), so starting Flint signs in nobody again: the saved session is used at once and
+//!   Keychain, the Linux Secret Service), so starting TGGClient signs in nobody again: the saved session is used at once and
 //!   only a session the server refuses, or one about to expire, is replaced. Switching accounts keeps each account's
-//!   session; removing an account, or signing out of Flint, ends it. The friends list of the last sync is kept on disk
+//!   session; removing an account, or signing out of TGGClient, ends it. The friends list of the last sync is kept on disk
 //!   (no messages, no token) and shown, marked as not live, until the first sync confirms it.
 //! - **One background task** (`start`) keeps the state: `flint_social_state` is both the sync and the heartbeat, every 4 s
-//!   while a chat is open and every 15 s otherwise, in the background too (a game running with Flint minimized). Each answer
+//!   while a chat is open and every 15 s otherwise, in the background too (a game running with TGGClient minimized). Each answer
 //!   is merged into the last one and compared with it: the interface gets `social:update` (the whole snapshot) and
 //!   `social:event` (a request, an accepted request, a message, a friend coming online), never for the first sync after
-//!   Flint starts or an account signs in.
-//! - **Live** (`live.rs`): a second task keeps the Flint Store's push socket open, so what a friend does arrives at once and
+//!   TGGClient starts or an account signs in.
+//! - **Live** (`live.rs`): a second task keeps the TGGClient Store's push socket open, so what a friend does arrives at once and
 //!   is applied to the same state; while it is live the sync slows to every 10 s with a chat open and every 60 s otherwise.
 //!   Writes go through the Store, which tells the other player (the RPCs directly where it can't).
 //! - **Nothing is fatal**: offline, the last state stays on screen marked offline and is retried; a server without the
 //!   functions (PostgREST 404, PGRST202) is "not available right now" and asked again every 10 minutes; a build without
 //!   the project's address says Friends isn't available in it.
-//! - **In the game** (`game.rs`): a game Flint started gets this state, trimmed, for the account it plays as, and runs these
-//!   same actions over the game link (`gamelink.rs`); the Friends session never leaves Flint.
+//! - **In the game** (`game.rs`): a game TGGClient started gets this state, trimmed, for the account it plays as, and runs these
+//!   same actions over the game link (`gamelink.rs`); the Friends session never leaves TGGClient.
 //! - The project address and key come from the build (`FLINT_SUPABASE_URL`, `FLINT_SUPABASE_ANON_KEY`, as for the game
 //!   runtime's services); a secret (service role) key is refused. Tokens never appear in logs, errors or `Debug`.
 
@@ -69,7 +69,7 @@ const MAX_BACKOFF: Duration = Duration::from_secs(60);
 const RENEW_BEFORE_MS: i64 = 24 * 3600 * 1000;
 /// A renewal that failed is tried again after this.
 const RENEW_RETRY: Duration = Duration::from_secs(3600);
-/// A saved session with less than this left isn't used: Flint signs in afresh.
+/// A saved session with less than this left isn't used: TGGClient signs in afresh.
 const SAVED_MIN_LEFT_MS: i64 = 5 * 60 * 1000;
 /// When a sign-in's answer has no usable expiry: a day short of the server's default week.
 const SESSION_FALLBACK_MS: i64 = 6 * 24 * 3600 * 1000;
@@ -221,7 +221,7 @@ pub struct Message {
     pub from: String,
     pub to: String,
     pub body: String,
-    /// The sender confirmed it after Flint warned it looked private, or the server found an email or card number in it:
+    /// The sender confirmed it after TGGClient warned it looked private, or the server found an email or card number in it:
     /// shown blurred until clicked.
     pub sensitive: bool,
     pub at: Option<i64>,
@@ -259,7 +259,7 @@ pub struct Snapshot {
     /// This build knows where Friends lives.
     pub configured: bool,
     pub phase: Phase,
-    /// The Flint account Friends is for.
+    /// The TGGClient account Friends is for.
     pub account: Option<String>,
     pub me: Option<Me>,
     pub friends: Vec<Friend>,
@@ -473,7 +473,7 @@ pub fn is_player_name(name: &str) -> bool {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Fail {
-    /// Flint has no Minecraft account signed in (or only the offline test identity).
+    /// TGGClient has no Minecraft account signed in (or only the offline test identity).
     SignedOut,
     /// This build doesn't know where Friends lives.
     NotConfigured,
@@ -483,11 +483,11 @@ pub enum Fail {
     Unavailable,
     /// The Friends session has ended: sign in again.
     Expired,
-    /// The server said no, with its code (`not_on_flint`, `rate_limited`…), or Flint refused the request itself.
+    /// The server said no, with its code (`not_on_flint`, `rate_limited`…), or TGGClient refused the request itself.
     Refused(String),
     /// Mojang didn't take the account's session.
     Mojang,
-    /// Flint couldn't get the account's Minecraft session (its sign-in needs renewing).
+    /// TGGClient couldn't get the account's Minecraft session (its sign-in needs renewing).
     Account,
     /// An answer that isn't what the contract says.
     Invalid,
@@ -557,7 +557,7 @@ pub(crate) fn answer_of(name: &str, status: u16, body: Value) -> Result<Value, F
     if body["ok"] == false {
         let code = code_of(&body["error"]);
         if code == "invalid" {
-            // Flint sent something the server couldn't take: a bug to find, shown as a calm "didn't work".
+            // TGGClient sent something the server couldn't take: a bug to find, shown as a calm "didn't work".
             eprintln!("[flint] Friends: {name} refused its arguments as invalid");
         }
         return Err(if code == "expired" { Fail::Expired } else { Fail::Refused(code) });
@@ -602,13 +602,13 @@ pub struct CachedView {
     pub outgoing: Vec<FriendRequest>,
 }
 
-/// Flint's side of signing in: which account is active, its Minecraft access token, and what Friends keeps for it on this
+/// TGGClient's side of signing in: which account is active, its Minecraft access token, and what Friends keeps for it on this
 /// computer. The keeping is optional (a test's accounts keep nothing unless they say so).
 pub trait Minecraft: Send + Sync {
     fn account(&self) -> Option<Identity>;
-    /// The account's Minecraft access token, or None when Flint can't have one now without asking the player.
+    /// The account's Minecraft access token, or None when TGGClient can't have one now without asking the player.
     fn access_token<'a>(&'a self, uuid: &'a str) -> TokenFuture<'a>;
-    /// The Friends session saved for this account, if Flint can read it now without asking the player.
+    /// The Friends session saved for this account, if TGGClient can read it now without asking the player.
     fn saved_session(&self, _uuid: &str) -> Option<SavedSession> {
         None
     }
@@ -846,7 +846,7 @@ impl Social {
         }
     }
 
-    /// A challenge from Flint's server (single use, for two minutes): its id, and the server id to join at Mojang.
+    /// A challenge from TGGClient's server (single use, for two minutes): its id, and the server id to join at Mojang.
     async fn challenge(&self) -> Result<(String, String), Fail> {
         let body = self.rpc("flint_signin_challenge", json!({ "p_purpose": "social" })).await?;
         let id = body["challenge"].as_str().filter(|c| c.len() == 36 && c.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-')).ok_or(Fail::Invalid)?;
@@ -854,7 +854,7 @@ impl Social {
         Ok((id.to_owned(), server_id.to_owned()))
     }
 
-    /// Fresh proof of the account at Mojang for a challenge Flint's server issued, then a Friends session for it, kept on
+    /// Fresh proof of the account at Mojang for a challenge TGGClient's server issued, then a Friends session for it, kept on
     /// this computer. A challenge that ran out on the way (a slow Mojang) is replaced once. Logs how long each part took.
     async fn sign_in_as(&self, mc: &dyn Minecraft, who: &Identity) -> Result<String, Fail> {
         let started = Instant::now();
@@ -930,7 +930,7 @@ impl Social {
                     inner.stale = true;
                     inner.saved_view = Some(view);
                 }
-                // Only a sign-out of Flint ends the session; a switch keeps it saved for that account.
+                // Only a sign-out of TGGClient ends the session; a switch keeps it saved for that account.
                 old.filter(|_| who.is_none())
             } else {
                 if let (Some(account), Some(who)) = (inner.account.as_mut(), who.as_ref()) {
@@ -977,7 +977,7 @@ impl Social {
     }
 
     /// An RPC with the account's session; a session the server no longer takes (expired, revoked) is forgotten here and
-    /// on this computer, and Flint signs in again once.
+    /// on this computer, and TGGClient signs in again once.
     async fn authed(&self, mc: &dyn Minecraft, name: &str, args: impl Fn(&str) -> Value) -> Result<(Identity, Value), Fail> {
         let mut attempt = 0;
         loop {
@@ -1381,8 +1381,8 @@ impl Social {
 
 // ---------- in the app ----------
 
-/// The active Flint account, and its Minecraft session. The background task never asks the player anything: where
-/// reading the saved sign-in could (the macOS Keychain), it uses only a session Flint already has this run.
+/// The active TGGClient account, and its Minecraft session. The background task never asks the player anything: where
+/// reading the saved sign-in could (the macOS Keychain), it uses only a session TGGClient already has this run.
 struct AppMinecraft {
     app: AppHandle,
     interactive: bool,
@@ -1416,7 +1416,7 @@ fn view_file(state: &AppState, uuid: &str) -> Option<std::path::PathBuf> {
 }
 
 /// Forgets what Friends kept on this computer for an account (its saved session, ended at the server in the background,
-/// and its view): the account's removal from Flint.
+/// and its view): the account's removal from TGGClient.
 pub fn forget_account(state: &AppState, uuid: &str) {
     let Some(uuid) = canonical(uuid) else { return };
     let name = session_credential(state, &uuid);
@@ -1552,7 +1552,7 @@ pub async fn run_sync(social: &Social, mc: &dyn Minecraft, out: &dyn live::Out) 
     }
 }
 
-/// Starts the background tasks (once, at start-up): the sync, and the push socket. Signed out they only look at Flint's
+/// Starts the background tasks (once, at start-up): the sync, and the push socket. Signed out they only look at TGGClient's
 /// account list.
 pub fn start(app: &AppHandle) {
     let sync = app.clone();

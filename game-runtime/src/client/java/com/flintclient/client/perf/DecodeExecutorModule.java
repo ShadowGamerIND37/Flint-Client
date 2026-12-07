@@ -3,7 +3,7 @@ package com.flintclient.client.perf;
 import com.flintclient.client.module.screenshots.ScreenshotLibrary;
 
 /**
- * {@code decodeExecutor}: screenshot thumbnails are decoded on one low-priority Flint thread instead of
+ * {@code decodeExecutor}: screenshot thumbnails are decoded on one low-priority TGGClient thread instead of
  * Minecraft's shared worker pool, which also builds chunk meshes. When off, they go to the shared pool as
  * before; decodes no longer wanted are skipped either way.
  */

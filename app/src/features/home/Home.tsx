@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import flintMark from "../../assets/brand/flint-icon.svg";
-// Flint's news picture: sparks off a campfire (Wes Hicks, Unsplash License), cropped to the news thumbnail.
+// TGGClient's news picture: sparks off a campfire (Wes Hicks, Unsplash License), cropped to the news thumbnail.
 import flintSparks from "../../assets/news/flint-sparks.jpg";
 // The 1.0.1 release banner: the owner's original 1920×1080 PNG, byte for byte (SHA-256 e294ee29…a5910b3e9). The website
 // uses the same file as the release's cover.
@@ -44,7 +44,7 @@ export function Home({ navigate, active }: { navigate: Navigate; active: boolean
   }));
   const { settings, motionOk, effectsOk, effects } = useSettings();
   const stageMotion = !motionOk ? "static" : effects === "full" ? "full" : "balanced";
-  // The Flint Store cape the account wears, else its Minecraft cape, else none (lib/capeSource.ts).
+  // The TGGClient Store cape the account wears, else its Minecraft cape, else none (lib/capeSource.ts).
   const cape = useDisplayedCape(account?.uuid);
 
   useEffect(() => preloadWallpapers(wallpapers.split("|").filter(Boolean)), [wallpapers]);
@@ -417,7 +417,7 @@ function LaunchPanel({ profile, navigate }: { profile: Profile | null; navigate:
  */
 const RELEASE_COVERS: Record<string, string | undefined> = { "1.0.1": cover101, "1.0.2": cover102, "1.0.3": cover103, "1.0.4": cover104, "1.0.5": cover105 };
 
-/** A news row's picture: the release's cover, whole at 16:9 (never cropped), else Flint's own sparks and mark. */
+/** A news row's picture: the release's cover, whole at 16:9 (never cropped), else TGGClient's own sparks and mark. */
 function NewsArt({ cover }: { cover: string | null | undefined }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [cover]);
@@ -438,8 +438,8 @@ function NewsArt({ cover }: { cover: string | null | undefined }) {
 }
 
 /**
- * Home's news is Flint's own updates only (owner, 1.0.1), newest first: the releases this build ships notes for, shown at
- * once, plus any newer ones from Flint's public release feed once it arrives (lib/newsLinks.ts `newsReleases`; without
+ * Home's news is TGGClient's own updates only (owner, 1.0.1), newest first: the releases this build ships notes for, shown at
+ * once, plus any newer ones from TGGClient's public release feed once it arrives (lib/newsLinks.ts `newsReleases`; without
  * the feed, this build's own notes stay). Three compact rows of the same size (owner, 1.0.2: the full-width banner made
  * the panel too big), each with its 16:9 picture: a release's own banner where it has one. Minecraft's patch notes aren't
  * shown.
@@ -470,9 +470,9 @@ function NewsSection() {
             href={releasePage(note)}
             label={t("home.news.openFlint", { version: note.version })}
             art={<NewsArt cover={RELEASE_COVERS[note.version] ?? note.cover} />}
-            title={`Flint ${note.version} · ${note.title}`}
+            title={`TGGClient ${note.version} · ${note.title}`}
             // A date without a time is that day where the player is, not midnight UTC (the day before in the Americas).
-            meta={`Flint · ${shortDate(`${note.date}T12:00:00`)}`}
+            meta={`TGGClient · ${shortDate(`${note.date}T12:00:00`)}`}
             description={note.summary}
           />
         );

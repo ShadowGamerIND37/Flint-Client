@@ -20,7 +20,7 @@ import org.slf4j.Logger;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Ambient Sounds: AmbientSounds' engine inside Flint. Each tick, while the module is on and you're in a world (and
+ * Ambient Sounds: AmbientSounds' engine inside TGGClient. Each tick, while the module is on and you're in a world (and
  * Minecraft's Ambient/Environment volume isn't 0): every two seconds the slow look around (ground height, biomes, the air
  * pocket scan on its own thread), every four ticks the quick one (time, weather, height, water, entities) and the regions'
  * rules, and every tick the sounds' fades. The engine loads when the module first runs and again whenever Minecraft
@@ -33,7 +33,7 @@ public final class AmbientSounds {
 	static final Logger LOGGER = FlintClient.LOGGER;
 	private static final int MODULE = Mods.index(SoundMods.AmbientSounds.ID);
 	private static final HookGuard GUARD = new HookGuard("ambient sounds",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final String ENGINE = "basic";
 
 	private static @Nullable AmbientEngine engine;

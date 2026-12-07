@@ -26,7 +26,7 @@ public final class QuickPlayMultiplayer {
 	public static final int HEIGHT = 20;
 	public static final int Y = 6;
 	private static final int MARGIN = 6;
-	/** Flint's own notice id, so a second notice replaces the first rather than piling up. */
+	/** TGGClient's own notice id, so a second notice replaces the first rather than piling up. */
 	private static final SystemToast.SystemToastId NOTICE = new SystemToast.SystemToastId(3000L);
 
 	private QuickPlayMultiplayer() {
@@ -99,7 +99,7 @@ public final class QuickPlayMultiplayer {
 	}
 
 	private static void notice(Component message) {
-		// Flint's own notice (one style for every Flint notification): "Quick Play · <what happened>".
+		// TGGClient's own notice (one style for every TGGClient notification): "Quick Play · <what happened>".
 		com.flintclient.client.control.platform.Mc263NoticeToast.show(Component.translatable("flintclient.quickplay.toast.title").getString() + " · "
 			+ message.getString());
 	}

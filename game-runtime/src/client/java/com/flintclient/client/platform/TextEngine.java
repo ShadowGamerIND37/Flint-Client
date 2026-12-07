@@ -4,7 +4,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 
 /**
- * Turns text into runs the {@link Frame} draws, and measures them: Minecraft's font renderer here, with Flint's bundled
+ * Turns text into runs the {@link Frame} draws, and measures them: Minecraft's font renderer here, with TGGClient's bundled
  * faces registered as Minecraft fonts ({@link FontRef}). {@code render.TextLine} and {@code render.DigitRun} prepare their
  * runs once and cache them, so drawing allocates nothing. Platform class (see {@link Clock}). Render thread.
  */

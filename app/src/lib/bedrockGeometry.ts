@@ -7,7 +7,7 @@ export type Bone = { name?: string; parent?: string; pivot?: number[]; rotation?
 
 export type ParsedGeometry = { textureWidth: number; textureHeight: number; bones: Bone[] };
 
-/** The most cubes Flint draws for one cosmetic (the Store's limit). */
+/** The most cubes TGGClient draws for one cosmetic (the Store's limit). */
 export const MAX_CUBES = 160;
 
 export const vec = (v: unknown, fallback: Vec3 = [0, 0, 0]): Vec3 =>

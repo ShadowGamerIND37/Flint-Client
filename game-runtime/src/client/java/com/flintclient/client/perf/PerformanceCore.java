@@ -12,7 +12,7 @@ import net.minecraft.client.gui.screens.Screen;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint Performance Core in the game. Reads the launcher's settings once at start-up, starts the enabled
+ * TGGClient Performance Core in the game. Reads the launcher's settings once at start-up, starts the enabled
  * modules and tells them when the screen changes or a world is joined or left. Those calls come from the
  * end of {@code Gui.setScreen} (see GuiMixin), so they cost nothing while playing. A module that throws
  * is turned off for the session instead of taking the game down. Render thread only.
@@ -38,13 +38,13 @@ public final class PerformanceCore {
 		for (PerfModule module : modules) {
 			ids.add(module.id());
 		}
-		FlintClient.LOGGER.info("Flint Performance Core: settings {}, Automatic Optimization {}, performance mods {}, modules {}",
+		FlintClient.LOGGER.info("TGGClient Performance Core: settings {}, Automatic Optimization {}, performance mods {}, modules {}",
 			config.source(), config.automaticOptimization() ? "on" : "off", compat.describe(), ids.isEmpty() ? "none" : String.join(", ", ids));
 	}
 
 	/**
 	 * Every module, in the order they start and are called back. graphicsCore comes after menuResources:
-	 * its world-join check looks at what menuResources has just released. networkCore (Flint Network Core)
+	 * its world-join check looks at what menuResources has just released. networkCore (TGGClient Network Core)
 	 * lives in the network package; it and its developer log only observe.
 	 */
 	static List<PerfModule> all() {
@@ -95,7 +95,7 @@ public final class PerformanceCore {
 				module.start();
 				started.add(module);
 			} catch (RuntimeException | LinkageError e) {
-				FlintClient.LOGGER.warn("Flint Performance Core module {} couldn't start; it stays off", module.id(), e);
+				FlintClient.LOGGER.warn("TGGClient Performance Core module {} couldn't start; it stays off", module.id(), e);
 			}
 		}
 		modules = List.copyOf(started);
@@ -154,7 +154,7 @@ public final class PerformanceCore {
 	}
 
 	private static void turnOff(PerfModule module, Throwable e) {
-		FlintClient.LOGGER.warn("Flint Performance Core module {} failed; it's off for the rest of this session", module.id(), e);
+		FlintClient.LOGGER.warn("TGGClient Performance Core module {} failed; it's off for the rest of this session", module.id(), e);
 		List<PerfModule> rest = new ArrayList<>(modules);
 		rest.remove(module);
 		modules = List.copyOf(rest);

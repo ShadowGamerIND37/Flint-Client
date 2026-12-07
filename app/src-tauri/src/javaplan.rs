@@ -1,5 +1,5 @@
-//! Settings → Java and memory, read-only: the Java each Minecraft version runs on with Flint (the same rules a launch
-//! uses: `runtime::java_override` for Flint's own choice, else the version's own file), the Java runtimes Flint keeps
+//! Settings → Java and memory, read-only: the Java each Minecraft version runs on with TGGClient (the same rules a launch
+//! uses: `runtime::java_override` for TGGClient's own choice, else the version's own file), the Java runtimes TGGClient keeps
 //! under `runtimes/`, how a custom Java fits, and a review of extra Java arguments before they are saved.
 //!
 //! What the review refuses or warns about was checked against real Javas (Temurin 25.0.4 and Oracle 8u503 on
@@ -34,7 +34,7 @@ pub struct JavaUse {
 #[serde(rename_all = "camelCase")]
 pub struct VersionJava {
     pub version: String,
-    /// A Fabric profile with Flint's in-game menu.
+    /// A Fabric profile with TGGClient's in-game menu.
     pub with_menu: JavaUse,
     /// Every other profile of the version (vanilla, or the menu turned off).
     pub without_menu: JavaUse,
@@ -43,7 +43,7 @@ pub struct VersionJava {
     pub note: Option<String>,
 }
 
-/// A Java runtime Flint downloaded from Mojang.
+/// A Java runtime TGGClient downloaded from Mojang.
 #[derive(Serialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Runtime {
@@ -76,9 +76,9 @@ pub struct JavaOverview {
     pub runtimes: Vec<Runtime>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub custom: Option<CustomJava>,
-    /// Settings → "Flint main menu in Minecraft": off, every profile runs on its version's own Java.
+    /// Settings → "TGGClient main menu in Minecraft": off, every profile runs on its version's own Java.
     pub in_game_menu: bool,
-    /// Automatic Optimization (perfcore): whether Flint picks Java flags per version.
+    /// Automatic Optimization (perfcore): whether TGGClient picks Java flags per version.
     pub automatic: bool,
 }
 
@@ -104,7 +104,7 @@ fn version_java(game_root: &Path, version: &str) -> (String, u64) {
     (component.to_owned(), major)
 }
 
-/// What Java every version Flint offers runs on, both ways.
+/// What Java every version TGGClient offers runs on, both ways.
 pub fn version_plans(game_root: &Path) -> Vec<VersionJava> {
     SUPPORTED_VERSIONS
         .iter()
@@ -117,7 +117,7 @@ pub fn version_plans(game_root: &Path) -> Vec<VersionJava> {
                 None => without_menu.clone(),
             };
             let legacy_on_arm = cfg!(all(target_os = "macos", target_arch = "aarch64")) && without_menu.component == "jre-legacy";
-            let note = legacy_on_arm.then(|| format!("Minecraft {version} without Flint's in-game menu isn't supported on Apple silicon Macs yet."));
+            let note = legacy_on_arm.then(|| format!("Minecraft {version} without TGGClient's in-game menu isn't supported on Apple silicon Macs yet."));
             VersionJava { version: (*version).to_owned(), with_menu, without_menu, note }
         })
         .collect()
@@ -244,8 +244,8 @@ fn and_list(items: &[String]) -> String {
     }
 }
 
-/// Where each Java older than the newest runs Minecraft with Flint: "Java 21 (1.21.11, 1.21.10 and 1.21.1 without
-/// Flint's in-game menu, and wherever Mojang has no Java 25)".
+/// Where each Java older than the newest runs Minecraft with TGGClient: "Java 21 (1.21.11, 1.21.10 and 1.21.1 without
+/// TGGClient's in-game menu, and wherever Mojang has no Java 25)".
 fn older_javas(plans: &[VersionJava], below: u64) -> Vec<String> {
     let mut javas: Vec<u64> = plans.iter().flat_map(|p| [Some(p.without_menu.major), p.with_menu.fallback, Some(p.with_menu.major)]).flatten().filter(|m| *m < below).collect();
     javas.sort_unstable_by(|a, b| b.cmp(a));
@@ -262,10 +262,10 @@ fn older_javas(plans: &[VersionJava], below: u64) -> Vec<String> {
                 places.push(and_list(&always));
             }
             if !with.is_empty() {
-                places.push(format!("{} with Flint's in-game menu", and_list(&with)));
+                places.push(format!("{} with TGGClient's in-game menu", and_list(&with)));
             }
             if !without.is_empty() {
-                places.push(format!("{} without Flint's in-game menu", and_list(&without)));
+                places.push(format!("{} without TGGClient's in-game menu", and_list(&without)));
             }
             if plans.iter().any(|p| p.with_menu.fallback == Some(java) && p.with_menu.major != java) {
                 places.push(format!("wherever Mojang has no Java {below} for the computer"));
@@ -300,7 +300,7 @@ pub fn review_args(text: &str, plans: &[VersionJava], custom_java: Option<u32>) 
     if let Some(collector) = perfcore::chosen_collector(&args) {
         notes.push(format!("Minecraft runs with {collector} instead of the collector the official launcher uses (ZGC on 26.x, G1 on 1.21, 1.19 and 1.8.9), which is left out while this is here."));
     } else {
-        // Flint's own flags the player's replace (theirs come later, so they win).
+        // TGGClient's own flags the player's replace (theirs come later, so they win).
         let flint = perfcore::tuning_args(JvmPolicy::CompactHeaders);
         for arg in &args {
             if let Some(own) = flint.iter().find(|f| option_name(f) == option_name(arg) && *f != arg) {
@@ -354,16 +354,16 @@ mod tests {
         }
         for v in ["1.21.11", "1.21.10", "1.21.1"] {
             let p = of(v);
-            assert_eq!((p.with_menu.major, p.with_menu.minimum, p.with_menu.fallback), (21, 21, None), "{v}: its own Java 21 with Flint's menu, as the official launcher");
+            assert_eq!((p.with_menu.major, p.with_menu.minimum, p.with_menu.fallback), (21, 21, None), "{v}: its own Java 21 with TGGClient's menu, as the official launcher");
             assert_eq!((p.without_menu.major, p.without_menu.component.as_str()), (21, "java-runtime-delta"));
         }
         for v in ["1.19.2", "1.19"] {
             let p = of(v);
-            assert_eq!((p.with_menu.major, p.with_menu.minimum, p.with_menu.fallback), (17, 17, None), "{v}: its own Java 17 with Flint's menu, as the official launcher");
+            assert_eq!((p.with_menu.major, p.with_menu.minimum, p.with_menu.fallback), (17, 17, None), "{v}: its own Java 17 with TGGClient's menu, as the official launcher");
             assert_eq!((p.without_menu.major, p.without_menu.component.as_str()), (17, "java-runtime-gamma"));
         }
         let legacy = of("1.8.9");
-        assert_eq!((legacy.with_menu.major, legacy.with_menu.minimum), (21, 21), "1.8.9 with Flint's menu: Mojang's Java 21");
+        assert_eq!((legacy.with_menu.major, legacy.with_menu.minimum), (21, 21), "1.8.9 with TGGClient's menu: Mojang's Java 21");
         assert_eq!((legacy.without_menu.major, legacy.without_menu.component.as_str()), (8, "jre-legacy"));
     }
 
@@ -424,13 +424,13 @@ mod tests {
         let review = review_args("-XX:+UseZGC -Dfile.encoding=UTF-8", &plans, None).unwrap();
         assert_eq!(review.args, ["-XX:+UseZGC", "-Dfile.encoding=UTF-8"]);
         assert!(review.notes[0].contains("ZGC instead of the collector the official launcher uses"), "{:?}", review.notes);
-        assert!(review.notes[1].contains("needs Java 15") && review.notes[1].contains("Java 8 (1.8.9 without Flint's in-game menu)"), "{:?}", review.notes);
+        assert!(review.notes[1].contains("needs Java 15") && review.notes[1].contains("Java 8 (1.8.9 without TGGClient's in-game menu)"), "{:?}", review.notes);
         assert!(!review.notes[1].contains("Java 21"), "Java 21 has ZGC: {:?}", review.notes);
         let review = review_args("-XX:MaxGCPauseMillis=200 -XX:+UseG1GC -XX:+AlwaysPreTouch", &plans, None).unwrap();
         assert_eq!(review.notes, ["-XX:MaxGCPauseMillis=200 replaces the default -XX:MaxGCPauseMillis=50."]);
         let review = review_args("-XX:+UseCompactObjectHeaders", &plans, None).unwrap();
         let note = &review.notes[0];
-        assert!(note.contains("Java 21 (1.21.11, 1.21.10 and 1.21.1, and 1.8.9 with Flint's in-game menu)") && note.contains("Java 8 (1.8.9 without Flint's in-game menu)"), "{note}");
+        assert!(note.contains("Java 21 (1.21.11, 1.21.10 and 1.21.1, and 1.8.9 with TGGClient's in-game menu)") && note.contains("Java 8 (1.8.9 without TGGClient's in-game menu)"), "{note}");
         assert!(note.contains("Java 17 (1.19.2 and 1.19)"), "{note}");
         // A custom Java runs every launch: only its version counts.
         assert!(review_args("-XX:+UseZGC", &plans, Some(21)).unwrap().notes.iter().all(|n| !n.contains("needs Java")));
@@ -444,7 +444,7 @@ mod tests {
         assert_eq!(perfcore::tuning_args_with(JvmPolicy::CompactHeaders, &zgc), ["-XX:+UseCompactObjectHeaders"]);
         assert!(perfcore::tuning_args_with(JvmPolicy::Legacy, &zgc).is_empty());
         let g1 = ["-XX:+UseG1GC".to_owned(), "-XX:MaxGCPauseMillis=200".to_owned()];
-        assert_eq!(perfcore::tuning_args_with(JvmPolicy::Legacy, &g1), perfcore::tuning_args(JvmPolicy::Legacy), "G1 tuning keeps Flint's set (theirs comes later)");
+        assert_eq!(perfcore::tuning_args_with(JvmPolicy::Legacy, &g1), perfcore::tuning_args(JvmPolicy::Legacy), "G1 tuning keeps TGGClient's set (theirs comes later)");
         assert_eq!(perfcore::chosen_collector(&zgc), Some("ZGC"));
     }
 }

@@ -25,7 +25,7 @@ pub struct FamilyData {
     /// Each version in the family with its data version (`world_version`, options.txt's `version:`).
     pub versions: &'static [(&'static str, u32)],
     pub input: Input,
-    /// The newest options.txt data fixer's schema: a file with an older `version:` would have Flint's values
+    /// The newest options.txt data fixer's schema: a file with an older `version:` would have TGGClient's values
     /// rewritten by Minecraft's upgrade at load.
     pub options_fix_floor: u32,
     /// Every key `Options.processOptions` reads and writes, apart from the `key_`, `soundCategory_` and

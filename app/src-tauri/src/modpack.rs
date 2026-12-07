@@ -46,9 +46,9 @@ pub(crate) fn relative_safe(path: &str) -> Option<PathBuf> {
     Some(out)
 }
 
-/// Files Flint keeps in a profile for itself: its content records (which name the files that roll back,
+/// Files TGGClient keeps in a profile for itself: its content records (which name the files that roll back,
 /// update and removal act on), backups, staging and kept-aside folders. A modpack never ships these, and
-/// one that tries is ignored for them, so a pack can't plant records that point Flint at other files.
+/// one that tries is ignored for them, so a pack can't plant records that point TGGClient at other files.
 pub(crate) fn flint_owned(rel: &Path) -> bool {
     let top_level_record = rel.components().count() == 1 && matches!(rel.to_str(), Some("flint-content.json" | "flint-mods.json"));
     top_level_record || rel.components().any(|c| c.as_os_str().to_str().is_none_or(|part| part.starts_with(".flint")))
@@ -116,11 +116,11 @@ async fn run(app: &AppHandle, state: &AppState, job: &str, project_id: &str, ver
                 .modrinth
                 .get_fresh(&state.http, &format!("/project/{project_id}/version{}", version_query(&["fabric"], None)), VERSIONS_TTL, "Couldn't load modpack versions")
                 .await?;
-            pick_pack_version(list.as_array().map(Vec::as_slice).unwrap_or_default()).ok_or("This modpack has no Fabric release Flint can install.")?
+            pick_pack_version(list.as_array().map(Vec::as_slice).unwrap_or_default()).ok_or("This modpack has no Fabric release TGGClient can install.")?
         }
     };
     if !version["loaders"].as_array().is_some_and(|l| l.iter().any(|x| x == "fabric")) {
-        return Err("This modpack needs a loader other than Fabric, which Flint doesn't support yet.".into());
+        return Err("This modpack needs a loader other than Fabric, which TGGClient doesn't support yet.".into());
     }
     let file = primary_file(&version).ok_or("This modpack release has no file")?;
     let pack_name = file["filename"].as_str().unwrap_or_default();
@@ -151,7 +151,7 @@ async fn run(app: &AppHandle, state: &AppState, job: &str, project_id: &str, ver
         let game_version = deps["minecraft"].as_str().filter(|v| valid_game_version(v)).ok_or("The modpack doesn't say which Minecraft version it needs.")?.to_owned();
         for unsupported in ["forge", "neoforge", "quilt-loader"] {
             if deps.get(unsupported).is_some() {
-                return Err(format!("This modpack needs {unsupported}, which Flint doesn't support yet."));
+                return Err(format!("This modpack needs {unsupported}, which TGGClient doesn't support yet."));
             }
         }
         let loader_version = deps["fabric-loader"].as_str().ok_or("This modpack doesn't use Fabric.")?.to_owned();
@@ -169,11 +169,11 @@ async fn run(app: &AppHandle, state: &AppState, job: &str, project_id: &str, ver
         for f in &wanted {
             let rel = f["path"].as_str().and_then(relative_safe).ok_or("The modpack lists an unsafe file path.")?;
             if flint_owned(&rel) {
-                eprintln!("[flint] the modpack lists {}, a file Flint keeps for itself; left out", rel.display());
+                eprintln!("[flint] the modpack lists {}, a file TGGClient keeps for itself; left out", rel.display());
                 continue;
             }
             let downloads: Vec<&str> = f["downloads"].as_array().map(|d| d.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
-            let url = *downloads.iter().find(|u| jobs::host_allowed(u, PACK_HOSTS).is_ok()).ok_or("The modpack points to a download host Flint doesn't trust.")?;
+            let url = *downloads.iter().find(|u| jobs::host_allowed(u, PACK_HOSTS).is_ok()).ok_or("The modpack points to a download host TGGClient doesn't trust.")?;
             let hash = match (f["hashes"]["sha512"].as_str(), f["hashes"]["sha1"].as_str()) {
                 (Some(h), _) => (h, true),
                 (None, Some(h)) => (h, false),
@@ -324,9 +324,9 @@ mod tests {
     #[test]
     fn a_modpack_cannot_ship_flints_own_records() {
         for owned in ["flint-content.json", "flint-mods.json", ".flint-identified.json", ".flint-backup/mod/x.jar", ".flint-staging-j1/a.jar", "mods/.flint-replaced/x.jar", ".flint-backup/sync/1/files/options.txt"] {
-            assert!(flint_owned(&relative_safe(owned).unwrap()), "{owned:?} belongs to Flint");
+            assert!(flint_owned(&relative_safe(owned).unwrap()), "{owned:?} belongs to TGGClient");
         }
-        for pack in ["mods/sodium.jar", "config/flint-content.json", "options.txt", "config/sodium-options.json", "resourcepacks/Flint Pack.zip", ".fabric/remapped.jar"] {
+        for pack in ["mods/sodium.jar", "config/flint-content.json", "options.txt", "config/sodium-options.json", "resourcepacks/TGGClient Pack.zip", ".fabric/remapped.jar"] {
             assert!(!flint_owned(&relative_safe(pack).unwrap()), "{pack:?} is ordinary pack content");
         }
     }

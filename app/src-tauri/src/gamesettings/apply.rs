@@ -2,7 +2,7 @@
 //! stage every new file beside its target, check that nothing changed since the files were read (their
 //! SHA-256), move each into place, read each back, and put everything back from the backup if anything goes
 //! wrong. A file is never half-written, and a profile is never left with only some of its files changed
-//! after a failure Flint sees.
+//! after a failure TGGClient sees.
 
 use super::autosync::packs::{self, Copier};
 use super::backup;
@@ -41,7 +41,7 @@ impl FileWrite {
 pub enum TxnError {
     /// A file changed after it was read (or appeared, or went away): nothing was written.
     Conflict(String),
-    /// Something can't be written at all (a link, a path Flint doesn't manage): nothing was written.
+    /// Something can't be written at all (a link, a path TGGClient doesn't manage): nothing was written.
     Refused(String),
     /// Writing failed part-way; what was written was put back (the message says if that failed too).
     Failed(String),
@@ -97,7 +97,7 @@ pub fn commit(dir: &Path, writes: &[FileWrite], reason: &str, hooks: &Hooks) -> 
         return Err(TxnError::Refused(problem));
     }
     if let Some(w) = writes.iter().find(|w| !backup::allowed_path(&w.rel)) {
-        return Err(TxnError::Refused(format!("Flint doesn't change {}.", w.rel)));
+        return Err(TxnError::Refused(format!("TGGClient doesn't change {}.", w.rel)));
     }
     if let Some(w) = writes.iter().find(|w| matches!(w.content, Content::Dir { .. }) && w.expect.is_some()) {
         return Err(TxnError::Refused(format!("{} is already there.", w.rel)));
@@ -169,7 +169,7 @@ pub fn commit(dir: &Path, writes: &[FileWrite], reason: &str, hooks: &Hooks) -> 
             }
         }
         if failed.is_empty() {
-            TxnError::Failed(format!("{problem} Flint put this profile's files back as they were."))
+            TxnError::Failed(format!("{problem} TGGClient put this profile's files back as they were."))
         } else {
             TxnError::Failed(format!("{problem} Putting the files back also failed ({}); backup {backup_id} holds them.", failed.join("; ")))
         }
@@ -208,7 +208,7 @@ fn verify(dir: &Path, write: &FileWrite, sha: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Why Flint won't write `rel` in the profile folder `dir`, if it won't: the file, or a folder on its way,
+/// Why TGGClient won't write `rel` in the profile folder `dir`, if it won't: the file, or a folder on its way,
 /// is a link. Writing through it would change another profile's file, or one several profiles share;
 /// replacing it would quietly break the link.
 pub fn link_problem(dir: &Path, rel: &str) -> Option<String> {
@@ -218,16 +218,16 @@ pub fn link_problem(dir: &Path, rel: &str) -> Option<String> {
         path.push(part);
         if std::fs::symlink_metadata(&path).is_ok_and(|m| m.file_type().is_symlink()) {
             return Some(if path == target {
-                format!("{rel} in this profile is a link to another file, so Flint won't replace it.")
+                format!("{rel} in this profile is a link to another file, so TGGClient won't replace it.")
             } else {
-                format!("{} in this profile is a link to another folder, so Flint won't change {rel}.", path.strip_prefix(dir).unwrap_or(&path).display())
+                format!("{} in this profile is a link to another folder, so TGGClient won't change {rel}.", path.strip_prefix(dir).unwrap_or(&path).display())
             });
         }
     }
     None
 }
 
-/// Folders (relative to a profile) where a write leaves a `.<name>.flint-tmp` if Flint stops mid-write;
+/// Folders (relative to a profile) where a write leaves a `.<name>.flint-tmp` if TGGClient stops mid-write;
 /// `config` is looked into a few levels deep (mod settings live in sub-folders).
 const WRITE_DIRS: &[&str] = &["", "resourcepacks", "shaderpacks"];
 const CONFIG_DEPTH: usize = 5;
@@ -259,7 +259,7 @@ fn sweep(dir: &Path, depth: usize) {
 /// its pack folders and its `config` folder, unfinished backup folders, and the same in Auto Sync's store.
 /// Run once at start-up, before anything else.
 ///
-/// Every write Flint makes into a profile creates its backup in `.flint-backup/sync` first, so a profile
+/// Every write TGGClient makes into a profile creates its backup in `.flint-backup/sync` first, so a profile
 /// without that folder has never been written by Auto Sync and is skipped without being looked into.
 pub fn clean_interrupted_writes(root: &Path) {
     sweep(&root.join(super::autosync::store::STORE_DIR), 6);

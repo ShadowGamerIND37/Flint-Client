@@ -41,8 +41,8 @@ const BATCH_MS = 80;
 
 /**
  * Friends for the whole window: the backend's state, the sidebar's count, and the notes and sounds for what happens while
- * Flint is open (a request, an accepted request, a message for a chat that isn't open, a friend coming online). The
- * backend never reports anything for its first sync, so opening Flint is silent.
+ * TGGClient is open (a request, an accepted request, a message for a chat that isn't open, a friend coming online). The
+ * backend never reports anything for its first sync, so opening TGGClient is silent.
  */
 export function FriendsProvider({ navigate, children }: { navigate: Navigate; children: ReactNode }) {
   const t = useT();

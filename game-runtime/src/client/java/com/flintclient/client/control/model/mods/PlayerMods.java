@@ -322,7 +322,7 @@ public final class PlayerMods {
 
 	/**
 	 * Hitbox: combat-hitbox (Apache-2.0) on Minecraft's own F3+B hitboxes, every option with its name and default, plus
-	 * Flint's kinds of entity, reach colors and distance limit.
+	 * TGGClient's kinds of entity, reach colors and distance limit.
 	 */
 	public static final class Hitbox {
 		public static final String ID = "hitbox";
@@ -440,7 +440,7 @@ public final class PlayerMods {
 	}
 
 	/**
-	 * Tier Tagger, Flint's port of the TierTagger mod: a player's PvP tier (from MCTiers or SubTiers) before their name on
+	 * Tier Tagger, TGGClient's port of the TierTagger mod: a player's PvP tier (from MCTiers or SubTiers) before their name on
 	 * nametags, in the player list and on servers' text-display nametags; their highest tier when asked; a key to cycle the
 	 * gamemode; a player search. Looked up only while it's on.
 	 */
@@ -481,7 +481,7 @@ public final class PlayerMods {
 
 	/**
 	 * Damage Tint: the colour a hurt player or mob flashes (one per kind of damage, if you like, fading out over the time you set)
-	 * in place of Minecraft's red, and the low-health vignette at your screen's edges. Flint's own.
+	 * in place of Minecraft's red, and the low-health vignette at your screen's edges. TGGClient's own.
 	 */
 	public static final class DamageTint {
 		public static final String ID = "damage_tint";
@@ -527,7 +527,7 @@ public final class PlayerMods {
 			.section("Low Health Vignette", VIGNETTE, COLOR, INTENSITY, BELOW, ON_HURT).needs(Requirement.WORLD)
 			.note("The hurt tint takes the place of Minecraft's red flash on every player and mob, for as long as you set (Animations' "
 				+ "Damage color gives way to it while it's on). The kind of damage is the one the server reports; 1.8.9's and 1.19's "
-				+ "servers only tell a hit (and 1.19's fire), so there Flint works out the kind from what it sees: an arrow or other "
+				+ "servers only tell a hit (and 1.19's fire), so there TGGClient works out the kind from what it sees: an arrow or other "
 				+ "projectile at the entity, its burning, your own fall. A critical hit is one the server shows crit particles for.")
 			.build();
 	}

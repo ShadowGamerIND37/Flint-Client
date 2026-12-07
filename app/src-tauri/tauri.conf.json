@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Flint Client",
+  "productName": "TGGClient",
   "version": "../package.json",
   "identifier": "com.flintclient.desktop",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Flint Client",
+        "title": "TGGClient",
         "width": 1560,
         "height": 940,
         "minWidth": 1080,
@@ -36,9 +36,9 @@
     "active": true,
     "targets": "all",
     "category": "Game",
-    "publisher": "Flint Client",
+    "publisher": "TGGClient",
     "shortDescription": "A Minecraft: Java Edition launcher.",
-    "longDescription": "Flint Client is a lightweight native desktop application for legitimate Minecraft owners.",
+    "longDescription": "TGGClient is a lightweight native desktop application for legitimate Minecraft owners.",
     "macOS": {
       "signingIdentity": "-",
       "minimumSystemVersion": "11.0",
@@ -64,7 +64,7 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "copyright": "© 2026 Flint Client",
+    "copyright": "\u00a9 2026 TGGClient",
     "resources": {
       "resources/wallpapers/": "wallpapers/"
     },
@@ -73,8 +73,8 @@
         "ext": [
           "flintpack"
         ],
-        "name": "Flint Client profile",
-        "description": "Flint Client profile",
+        "name": "TGGClient profile",
+        "description": "TGGClient profile",
         "role": "Editor",
         "mimeType": "application/x-flintpack",
         "exportedType": {
@@ -104,7 +104,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEVFNDQxMzZERUZFMjFDNDUKUldSRkhPTHZiUk5FN2thL2hpb2tUdlNRbWllZUxwV0lJdWxIRFpMdUtKbEErQTFOT0pCOFVoMk8K",
       "endpoints": [
-        "https://github.com/IconicDemon/Flint-Client/releases/download/updater-beta/latest.json"
+        "https://updates.tggclient.invalid/latest.json"
       ],
       "requireSignedVersion": true,
       "windows": {

@@ -8,7 +8,7 @@ import { Icon } from "../../ui/Icon";
 import { Popover } from "../../ui/overlays";
 
 /**
- * A chip in the top bar, beside the update chip and in its look, while something stops Flint from signing in or reaching
+ * A chip in the top bar, beside the update chip and in its look, while something stops TGGClient from signing in or reaching
  * the internet: no connection, Minecraft's sign-in services not answering, or the active account signed out. Nothing shows
  * while all is well. The sign-in is checked on start, every few minutes, when the connection comes back, when the window
  * regains focus and when the active account changes; a check makes no request while this run's token is valid.
@@ -45,7 +45,7 @@ export function StatusChip({ onManageAccounts }: { onManageAccounts: () => void 
       void check();
     };
     const goOffline = () => setOnline(false);
-    // Coming back to Flint checks again, at most once a minute (a lost sign-in asks Microsoft each time).
+    // Coming back to TGGClient checks again, at most once a minute (a lost sign-in asks Microsoft each time).
     const onFocus = () => Date.now() - lastCheck.current > 60_000 && void check();
     // Signing in again (or switching accounts) answers at once.
     const offAccounts = subscribe("accounts-changed", () => void check());

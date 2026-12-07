@@ -9,13 +9,13 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint's safety net, the one place every caught failure of Flint's own code is told about, so a bug in Flint costs a mod
+ * TGGClient's safety net, the one place every caught failure of TGGClient's own code is told about, so a bug in TGGClient costs a mod
  * or a screen for the session, never the game:
  * <ul>
  * <li>a module that threw from its hook (its HUD drawing, a tick, a render step) is switched off for the session
  * ({@link #moduleFailed}): {@link ServerRules#blocked} then answers true for it, so {@link Mods#on}, the HUD and the mod's
  * card all treat it as off (the card says "Off after an error"), while the player's saved choice stays as it was;</li>
- * <li>a hook path that turned itself off ({@code platform.HookGuard}) and a Flint screen that closed after an error
+ * <li>a hook path that turned itself off ({@code platform.HookGuard}) and a TGGClient screen that closed after an error
  * ({@code platform.HostScreen}) are recorded too;</li>
  * <li>each leaves one short notice ("Zoom was turned off · error") that the engine shows as a toast
  * ({@link #takeNotice}, read once a tick).</li>
@@ -34,7 +34,7 @@ public final class Faults {
 	private static int revision;
 	private static int recorded;
 	/**
-	 * QA only: the module whose next HUD draw throws (-1: none), and whether the next Flint screen draw throws, so the sweep
+	 * QA only: the module whose next HUD draw throws (-1: none), and whether the next TGGClient screen draw throws, so the sweep
 	 * can check the safety net end to end in the real game. Set only by the QA tour ({@link #qaInject}); a field read where
 	 * it is checked.
 	 */
@@ -76,7 +76,7 @@ public final class Faults {
 		OFF[index] = true;
 		revision++;
 		ModuleDescriptor module = ModuleRegistry.all().get(index);
-		FlintLog.LOGGER.error("Flint turned off {} after an error while {}; it stays off for this session", module.name(), step, error);
+		FlintLog.LOGGER.error("TGGClient turned off {} after an error while {}; it stays off for this session", module.name(), step, error);
 		record(new Record("module", module.name(), step, error));
 		notice(module.name() + " was turned off" + TAIL);
 		return true;
@@ -86,7 +86,7 @@ public final class Faults {
 	public static boolean moduleFailed(String id, String step, Throwable error) {
 		int index = ModuleRegistry.indexOf(id);
 		if (index < 0) {
-			FlintLog.LOGGER.error("Flint: {} failed while {}", id, step, error);
+			FlintLog.LOGGER.error("TGGClient: {} failed while {}", id, step, error);
 			record(new Record("module", id, step, error));
 			return false;
 		}
@@ -102,13 +102,13 @@ public final class Faults {
 		notice(capital(path) + " turned off" + TAIL);
 	}
 
-	/** A Flint screen closed instead of crashing the game ({@code HostScreen}, which has already logged it). */
+	/** A TGGClient screen closed instead of crashing the game ({@code HostScreen}, which has already logged it). */
 	public static void screenFailed(String screen, String step, Throwable error) {
 		record(new Record("screen", screen, step, error));
 		notice(capital(screen) + " closed" + TAIL);
 	}
 
-	/** A notice that isn't an error (a damaged settings file Flint recovered from, say), shown once on its own before any error's. */
+	/** A notice that isn't an error (a damaged settings file TGGClient recovered from, say), shown once on its own before any error's. */
 	private static @Nullable String info;
 
 	/** Shows {@code text} once, in the same toast the errors use (the latest such notice wins). */
@@ -117,8 +117,8 @@ public final class Faults {
 	}
 
 	/**
-	 * The notice to show now, or null: several queued at once become one ("Flint turned off Zoom and 2 more after errors"),
-	 * so a version Flint wasn't built for doesn't bury the screen in toasts.
+	 * The notice to show now, or null: several queued at once become one ("TGGClient turned off Zoom and 2 more after errors"),
+	 * so a version TGGClient wasn't built for doesn't bury the screen in toasts.
 	 */
 	public static synchronized @Nullable String takeNotice() {
 		String note = info;
@@ -167,7 +167,7 @@ public final class Faults {
 
 	/**
 	 * QA only: makes module {@code moduleId}'s next HUD draw throw ("" for none), and with {@code screen} the next draw of the
-	 * Flint screen shown. Does nothing outside a QA tour.
+	 * TGGClient screen shown. Does nothing outside a QA tour.
 	 */
 	public static void qaInject(String moduleId, boolean screen) {
 		if (!QA) {

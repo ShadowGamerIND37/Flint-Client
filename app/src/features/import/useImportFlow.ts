@@ -231,7 +231,7 @@ export function useImportFlow({ resume = false }: { resume?: boolean } = {}) {
     };
   }, [jobId]);
 
-  // The job ended (finished, stopped or failed): the finished screen, and the new profiles in Flint's list.
+  // The job ended (finished, stopped or failed): the finished screen, and the new profiles in TGGClient's list.
   useEffect(() => {
     if (!job || jobActive(job) || screen !== "progress") return;
     const reported = job.result as ImportResult | null | undefined;
@@ -296,7 +296,7 @@ export function useImportFlow({ resume = false }: { resume?: boolean } = {}) {
     setPreview(null);
     setSelected([]);
     setWorlds(false);
-    // The listing is read again: the profiles just imported now show as in Flint.
+    // The listing is read again: the profiles just imported now show as in TGGClient.
     const { listing: list, folder: path } = current.current;
     setScreen(list ? "profiles" : "launchers");
     if (list) void open(list.launcher.id, path);

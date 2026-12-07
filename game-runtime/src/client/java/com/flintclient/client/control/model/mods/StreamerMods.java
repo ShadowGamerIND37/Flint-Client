@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Streamer Mode: one switch (or its key) that keeps what a stream or recording must never show off your screen: your name,
- * the server's address, IP and email addresses in chat, your coordinates, and Flint Friends pop-ups. Only your screen changes;
+ * the server's address, IP and email addresses in chat, your coordinates, and TGGClient Friends pop-ups. Only your screen changes;
  * the server and other players are told nothing. The logic is {@code control.feature.StreamerMode} and {@code StreamerMask}.
  */
 public final class StreamerMods {

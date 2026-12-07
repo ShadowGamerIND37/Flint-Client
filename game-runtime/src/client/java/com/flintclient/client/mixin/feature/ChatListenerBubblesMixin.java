@@ -26,7 +26,7 @@ abstract class ChatListenerBubblesMixin {
 
 	@Inject(method = "handleSystemMessage", at = @At("HEAD"))
 	private void flint$systemChat(Component message, boolean fromServer, CallbackInfo callback) {
-		// The client's own notices (command feedback it makes, Flint's lines) never read as someone's chat.
+		// The client's own notices (command feedback it makes, TGGClient's lines) never read as someone's chat.
 		if (fromServer) {
 			Mc263Nametags.systemChat(message);
 		}

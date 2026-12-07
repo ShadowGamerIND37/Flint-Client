@@ -6,9 +6,9 @@ import com.flintclient.client.ui.kit.Node;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint Friends in the game, a window of its own (as Daily Rewards is): the friends of the Flint app's Friends page, their
- * requests and chats, for the account the game plays as. Opened from Flint's main menu (its Friends icon);
- * everything it shows and does goes through the Flint app that started the game ({@link FriendsClient}): polled every 4 s
+ * TGGClient Friends in the game, a window of its own (as Daily Rewards is): the friends of the TGGClient app's Friends page, their
+ * requests and chats, for the account the game plays as. Opened from TGGClient's main menu (its Friends icon);
+ * everything it shows and does goes through the TGGClient app that started the game ({@link FriendsClient}): polled every 4 s
  * while it is open, actions run by the app as its own Friends page runs them. Same window on every Minecraft line.
  */
 public final class FlintFriendsScreen extends WindowScreen {

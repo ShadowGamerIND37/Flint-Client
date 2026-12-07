@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.input.KeyEvent;
 
 /**
- * A key press as Flint's screens read it: the key, its modifiers, and the questions the kit asks of them (Escape, an arrow,
+ * A key press as TGGClient's screens read it: the key, its modifiers, and the questions the kit asks of them (Escape, an arrow,
  * a shortcut). Each engine has its own (26.x numbers keys as SDL does, 1.21.x as GLFW, 1.8.9 as LWJGL 2); the kit only
  * compares {@link #key()} with {@link Keys}' constants of the same engine and asks these questions, so it never depends on
  * the numbering. This one wraps Minecraft's {@link KeyEvent} and answers exactly as it does. Platform class (see
@@ -31,7 +31,7 @@ public final class KeyInput {
 		return event.key();
 	}
 
-	/** The key's stored name ({@code key.keyboard.a}), as Flint's key settings keep it. */
+	/** The key's stored name ({@code key.keyboard.a}), as TGGClient's key settings keep it. */
 	public String keyName() {
 		return InputConstants.getKey(event).getName();
 	}

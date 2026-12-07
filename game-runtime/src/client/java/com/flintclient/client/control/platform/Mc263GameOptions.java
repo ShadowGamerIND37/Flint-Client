@@ -15,14 +15,14 @@ import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Minecraft 26.3's side of Flint's game options (the General tab): the Leave server key and its confirmation (which the
+ * Minecraft 26.3's side of TGGClient's game options (the General tab): the Leave server key and its confirmation (which the
  * pause menu's Disconnect button asks too, through {@code PauseScreenLeaveMixin}), and the inactive and idle frame-rate
  * limits ({@code FramerateLimitTracker}, which only ever lowers Minecraft's own limit). The scroll and bobbing options are
  * read straight from their mixins. Fault-isolated; the per-frame limit is allocation-free.
  */
 public final class Mc263GameOptions {
 	private static final HookGuard GUARD = new HookGuard("game options",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static boolean leaveWas;
 
 	private Mc263GameOptions() {
@@ -39,7 +39,7 @@ public final class Mc263GameOptions {
 		}
 		try {
 			Minecraft mc = Minecraft.getInstance();
-			// Smooth screen sharing works in a window and in Flint's borderless fullscreen (composed like a window, so a capture can
+			// Smooth screen sharing works in a window and in TGGClient's borderless fullscreen (composed like a window, so a capture can
 			// share the GPU); only exclusive fullscreen keeps the game at full GPU priority.
 			GpuPriority.apply(ControlState.settings().gameBool(GameOptions.SMOOTH_SHARING) && (!mc.options.fullscreen().get() || FullscreenMode.borderlessOn()));
 			FullscreenSync.tick(mc);

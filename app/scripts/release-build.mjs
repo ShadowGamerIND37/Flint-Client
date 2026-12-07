@@ -6,7 +6,7 @@
 //
 // Every build gets a build number from the UTC time it was made (YYYY.MMDD.HHMM), which always
 // increases and fits macOS's CFBundleVersion format (up to three integers). The marketing version
-// stays in tauri.conf.json. The app shows both, plus the git commit, in Settings → About Flint.
+// stays in tauri.conf.json. The app shows both, plus the git commit, in Settings → About TGGClient.
 // It builds game-runtime/ first (the in-game menu jars the app embeds, one per Minecraft line).
 // Set APPLE_SIGNING_IDENTITY to sign with a stable identity instead of the ad-hoc "-" (see
 // docs/INSTALL_WORKFLOW.md); Tauri reads it directly.
@@ -28,7 +28,7 @@ const git = (...args) => {
 const head = git("rev-parse", "--short=8", "HEAD");
 const commit = head ? `${head}${git("status", "--porcelain") ? "-dirty" : ""}` : "unknown";
 
-console.log(`Flint release build ${build} (${commit})`);
+console.log(`TGGClient release build ${build} (${commit})`);
 
 const windows = process.platform === "win32";
 
@@ -71,11 +71,11 @@ const extra = process.argv.slice(2);
 const bundles = extra.includes("--bundles") ? [] : ["--bundles", windows ? "nsis" : "app"];
 // The build number goes into the macOS bundle version (Windows installers take the marketing version).
 const config = windows ? [] : ["--config", JSON.stringify({ bundle: { macOS: { bundleVersion: build } } })];
-// A staging test build (FLINT_CHANNEL=staging; src-tauri/src/channel.rs) installs beside the real Flint as "Flint Client
+// A staging test build (FLINT_CHANNEL=staging; src-tauri/src/channel.rs) installs beside the real Flint as "TGGClient
 // Staging", with its own data folder, sign-ins and update channel (one nothing is published to), and no .flintpack files.
 // build.rs refuses it without every staging address.
 if (process.env.FLINT_CHANNEL === "staging") {
-  console.log(`STAGING build: Flint's staging project and Store (${process.env.FLINT_STORE_URL ?? "no FLINT_STORE_URL"}), installed as "Flint Client Staging".`);
+  console.log(`STAGING build: Flint's staging project and Store (${process.env.FLINT_STORE_URL ?? "no FLINT_STORE_URL"}), installed as "TGGClient Staging".`);
   config.push("--config", "src-tauri/tauri.staging.conf.json");
 }
 if (!signing) {
@@ -107,7 +107,7 @@ process.exit(result.status ?? 1);
 // Prints how the built app is signed. macOS ties Keychain access to the designated requirement: an
 // ad-hoc build's requirement is its own code hash, so each new build asks for the Keychain once.
 function reportSigning() {
-  const appPath = "src-tauri/target.noindex/release/bundle/macos/Flint Client.app";
+  const appPath = "src-tauri/target.noindex/release/bundle/macos/TGGClient.app";
   const run = (...args) => spawnSync("codesign", args, { encoding: "utf8" });
   const details = run("-dvv", appPath).stderr ?? "";
   const requirement = (run("-d", "-r-", appPath).stdout ?? "").replace(/^#\s*/m, "").trim();

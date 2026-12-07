@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
  * styled components and pixel widths cached per scale, so drawing it allocates nothing. Optional
  * tracking (letter spacing, in em) is applied per character and rounded to whole pixels.
  *
- * <p>A scale is pixels per unit, usually a whole number. At a fractional one (Flint's main menu, sized from the window) the
+ * <p>A scale is pixels per unit, usually a whole number. At a fractional one (TGGClient's main menu, sized from the window) the
  * face is drawn as the same typeface at its size in pixels, rasterised for exactly that ({@link #atScale}), so it is as crisp
  * as at a whole scale.
  *
@@ -93,7 +93,7 @@ public final class TextLine {
 	private static int key(float guiScale) {
 		int mode = PixelFace.everywhere();
 		int base = whole(guiScale) ? Math.round(guiScale) : 10_000 + Math.round(guiScale * 100.0F);
-		// Minecraft's font is cached by its mode; Flint's own road (OFF) has two faces, the default and the gothic, with their own metrics.
+		// Minecraft's font is cached by its mode; TGGClient's own road (OFF) has two faces, the default and the gothic, with their own metrics.
 		if (mode != PixelFace.OFF) {
 			return base + 100_000 * (mode + 1);
 		}
@@ -143,7 +143,7 @@ public final class TextLine {
 		}
 		fallback = !face.covers(text);
 		// Minecraft's font is a bitmap: a whole number of pixels per font pixel, the one whose capitals (7 font pixels) come
-		// nearest this face's. The GUI scale itself drew them at Minecraft's own size, over twice the height of Flint's body text
+		// nearest this face's. The GUI scale itself drew them at Minecraft's own size, over twice the height of TGGClient's body text
 		// (the 0.9.1 notes' list of languages ran over the lines below it).
 		drawScale = fallback ? fallbackScale(face.capHeightPx(at)) : face.drawScale(at);
 		capPx = fallback ? MC_CAP_UNITS * drawScale : face.capHeightPx(at);

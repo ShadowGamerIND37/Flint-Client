@@ -14,19 +14,19 @@ import org.jspecify.annotations.Nullable;
  * layout's shared style the same way {@link Appearance#effective} does, but into this reused object, so
  * resolving allocates nothing and previews can resolve per draw.
  *
- * <p>Metrics at size 1× in GUI units: a line of text is 7 units (Flint, Minimal) or Minecraft's 9; padding is
- * the appearance's padding across and two thirds of it down (Flint, Minimal) or two less than it (Classic, whose
+ * <p>Metrics at size 1× in GUI units: a line of text is 7 units (TGGClient, Minimal) or Minecraft's 9; padding is
+ * the appearance's padding across and two thirds of it down (TGGClient, Minimal) or two less than it (Classic, whose
  * line already has its leading), so a one-line module with the default padding of 3 is 11 units tall in every
  * style. Everything scales with the size step and lands on whole pixels.
  *
  * <p>The accent colour tints labels and units in every style ({@link HudColor#DEFAULT} keeps each style's own:
- * Flint's ember, Classic's grey, Minimal's dimmed text) and is the colour a pressed key takes unless the keystrokes
+ * TGGClient's ember, Classic's grey, Minimal's dimmed text) and is the colour a pressed key takes unless the keystrokes
  * module picks its own ({@link #accent}).
  */
 final class HudStyle {
-	/** Flint's panel and the Minimal panel (when a module turns it on): the rail colour of the kit. */
+	/** TGGClient's panel and the Minimal panel (when a module turns it on): the rail colour of the kit. */
 	private static final int FLINT_PANEL = 0xFF0F0E0D;
-	/** Flint's 1 px panel outline, white at about 6 %. */
+	/** TGGClient's 1 px panel outline, white at about 6 %. */
 	private static final int FLINT_OUTLINE = 0x10FFFFFF;
 	private static final int CLASSIC_TEXT = 0xFFFFFFFF;
 	/** Minecraft's grey for secondary text (as in its options and the "FPS:"-style labels of debug text). */

@@ -1,4 +1,4 @@
-//! Linking a Flint account to a creator with a one-time code (docs/LAUNCHER-API.md, "A creator's own cape"):
+//! Linking a TGGClient account to a creator with a one-time code (docs/LAUNCHER-API.md, "A creator's own cape"):
 //! `POST /api/v1/me/creator-link/` `{ "code": "ABCD-EF23" }` with the account's Store session. A success grants the
 //! creator's capes to the account at once (the inventory version is bumped server-side; the launcher then refetches
 //! `/me/inventory` and wears the first cape if the slot was empty).
@@ -131,7 +131,7 @@ mod tests {
         assert!(matches!(parse_link_reply(500, &json!({ "error": "boom" })).unwrap_err(), Failure::Refused { status: 500, .. }));
         // A Store without the route yet (an HTML 404): "not available right now".
         let missing = parse_link_reply(404, &Value::Null).unwrap_err();
-        assert_eq!(failure_text(&missing), "The Flint Store isn't available right now. Try again in a few minutes.");
+        assert_eq!(failure_text(&missing), "The TGGClient Store isn't available right now. Try again in a few minutes.");
         assert_eq!(parse_link_reply(200, &json!({ "creator": {}, "version": 1 })).unwrap_err(), Failure::Invalid, "no creator username is not a valid success");
     }
 

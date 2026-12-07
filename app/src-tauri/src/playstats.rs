@@ -1,5 +1,5 @@
 //! Play sessions for the Playtime view: when each game session started, in which profile, and for how long. Kept on this
-//! computer only (`play-sessions.json` in Flint's data folder), newest last, the most recent `MAX_SESSIONS`. A profile's
+//! computer only (`play-sessions.json` in TGGClient's data folder), newest last, the most recent `MAX_SESSIONS`. A profile's
 //! total stays in its own `play_seconds`, which counts sessions from before this file existed too.
 
 use crate::core::*;

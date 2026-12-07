@@ -1,7 +1,7 @@
 /**
  * Which cape a launcher preview shows for an account, everywhere (Home, Skins, the Store):
  *
- *   1. the cape the account wears in the Flint Store;
+ *   1. the cape the account wears in the TGGClient Store;
  *   2. otherwise its Minecraft cape (the one Mojang has active);
  *   3. otherwise no cape.
  *
@@ -11,7 +11,7 @@
  *
  * - **Per account**: everything is kept by canonical UUID. A preview asking for another account never sees this one's
  *   Store answer, art or animation, not even for a frame; signing out of the Store (or removing the account) forgets them.
- * - **No flicker**: while the Store's answer or the Flint cape's picture is on its way, the choice is *pending* and a preview
+ * - **No flicker**: while the Store's answer or the TGGClient cape's picture is on its way, the choice is *pending* and a preview
  *   keeps what it shows ({@link settleCape}), instead of showing the Minecraft cape and then swapping it out.
  * - Animated capes show their poster (frame 0, the Store's static texture) first, then play once their strips are decoded.
  * - **Current**: while the window is in front ({@link CapeSource.setActive}), the accounts shown ask the Store's change feed
@@ -25,7 +25,7 @@
 import type { CapeAnimation } from "./capeAnimation.ts";
 import { canonicalUuid, isOlderView, needsRefresh, nextPollDelay, POLL_DEFAULT_MS, type StoreChanges, type StoreItem, type StoreView } from "./storeSync.ts";
 
-/** A Flint cape ready to show: its texture (a data URL; the poster when animated) and, once decoded, its frames. */
+/** A TGGClient cape ready to show: its texture (a data URL; the poster when animated) and, once decoded, its frames. */
 export type FlintCape<S> = {
   cosmeticId: string;
   /** `cosmeticId:assetId:version`: a new approved texture is a new key. */
@@ -113,7 +113,7 @@ export type CapeSourceDeps<S> = {
   /** Frees decoded strips no longer shown. */
   release(strips: S[]): void;
   isPlayable(manifest: CapeAnimation | null | undefined): manifest is CapeAnimation;
-  /** Fetches and checks an owned item's texture ahead (into Flint's cache), for a cape the account newly owns. */
+  /** Fetches and checks an owned item's texture ahead (into TGGClient's cache), for a cape the account newly owns. */
   preload?(uuid: string, cosmeticId: string): void;
   now(): number;
   later(callback: () => void, ms: number): unknown;
@@ -289,7 +289,7 @@ export function createCapeSource<S>(deps: CapeSourceDeps<S>) {
   };
 
   const source = {
-    /** The account's Flint cape state (stable between changes, for `useSyncExternalStore`). */
+    /** The account's TGGClient cape state (stable between changes, for `useSyncExternalStore`). */
     state(uuid: string): FlintCapeState<S> {
       return entries.get(canonicalUuid(uuid))?.snapshot ?? UNKNOWN;
     },
@@ -323,7 +323,7 @@ export function createCapeSource<S>(deps: CapeSourceDeps<S>) {
         .then(
           (view) => source.noteView(view),
           () => {
-            // No answer at all (not even the cached copy): no Flint cape until one comes.
+            // No answer at all (not even the cached copy): no TGGClient cape until one comes.
             const live = entries.get(id);
             if (live === e && e.view === undefined) {
               e.view = null;
@@ -385,7 +385,7 @@ export function createCapeSource<S>(deps: CapeSourceDeps<S>) {
       else schedulePoll();
     },
 
-    /** Forgets every account not in `uuids` (removed from Flint), with its art. */
+    /** Forgets every account not in `uuids` (removed from TGGClient), with its art. */
     keepOnly(uuids: string[]) {
       const keep = new Set(uuids.map(canonicalUuid));
       for (const [id, e] of entries) {

@@ -3,7 +3,7 @@ package com.flintclient.client.perf;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Recent frame times in nanoseconds, the one source for everything in Flint that shows or logs frame
+ * Recent frame times in nanoseconds, the one source for everything in TGGClient that shows or logs frame
  * rate. Fed from Minecraft's own per-frame sample (the full interval between frames, including frame
  * limiter and vsync waits), and only while something has called {@link #acquire()}; otherwise a frame
  * costs one field check. The ring is created by the first acquire; after that, recording and reading

@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 
 /**
- * A texture Flint made and {@link Frame#blit draws} from: the mask atlas, a card picture. Made from ARGB pixels; registered
+ * A texture TGGClient made and {@link Frame#blit draws} from: the mask atlas, a card picture. Made from ARGB pixels; registered
  * with Minecraft's texture manager under {@code flintclient:<path>} (one registered under the same path is replaced), and
  * freed with {@link #release}. One made by {@link #upload} can have a rectangle at its top left rewritten
  * ({@link #writeTopLeft}: an animated cape's frames). Platform class (see {@link Clock}). Render thread.
@@ -275,14 +275,14 @@ public final class Texture {
 	}
 
 	/**
-	 * A picture bundled in Flint's jar at {@code assets/flintclient/<path>}, which Minecraft's texture manager loads the first
+	 * A picture bundled in TGGClient's jar at {@code assets/flintclient/<path>}, which Minecraft's texture manager loads the first
 	 * time it is drawn (its {@code .mcmeta} says how it is sampled); null when this jar doesn't carry it.
 	 */
 	public static @Nullable Texture bundled(String path) {
 		return Texture.class.getResource("/assets/" + FlintClient.MOD_ID + "/" + path) == null ? null : new Texture(id(path));
 	}
 
-	/** The id of a texture of Flint's at {@code path} (not necessarily registered yet). */
+	/** The id of a texture of TGGClient's at {@code path} (not necessarily registered yet). */
 	static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(FlintClient.MOD_ID, path);
 	}

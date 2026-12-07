@@ -64,7 +64,7 @@ final class AmbientEnvironment {
 		relativeHeight = absoluteHeight - terrain.averageHeight;
 		relativeMinHeight = absoluteHeight - terrain.maxHeight;
 		relativeMaxHeight = absoluteHeight - terrain.minHeight;
-		// Serene Seasons' seasonal temperature isn't available to Flint: the biome's own, as the mod uses without it.
+		// Serene Seasons' seasonal temperature isn't available to TGGClient: the biome's own, as the mod uses without it.
 		temperature = level.getBiome(player.blockPosition()).value().getBaseTemperature();
 		analyzeUnderwater(engine, player, level);
 		analyzeTime(level, player);

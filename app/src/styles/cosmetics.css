@@ -1,7 +1,7 @@
 /*
  * Cosmetics and Store (features/wardrobe/Wardrobe.tsx): the owner's reference structure (a row of tabs across the top,
  * a collection select and search over a tile grid, YOUR PLAYER on the right, a Store with Home, Partners, kind pages
- * and an item page) in Flint's own look: theme tokens only, so all six themes and both fonts follow.
+ * and an item page) in TGGClient's own look: theme tokens only, so all six themes and both fonts follow.
  */
 
 .fc {

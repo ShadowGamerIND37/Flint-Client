@@ -32,7 +32,7 @@ function view(raw: Raw, shift: number): ShowcaseSlide {
 type Art = { hue: number; night: boolean; eyebrow: string; title: string; line: string; cta: string };
 const ART: Record<string, Art> = {
   "6f1c2a8e-3b4d-4e5f-9a0b-1c2d3e4f5a6b": { hue: 14, night: false, eyebrow: "PARTNER SERVER", title: "EMBERFALL SMP", line: "Season 4 opens Friday", cta: "play.emberfall.example" },
-  "0a9b8c7d-6e5f-4a3b-8c2d-1e0f9a8b7c6d": { hue: 168, night: true, eyebrow: "FLINT STORE", title: "AURORA CAPES", line: "Six new animated capes", cta: "Shop now" },
+  "0a9b8c7d-6e5f-4a3b-8c2d-1e0f9a8b7c6d": { hue: 168, night: true, eyebrow: "TGGCLIENT STORE", title: "AURORA CAPES", line: "Six new animated capes", cta: "Shop now" },
   "c4d5e6f7-a8b9-4c0d-9e1f-2a3b4c5d6e7f": { hue: 222, night: true, eyebrow: "GLASSWING GAMES", title: "BUILD WEEK", line: "Nine days, one lake, no rules", cta: "Join in" },
 };
 
@@ -137,7 +137,7 @@ export function createShowcaseMock(params: URLSearchParams) {
   return async function showcase(cmd: string, args: Record<string, any>): Promise<unknown> {
     switch (cmd) {
       case "showcase_slides":
-        if (choice === "down") throw "Flint can't reach the Flint Store right now.";
+        if (choice === "down") throw "TGGClient can't reach the TGGClient Store right now.";
         await sleep(choice === "slow" ? 5000 : 180);
         return { slides: slides(), rotateMs: fixtures.sets[set].rotate_ms } satisfies ShowcaseAnswer;
       case "showcase_image":

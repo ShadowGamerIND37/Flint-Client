@@ -12,7 +12,7 @@ import com.flintclient.client.ui.kit.Tokens;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Ping: the latency the server reports for this player (Flint Network Core reads what Minecraft already
+ * Ping: the latency the server reports for this player (TGGClient Network Core reads what Minecraft already
  * has; nothing is sent), by default exactly "32 ms", in the boxed-counter look FPS has (in a box, between brackets or
  * just text). The label goes after (the unit only), before ("Ping 32 ms") or nowhere ("32"). On the HUD it is left
  * out while there is no latency to show (singleplayer, Network Core off, or before the server's first report);

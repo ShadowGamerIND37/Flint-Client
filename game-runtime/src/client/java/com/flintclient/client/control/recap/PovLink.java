@@ -65,7 +65,7 @@ public final class PovLink {
 			}
 			return new Players(out, out.isEmpty() ? "Nobody else was recorded in this clip" : null);
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-			FlintLog.LOGGER.warn("Flint: couldn't read the clip's POV data", e);
+			FlintLog.LOGGER.warn("TGGClient: couldn't read the clip's POV data", e);
 			return new Players(List.of(), "This clip's POV data couldn't be read");
 		}
 	}
@@ -91,7 +91,7 @@ public final class PovLink {
 				sidecar), whoKey, seconds, onBack);
 			return !(opened instanceof Boolean b) || b;
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-			FlintLog.LOGGER.warn("Flint: couldn't open the POV view", e);
+			FlintLog.LOGGER.warn("TGGClient: couldn't open the POV view", e);
 			return false;
 		}
 	}

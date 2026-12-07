@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Packs the Flint app put into this game's folders while it runs (launcher {@code app/src-tauri/src/content/livepacks.rs}):
+ * Packs the TGGClient app put into this game's folders while it runs (launcher {@code app/src-tauri/src/content/livepacks.rs}):
  * {@value #FILE} in the game directory, rewritten atomically after each install or removal:
  *
  * <pre>{@code
@@ -117,7 +117,7 @@ public final class PackHandoff {
 		}
 		List<Change> read = List.of();
 		if (s > MAX_BYTES) {
-			warnOnce(FILE + " is too large to be the Flint app's pack handoff; ignoring it");
+			warnOnce(FILE + " is too large to be the TGGClient app's pack handoff; ignoring it");
 		} else if (s >= 0) {
 			String text;
 			try {
@@ -152,7 +152,7 @@ public final class PackHandoff {
 	private void warnOnce(String message) {
 		if (!warned) {
 			warned = true;
-			FlintLog.LOGGER.warn("Flint: {}", message);
+			FlintLog.LOGGER.warn("TGGClient: {}", message);
 		}
 	}
 

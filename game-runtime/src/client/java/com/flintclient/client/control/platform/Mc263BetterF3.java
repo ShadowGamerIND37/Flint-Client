@@ -82,7 +82,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Mc263BetterF3 {
 	private static final HookGuard GUARD = new HookGuard("custom F3",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int F3 = Mods.index(CustomF3.ID);
 	/** What Minecraft's entry loop is given while this draws: an id no entry has, so none of its lines are gathered. */
 	private static final List<Identifier> NONE = List.of(Identifier.fromNamespaceAndPath("flintclient", "custom_f3"));
@@ -569,11 +569,11 @@ public final class Mc263BetterF3 {
 				case "system" -> system(mc);
 				case "target" -> target(mc);
 				default -> {
-					// misc left and right: Minecraft's own lines are all in the modules above; misc right adds Flint's version
+					// misc left and right: Minecraft's own lines are all in the modules above; misc right adds TGGClient's version
 				}
 			}
 			if (module == CustomF3.MISC_RIGHT && shows("misc_right", true)) {
-				lines.add(split("Flint Version: " + FlintInfo.flintVersion(), name, value));
+				lines.add(split("TGGClient Version: " + FlintInfo.flintVersion(), name, value));
 			}
 		}
 

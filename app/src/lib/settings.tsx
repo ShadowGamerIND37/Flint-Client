@@ -35,9 +35,9 @@ export const THEMES: { id: ThemeId; name: string; note: string; swatch: [string,
 const THEME_ALIASES: Record<string, ThemeId> = { obsidian: "icecream", mono: "icecream", slate: "icecream", frost: "icecream" };
 
 export const FONTS: { id: FontId; name: string; note: string; display: string; body: string }[] = [
-  { id: "default", name: "Flint Default", note: "Clean, modern text in Flint and in game", display: "Poppins", body: "Poppins" },
-  { id: "minecraft", name: "Minecraft", note: "Minecraft's pixel text in Flint and in game", display: "Monocraft", body: "Monocraft" },
-  { id: "gothic", name: "Gothic", note: "A premium gothic display face in Flint and in game", display: "Grenze Gotisch", body: "Grenze Gotisch" },
+  { id: "default", name: "TGGClient Default", note: "Clean, modern text in TGGClient and in game", display: "Poppins", body: "Poppins" },
+  { id: "minecraft", name: "Minecraft", note: "Minecraft's pixel text in TGGClient and in game", display: "Monocraft", body: "Monocraft" },
+  { id: "gothic", name: "Gothic", note: "A premium gothic display face in TGGClient and in game", display: "Grenze Gotisch", body: "Grenze Gotisch" },
 ];
 
 export const EFFECTS: { id: EffectsLevel; name: string; note: string }[] = [
@@ -71,7 +71,7 @@ export type Settings = {
   launchAtLogin: boolean;
   memoryMb: number;
   javaPath: string;
-  /** What Flint does once the game window shows: minimize (default), stay open, or hide to the tray. */
+  /** What TGGClient does once the game window shows: minimize (default), stay open, or hide to the tray. */
   gameStartBehavior: GameStartBehavior;
   /** Open the game maximized (windowed, not exclusive fullscreen) unless Minecraft's own fullscreen is on. */
   gameMaximized: boolean;
@@ -83,15 +83,15 @@ export type Settings = {
    * (src-tauri/src/perfcore.rs MemoryCleaner); nothing in the game changes.
    */
   memoryCleaner: MemoryCleaner;
-  /** New Fabric profiles start with Flint's performance mods. */
+  /** New Fabric profiles start with TGGClient's performance mods. */
   performanceMods: boolean;
-  /** Flint Performance Core picks Java settings per Minecraft version and runs the in-game runtime's optimization modules; off uses Flint 0.4.0's Java flags and turns those modules off. */
+  /** TGGClient Performance Core picks Java settings per Minecraft version and runs the in-game runtime's optimization modules; off uses TGGClient 0.4.0's Java flags and turns those modules off. */
   automaticOptimization: boolean;
-  /** Flint Assist: Flint's AI features (Flint AI in the Library and profiles, AI mod suggestions). */
+  /** TGGClient Assist: TGGClient's AI features (TGGClient AI in the Library and profiles, AI mod suggestions). */
   flintAssist: boolean;
-  /** Install Flint's in-game main menu into supported profiles (Fabric on Minecraft 26.3). */
+  /** Install TGGClient's in-game main menu into supported profiles (Fabric on Minecraft 26.3). */
   inGameMenu: boolean;
-  /** Show "Playing Flint Client" on Discord while a game launched through Flint runs. */
+  /** Show "Playing TGGClient" on Discord while a game launched through TGGClient runs. */
   discordPresence: boolean;
   /** Include the Minecraft version and loader in that activity. */
   discordDetails: boolean;
@@ -110,14 +110,14 @@ export type Settings = {
   language: LanguageSetting;
   /** Settings → Storage: game files an install downloads at a time (1–32; Modrinth's at most 8). Read by each install. */
   maxDownloads: number;
-  /** Settings → Storage: installs, updates, imports and exports that run at once (1–4). Read when Flint starts. */
+  /** Settings → Storage: installs, updates, imports and exports that run at once (1–4). Read when TGGClient starts. */
   maxInstalls: number;
   /** Friends: a note when a friend comes online. */
   friendsNotifyOnline: boolean;
   /** Friends: the soft sounds for messages, requests and friends coming online (and sending). */
   friendsSounds: boolean;
   fontVersion: 2;
-  /** The player picked a font themselves (1.0.5): only then does the game follow it; before, Flint's in-game menus keep Minecraft's font. */
+  /** The player picked a font themselves (1.0.5): only then does the game follow it; before, TGGClient's in-game menus keep Minecraft's font. */
   fontChosen?: boolean;
 };
 
@@ -256,7 +256,7 @@ export function normalizeSettings(raw: Record<string, unknown>): Settings {
   if (raw.fontVersion !== 2) {
     s.font = (raw.font as string) === "pixel" ? "minecraft" : "default";
   }
-  // Editorial (modern) and Technical were retired; they fall back to Flint Default.
+  // Editorial (modern) and Technical were retired; they fall back to TGGClient Default.
   if (!FONTS.some((f) => f.id === s.font)) s.font = "default";
   s.fontVersion = 2;
   s.volume = Math.min(1, Math.max(0, Number(s.volume) || 0));

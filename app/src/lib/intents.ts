@@ -3,12 +3,12 @@
  * goal in a request is recognised independently ("FPS and PvP" yields both), each goal contributes
  * its own picks, and any leftover phrase still gets its own Modrinth search (kept only when a result
  * really matches it; see `matches_query` in content.rs). Nothing here invents a
- * project: slugs are established Modrinth projects, and Flint's resolver checks each one against
+ * project: slugs are established Modrinth projects, and TGGClient's resolver checks each one against
  * the profile's Minecraft version and loader (dropping any without a compatible build).
  */
 import { t, type MessageKey } from "./i18n.ts";
 
-/** The goal categories Flint AI answers with (the gateway contract); the smart search uses them too. */
+/** The goal categories TGGClient AI answers with (the gateway contract); the smart search uses them too. */
 export const CATEGORIES = ["performance", "lowEnd", "pvp", "hud", "inventory", "qol", "visual", "shaders", "minimap", "building", "replay", "survival", "exploration", "ui", "other"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
@@ -35,7 +35,7 @@ export const GOALS: Goal[] = [
   { id: "hud", label: "HUD", labelKey: "ai.goal.hud", category: "hud", pattern: /\b(hud|armou?r (hud|status|durability)|toggle ?sprint|keystrokes|cps|status effects?|potion (timers?|effects?)|coordinates)\b/i, searches: ["armor hud", "toggle sprint", "status effect timer"] },
   { id: "minimap", label: "Minimap", labelKey: "ai.goal.minimap", category: "minimap", pattern: /\b(mini ?-?maps?)\b|\bmap\b/i, projects: ["xaeros-minimap"] },
   { id: "worldmap", label: "World map", labelKey: "ai.goal.worldMap", category: "minimap", pattern: /\b(world ?map|waypoints?)\b/i, projects: ["xaeros-world-map"] },
-  // Shader packs, light on FPS first; Flint adds the Iris loader (and Sodium with it) as a dependency.
+  // Shader packs, light on FPS first; TGGClient adds the Iris loader (and Sodium with it) as a dependency.
   { id: "shaders", label: "Shaders", labelKey: "ai.goal.shaders", category: "shaders", kind: "shader", pattern: /\bshaders?\b|\bshader ?packs?\b/i, projects: ["complementary-reimagined", "makeup-ultra-fast-shaders", "bsl-shaders"] },
   { id: "visual", label: "Visuals", labelKey: "ai.goal.visuals", category: "visual", pattern: /\b(visuals?|eye ?candy|graphics|connected textures?|ctm)\b/i, projects: ["continuity"], searches: ["better clouds"] },
   { id: "inventory", label: "Inventory", labelKey: "ai.goal.inventory", category: "inventory", pattern: /\b(inventory|inventories|sort(ing)?|item scroll\w*|tweaks?)\b/i, projects: ["mouse-tweaks"], searches: ["inventory sorting"] },

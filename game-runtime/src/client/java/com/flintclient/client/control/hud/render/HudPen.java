@@ -102,7 +102,7 @@ final class HudPen {
 
 	// ---------- text metrics ----------
 
-	/** Every HUD text is in Flint's one font setting ({@link HudFaces#ui}): the Flint app's Font changes the whole HUD. */
+	/** Every HUD text is in TGGClient's one font setting ({@link HudFaces#ui}): the TGGClient app's Font changes the whole HUD. */
 	private int face(int role) {
 		return HudFaces.ui(s.theme);
 	}
@@ -307,7 +307,7 @@ final class HudPen {
 
 	/** Classic text is drawn at its own whole pixel scale; returns whether that nested a canvas scale. */
 	private boolean enter() {
-		// The HUD's own font scope: the font setting's face at the HUD's scale, also inside a Flint screen (a module page's live
+		// The HUD's own font scope: the font setting's face at the HUD's scale, also inside a TGGClient screen (a module page's live
 		// preview), whose own scope would draw Minecraft's font at the window's pixel scale instead.
 		if (scopeDepth++ == 0) {
 			scopeWas = UiFont.begin();
@@ -358,7 +358,7 @@ final class HudPen {
 		} else if (QuadBoxes.take(w, h, radius)) {
 			// Canvas.roundRect's button-size path: one quad. The corners-and-fills path is seven GUI elements, each one Minecraft's
 			// GUI state checks against the others it holds every frame (QA R20, 26.2: the core HUD modules were about a third of
-			// the render thread's extra work over the same mods without Flint).
+			// the render thread's extra work over the same mods without TGGClient).
 			c.roundRect(x, y, w, h, radius, argb);
 		} else {
 			c.roundRectCorners(x, y, w, h, radius, argb);

@@ -24,7 +24,7 @@ pub const MODRINTH_CDN: &[&str] = &["cdn.modrinth.com"];
 /// allows (`core::DOWNLOAD_REDIRECT_HOSTS`); every file is still checked against its SHA-512.
 pub const PACK_HOSTS: &[&str] = &["cdn.modrinth.com", "github.com", "raw.githubusercontent.com", "gitlab.com"];
 
-/// Flint's default performance set: established, open-source, client-side Fabric mods. Each is
+/// TGGClient's default performance set: established, open-source, client-side Fabric mods. Each is
 /// installed only if Modrinth has a build for the profile's Minecraft version.
 pub const PERFORMANCE_SET: [(&str, &str); 6] = [
     ("sodium", "Faster chunk rendering"),
@@ -34,7 +34,7 @@ pub const PERFORMANCE_SET: [(&str, &str); 6] = [
     ("entityculling", "Skips drawing hidden entities"),
     ("dynamic-fps", "Throttles the game while it's in the background"),
 ];
-/// Flint's performance set for Minecraft 1.8.9, which runs Fabric from Ornithe: Ornithe builds only (`modrinth::loaders_on`;
+/// TGGClient's performance set for Minecraft 1.8.9, which runs Fabric from Ornithe: Ornithe builds only (`modrinth::loaders_on`;
 /// Sodium and the rest have none), from Modrinth's CDN like the other lines' (FlintQA release-105/perf-189.md has the research,
 /// licences and measurements):
 /// - Ksyxis: no spawn-area preload, so a world opens sooner (MIT);
@@ -55,12 +55,12 @@ pub const PERFORMANCE_SET_189: [(&str, &str); 2] = [
 /// - Argentum (rdh, the Celeritas renderer core: Sodium-class chunk rendering, entity/particle culling, batched GUI and text):
 ///   QA 11-20, VD 32 fly-through 135-199 FPS -> 2429-4223 FPS.
 ///
-/// Cera (OptiFine resource-pack features) is not in the set (it isn't Argentum, and its OptiFine capes would sit beside Flint's
+/// Cera (OptiFine resource-pack features) is not in the set (it isn't Argentum, and its OptiFine capes would sit beside TGGClient's
 /// cosmetics); a player who adds it still has it taken out with Argentum (it needs Argentum to load).
 /// They are built for Java 25, so the launch is raised to Mojang's own Java 25 runtime (`java-runtime-epsilon`, the official
 /// launcher's runtime for 26.x) by `runtime::java_for_mods`; off, 1.8.9 keeps Mojang's Java 21 and its LWJGL 2 window exactly as
-/// before. Flint's 1.8.9 window code (Borderless fullscreen, Instant Swap's hidden standby window) has an SDL path for Pylon
-/// (game-runtime `Pylon189`). QA 11-26: Flint's 1.8.9 runtime needs no change for Argentum 1.0.2 (every hook still applies).
+/// before. TGGClient's 1.8.9 window code (Borderless fullscreen, Instant Swap's hidden standby window) has an SDL path for Pylon
+/// (game-runtime `Pylon189`). QA 11-26: TGGClient's 1.8.9 runtime needs no change for Argentum 1.0.2 (every hook still applies).
 pub const ENHANCED_RENDERING_189: [(&str, &str); 2] = [
     ("pylon", "Argentum renderer: LWJGL 3 for 1.8.9"),
     ("argentum", "Argentum renderer: Sodium-class rendering"),
@@ -107,7 +107,7 @@ pub async fn enhanced_rendering(app: AppHandle, profile_id: String) -> CmdResult
 }
 
 /// Turns Enhanced rendering on (installs `ENHANCED_RENDERING_189` with its dependencies, as a job whose id is returned) or off
-/// (takes its mods out, whether Flint or the player put them there; libraries other mods may use stay). Mods change at the
+/// (takes its mods out, whether TGGClient or the player put them there; libraries other mods may use stay). Mods change at the
 /// game's next start, so not while the profile's game runs.
 #[tauri::command]
 pub async fn set_enhanced_rendering(app: AppHandle, state: State<'_, AppState>, profile_id: String, on: bool) -> CmdResult<Option<String>> {
@@ -195,7 +195,7 @@ const PERFORMANCE_MOD_IDS: [(&str, &[&str]); 8] = [
 /// Performance-set mods left out on a Minecraft version whose builds Modrinth lists for it but which crash the game there at
 /// start (their own mixins find nothing to change), checked in the game. ImmediatelyFast's builds for 1.19 to 1.19.2 change
 /// the font manager's `Font(Function, boolean)` call, which 1.19.1 added: on 1.19 (1.19.0) Minecraft crashed at start with
-/// them even without Flint ("Critical injection failure ... overrideFontStorage", QA 11-12). The rest of the set still goes in.
+/// them even without TGGClient ("Critical injection failure ... overrideFontStorage", QA 11-12). The rest of the set still goes in.
 const PERFORMANCE_SKIPS: [(&str, &str); 1] = [("immediatelyfast", "1.19")];
 
 /// Whether the performance set leaves `slug` out on Minecraft `game_version` (PERFORMANCE_SKIPS).
@@ -205,7 +205,7 @@ fn performance_skipped(slug: &str, game_version: &str) -> bool {
 
 const IRIS: &str = "YL57xq9U";
 const DISABLED: &str = ".disabled";
-/// Where an install moves a same-named jar that Flint didn't put there, inside `mods`. Fabric only
+/// Where an install moves a same-named jar that TGGClient didn't put there, inside `mods`. Fabric only
 /// loads jars at the top of `mods` (and skips hidden names), so a jar kept here is inert.
 const REPLACED: &str = ".flint-replaced";
 
@@ -213,7 +213,7 @@ fn default_kind() -> String {
     "mod".into()
 }
 
-/// One piece of content Flint installed into a profile. Stored per profile in `flint-content.json`.
+/// One piece of content TGGClient installed into a profile. Stored per profile in `flint-content.json`.
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct ContentEntry {
@@ -291,7 +291,7 @@ fn save(state: &AppState, id: &str, entries: &[ContentEntry]) -> CmdResult<()> {
     write_json(&manifest_path(state, id), &entries)
 }
 
-/// Slugs of the mods and resource packs Flint installed in a profile, for Flint AI's context.
+/// Slugs of the mods and resource packs TGGClient installed in a profile, for TGGClient AI's context.
 pub fn installed_slugs(state: &AppState, profile_id: &str) -> Vec<String> {
     load(state, profile_id).into_iter().filter(|m| matches!(m.kind.as_str(), "mod" | "resourcepack")).map(|m| m.slug).take(40).collect()
 }
@@ -309,7 +309,7 @@ pub fn target_profile(state: &AppState, profile_id: Option<&str>, game_version: 
     }
 }
 
-/// Whether mods can go in this profile: any Fabric profile. On 1.8.9 (Fabric from Ornithe) only Ornithe builds fit: Flint
+/// Whether mods can go in this profile: any Fabric profile. On 1.8.9 (Fabric from Ornithe) only Ornithe builds fit: TGGClient
 /// asks Modrinth for its `ornithe` builds there (`modrinth::loaders_on`), as its `fabric` ones for 1.8.9 are Legacy Fabric
 /// builds, and every downloaded jar is checked before it goes in (`ornithe::check_jar`).
 pub fn takes_mods(profile: &Profile) -> bool {
@@ -348,7 +348,7 @@ fn no_mods_reason(profile: &Profile) -> &'static str {
 
 fn ensure_not_running(state: &AppState, id: &str) -> CmdResult<()> {
     if state.running.lock().unwrap().contains_key(id) {
-        return Err("Close Minecraft first. Flint doesn't change content while the game is running.".into());
+        return Err("Close Minecraft first. TGGClient doesn't change content while the game is running.".into());
     }
     Ok(())
 }
@@ -610,7 +610,7 @@ fn short_version(version: &str) -> &str {
 }
 
 /// What a mod being added (`p` at `v`, named `title`) means for a jar already in the profile that rules it out (`breaker`,
-/// Flint's record `entry`): when `v` requires that project by an exact build (`pin`, Iris 1.11.7 names Sodium 0.9.2) the
+/// TGGClient's record `entry`): when `v` requires that project by an exact build (`pin`, Iris 1.11.7 names Sodium 0.9.2) the
 /// profile changes to that build, as a plan item ("Sodium 0.9.3 → 0.9.2, required by Iris"), as long as no other mod there
 /// rules that build out or needs another; otherwise the reason `p` can't go in.
 #[allow(clippy::too_many_arguments)]
@@ -625,7 +625,7 @@ async fn pinned_change(
     title: &str,
 ) -> Result<Value, String> {
     let cannot = |why: String| format!("Doesn't work with {} {}, which is in this profile, and {why}", breaker.name, short_version(&breaker.version));
-    let pinned = catalog.version(pin).await.map_err(|_| cannot(format!("Flint couldn't look up the {} build {title} needs. Try again later.", breaker.name)))?;
+    let pinned = catalog.version(pin).await.map_err(|_| cannot(format!("TGGClient couldn't look up the {} build {title} needs. Try again later.", breaker.name)))?;
     if pinned["project_id"].as_str() != Some(entry.project_id.as_str()) || !fits(&pinned, "mod", &profile.game_version) || primary_file(&pinned).is_none() {
         return Err(cannot(format!("the {} build {title} needs isn't made for Minecraft {}", breaker.name, profile.game_version)));
     }
@@ -645,7 +645,7 @@ async fn pinned_change(
             }
         }
     }
-    let project = catalog.project(&entry.project_id).await.map_err(|_| cannot(format!("Flint couldn't look up {}. Try again later.", breaker.name)))?;
+    let project = catalog.project(&entry.project_id).await.map_err(|_| cannot(format!("TGGClient couldn't look up {}. Try again later.", breaker.name)))?;
     let from = short_version(&breaker.version).to_owned();
     let to = to.unwrap_or_else(|| pinned["version_number"].as_str().unwrap_or_default().to_owned());
     let dep = Pending { project, kind: "mod".into(), version_id: Some(pin.to_owned()), source: "dependency".into(), reason: None, required_by: Some(title.to_owned()), required: p.required };
@@ -726,15 +726,15 @@ async fn resolve_with_jars(catalog: &impl Catalog, installed: &[ContentEntry], j
                 items.push(plan_item(&p, None, "unavailable", Some("Server-only mod; it does nothing in a client profile".into())));
                 continue;
             }
-            // Polydium (a third-party Sodium layer; a Vulkan layer on 26.x) stays out on every version. On 1.8.9 it crashes Flint's
+            // Polydium (a third-party Sodium layer; a Vulkan layer on 26.x) stays out on every version. On 1.8.9 it crashes TGGClient's
             // game (the profile's Argentum renderer switch gives the same speed). On 26.3 it runs, but it requires its author's
-            // config library, which takes Right Shift: the key opened that library's menu instead of Flint's (QA 11-30, r31
-            // runtime, run r22q-263-r25-r31-poly-vk-1), and Flint keeps one Right Shift menu.
+            // config library, which takes Right Shift: the key opened that library's menu instead of TGGClient's (QA 11-30, r31
+            // runtime, run r22q-263-r25-r31-poly-vk-1), and TGGClient keeps one Right Shift menu.
             if p.kind == "mod" && p.project["slug"].as_str() == Some("polydium") {
                 let why = if ornithe {
-                    "Doesn't run with Flint on 1.8.9. Turn on the Argentum renderer in Performance mods for the same speed"
+                    "Doesn't run with TGGClient on 1.8.9. Turn on the Argentum renderer in Performance mods for the same speed"
                 } else {
-                    "Needs a config library that takes over Right Shift from Flint's menu, so Flint leaves it out"
+                    "Needs a config library that takes over Right Shift from TGGClient's menu, so TGGClient leaves it out"
                 };
                 items.push(plan_item(&p, None, "unavailable", Some(why.into())));
                 continue;
@@ -754,7 +754,7 @@ async fn resolve_with_jars(catalog: &impl Catalog, installed: &[ContentEntry], j
             };
             let Some(v) = chosen else {
                 let why = if ornithe {
-                    "No Ornithe build for Minecraft 1.8.9 (Flint's 1.8.9 can't load its Legacy Fabric builds)".to_owned()
+                    "No Ornithe build for Minecraft 1.8.9 (TGGClient's 1.8.9 can't load its Legacy Fabric builds)".to_owned()
                 } else {
                     format!("Not available for Minecraft {}", profile.game_version)
                 };
@@ -762,10 +762,10 @@ async fn resolve_with_jars(catalog: &impl Catalog, installed: &[ContentEntry], j
                 continue;
             };
             if primary_file(&v).and_then(|f| f["filename"].as_str()).is_none_or(|n| !file_fits(&p.kind, n)) {
-                items.push(plan_item(&p, None, "unavailable", Some("The published file isn't a type Flint can install here".into())));
+                items.push(plan_item(&p, None, "unavailable", Some("The published file isn't a type TGGClient can install here".into())));
                 continue;
             }
-            // A CurseForge file whose author allows downloads on CurseForge only: Flint links to it, never fetches it.
+            // A CurseForge file whose author allows downloads on CurseForge only: TGGClient links to it, never fetches it.
             if curseforge::is_ref(&pid) && !curseforge::downloadable(&v) {
                 let mut item = plan_item(&p, Some(&v), "unavailable", Some("Its author allows downloads only on CurseForge".into()));
                 item["externalUrl"] = curseforge_file_page(&p.project, &v);
@@ -935,7 +935,7 @@ pub async fn content_plan(state: State<'_, AppState>, profile_id: String, reques
         });
     }
     let mut plan = resolve(&state, &profile, Some(&profile_id), roots).await?;
-    // Whether the game, while it runs, turns new packs on by itself (Flint's runtime is in it): the install dialog says so.
+    // Whether the game, while it runs, turns new packs on by itself (TGGClient's runtime is in it): the install dialog says so.
     plan["gameApplies"] = json!(livepacks::game_applies(&state, &profile_id));
     Ok(plan)
 }
@@ -1083,7 +1083,7 @@ fn vanilla_refuses_all(fabric: bool, kinds: &[Option<&str>]) -> bool {
     !fabric && !kinds.contains(&Some("resourcepack"))
 }
 
-/// Clear cheats that Flint never suggests: the name, slug or summary of a search result is checked
+/// Clear cheats that TGGClient never suggests: the name, slug or summary of a search result is checked
 /// as whole words. Phrases may appear anywhere; the short terms only in the name or slug, where
 /// they can't be ordinary words in a description ("reach the end", "esp. useful").
 const CHEAT_PHRASES: [&str; 14] = [
@@ -1150,7 +1150,7 @@ fn pick_search_hit(hits: &[Value], taken: &HashSet<String>, now: u64) -> Option<
     ranked.iter().find(|r| !taken.contains(r.3)).or(ranked.first()).map(|r| r.3.to_owned())
 }
 
-/// Mod, resource pack and shader pack planning for onboarding and Flint AI, which can work from
+/// Mod, resource pack and shader pack planning for onboarding and TGGClient AI, which can work from
 /// free-text names before a profile exists. A search resolves only to a hit that matches it
 /// (`matches_query`). On a vanilla profile only resource packs resolve; mod and shader requests
 /// come back unmatched ("Mods need a Fabric profile"). `matches` lists, for each request in order, the project it resolved to (or null), so the
@@ -1213,7 +1213,7 @@ pub async fn mods_resolve(
         // Assistant hints are only hints: a cheat named by the assistant is left out too.
         let found = match found {
             Some(p) if request.source == "assistant" && looks_like_cheat(&p) => {
-                message = "Left out: Flint doesn't suggest cheat clients".into();
+                message = "Left out: TGGClient doesn't suggest cheat clients".into();
                 None
             }
             other => other,
@@ -1340,7 +1340,7 @@ fn can_change<'a>(state: &AppState, profile_id: &str, kinds: impl IntoIterator<I
     }
     for kind in kinds {
         if in_game && !matches!(kind, "mod" | "resourcepack" | "shader") {
-            return Err("That kind of content is installed from the Flint app.".into());
+            return Err("That kind of content is installed from the TGGClient app.".into());
         }
         if kind != "mod" {
             if let Some(reason) = livepacks::blocked_while_running(kind) {
@@ -1378,7 +1378,7 @@ async fn stage_item(b: &Batch<'_>, item: &InstallItem) -> CmdResult<(Staged, Opt
     if !fits(&v, &kind, &profile.game_version) {
         let release = v["name"].as_str().unwrap_or("This release");
         return Err(if ornithe {
-            format!("{release} isn't an Ornithe build. Flint's Minecraft 1.8.9 runs Fabric from Ornithe, which can't load Legacy Fabric mods.")
+            format!("{release} isn't an Ornithe build. TGGClient's Minecraft 1.8.9 runs Fabric from Ornithe, which can't load Legacy Fabric mods.")
         } else {
             format!("{release} isn't built for Minecraft {} with this loader", profile.game_version)
         });
@@ -1386,7 +1386,7 @@ async fn stage_item(b: &Batch<'_>, item: &InstallItem) -> CmdResult<(Staged, Opt
     let file = primary_file(&v).ok_or("This release has no downloadable file")?;
     let name = safe_name(file["filename"].as_str().unwrap_or_default())?.to_owned();
     if !file_fits(&kind, &name) {
-        return Err(format!("{name} isn't a file type Flint installs for this content"));
+        return Err(format!("{name} isn't a file type TGGClient installs for this content"));
     }
     let project_id = v["project_id"].as_str().unwrap_or_default();
     let (expected, url, hosts) = file_source(state, project_id, file).ok_or_else(|| {
@@ -1469,7 +1469,7 @@ async fn with_osl(b: &Batch<'_>, found: Vec<(Staged, Option<crate::ornithe::Evid
         return Ok(staged);
     }
     let by = mod_names(&needed_by);
-    let unavailable = |why: String| format!("{by} needs Ornithe Standard Libraries, which Flint couldn't get: {why}");
+    let unavailable = |why: String| format!("{by} needs Ornithe Standard Libraries, which TGGClient couldn't get: {why}");
     let osl = best_version(b.state, crate::ornithe::OSL_PROJECT, "mod", b.profile).await.map_err(unavailable)?.ok_or_else(|| unavailable("Modrinth has no build of it for Minecraft 1.8.9.".into()))?;
     let id = osl["id"].as_str().filter(|id| valid_id(id)).ok_or_else(|| unavailable("Modrinth's answer was incomplete.".into()))?;
     let item = InstallItem { version_id: id.to_owned(), kind: Some("mod".into()), source: "dependency".into(), reason: Some(format!("Needed by {by}")) };
@@ -1481,7 +1481,7 @@ async fn with_osl(b: &Batch<'_>, found: Vec<(Staged, Option<crate::ornithe::Evid
 
 /// A batch's downloaded mod jars checked, by what they and the jars staying in the profile declare (`breaks`, `depends`
 /// version ranges: `perfcore::incoming_clashes`), before anything goes in: a set Minecraft wouldn't start with never goes
-/// in. A mod Flint picks itself (the performance set) that clashes waits, and the rest of the batch goes ahead; one the
+/// in. A mod TGGClient picks itself (the performance set) that clashes waits, and the rest of the batch goes ahead; one the
 /// player asked for stops the batch, with the reason.
 fn fits_with_mods(state: &AppState, profile: &Profile, profile_id: &str, staged: Vec<Staged>) -> CmdResult<Vec<Staged>> {
     if profile.loader != "fabric" || !staged.iter().any(|s| s.entry.kind == "mod") {
@@ -1735,7 +1735,7 @@ fn commit_staged(state: &AppState, profile_id: &str, staged: Vec<Staged>, enable
     }))
 }
 
-/// Moves a file Flint didn't install (one the player added by hand) into `.flint-replaced` beside
+/// Moves a file TGGClient didn't install (one the player added by hand) into `.flint-replaced` beside
 /// it, so an install with the same file name doesn't silently overwrite it. Returns where it went.
 fn set_aside(path: &Path) -> CmdResult<PathBuf> {
     let (Some(dir), Some(name)) = (path.parent(), path.file_name().and_then(|n| n.to_str())) else {
@@ -1750,7 +1750,7 @@ fn set_aside(path: &Path) -> CmdResult<PathBuf> {
         .find(|candidate| !candidate.exists())
         .expect("an unused name exists");
     std::fs::rename(path, &kept).map_err(err("Could not keep the file being replaced"))?;
-    eprintln!("[flint] {name} wasn't installed by Flint; moved it to {REPLACED}/{} before installing a file with the same name", kept.file_name().unwrap_or_default().to_string_lossy());
+    eprintln!("[flint] {name} wasn't installed by TGGClient; moved it to {REPLACED}/{} before installing a file with the same name", kept.file_name().unwrap_or_default().to_string_lossy());
     Ok(kept)
 }
 
@@ -1818,7 +1818,7 @@ fn scan(dir: &Path, kind: &str) -> Vec<(String, bool, bool)> {
             };
             let base_lower = base.to_ascii_lowercase();
             let ok = match kind {
-                // Flint's own runtime is managed by Flint (Settings), not listed as profile content.
+                // TGGClient's own runtime is managed by TGGClient (Settings), not listed as profile content.
                 "mod" => !is_dir && base_lower.ends_with(".jar") && base != crate::runtime::FILE_NAME,
                 _ => is_dir || base_lower.ends_with(".zip"),
             };
@@ -1843,7 +1843,7 @@ fn identified_path(state: &AppState, id: &str) -> PathBuf {
     state.paths.profile_dir(id).join(".flint-identified.json")
 }
 
-/// `target` (mods only): the profile, to say of each jar Flint didn't install whether it can run there (`custommods::issue`).
+/// `target` (mods only): the profile, to say of each jar TGGClient didn't install whether it can run there (`custommods::issue`).
 fn list_kind(
     state: &AppState,
     profile_id: &str,
@@ -2032,8 +2032,8 @@ fn content_targets(state: &AppState, profile_id: &str) -> Vec<(String, Option<St
     targets
 }
 
-/// Hashes the files Flint didn't install (once per version of each file) and asks Modrinth which project each one
-/// is. Files in Flint's records without a project (pinned before Modrinth knew them) are asked about again, and
+/// Hashes the files TGGClient didn't install (once per version of each file) and asks Modrinth which project each one
+/// is. Files in TGGClient's records without a project (pinned before Modrinth knew them) are asked about again, and
 /// filled in when Modrinth knows them now. Returns how many hand-added files Modrinth knows.
 async fn identify(state: &AppState, profile_id: &str) -> CmdResult<usize> {
     let manifest = load(state, profile_id);
@@ -2287,7 +2287,7 @@ pub async fn content_rollback(state: State<'_, AppState>, profile_id: String, ki
     save(&state, &profile_id, &manifest)
 }
 
-/// Installs Flint's performance set into a profile marked "pending", as a visible download job.
+/// Installs TGGClient's performance set into a profile marked "pending", as a visible download job.
 /// Mods without a build for this Minecraft version are skipped. The profile is marked "applied"
 /// once Modrinth answered (even if nothing fitted); a failure (e.g. offline) leaves it pending so
 /// the next install or launch tries again. Never blocks or fails a launch.
@@ -2329,7 +2329,7 @@ fn performance_install_items(items: &[Value], present: &HashSet<String>) -> Vec<
 }
 
 /// Whether a jar declaring one of the project's known mod ids is already there. Projects whose ids
-/// Flint doesn't know count as absent.
+/// TGGClient doesn't know count as absent.
 fn already_present(slug: &str, present: &HashSet<String>) -> bool {
     PERFORMANCE_MOD_IDS.iter().find(|(s, _)| *s == slug).is_some_and(|(_, ids)| ids.iter().any(|id| present.contains(*id)))
 }
@@ -2375,15 +2375,15 @@ pub fn prefetch_performance_set(app: &AppHandle, profile_id: &str) {
 
 pub async fn apply_performance_set(app: &AppHandle, state: &AppState, profile_id: &str) {
     let Some((profile, plan)) = plan_performance_set(state, profile_id).await else { return };
-    // The resolver only knows what Flint installed; jars added by hand are found by their mod ids.
+    // The resolver only knows what TGGClient installed; jars added by hand are found by their mod ids.
     // Only a jar built for this Minecraft version counts: a copy for another version would stop
-    // Fabric from starting if Flint left its own out.
+    // Fabric from starting if TGGClient left its own out.
     let present = crate::perfcore::mod_ids_for(&crate::perfcore::scan_mods(&state.paths.profile_dir(profile_id).join("mods")), &profile.game_version);
     let items = performance_install_items(plan["items"].as_array().map(Vec::as_slice).unwrap_or_default(), &present);
     let outcome = if items.is_empty() {
         Ok(json!({ "installed": [], "failed": [] }))
     } else {
-        let (job, _) = state.jobs.create(app, "install", Some(profile_id), "Flint performance mods", items.len());
+        let (job, _) = state.jobs.create(app, "install", Some(profile_id), "TGGClient performance mods", items.len());
         let outcome = install_batch(app, state, &job, profile_id, items, None, false).await;
         state.jobs.finish(app, &job, &outcome);
         outcome
@@ -2477,7 +2477,7 @@ pub async fn add_missing_libraries(app: &AppHandle, state: &AppState, profile_id
     state.jobs.finish(app, &job, &outcome);
 }
 
-/// Repair (repair.rs): mods Flint installed whose file is gone from the mods folder (neither on nor switched off), put back
+/// Repair (repair.rs): mods TGGClient installed whose file is gone from the mods folder (neither on nor switched off), put back
 /// at the same version from where they came. Returns the titles put back.
 pub(crate) async fn reinstall_missing_for_repair(app: &AppHandle, state: &AppState, profile_id: &str) -> CmdResult<Vec<String>> {
     let dir = state.paths.profile_dir(profile_id).join("mods");
@@ -2500,7 +2500,7 @@ pub(crate) async fn reinstall_missing_for_repair(app: &AppHandle, state: &AppSta
 /// Repair (repair.rs): the mod in `file` changed to the build the mod in `for_file` names as its exact requirement on
 /// Modrinth (Iris 1.11.7 names Sodium 0.9.2, where the profile had Sodium 0.9.3, which rules that Iris out), through an
 /// ordinary install: checked against the other jars before it goes in, the old file kept for Roll back. Returns its
-/// (title, old version, new version, project) once in; None when Flint has no record of either mod, or no other build is
+/// (title, old version, new version, project) once in; None when TGGClient has no record of either mod, or no other build is
 /// named.
 pub(crate) async fn use_required_build(app: &AppHandle, state: &AppState, profile_id: &str, file: &str, for_file: &str) -> CmdResult<Option<(String, String, String, String)>> {
     let manifest = load(state, profile_id);
@@ -2611,7 +2611,7 @@ pub fn launch_preflight(state: &AppState, profile_id: &str) -> CmdResult<()> {
     for entry in manifest.iter().filter(|m| m.kind == "mod") {
         let on = enabled(&entry.file_name);
         let off = dir.join(format!("{}{DISABLED}", entry.file_name)).is_file();
-        // A hand-added jar Flint only keeps a pin for isn't Flint's to miss.
+        // A hand-added jar TGGClient only keeps a pin for isn't TGGClient's to miss.
         if !on && !off && !entry.project_id.is_empty() {
             problems.push(format!("{} is missing from the mods folder. Open the profile and reinstall or remove it.", entry.title));
             continue;
@@ -2638,7 +2638,7 @@ pub fn launch_preflight(state: &AppState, profile_id: &str) -> CmdResult<()> {
         for duplicate in crate::perfcore::duplicate_mods(&jars) {
             eprintln!("[flint] {duplicate}");
         }
-        // Mods too old for the loader the game starts on (it's never older than Flint's runtime needs): they'd crash
+        // Mods too old for the loader the game starts on (it's never older than TGGClient's runtime needs): they'd crash
         // before the window opens. Dependency overrides can't lift that, so this is checked with or without them.
         if let Ok(profile) = find_profile(state, profile_id) {
             let game = &profile.game_version;
@@ -2647,7 +2647,7 @@ pub fn launch_preflight(state: &AppState, profile_id: &str) -> CmdResult<()> {
             problems.extend(crate::perfcore::too_old_messages(&jars, &line));
         }
         // Fabric's dependency overrides can lift a mod's `breaks`, and then the pair starts. Fabric
-        // applies them and explains anything that still clashes, so Flint doesn't second-guess it.
+        // applies them and explains anything that still clashes, so TGGClient doesn't second-guess it.
         let overrides = state.paths.profile_dir(profile_id).join("config").join("fabric_loader_dependencies.json");
         if !overrides.exists() {
             problems.extend(crate::perfcore::mod_conflicts(&jars));
@@ -2761,7 +2761,7 @@ pub async fn profile_log_read(app: AppHandle, profile_id: String, folder: String
     crate::data::blocking(&app, move |state| read_log(state, &profile_id, &folder, &name)).await?
 }
 
-/// The last 256 KB of a log, with tokens redacted. Flint's launch log holds Minecraft's log4j XML
+/// The last 256 KB of a log, with tokens redacted. TGGClient's launch log holds Minecraft's log4j XML
 /// console output, which is shown as ordinary log lines.
 fn read_log(state: &AppState, profile_id: &str, folder: &str, name: &str) -> CmdResult<String> {
     find_profile(state, profile_id)?;
@@ -2794,7 +2794,7 @@ mod tests {
         assert!(safe_name("../outside.jar").is_err(), "names with paths are refused before any lookup");
     }
 
-    /// Fixed CurseForge answers, already in Flint's shapes (curseforge.rs), for planning tests.
+    /// Fixed CurseForge answers, already in TGGClient's shapes (curseforge.rs), for planning tests.
     struct CurseForgeCatalog {
         projects: Vec<Value>,
         files: Vec<Value>,
@@ -2863,7 +2863,7 @@ mod tests {
         }
     }
 
-    /// Flint's record and the jar of the performance set's Sodium in a profile.
+    /// TGGClient's record and the jar of the performance set's Sodium in a profile.
     fn sodium_installed(version_id: &str, number: &str, breaks_iris: &str) -> (ContentEntry, crate::perfcore::ModJar) {
         let file = format!("sodium-fabric-{number}.jar");
         let entry = ContentEntry { kind: "mod".into(), project_id: "AANobbMI".into(), version_id: version_id.into(), slug: "sodium".into(), title: "Sodium".into(), version_number: number.into(), file_name: file.clone(), source: "flint".into(), ..Default::default() };
@@ -2923,7 +2923,7 @@ mod tests {
         assert_eq!(plan["blockers"].as_array().unwrap().len(), 1);
         assert!(by(&plan, "AANobbMI").is_none(), "nothing changes when Iris can't go in");
 
-        // A Sodium the player added by hand (no record): Flint can't swap it, so Iris is refused with the reason.
+        // A Sodium the player added by hand (no record): TGGClient can't swap it, so Iris is refused with the reason.
         let plan = resolve_with_jars(&catalog, &[], std::slice::from_ref(&jar), &on("26.3"), vec![iris()]).await.unwrap();
         let iris_item = by(&plan, "YL57xq9U").unwrap();
         assert_eq!(iris_item["status"], "conflict", "{plan}");
@@ -2957,7 +2957,7 @@ mod tests {
         // Asked for by the player: the batch stops, with the reason.
         let error = fits_with_mods(&state, &profile, "p1", vec![sodium_093("user")]).err().expect("refused");
         assert!(error.contains("Sodium 0.9.3+mc26.3 doesn't work with Iris 1.11.7+mc26.3") && error.contains("nothing was installed"), "{error}");
-        // Flint's own pick (the performance set): it waits, and the rest of the batch goes ahead.
+        // TGGClient's own pick (the performance set): it waits, and the rest of the batch goes ahead.
         let other = staged_file(&state, "mod", "other.jar", None, b"not a jar");
         let kept = fits_with_mods(&state, &profile, "p1", vec![sodium_093("flint"), other]).unwrap();
         assert_eq!(kept.iter().map(|s| s.entry.file_name.as_str()).collect::<Vec<_>>(), ["other.jar"]);
@@ -3286,7 +3286,7 @@ mod tests {
         assert!(!takes(&ornithe, "shader") && refusal(&ornithe, "shader").contains("Iris"), "no Iris for 1.8.9");
         assert!(!takes(&profile("26.3", "vanilla"), "mod") && takes(&profile("26.3", "vanilla"), "resourcepack"));
         assert!(no_mods_reason(&profile("26.3", "vanilla")).contains("vanilla"));
-        // Resolve searches (Flint AI) ask for Ornithe builds on 1.8.9 too.
+        // Resolve searches (TGGClient AI) ask for Ornithe builds on 1.8.9 too.
         assert_eq!(search_facets("mod", "1.8.9")[1], json!(["categories:ornithe"]));
         assert_eq!(search_facets("mod", "1.21.11")[1], json!(["categories:fabric"]));
     }
@@ -3432,7 +3432,7 @@ mod tests {
             json!({ "title": "Fabric API", "slug": "fabric-api", "source": "dependency", "status": "ok", "versionId": "fapi", "requiredByAll": ["Entity Culling", "Dynamic FPS"] }),
         ];
         let dir = TestDir::new();
-        // The player's own Sodium and Fabric API, under file names Flint wouldn't use. Fabric API is
+        // The player's own Sodium and Fabric API, under file names TGGClient wouldn't use. Fabric API is
         // still installed for the mods that need it (theirs may be too old; Fabric loads the newer).
         crate::perfcore::test_jar(&dir.0, "my-sodium.jar", r#"{"id":"sodium","version":"0.9.1","depends":{"minecraft":"~26.3"}}"#);
         crate::perfcore::test_jar(&dir.0, "fapi.jar", r#"{"id":"fabric-api","version":"0.160.0","depends":{"minecraft":"~26.3"}}"#);
@@ -3440,7 +3440,7 @@ mod tests {
         let ids: Vec<String> = performance_install_items(&plan, &present).into_iter().map(|i| i.version_id).collect();
         assert_eq!(ids, ["lithium", "culling", "dynamic", "fapi"]);
 
-        // A copy built for another Minecraft version doesn't count: Flint installs its own as 0.4.0
+        // A copy built for another Minecraft version doesn't count: TGGClient installs its own as 0.4.0
         // did, so Fabric still has one that runs.
         let present = crate::perfcore::mod_ids_for(&crate::perfcore::scan_mods(&dir.0), "26.2");
         assert!(!already_present("sodium", &present));
@@ -3541,7 +3541,7 @@ mod tests {
         assert!(launch_preflight(&state, &fabric.id).is_ok());
 
         // A second Sodium the player dropped in, or a mod claiming an id another jar provides:
-        // Fabric loads one of them and starts, as it did before Flint checked.
+        // Fabric loads one of them and starts, as it did before TGGClient checked.
         crate::perfcore::test_jar(&mods, "sodium-old.jar", r#"{"id":"sodium","version":"0.9.1"}"#);
         crate::perfcore::test_jar(&mods, "indium.jar", r#"{"id":"indium","version":"1.0"}"#);
         assert!(launch_preflight(&state, &fabric.id).is_ok());
@@ -3552,7 +3552,7 @@ mod tests {
         crate::perfcore::test_jar(&mods, "fork.jar", r#"{"id":"fork","version":"1.0","breaks":{"lithium":"*"}}"#);
         let error = launch_preflight(&state, &fabric.id).unwrap_err();
         assert!(error.contains("fork.jar") && error.contains("lithium.jar"), "{error}");
-        // The player lifted it with Fabric's dependency overrides: Fabric starts, so Flint doesn't block.
+        // The player lifted it with Fabric's dependency overrides: Fabric starts, so TGGClient doesn't block.
         let overrides = state.paths.profile_dir(&fabric.id).join("config").join("fabric_loader_dependencies.json");
         std::fs::create_dir_all(overrides.parent().unwrap()).unwrap();
         std::fs::write(&overrides, r#"{"version":1,"overrides":{"fork":{"-breaks":{"lithium":"*"}}}}"#).unwrap();
@@ -3565,7 +3565,7 @@ mod tests {
         assert!(launch_preflight(&state, &fabric.id).is_ok(), "lithium 0.26.2 isn't in the range");
         std::fs::remove_file(mods.join("fork.jar")).unwrap();
 
-        // QA r21m: Sodium 0.9.3 (`breaks: { iris: "<=1.12.0" }`) put back by hand next to Iris 1.11.7: Flint's own message,
+        // QA r21m: Sodium 0.9.3 (`breaks: { iris: "<=1.12.0" }`) put back by hand next to Iris 1.11.7: TGGClient's own message,
         // naming both and what to do, instead of Fabric's crash window.
         std::fs::remove_file(mods.join("sodium-fabric-0.9.2+mc26.3.jar")).unwrap();
         crate::perfcore::test_jar(&mods, "sodium-fabric-0.9.3+mc26.3.jar", r#"{"id":"sodium","name":"Sodium","version":"0.9.3+mc26.3","provides":["indium"],"breaks":{"embeddium":"*","iris":"<=1.12.0"}}"#);
@@ -3576,7 +3576,7 @@ mod tests {
         std::fs::remove_file(mods.join("sodium-fabric-0.9.3+mc26.3.jar")).unwrap();
 
         // QA r21m-119: Not Enough Crashes 4.1.6 (Fabulously Optimized for 1.19) crashes at start on Loader 0.15 and newer:
-        // Flint's message, even with dependency overrides (they can't bring the missing class back); switched off, it starts.
+        // TGGClient's message, even with dependency overrides (they can't bring the missing class back); switched off, it starts.
         let nec = "notenoughcrashes-4.1.6+1.19-fabric.jar";
         crate::perfcore::test_jar(&mods, nec, r#"{"id":"notenoughcrashes","name":"Not Enough Crashes","version":"4.1.6+1.19","depends":{"fabricloader":">=0.12.0"}}"#);
         let error = launch_preflight(&state, &fabric.id).unwrap_err();
@@ -3629,7 +3629,7 @@ mod tests {
         std::fs::create_dir_all(&packs).unwrap();
         // The player's own pack of the same name, turned on in the running game (and open, on Windows).
         std::fs::write(packs.join("Dirt Tint.zip"), b"in use").unwrap();
-        // Flint's runtime is in the game: it turns packs on by itself.
+        // TGGClient's runtime is in the game: it turns packs on by itself.
         let mods = state.paths.profile_dir("p1").join("mods");
         std::fs::create_dir_all(&mods).unwrap();
         std::fs::write(mods.join(crate::runtime::FILE_NAME), b"runtime").unwrap();
@@ -3773,10 +3773,10 @@ mod tests {
 
     /// Dev-only: the launcher's own live install and removal (`commit_staged`, `remove_items`) against a real game folder, for the
     /// QA tours that run a game and check what it shows (game-runtime/qa/tools/live-packs.mjs). Only the Modrinth download is
-    /// left out: the pack comes from a file. FLINT_QA_ROOT is a folder laid out as Flint's data folder (`profiles/<id>` is the game
+    /// left out: the pack comes from a file. FLINT_QA_ROOT is a folder laid out as TGGClient's data folder (`profiles/<id>` is the game
     /// folder), FLINT_QA_PROFILE the profile's id, FLINT_QA_ACTION `install` or `remove`, FLINT_QA_KIND, FLINT_QA_FILE (the pack
     /// to install, or the file name to remove), FLINT_QA_TITLE, FLINT_QA_ENABLE (`false` for "Turn it on in the game now" off),
-    /// FLINT_QA_WORLD (a data pack's world). The profile's game counts as running, as when Flint started it. Prints one
+    /// FLINT_QA_WORLD (a data pack's world). The profile's game counts as running, as when TGGClient started it. Prints one
     /// `QA-DRIVER` line with the outcome.
     #[test]
     #[ignore = "QA driver: run by game-runtime/qa/tools/live-packs.mjs against a running game"]

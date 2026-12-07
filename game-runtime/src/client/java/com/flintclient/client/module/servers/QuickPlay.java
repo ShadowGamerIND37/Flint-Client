@@ -132,7 +132,7 @@ public final class QuickPlay {
 	/**
 	 * The pins against the player's saved servers (read from the server list): a pin whose server is still saved takes
 	 * its current name; one whose server is gone is dropped (the server was deleted, or its address changed somewhere
-	 * Flint didn't see). Order is kept. The same list when nothing changes.
+	 * TGGClient didn't see). Order is kept. The same list when nothing changes.
 	 */
 	public static List<Entry> reconcile(List<Entry> list, List<Entry> saved) {
 		List<Entry> next = new ArrayList<>(list.size());
@@ -151,7 +151,7 @@ public final class QuickPlay {
 	}
 
 	/**
-	 * Pins from Flint's older five-slot file: only slots the player had assigned (empty slots were never servers),
+	 * Pins from TGGClient's older five-slot file: only slots the player had assigned (empty slots were never servers),
 	 * without duplicates or unusable addresses, at most {@link #MAX}, in slot order.
 	 */
 	public static List<Entry> migrate(List<@Nullable Entry> oldSlots) {

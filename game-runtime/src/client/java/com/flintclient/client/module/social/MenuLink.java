@@ -15,14 +15,14 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What Flint's main menu shows from the Flint app, through the game link ({@link LauncherLink}; the launcher's
+ * What TGGClient's main menu shows from the TGGClient app, through the game link ({@link LauncherLink}; the launcher's
  * {@code partners/game.rs}, {@code store/community_game.rs} and its showcase): the partner listings for Discover and their
  * pictures, joining a partner's server (the launcher checks the server again first), the Discord community rewards for the
  * "Join our Discord" card and Friends settings, starting a Discord link, and the admin's showcase slides and their pictures.
  *
  * <p>Answers are untrusted: every field is checked here as {@link SocialLink} checks Friends (ids, kinds and states from known
  * lists, text cut short without control characters or formatting codes, links https only, lists capped, pictures checked by
- * their first bytes) and anything malformed is left out. A Flint app that doesn't know an operation answers "bad request":
+ * their first bytes) and anything malformed is left out. A TGGClient app that doesn't know an operation answers "bad request":
  * the feature is then simply not shown ({@link #missing}). Calls block: run them off the render thread. Platform-free (Gson
  * and sockets): every Minecraft line compiles it, 1.8.9 included.
  */
@@ -52,13 +52,13 @@ public final class MenuLink {
 		this.link = link;
 	}
 
-	/** This game's link, or null when Flint didn't start it. */
+	/** This game's link, or null when TGGClient didn't start it. */
 	public static @Nullable MenuLink get() {
 		LauncherLink link = LauncherLink.get();
 		return link == null ? null : new MenuLink(link);
 	}
 
-	/** Whether a failure means this Flint app doesn't have the operation (an older app): the feature is left out, quietly. */
+	/** Whether a failure means this TGGClient app doesn't have the operation (an older app): the feature is left out, quietly. */
 	public static boolean missing(LinkException e) {
 		return !e.unreachable() && "bad request".equals(e.getMessage());
 	}
@@ -99,7 +99,7 @@ public final class MenuLink {
 	public record Join(String name, String address) {
 	}
 
-	/** The Discord account linked to the player's Minecraft account, as Flint's Store sees it. */
+	/** The Discord account linked to the player's Minecraft account, as TGGClient's Store sees it. */
 	public record Discord(String username, @Nullable String displayName, @Nullable Boolean member, @Nullable Boolean booster, String guild) {
 		public String shownName() {
 			return displayName == null || displayName.isBlank() ? username : displayName;
@@ -121,7 +121,7 @@ public final class MenuLink {
 	/**
 	 * The community rewards for the account the game plays as. {@code state}: ok, off (this Store has none: show nothing),
 	 * signedOut (no Store session: rewards listed, locked) or unavailable (keep what was shown). {@code member}: the Store's
-	 * bot says the linked Discord account is in Flint's server.
+	 * bot says the linked Discord account is in TGGClient's server.
 	 */
 	public record Community(String state, boolean discordEnabled, boolean canLink, String invite, @Nullable Discord discord, boolean linked,
 		boolean member, boolean pending, List<Reward> rewards) {
@@ -289,18 +289,18 @@ public final class MenuLink {
 		String type = SocialLink.string(reply, "type");
 		String data = SocialLink.string(reply, "data");
 		if (data == null || data.length() > MAX_ART_BYTES * 4 / 3 + 8 || !("png".equals(type) || "jpeg".equals(type))) {
-			throw new LinkException("Flint sent a picture this game can't read.", false);
+			throw new LinkException("TGGClient sent a picture this game can't read.", false);
 		}
 		byte[] bytes;
 		try {
 			bytes = Base64.getDecoder().decode(data);
 		} catch (IllegalArgumentException e) {
-			throw new LinkException("Flint sent a picture this game can't read.", false);
+			throw new LinkException("TGGClient sent a picture this game can't read.", false);
 		}
 		boolean png = bytes.length >= 8 && (bytes[0] & 0xFF) == 0x89 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G';
 		boolean jpeg = bytes.length >= 3 && (bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8 && (bytes[2] & 0xFF) == 0xFF;
 		if (bytes.length > MAX_ART_BYTES || !(png && "png".equals(type) || jpeg && "jpeg".equals(type))) {
-			throw new LinkException("Flint sent a picture this game can't read.", false);
+			throw new LinkException("TGGClient sent a picture this game can't read.", false);
 		}
 		return new Art(png, bytes);
 	}
@@ -309,7 +309,7 @@ public final class MenuLink {
 		String name = text(reply, "name", 60);
 		String address = address(SocialLink.string(reply, "address"));
 		if (name == null || address == null) {
-			throw new LinkException("Flint sent a server this game can't join.", false);
+			throw new LinkException("TGGClient sent a server this game can't join.", false);
 		}
 		return new Join(name, address);
 	}
@@ -363,7 +363,7 @@ public final class MenuLink {
 		}
 		String url = SocialLink.string(reply, "url");
 		if (!"started".equals(SocialLink.string(reply, "state")) || !discordPage(url)) {
-			throw new LinkException("Flint sent a Discord address this game won't open.", false);
+			throw new LinkException("TGGClient sent a Discord address this game won't open.", false);
 		}
 		return new LinkStart(false, url);
 	}
@@ -389,7 +389,7 @@ public final class MenuLink {
 
 	// ---------- small checks ----------
 
-	/** Flint's own Discord server, when the Store names none. */
+	/** TGGClient's own Discord server, when the Store names none. */
 	public static final String DEFAULT_INVITE = "https://discord.gg/flintclient";
 
 	/** A Discord invite: https on discord.gg/CODE or discord.com/invite/CODE. */

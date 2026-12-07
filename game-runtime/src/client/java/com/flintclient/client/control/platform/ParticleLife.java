@@ -1,6 +1,6 @@
 package com.flintclient.client.control.platform;
 
-/** What Flint keeps on each particle (mixin.feature.ParticleLifeMixin): whether its kind fades out, and how much life it has left. */
+/** What TGGClient keeps on each particle (mixin.feature.ParticleLifeMixin): whether its kind fades out, and how much life it has left. */
 public interface ParticleLife {
 	boolean flint$fades();
 

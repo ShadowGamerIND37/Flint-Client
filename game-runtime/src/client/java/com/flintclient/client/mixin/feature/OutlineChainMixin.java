@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * Mob Overlay's outline thickness: Minecraft's outline effect blurs its edge by a fixed radius; while Mob Overlay outlines
- * mobs, the same effect with another radius (Flint's own copies of it) is used instead. If one can't load, Minecraft's is.
+ * mobs, the same effect with another radius (TGGClient's own copies of it) is used instead. If one can't load, Minecraft's is.
  */
 @Mixin(LevelRenderer.class)
 abstract class OutlineChainMixin {

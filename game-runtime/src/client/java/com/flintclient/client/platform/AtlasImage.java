@@ -16,7 +16,7 @@ public final class AtlasImage {
 
 	/** A blank (transparent) {@code width × height} atlas, not uploaded yet. */
 	public AtlasImage(int width, int height) {
-		texture = new DynamicTexture(() -> "Flint mask atlas", width, height, true);
+		texture = new DynamicTexture(() -> "TGGClient mask atlas", width, height, true);
 	}
 
 	public int width() {

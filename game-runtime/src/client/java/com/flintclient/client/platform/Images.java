@@ -10,7 +10,7 @@ import net.minecraft.server.packs.resources.Resource;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Reads Flint's pictures from the game's resources (so a resource pack may replace them), as ARGB pixels. Safe on a worker
+ * Reads TGGClient's pictures from the game's resources (so a resource pack may replace them), as ARGB pixels. Safe on a worker
  * thread (a resource read and a PNG decode, nothing on the GPU). Platform class (see {@link Clock}).
  */
 public final class Images {
@@ -37,7 +37,7 @@ public final class Images {
 	}
 
 	/**
-	 * A PNG or JPEG picture's pixels (Flint's main menu art from the Flint app), or null when it isn't one, is larger than
+	 * A PNG or JPEG picture's pixels (TGGClient's main menu art from the TGGClient app), or null when it isn't one, is larger than
 	 * {@link com.flintclient.client.render.PictureHeader#MAX_SIDE} either way, or can't be read. Its size is read from its
 	 * header before anything is decoded. Worker thread.
 	 */

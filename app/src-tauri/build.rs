@@ -72,7 +72,7 @@ fn embed_attest_key() {
                      FLINT_ATTEST_ALLOW_UNSIGNED=1 only for an unofficial build that should run with Flint off.)"
                 );
             }
-            println!("cargo:warning=no launch-signing key (FLINT_ATTEST_SK unset and no dev key file); this build signs no launches, so with enforcement on it runs with Flint's features off");
+            println!("cargo:warning=no launch-signing key (FLINT_ATTEST_SK unset and no dev key file); this build signs no launches, so with enforcement on TGGClient's in-game features are off");
             Vec::new()
         }
     };

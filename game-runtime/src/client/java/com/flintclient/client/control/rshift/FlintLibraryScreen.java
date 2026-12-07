@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The in-game Library, a window of its own (as Discover and Cosmetics are), opened from the Right Shift menu's Library tile
  * and the main menu's Utilities: mods, resource packs and shaders for this game's profile, from Modrinth or CurseForge, through
- * the Flint app ({@link LibraryPage}). A mod added or taken out works after a restart: the page offers Restart now (once a
+ * the TGGClient app ({@link LibraryPage}). A mod added or taken out works after a restart: the page offers Restart now (once a
  * session in a pop-up, then in its header). Offered where {@link MenuHost#libraryOffered} says (every line with Restart now).
  */
 public final class FlintLibraryScreen extends WindowScreen {

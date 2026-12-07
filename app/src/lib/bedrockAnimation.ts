@@ -37,7 +37,7 @@ function track(raw: unknown): Track | undefined {
   return keys.length ? { times: keys.map((k) => k[0]), values: keys.map((k) => k[1]) } : undefined;
 }
 
-/** The file's idle animation (one named "idle"; else the first that moves), or null when there is none Flint can read. */
+/** The file's idle animation (one named "idle"; else the first that moves), or null when there is none TGGClient can read. */
 export function parseAnimation(text: string): BedrockAnimation | null {
   let json: unknown;
   try {

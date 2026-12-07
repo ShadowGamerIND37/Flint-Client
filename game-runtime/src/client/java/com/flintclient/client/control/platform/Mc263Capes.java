@@ -22,8 +22,8 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Minecraft's side of Wavy Capes (Flint's own code). Right before Minecraft draws a cape, its part is straightened and draws
- * Flint's cloth instead of its single box, textured exactly as Minecraft's cape box (so Mojang's and Flint Store capes, still or
+ * Minecraft's side of Wavy Capes (TGGClient's own code). Right before Minecraft draws a cape, its part is straightened and draws
+ * TGGClient's cloth instead of its single box, textured exactly as Minecraft's cape box (so Mojang's and TGGClient Store capes, still or
  * animated, look as they do on the box), smooth or in blocky steps.
  * <ul>
  * <li>Realistic (the default): {@link CapeCloth}, the owner's Feather client's realistic cloaks, stepped 60 times a second on the
@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 public final class Mc263Capes {
 	private static final int MODULE = Mods.index(WavyCapes.ID);
 	private static final HookGuard GUARD = new HookGuard("wavy capes",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	/** A cape not drawn for this many ticks is forgotten (Wavey Capes' idle limit). */
 	private static final int IDLE = 100;
 	private static final int ROWS = CapeSim.SEGMENTS;

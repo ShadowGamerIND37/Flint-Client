@@ -28,7 +28,7 @@ import org.slf4j.LoggerFactory;
  * <li>Writes go to {@code <file>.tmp} and are then moved over the file atomically (a plain replace only where the
  * file system can't move atomically), so a crash mid-write never leaves half a file.</li>
  * <li>The parsed object is kept and saved back with only the known fields updated, so keys this version
- * doesn't know (from a newer Flint, or added by hand) survive.</li>
+ * doesn't know (from a newer TGGClient, or added by hand) survive.</li>
  * <li>A file that isn't a JSON object (or isn't UTF-8 text) is copied (never moved) to
  * {@code <name>.damaged-<yyyyMMdd-HHmmss>.json}, and defaults are used with a {@link #notice()}. The original is
  * replaced only by a later deliberate save.</li>
@@ -40,7 +40,7 @@ import org.slf4j.LoggerFactory;
  * only; files are small and written only on player actions.
  */
 public final class JsonStore {
-	private static final Logger LOGGER = LoggerFactory.getLogger("Flint Client");
+	private static final Logger LOGGER = LoggerFactory.getLogger("TGGClient");
 	/** Nulls are written, not dropped: an unknown key holding null is still someone's data. */
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().serializeNulls().create();
 	private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
@@ -56,7 +56,7 @@ public final class JsonStore {
 		LOADED,
 		/** Not usable JSON; a copy was kept and defaults are in use. */
 		DAMAGED,
-		/** Written by a newer Flint (or with a schema that can't be understood); read-only. */
+		/** Written by a newer TGGClient (or with a schema that can't be understood); read-only. */
 		NEWER,
 		/** Couldn't be read or copied at all (an I/O error); read-only so it is never replaced blindly. */
 		UNREADABLE
@@ -221,7 +221,7 @@ public final class JsonStore {
 			// Not even readable: copying would fail too, so leave the file exactly as it is.
 			LOGGER.warn("Couldn't read {}; using defaults and leaving the file alone", file, e);
 			state = State.UNREADABLE;
-			notice = name() + " couldn't be read, so Flint is using defaults and won't change it.";
+			notice = name() + " couldn't be read, so TGGClient is using defaults and won't change it.";
 			return;
 		}
 		if (text.startsWith("\uFEFF")) {
@@ -243,14 +243,14 @@ public final class JsonStore {
 		root = object;
 		if (fileSchema == UNKNOWN_SCHEMA) {
 			state = State.NEWER;
-			notice = name() + " has a version number Flint doesn't recognise; changes won't be saved.";
+			notice = name() + " has a version number TGGClient doesn't recognise; changes won't be saved.";
 			LOGGER.warn("{} has an unrecognised schema {}; reading it without saving", file, object.get(SCHEMA_KEY));
 			return;
 		}
 		if (fileSchema > schema) {
 			state = State.NEWER;
-			notice = "Saved by a newer Flint version; changes won't be saved.";
-			LOGGER.warn("{} is from a newer Flint (schema {}, this version writes {}); reading it without saving", file, fileSchema, schema);
+			notice = "Saved by a newer TGGClient version; changes won't be saved.";
+			LOGGER.warn("{} is from a newer TGGClient (schema {}, this version writes {}); reading it without saving", file, fileSchema, schema);
 			return;
 		}
 		state = State.LOADED;
@@ -262,7 +262,7 @@ public final class JsonStore {
 		} catch (IOException | RuntimeException e) {
 			LOGGER.warn("{} couldn't be read, and copying it failed; using defaults and leaving the file alone", file, e);
 			state = State.UNREADABLE;
-			notice = name() + " couldn't be read, so Flint is using defaults and won't change it.";
+			notice = name() + " couldn't be read, so TGGClient is using defaults and won't change it.";
 			return;
 		}
 		state = State.DAMAGED;
@@ -273,11 +273,11 @@ public final class JsonStore {
 			root = kept;
 			fileSchema = keptSchema;
 			recovered = true;
-			notice = name() + " was damaged. Flint saved a copy as " + damagedCopy.getFileName() + " and kept the settings it could read.";
+			notice = name() + " was damaged. TGGClient saved a copy as " + damagedCopy.getFileName() + " and kept the settings it could read.";
 			LOGGER.warn("{} was damaged; kept a copy as {} and recovered the settings it could read", file, damagedCopy.getFileName());
 			return;
 		}
-		notice = name() + " couldn't be read. Flint saved a copy as " + damagedCopy.getFileName() + " and is using defaults.";
+		notice = name() + " couldn't be read. TGGClient saved a copy as " + damagedCopy.getFileName() + " and is using defaults.";
 		LOGGER.warn("{} couldn't be read; kept a copy as {} and using defaults", file, damagedCopy.getFileName());
 	}
 

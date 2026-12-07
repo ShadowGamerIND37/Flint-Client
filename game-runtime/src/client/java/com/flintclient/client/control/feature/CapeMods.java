@@ -7,28 +7,28 @@ import net.fabricmc.loader.api.FabricLoader;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Mods that put capes of their own on players. A Flint Store cape is the cape in the player's skin; these mods set the
- * skin's cape again after Flint does (or draw their own in the cape layer) whenever their service has a cape for that
- * player, so while one is loaded it can hide the Flint cape in this game. The Cosmetics window says so when a cape is worn there ({@code control/rshift/FlintCosmeticsScreen});
+ * Mods that put capes of their own on players. A TGGClient Store cape is the cape in the player's skin; these mods set the
+ * skin's cape again after TGGClient does (or draw their own in the cape layer) whenever their service has a cape for that
+ * player, so while one is loaded it can hide the TGGClient cape in this game. The Cosmetics window says so when a cape is worn there ({@code control/rshift/FlintCosmeticsScreen});
  * the equip itself goes ahead, as the cape is the account's.
  *
  * <p>Read on 2026-11-06 from each mod's own jar on Modrinth (its {@code fabric.mod.json} ids and the mixins that set the
- * cape; MinecraftCapes also in its Ornithe 1.8.9 build) and OptiFabric's source. Left out because the Flint cape still shows
+ * cape; MinecraftCapes also in its Ornithe 1.8.9 build) and OptiFabric's source. Left out because the TGGClient cape still shows
  * with them: mods that only animate or restyle the skin's own cape (Wavey Capes, Legacy WaveyCapes, Elytra Physics), and mods
- * that change the textures Minecraft downloads, which Flint's cape goes on top of (skin overrides, CustomSkinLoader).
+ * that change the textures Minecraft downloads, which TGGClient's cape goes on top of (skin overrides, CustomSkinLoader).
  * The launcher has the same list for its Store page (app/src-tauri/src/capemods.rs {@code CAPE_MODS}; its test
  * {@code the_game_has_the_same_list} reads the entries below, one {@code new Known(...)} per line, and fails when they
  * differ).
  *
- * <p>Not listed since Flint 1.0.4: the Capes mod (id {@code capes}, OptiFine, LabyMod, Cosmetica and MinecraftCapes capes). It
- * sets its cape in {@code PlayerInfo.getSkin}, which Flint now wraps whole and decides after ({@code mixin/feature/PlayerInfoMixin}):
- * a Flint Store cape's wearer shows only the Flint cape, and anyone else the Capes mod's, so it never hides a Flint cape. Checked
+ * <p>Not listed since TGGClient 1.0.4: the Capes mod (id {@code capes}, OptiFine, LabyMod, Cosmetica and MinecraftCapes capes). It
+ * sets its cape in {@code PlayerInfo.getSkin}, which TGGClient now wraps whole and decides after ({@code mixin/feature/PlayerInfoMixin}):
+ * a TGGClient Store cape's wearer shows only the TGGClient cape, and anyone else the Capes mod's, so it never hides a TGGClient cape. Checked
  * in game with its own jars (1.5.10+26.3, 1.5.10+1.21.11, 1.5.4+1.21 on 1.21.1). The others are as read on 2026-11-06 and not
  * tried in game since.
  *
- * <p>Not listed since Flint 1.0.5: Essential (ids {@code essential}, {@code essential-container}). It changes the cape in
- * {@code AbstractClientPlayer.getSkin} (1.19.x: {@code getCloakTextureLocation}) after the player info answered; Flint wraps that
- * method whole too and keeps the Flint cape on its wearers, and leaves Essential's item out where a Flint item is shown
+ * <p>Not listed since TGGClient 1.0.5: Essential (ids {@code essential}, {@code essential-container}). It changes the cape in
+ * {@code AbstractClientPlayer.getSkin} (1.19.x: {@code getCloakTextureLocation}) after the player info answered; TGGClient wraps that
+ * method whole too and keeps the TGGClient cape on its wearers, and leaves Essential's item out where a TGGClient item is shown
  * ({@code cosmetics/platform/FlintFirst}). Checked in game with its own 1.5.2 jars.
  */
 public final class CapeMods {
@@ -107,12 +107,12 @@ public final class CapeMods {
 	/** What the notice says when a cape is worn while {@code names} are loaded. */
 	public static String notice(List<String> names) {
 		boolean one = names.size() == 1;
-		return named(names) + (one ? " is" : " are") + " on in this game and can hide your Flint cape here. Turn "
-			+ (one ? "that mod" : "those mods") + " off in the Flint app to see your cape.";
+		return named(names) + (one ? " is" : " are") + " on in this game and can hide your TGGClient cape here. Turn "
+			+ (one ? "that mod" : "those mods") + " off in the TGGClient app to see your cape.";
 	}
 
 	/** The Cosmetics window's quiet line while {@code names} are loaded. */
 	public static String hint(List<String> names) {
-		return named(names) + (names.size() == 1 ? " is" : " are") + " on and can hide your Flint cape in this game.";
+		return named(names) + (names.size() == 1 ? " is" : " are") + " on and can hide your TGGClient cape in this game.";
 	}
 }

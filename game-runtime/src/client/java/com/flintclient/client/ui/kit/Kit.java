@@ -31,7 +31,7 @@ public final class Kit {
 
 	/**
 	 * Follows {@code prefs} from now on: interface size, contrast and motion for kit screens and whatever
-	 * else asks {@link #reduced()} (the HUD). Flint's main menu keeps following Minecraft's own signal
+	 * else asks {@link #reduced()} (the HUD). TGGClient's main menu keeps following Minecraft's own signal
 	 * ({@link Motion#reduced()}) alone, so these settings never change how it moves. Render thread.
 	 */
 	public static void bind(KitPrefs prefs) {
@@ -79,8 +79,8 @@ public final class Kit {
 	}
 
 	/**
-	 * Flint's menus make no click when a control is pressed (owner, 11-29: Minecraft's button click on every press was too
-	 * much, and it ignored Flint's own sound setting). Kept as the one place a press would sound, so nothing calls the
+	 * TGGClient's menus make no click when a control is pressed (owner, 11-29: Minecraft's button click on every press was too
+	 * much, and it ignored TGGClient's own sound setting). Kept as the one place a press would sound, so nothing calls the
 	 * game's click directly.
 	 */
 	public static void clickSound() {

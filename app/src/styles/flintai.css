@@ -1,5 +1,5 @@
-/* ---------- Flint AI ---------- */
-/* Compositor-only motion (transform/opacity). Animations run only while Flint AI works, and pause
+/* ---------- TGGClient AI ---------- */
+/* Compositor-only motion (transform/opacity). Animations run only while TGGClient AI works, and pause
    with the window in the background; reduced motion turns them off globally (tokens.css). */
 
 .flint-ai {

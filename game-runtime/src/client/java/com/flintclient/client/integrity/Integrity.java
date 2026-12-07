@@ -18,25 +18,25 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * Flint's launch attestation (anti-tamper). The Flint launcher signs each launch with a private key it alone holds and
+ * TGGClient's launch attestation (anti-tamper). The TGGClient launcher signs each launch with a private key it alone holds and
  * hands the game the signature, a per-launch nonce and a set of small companion files it put on the class path. At start-up
- * Flint rebuilds the signed message from those companions (every one must be present and unchanged) and checks the signature
- * with the matching public key below. A copy of Flint's jar run from another launcher has no valid signature and no
- * companions, so the check fails and Flint's features stay off; a genuine launch from the Flint launcher always passes.
+ * TGGClient rebuilds the signed message from those companions (every one must be present and unchanged) and checks the signature
+ * with the matching public key below. A copy of TGGClient's jar run from another launcher has no valid signature and no
+ * companions, so the check fails and TGGClient's features stay off; a genuine launch from the TGGClient launcher always passes.
  *
  * <p>Everything here runs exactly once, at start-up, off any render or tick path, so it costs nothing while playing. The
  * check never throws into the game: any problem is caught and reported, and {@link #active()} decides whether features run.
  *
  * <p>{@link #ENFORCE} is the one switch that turns the result into action. It ships off (report-only: the real verdict is
  * logged every launch, but features stay on regardless) so the lead can confirm a genuine launch passes on all nine lines
- * before a release flips it on. With it on, a failed check disables Flint's features (a clean, logged stand-down, never a
+ * before a release flips it on. With it on, a failed check disables TGGClient's features (a clean, logged stand-down, never a
  * crash or a loop).
  */
 public final class Integrity {
 	private Integrity() {
 	}
 
-	/** When on, a failed check disables Flint's features (a clean, logged stand-down via the mixin plugins — never a crash). */
+	/** When on, a failed check disables TGGClient's features (a clean, logged stand-down via the mixin plugins — never a crash). */
 	public static final boolean ENFORCE = true;
 
 	/** How recent a launch's own timestamp (the last field of the signed binding) must be. A captured attestation replayed
@@ -56,7 +56,7 @@ public final class Integrity {
 		return testNowMs >= 0L ? testNowMs : System.currentTimeMillis();
 	}
 
-	/** Environment the Flint launcher sets for the game (see app/src-tauri/src/integrity.rs). Absent ⇒ not a Flint launch. */
+	/** Environment the TGGClient launcher sets for the game (see app/src-tauri/src/integrity.rs). Absent ⇒ not a TGGClient launch. */
 	static final String ENV_TOKEN = "FLINT_ATTEST";
 	static final String ENV_NONCE = "FLINT_ATTEST_NONCE";
 	static final String ENV_BIND = "FLINT_ATTEST_BIND";
@@ -68,7 +68,7 @@ public final class Integrity {
 	static final String[] COMPANION_ENTRIES =
 		{"META-INF/.r/0.bin", "META-INF/.r/1.bin", "META-INF/.r/2.bin", "META-INF/.r/3.bin", "META-INF/.r/4.bin"};
 
-	/** The public half of Flint's launch key (X.509 SubjectPublicKeyInfo, Base64). The private half lives only in the launcher. */
+	/** The public half of TGGClient's launch key (X.509 SubjectPublicKeyInfo, Base64). The private half lives only in the launcher. */
 	static final String PUBLIC_KEY_B64 =
 		"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAylBwZkc77N/3a6VHkhwk"
 			+ "KOHLRoIIdI8fe86gutzQci72iDkasfIEIYZH4yHFawn6NwMJ6PAjW+sNqXtwoGZ"
@@ -80,9 +80,9 @@ public final class Integrity {
 
 	/** The verdict, computed once. */
 	public enum Verdict {
-		/** A valid Flint-launcher signature over the present, unchanged companions. */
+		/** A valid TGGClient-launcher signature over the present, unchanged companions. */
 		GENUINE,
-		/** No launcher attestation in the environment: the game was not started by the Flint launcher. */
+		/** No launcher attestation in the environment: the game was not started by the TGGClient launcher. */
 		NO_LAUNCHER,
 		/** The attestation was present but did not check out (missing/altered companion, or a bad signature). */
 		TAMPERED
@@ -96,7 +96,7 @@ public final class Integrity {
 		testNowMs = -1L;
 	}
 
-	/** Whether Flint's features may run. Report-only (the default) always allows; with {@link #ENFORCE} on, only a genuine launch does. */
+	/** Whether TGGClient's features may run. Report-only (the default) always allows; with {@link #ENFORCE} on, only a genuine launch does. */
 	public static boolean active() {
 		return !ENFORCE || verdict() == Verdict.GENUINE;
 	}
@@ -116,17 +116,17 @@ public final class Integrity {
 		try {
 			v = check();
 		} catch (Throwable t) {
-			// A fault in the check itself must never take the game down. Treat it as not-a-Flint-launch and report it.
-			FlintLog.LOGGER.warn("Flint: couldn't run the launch check ({})", t.toString());
+			// A fault in the check itself must never take the game down. Treat it as not-a-TGGClient-launch and report it.
+			FlintLog.LOGGER.warn("TGGClient: couldn't run the launch check ({})", t.toString());
 			v = Verdict.NO_LAUNCHER;
 		}
 		verdict = v;
 		switch (v) {
 			case GENUINE:
-				FlintLog.LOGGER.info("Flint: launch verified.");
+				FlintLog.LOGGER.info("TGGClient: launch verified.");
 				break;
 			case NO_LAUNCHER:
-				report("this build was not started by the Flint launcher");
+				report("this build was not started by the TGGClient launcher");
 				break;
 			default:
 				report("the launch could not be verified");
@@ -137,9 +137,9 @@ public final class Integrity {
 
 	private static void report(String why) {
 		if (ENFORCE) {
-			FlintLog.LOGGER.warn("Flint: {} — Flint's features are turned off for this launch.", why);
+			FlintLog.LOGGER.warn("TGGClient: {} — TGGClient's features are turned off for this launch.", why);
 		} else {
-			FlintLog.LOGGER.warn("Flint: {} (reporting only; features stay on).", why);
+			FlintLog.LOGGER.warn("TGGClient: {} (reporting only; features stay on).", why);
 		}
 	}
 

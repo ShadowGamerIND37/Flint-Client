@@ -47,7 +47,7 @@ impl Default for Jobs {
 }
 
 impl Jobs {
-    /// Jobs that run `slots` at a time (Settings → Storage → "Installs at once", read when Flint starts).
+    /// Jobs that run `slots` at a time (Settings → Storage → "Installs at once", read when TGGClient starts).
     pub fn with_slots(slots: usize) -> Self {
         Self {
             map: Mutex::new(Vec::new()),
@@ -174,7 +174,7 @@ impl Jobs {
 pub enum Expected<'a> {
     Sha512(&'a str),
     Sha1(&'a str),
-    /// A hash Flint pins itself (the Recap encoder's Maven artifacts).
+    /// A hash TGGClient pins itself (the Recap encoder's Maven artifacts).
     Sha256(&'a str),
 }
 
@@ -382,7 +382,7 @@ pub fn part_path(target: &Path) -> PathBuf {
     target.with_file_name(format!(".{name}{PART_SUFFIX}"))
 }
 
-/// Whether a folder in `profiles/` is a staging folder Flint made for a profile still being copied in (an import, a
+/// Whether a folder in `profiles/` is a staging folder TGGClient made for a profile still being copied in (an import, a
 /// duplicate, a modpack): exactly `<id>.flint-importing` with a 12-character hex id. A profile's own folder can never look
 /// like that (`profilefolder::wanted`), so a player's profile named "... .flint-importing" is never taken for one.
 pub fn is_staging_name(name: &str) -> bool {

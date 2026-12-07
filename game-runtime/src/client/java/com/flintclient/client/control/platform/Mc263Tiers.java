@@ -40,8 +40,8 @@ import net.minecraft.world.entity.player.Player;
 public final class Mc263Tiers {
 	private static final int MODULE = Mods.index(TierTagger.ID);
 	private static final HookGuard GUARD = new HookGuard("Tier Tagger",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
-	/** Gamemode icons: TierTagger's pictures as glyphs of Flint's tiers font, in their own colours. */
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
+	/** Gamemode icons: TierTagger's pictures as glyphs of TGGClient's tiers font, in their own colours. */
 	private static final Style ICONS = Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(FlintClient.MOD_ID, "tiers")))
 		.withColor(0xFFFFFF);
 	private static final String[] TIERS = {"HT1", "LT1", "HT2", "LT2", "HT3", "LT3", "HT4", "LT4", "HT5", "LT5"};

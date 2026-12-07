@@ -29,7 +29,7 @@ import net.minecraft.world.item.ShieldItem;
  */
 public final class Mc263LegacyHands {
 	private static final HookGuard GUARD = new HookGuard("1.7 / 1.8 animations",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int ANIMATIONS = Mods.index(Animations.ID);
 	private static final int TOOLS = HeldItems.Category.SWORDS.bit() | HeldItems.Category.AXES.bit() | HeldItems.Category.PICKAXES.bit()
 		| HeldItems.Category.SHOVELS.bit() | HeldItems.Category.HOES.bit();

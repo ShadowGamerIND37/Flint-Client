@@ -75,7 +75,7 @@ final class ModKeys {
 			try {
 				ControlState.saveAll();
 			} catch (RuntimeException | LinkageError e) {
-				FlintClient.LOGGER.warn("Flint couldn't save after a mod key", e);
+				FlintClient.LOGGER.warn("TGGClient couldn't save after a mod key", e);
 			}
 		}
 	}

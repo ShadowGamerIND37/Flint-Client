@@ -52,7 +52,7 @@ import org.jspecify.annotations.Nullable;
 public final class Mc263FallingLeaves {
 	private static final int MODULE = Mods.index(FallingLeaves.ID);
 	private static final HookGuard GUARD = new HookGuard("falling leaves", (path, error) -> FlintClient.LOGGER.warn(
-		"Flint: the {} hook failed; it's off for this session", path, error));
+		"TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final float DEFAULT_SPAWN_CHANCE = 0.01F;
 	private static final Identifier PARTICLES_ATLAS = Identifier.withDefaultNamespace("particles");
 	private static final String[] LEAF_SPRITES = {"falling_leaf_1", "falling_leaf_2", "falling_leaf_3", "falling_leaf_4", "falling_leaf_5"};
@@ -272,7 +272,7 @@ public final class Mc263FallingLeaves {
 
 	/**
 	 * Minecraft's own falling-leaf chance for {@code state}: Falling Leaves' rate when the block keeps vanilla particles, and
-	 * never (-1) when Flint drops its own leaves instead.
+	 * never (-1) when TGGClient drops its own leaves instead.
 	 */
 	public static float vanillaChance(BlockState state, BlockPos pos, float vanilla) {
 		if (!on()) {

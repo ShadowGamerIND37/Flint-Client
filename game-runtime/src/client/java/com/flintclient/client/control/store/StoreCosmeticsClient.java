@@ -33,11 +33,11 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Flint Store's public cosmetics lookup ({@code GET /api/v1/players/cosmetics/?uuids=a,b}, no token; Store
+ * The TGGClient Store's public cosmetics lookup ({@code GET /api/v1/players/cosmetics/?uuids=a,b}, no token; Store
  * src/lib/server/api.ts {@code publicCosmetics}) and the asset downloads it points to. A lookup answers
  * {@code {"players": {"<uuid>": {"<slot>": {"cosmetic_id", "kind", "asset": {"id", "version", "path", "sha256", "width",
  * "height", "url", "animation"}}}}}} for the players who wear something; a player left out wears nothing. Only the {@code cape}
- * slot is read. Everything in an answer is untrusted and checked: a player Flint didn't ask about, an asset with a malformed id
+ * slot is read. Everything in an answer is untrusted and checked: a player TGGClient didn't ask about, an asset with a malformed id
  * or hash, a size that isn't a cape's, or an address {@link StoreEndpoint#allowsAsset} refuses, is left out. An animated cape's
  * {@code animation} ({@link CapeAnimation}) that doesn't check out is dropped, never the cape: it shows its poster ({@code url}).
  *
@@ -84,11 +84,11 @@ public final class StoreCosmeticsClient {
 		OFFLINE,
 		/** The Store is limiting requests or unavailable for now (429, 5xx). */
 		BUSY,
-		/** An answer Flint doesn't understand (malformed JSON, an unexpected status). */
+		/** An answer TGGClient doesn't understand (malformed JSON, an unexpected status). */
 		FAILED
 	}
 
-	/** An HTTP answer: status, body (at most the cap asked for) and the two headers Flint reads. */
+	/** An HTTP answer: status, body (at most the cap asked for) and the two headers TGGClient reads. */
 	public record Response(int status, byte[] body, @Nullable String cacheControl, @Nullable String retryAfter) {
 	}
 
@@ -101,7 +101,7 @@ public final class StoreCosmeticsClient {
 	}
 
 	/**
-	 * A cosmetic's texture as the Store describes it: download {@code cdnUrl} when given (Flint's CDN, the same file), else or
+	 * A cosmetic's texture as the Store describes it: download {@code cdnUrl} when given (TGGClient's CDN, the same file), else or
 	 * when that fails {@code url}; check {@code sha256}. An animated cape has its {@code animation} (null: a static cape);
 	 * {@code url} is then its poster, frame 0.
 	 */
@@ -200,7 +200,7 @@ public final class StoreCosmeticsClient {
 	}
 
 	/**
-	 * A file the Store lists at {@code url} and, optionally, Flint's CDN at {@code cdn} (the same file: Store {@code cdn_url}):
+	 * A file the Store lists at {@code url} and, optionally, TGGClient's CDN at {@code cdn} (the same file: Store {@code cdn_url}):
 	 * from the CDN first, and from {@code url} when that fails in any way (no connection, an answer that isn't 200, more than
 	 * {@code maxBytes}, bytes that aren't {@code sha256}). Both are checked against {@code sha256}: the answer is the file the
 	 * Store hashed, or a failure ({@link Refused} for a mismatch or a refused address, an {@link IOException} offline), the
@@ -215,7 +215,7 @@ public final class StoreCosmeticsClient {
 			if (!cdnWarned) {
 				cdnWarned = true;
 				Throwable cause = error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
-				FlintLog.LOGGER.info("Flint Store: {} didn't give {} ({}); using {} instead", cdn.getHost(),
+				FlintLog.LOGGER.info("TGGClient Store: {} didn't give {} ({}); using {} instead", cdn.getHost(),
 					sha256.substring(0, Math.min(12, sha256.length())), cause.getMessage(), url.getHost());
 			}
 			return verified(download(url, maxBytes), sha256);

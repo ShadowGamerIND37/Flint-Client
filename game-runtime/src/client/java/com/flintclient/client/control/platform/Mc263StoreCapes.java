@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Minecraft's side of {@link StoreCapes}: once a second, the players who may be drawn (you, then the players in the world by
- * distance) and the "Flint Store capes" option; every tick, the textures that finished loading are uploaded; and the cape in
+ * distance) and the "TGGClient Store capes" option; every tick, the textures that finished loading are uploaded; and the cape in
  * a player's skin ({@code mixin/feature/PlayerInfoMixin}, so the cape layer, the elytra and Wavy Capes all draw it). Animated
  * capes are advanced once a frame ({@link #frame}, from the frame-time hook {@code mixin/DebugScreenOverlayMixin}: after the
  * frame was presented, where no render pass is open), writing a frame only when the wall clock moved to another, and only
@@ -42,13 +42,13 @@ import org.jspecify.annotations.Nullable;
  * animation (the poster's own when the frames are its size), so the cape layer, the elytra and Wavy Capes (UVs normalized to
  * 64×32) draw it unchanged.
  *
- * <p>Precedence: a cape the player equipped in the Flint Store takes the place of their Minecraft cape (equipping is their own
+ * <p>Precedence: a cape the player equipped in the TGGClient Store takes the place of their Minecraft cape (equipping is their own
  * choice, made in the launcher; unequipping brings Minecraft's back at the next refresh). Nothing else changes: the wearer's
  * own "Cape" skin-customization switch still hides every cape, Nick Hider's hidden skins stay default (no Store cape either),
- * an elytra texture of Minecraft's stays, and with the option off only Minecraft's capes are drawn. A player Flint doesn't
+ * an elytra texture of Minecraft's stays, and with the option off only Minecraft's capes are drawn. A player TGGClient doesn't
  * know as wearing one keeps exactly the skin Minecraft gave.
  *
- * <p>Cape mods (the Capes mod's OptiFine, LabyMod and MinecraftCapes capes, among others): Flint decides after them
+ * <p>Cape mods (the Capes mod's OptiFine, LabyMod and MinecraftCapes capes, among others): TGGClient decides after them
  * ({@code PlayerInfoMixin} wraps the whole skin lookup). A Store cape's wearer gets the Store cape, with Minecraft's elytra
  * texture rather than a cape mod's, so that mod's cape shows nowhere on them; anyone else keeps the skin as the mods made it, and
  * the mod's cape is back the moment the Store cape is taken off. One cape at a time.
@@ -67,8 +67,8 @@ import org.jspecify.annotations.Nullable;
  * ({@link StoreCapes}). Fault-isolated: a failure turns Store capes off for the session, never the game.
  */
 public final class Mc263StoreCapes {
-	private static final HookGuard GUARD = new HookGuard("Flint Store capes",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+	private static final HookGuard GUARD = new HookGuard("TGGClient Store capes",
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	/** Players are gathered every this many ticks; textures are uploaded every tick (at most {@link #UPLOADS} a tick). */
 	private static final int EVERY = 20;
 	/**
@@ -112,7 +112,7 @@ public final class Mc263StoreCapes {
 	private record Skinned(PlayerSkin given, PlayerSkin vanilla, Texture texture, PlayerSkin skin, boolean wings) {
 	}
 
-	/** The engine's textures for {@link StoreCapes}: Flint's own, registered with Minecraft's texture manager. */
+	/** The engine's textures for {@link StoreCapes}: TGGClient's own, registered with Minecraft's texture manager. */
 	private static final StoreCapes.Textures<Texture> TEXTURES = new StoreCapes.Textures<>() {
 		@Override
 		public Texture upload(String name, int width, int height, int[] argb) {
@@ -186,7 +186,7 @@ public final class Mc263StoreCapes {
 			AssetCache files = AssetCache.forGame(h.assetCacheDir(), cache);
 			service = new StoreCapes<>(new StoreCosmeticsClient(endpoint, StoreCosmeticsClient.http()), files, TEXTURES,
 				StoreCapes.loaderThread());
-			FlintClient.LOGGER.info("Flint Store capes: using {}", endpoint);
+			FlintClient.LOGGER.info("TGGClient Store capes: using {}", endpoint);
 			capes = service;
 			StoreCapes.share(service);
 		}
@@ -216,7 +216,7 @@ public final class Mc263StoreCapes {
 			ClientLevel level = mc.level;
 			long now = System.nanoTime();
 			// An offline-mode server gives every player a name-based UUID: yours is looked up as your account, another
-			// player's as the account of their name once Flint proves that account is playing (OfflineIdentities).
+			// player's as the account of their name once TGGClient proves that account is playing (OfflineIdentities).
 			OfflineIdentities ids = OfflineIdentities.get();
 			ids.begin(now, account, player == null ? null : player.getUUID(), player == null ? null : player.getScoreboardName());
 			if (player != null) {
@@ -349,7 +349,7 @@ public final class Mc263StoreCapes {
 	}
 
 	/**
-	 * {@code info}'s skin with the cape they equipped in the Flint Store, if they wear one; otherwise {@code skin} as it is.
+	 * {@code info}'s skin with the cape they equipped in the TGGClient Store, if they wear one; otherwise {@code skin} as it is.
 	 * {@code skin}: as Minecraft and every cape mod made it; {@code vanilla}: Minecraft's own, before the cape mods (the same skin
 	 * when there are none). A Store cape takes the place of any of their capes, and the wings keep Minecraft's elytra texture.
 	 */
@@ -387,7 +387,7 @@ public final class Mc263StoreCapes {
 	 * The cape an elytra takes its texture from when {@code skin} has no elytra texture of its own (Minecraft's
 	 * {@code WingsLayer}, which then draws {@code cape} while the wearer shows their cape): {@code cape} itself, unless it is a Store
 	 * cape without elytra art, whose wings would be empty. Then the cape Minecraft gave the wearer (their Minecraft cape, or none:
-	 * the elytra's own texture), exactly as without Flint. Render thread.
+	 * the elytra's own texture), exactly as without TGGClient. Render thread.
 	 */
 	public static ClientAsset.@Nullable Texture wingsCape(PlayerSkin skin, ClientAsset.@Nullable Texture cape) {
 		if (cape == null || capes == null || !GUARD.on()) {

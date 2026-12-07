@@ -14,8 +14,8 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The full notes for this Flint version, from the same bundled file as the card: the release's cover (the owner's art, the
- * same picture the launcher's news and flintclient.com show, where this jar carries it), "Flint 1.0.3" (the version, as the card
+ * The full notes for this TGGClient version, from the same bundled file as the card: the release's cover (the owner's art, the
+ * same picture the launcher's news and flintclient.com show, where this jar carries it), "TGGClient 1.0.3" (the version, as the card
  * names it), the release's title and date, then every point. Scrolls (wheel, arrow keys, Page Up/Down, Home/End) when the
  * notes are taller than the window, with a thin bar at the right, as the credits page does.
  */
@@ -42,7 +42,7 @@ public final class WhatsNewScreen extends FlintPageScreen {
 	public WhatsNewScreen(Screen parent, WhatsNew.Note note) {
 		super(parent, Component.translatable("flintclient.news.heading"));
 		this.cover = com.flintclient.client.platform.Texture.bundled("textures/gui/whats_new/" + note.version() + ".png");
-		this.version = new TextLine(FlintFonts.HEADING, "Flint " + note.version());
+		this.version = new TextLine(FlintFonts.HEADING, "TGGClient " + note.version());
 		this.title = new TextLine(FlintFonts.STRONG, note.title());
 		this.dated = new TextLine(FlintFonts.SMALL, Component.translatable("flintclient.news.version", note.version(), note.date()).getString());
 		for (String point : note.points()) {

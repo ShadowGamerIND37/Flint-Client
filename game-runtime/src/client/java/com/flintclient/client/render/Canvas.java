@@ -8,7 +8,7 @@ import com.flintclient.client.platform.Texture;
 import java.util.Arrays;
 
 /**
- * Draws in physical pixels instead of GUI units, so Flint's shapes and text land on whole screen pixels
+ * Draws in physical pixels instead of GUI units, so TGGClient's shapes and text land on whole screen pixels
  * at every GUI scale. Coordinates passed to it are pixels; {@link #px(float)} converts units. One
  * shared instance is reused every frame, so drawing allocates nothing.
  *
@@ -182,7 +182,7 @@ public final class Canvas {
 			canvas.scale = Math.max(1.0F, unitScale);
 		} else if (canvas.scale != unitScale && !warnedScale) {
 			warnedScale = true;
-			FlintLog.LOGGER.warn("Flint measured text at scale {} inside a frame drawn at {}", unitScale, canvas.scale, new IllegalStateException());
+			FlintLog.LOGGER.warn("TGGClient measured text at scale {} inside a frame drawn at {}", unitScale, canvas.scale, new IllegalStateException());
 		}
 		return canvas;
 	}
@@ -240,7 +240,7 @@ public final class Canvas {
 	}
 
 	/**
-	 * {@link #beginAtGuiScale(Frame, int)} at a fractional number of pixels per unit (Flint's main menu, sized from the window
+	 * {@link #beginAtGuiScale(Frame, int)} at a fractional number of pixels per unit (TGGClient's main menu, sized from the window
 	 * rather than Minecraft's GUI scale): {@link #px} rounds each position to a whole pixel, and text is rasterised for its exact
 	 * size there ({@link TextLine}), so it stays as crisp as at a whole scale. Widgets drawn inside (their own
 	 * {@link #begin(Frame)}) come out at the same scale.
@@ -840,7 +840,7 @@ public final class Canvas {
 		}
 	}
 
-	/** The Flint mark, {@code heightPx} tall, at full colour (alpha scales it). */
+	/** The TGGClient mark, {@code heightPx} tall, at full colour (alpha scales it). */
 	public void mark(int x, int y, int heightPx, float alpha) {
 		MaskAtlas.Entry e = MaskAtlas.get().mark(heightPx);
 		blit(e, x, y, e.width(), e.height(), false, false, tint(Palette.withAlpha(0xFFFFFFFF, alpha)));

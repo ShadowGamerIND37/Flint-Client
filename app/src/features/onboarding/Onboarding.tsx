@@ -613,7 +613,7 @@ function Setup({
       } else if (await api.launchAtLoginGet().catch(() => false)) {
         await api.launchAtLoginSet(false).catch(() => {});
       }
-      // What the profile really has now, including Flint's performance set and its libraries.
+      // What the profile really has now, including TGGClient's performance set and its libraries.
       const content = loader === "fabric" ? await api.content(profile.id).catch(() => null) : null;
       const installed = content ? installedGroups([...content.mods, ...content.resourcepacks]) : null;
       await api.onboardingSet({ completed: true, flow: FLOW_VERSION, completedAt: Math.floor(Date.now() / 1000), answers, profileId: profile.id, modsInstalled: meta.current.modsInstalled });
@@ -629,7 +629,7 @@ function Setup({
       const message = errorText(e);
       const wasPaused = isCancel(message);
       setPaused(wasPaused);
-      // A pause shows Flint's own explanation (in the render), not the backend's message.
+      // A pause shows TGGClient's own explanation (in the render), not the backend's message.
       setFailed({ stage, message });
       if (!wasPaused) sound.play("error");
     } finally {

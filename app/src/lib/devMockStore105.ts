@@ -9,7 +9,7 @@ import type { Item } from "./devMockStore";
 const DAY = 86_400_000;
 const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString();
 
-/** SVG banners drawn here (Flint's own shapes, no outside art), as data URLs the page treats like the Store's https ones. */
+/** SVG banners drawn here (TGGClient's own shapes, no outside art), as data URLs the page treats like the Store's https ones. */
 function banner(title: string, hue: number, hue2: number): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue} 70% 22%)"/><stop offset="1" stop-color="hsl(${hue2} 75% 12%)"/></linearGradient>
@@ -55,7 +55,7 @@ export function catalog105(base: Item[], make: (kind: string, n: number, name: s
     const sale = i % 4 === 1;
     const out: Item = {
       ...it,
-      description: i % 2 ? `${it.name}: a Flint cosmetic that looks right from every angle.` : "Hand-made pixel art with a soft glow. Animated in game.",
+      description: i % 2 ? `${it.name}: a TGGClient cosmetic that looks right from every angle.` : "Hand-made pixel art with a soft glow. Animated in game.",
       creator: creator ? { handle: creator.handle, displayName: creator.displayName, avatarUrl: avatar(creator.displayName[0], creator.hue) } : null,
       releasedAt: ago(i < 3 ? 2 + i : 20 + i * 3),
       markdownPercent: sale ? 20 : 0,

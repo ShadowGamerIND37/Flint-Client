@@ -25,7 +25,7 @@ import net.minecraft.world.phys.HitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Minecraft 26.3's side of what Flint's information counters read: the world's day, your view angles, the height
+ * Minecraft 26.3's side of what TGGClient's information counters read: the world's day, your view angles, the height
  * limits, food, inventory counts, item cooldowns and horse attributes. Everything is something the game already shows
  * or synced to you. Inventory counts are recomputed only when the inventory changes (its change counter), so a frame
  * costs a field compare. Render thread only.

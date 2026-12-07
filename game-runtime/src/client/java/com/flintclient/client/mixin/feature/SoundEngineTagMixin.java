@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Flint's sound mods in Minecraft's sound engine: each new channel learns which sound and category it plays before it is
+ * TGGClient's sound mods in Minecraft's sound engine: each new channel learns which sound and category it plays before it is
  * set up (Sound Physics), a sound engine start remakes Sound Physics' effects, and an Ambient Sounds loop that is streamed
  * starts at a random point.
  */

@@ -10,7 +10,7 @@
 //!   stored as (degrees − 70) / 40 like the newer versions, but kept as a float.
 //! - Smooth lighting (`ao`) is a level (0 off, 1 minimum, 2 maximum); clouds are `true`, `fast` or `false`
 //!   without quotes; the language is `en_US` where newer versions write `en_us`.
-//! - Option names Flint syncs are the same as in newer versions. Settings 1.8.9 doesn't have (auto-jump,
+//! - Option names TGGClient syncs are the same as in newer versions. Settings 1.8.9 doesn't have (auto-jump,
 //!   the off-hand key, simulation distance, ...) and those newer versions don't have (fancy graphics,
 //!   anaglyph, streaming) are never translated: they stay in each game's own file.
 //!
@@ -21,7 +21,7 @@ use super::options_txt::{java_int, OptionsDoc, Val};
 use super::registry::{self, Setting};
 use super::tables::{FamilyData, Input, FAMILIES};
 
-/// How Flint names the 1.8.9 "family" (it has no generated tables).
+/// How TGGClient names the 1.8.9 "family" (it has no generated tables).
 pub const FAMILY: &str = "1.8.9";
 
 /// The SHA-1 of Mojang's 1.8.9 client jar, as its version manifest lists it.
@@ -29,7 +29,7 @@ const MOJANG_JAR_SHA1: &str = "3870888a6c3d349d3771a3e9d16c9bf5e076b908";
 
 /// The test build's stand-in for Mojang's jar (see `known_jar`).
 #[cfg(test)]
-pub const TEST_JAR: &[u8] = b"Flint's test stand-in for the Minecraft 1.8.9 client jar";
+pub const TEST_JAR: &[u8] = b"TGGClient's test stand-in for the Minecraft 1.8.9 client jar";
 
 /// Whether a jar with this SHA-1 is Mojang's 1.8.9 client (or, in tests, `TEST_JAR`).
 pub fn known_jar(sha1: &str) -> bool {
@@ -538,7 +538,7 @@ mod tests {
 
     #[test]
     fn values_survive_the_round_trip() {
-        // What Flint writes into 1.8.9 reads back as the same value, so it never comes back as a change.
+        // What TGGClient writes into 1.8.9 reads back as the same value, so it never comes back as a change.
         let current = legacy();
         let catalogue = registry::catalogue(Some(reference_family()));
         let mut doc = current.clone();

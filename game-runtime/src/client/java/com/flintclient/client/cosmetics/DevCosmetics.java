@@ -16,7 +16,7 @@ import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Local test items for Flint's developers and QA, so every kind can be tried before the Store serves real ones: only when the
+ * Local test items for TGGClient's developers and QA, so every kind can be tried before the Store serves real ones: only when the
  * game is started with {@code -Dflint.cosmetics.dev=FOLDER}, never otherwise. Each subfolder of FOLDER is one item:
  *
  * <pre>
@@ -61,11 +61,11 @@ public final class DevCosmetics {
 						out.add(item);
 					}
 				} catch (IOException | RuntimeException e) {
-					FlintLog.LOGGER.warn("Flint 3D cosmetics: dev item {} skipped: {}", dir.getFileName(), e.toString());
+					FlintLog.LOGGER.warn("TGGClient 3D cosmetics: dev item {} skipped: {}", dir.getFileName(), e.toString());
 				}
 			}
 		} catch (IOException e) {
-			FlintLog.LOGGER.warn("Flint 3D cosmetics: dev items folder unreadable: {}", e.toString());
+			FlintLog.LOGGER.warn("TGGClient 3D cosmetics: dev items folder unreadable: {}", e.toString());
 		}
 		return out;
 	}
@@ -82,7 +82,7 @@ public final class DevCosmetics {
 		JsonObject o = parsed.getAsJsonObject();
 		CosmeticKind kind = CosmeticKind.of(Json.string(o, "kind"));
 		if (kind == null) {
-			FlintLog.LOGGER.warn("Flint 3D cosmetics: dev item {}: unknown kind", dir.getFileName());
+			FlintLog.LOGGER.warn("TGGClient 3D cosmetics: dev item {}: unknown kind", dir.getFileName());
 			return null;
 		}
 		FileRef geometry = find(dir, ".geo.json", "geometry.json");
@@ -92,7 +92,7 @@ public final class DevCosmetics {
 		int n = frames == null ? 1 : frames.intValue();
 		int[] ms = ModelItem.frameMs(o.get("frame_ms"), n);
 		if (ms == null) {
-			FlintLog.LOGGER.warn("Flint 3D cosmetics: dev item {}: frame_ms out of the limits", dir.getFileName());
+			FlintLog.LOGGER.warn("TGGClient 3D cosmetics: dev item {}: frame_ms out of the limits", dir.getFileName());
 			return null;
 		}
 		JsonObject attach = Json.object(o, "attach");
@@ -100,7 +100,7 @@ public final class DevCosmetics {
 		boolean mirror = kind == CosmeticKind.PET && "left".equals(Json.string(attach, "side"));
 		String id = "dev-" + dir.getFileName().toString().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_.-]", "_");
 		if (kind == CosmeticKind.EMOTE ? animation == null : texture == null || geometry == null && kind != CosmeticKind.SHIELD) {
-			FlintLog.LOGGER.warn("Flint 3D cosmetics: dev item {}: files missing for a {}", dir.getFileName(), kind.id);
+			FlintLog.LOGGER.warn("TGGClient 3D cosmetics: dev item {}: files missing for a {}", dir.getFileName(), kind.id);
 			return null;
 		}
 		ModelItem item = kind == CosmeticKind.EMOTE

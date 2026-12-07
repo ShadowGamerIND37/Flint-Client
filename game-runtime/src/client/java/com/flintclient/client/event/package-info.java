@@ -1,2 +1,2 @@
-/** Flint-owned event contracts, introduced only when direct calls are insufficient. */
+/** TGGClient-owned event contracts, introduced only when direct calls are insufficient. */
 package com.flintclient.client.event;

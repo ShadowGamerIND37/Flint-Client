@@ -170,7 +170,7 @@ export function Shell() {
     <FriendsProvider navigate={navigate}>
       <div className={`shell page-${page} platform-${info.platform}`}>
         <nav className="rail" aria-label={t("shell.nav.label")}>
-          <span className="rail-logo" title="Flint Client">
+          <span className="rail-logo" title="TGGClient">
             <FlintMark size={30} />
           </span>
           <ul>
@@ -203,7 +203,7 @@ export function Shell() {
               );
             })}
           </ul>
-          <span className="rail-version" title={`Flint Client ${releaseLabel(info)}`}>
+          <span className="rail-version" title={`TGGClient ${releaseLabel(info)}`}>
             {info.version}
           </span>
         </nav>
@@ -524,7 +524,7 @@ function AccountMenu({ onManage }: { onManage: () => void }) {
   const anchor = useRef<HTMLButtonElement>(null);
   const account = store.activeAccount;
 
-  // An account added from a game's main menu (Flint ran the sign-in for it), or one a game's main menu signed out.
+  // An account added from a game's main menu (TGGClient ran the sign-in for it), or one a game's main menu signed out.
   useEffect(
     () =>
       subscribe<{ added: string | null; removed?: string | null }>("accounts-changed", (e) => {

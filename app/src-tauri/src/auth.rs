@@ -84,7 +84,7 @@ fn credential_account(uuid: &str) -> String {
     format!("msa-refresh:{uuid}")
 }
 
-const KEYCHAIN_BLOCKED: &str = "macOS didn't let Flint read your saved Microsoft sign-in. Press Play, or use Settings → Accounts → Refresh, and choose Allow when macOS asks.";
+const KEYCHAIN_BLOCKED: &str = "macOS didn't let TGGClient read your saved Microsoft sign-in. Press Play, or use Settings → Accounts → Refresh, and choose Allow when macOS asks.";
 
 fn store_refresh_token(state: &AppState, uuid: &str, token: &str) -> CmdResult<()> {
     // Memory first: if the keychain write fails, this run still uses the newest token.
@@ -153,7 +153,7 @@ fn pkce_pair() -> (String, String) {
     (verifier, challenge)
 }
 
-const CALLBACK_PAGE: &str = r##"<!doctype html><html><head><meta charset="utf-8"><title>Flint Client</title>
+const CALLBACK_PAGE: &str = r##"<!doctype html><html><head><meta charset="utf-8"><title>TGGClient</title>
 <style>body{margin:0;height:100vh;display:grid;place-items:center;background:#0c0b0a;color:#fef3e2;font:16px/1.5 -apple-system,Segoe UI,sans-serif}
 main{max-width:420px;text-align:center;padding:32px}h1{font-size:20px;font-weight:600;margin:16px 0 8px}p{margin:0;color:rgba(254,243,226,.64)}</style></head>
 <body><main><svg width="40" height="40" viewBox="150 50 212 370"><polygon points="256,60 351,228 256,312 161,228" fill="#B45309"/><polygon points="256,60 351,228 256,186" fill="#D97706"/><polygon points="239,172 318,284 239,410 194,284" fill="#FEF3E2"/></svg>
@@ -217,7 +217,7 @@ async fn handle_connection(mut stream: TcpStream, expected_state: &str) -> Optio
             &mut stream,
             "400 Bad Request",
             "This sign-in link is no longer valid",
-            "Return to Flint and start the sign-in again.",
+            "Return to TGGClient and start the sign-in again.",
         )
         .await;
         return None;
@@ -227,7 +227,7 @@ async fn handle_connection(mut stream: TcpStream, expected_state: &str) -> Optio
             &mut stream,
             "200 OK",
             "Sign-in was not completed",
-            "You can close this tab and return to Flint.",
+            "You can close this tab and return to TGGClient.",
         )
         .await;
         let message = if error == "access_denied" {
@@ -244,7 +244,7 @@ async fn handle_connection(mut stream: TcpStream, expected_state: &str) -> Optio
         &mut stream,
         "200 OK",
         "You're signed in",
-        "You can close this tab and return to Flint.",
+        "You can close this tab and return to TGGClient.",
     )
     .await;
     Some(Callback::Code(code))
@@ -363,7 +363,7 @@ async fn minecraft_session(
     if login_response.status().as_u16() == 403 {
         let body = login_response.text().await.unwrap_or_default();
         if body.contains("Invalid app registration") || body.contains("AppRegInfo") {
-            return Err("Minecraft services haven't approved Flint's Microsoft app registration yet (Mojang review pending).".into());
+            return Err("Minecraft services haven't approved TGGClient's Microsoft app registration yet (Mojang review pending).".into());
         }
         return Err("Minecraft services refused the sign-in.".into());
     }
@@ -433,7 +433,7 @@ async fn minecraft_session(
     })
 }
 
-/// Keeps a fresh session: its token for this run and the account in the accounts file. `activate`: the account becomes Flint's
+/// Keeps a fresh session: its token for this run and the account in the accounts file. `activate`: the account becomes TGGClient's
 /// active one (a sign-in from the app); a renewal or a sign-in started from a game leaves the active account as it is (but
 /// fills it in when there is none).
 fn remember(state: &AppState, session: &MinecraftSession, activate: bool) -> CmdResult<StoredAccount> {
@@ -471,8 +471,8 @@ pub async fn auth_sign_in(app: AppHandle, state: State<'_, AppState>) -> CmdResu
     sign_in(&app, &state, true).await
 }
 
-/// Flint's Microsoft sign-in in the browser, from the app's Add account: Flint opens the page itself. `activate`: the new
-/// account becomes Flint's active one.
+/// TGGClient's Microsoft sign-in in the browser, from the app's Add account: TGGClient opens the page itself. `activate`: the new
+/// account becomes TGGClient's active one.
 pub async fn sign_in(app: &AppHandle, state: &AppState, activate: bool) -> CmdResult<StoredAccount> {
     let pending = begin_sign_in(state).await?;
     emit_stage(app, "browser");
@@ -485,8 +485,8 @@ pub async fn sign_in(app: &AppHandle, state: &AppState, activate: bool) -> CmdRe
 }
 
 /// A sign-in waiting for the browser: Microsoft's page to open ([`PendingSignIn::url`]) and the loopback listener its
-/// redirect comes back to. Whoever is in front opens the page: Flint for its own Add account, the game for a game's (a
-/// background process can't bring a window forward on Windows, so a page Flint opened while the game is in front stays behind
+/// redirect comes back to. Whoever is in front opens the page: TGGClient for its own Add account, the game for a game's (a
+/// background process can't bring a window forward on Windows, so a page TGGClient opened while the game is in front stays behind
 /// it). Dropping it closes the listener.
 pub struct PendingSignIn {
     /// Microsoft's sign-in page for this attempt (PKCE challenge and state included; no secret).
@@ -674,12 +674,12 @@ pub async fn minecraft_token_explicit(app: &AppHandle, state: &AppState, uuid: &
 }
 
 /// A Minecraft token for a background task (Friends): renewed when the saved sign-in can be read without asking the player
-/// (Windows), otherwise only one Flint already has this run, so nothing asks for the keychain unprompted.
+/// (Windows), otherwise only one TGGClient already has this run, so nothing asks for the keychain unprompted.
 pub async fn minecraft_token_quiet(app: &AppHandle, state: &AppState, uuid: &str) -> CmdResult<String> {
     if SILENT_CREDENTIAL_STORE {
         return minecraft_token(app, state, uuid).await;
     }
-    cached_token(state, uuid).ok_or_else(|| "Flint hasn't read this account's saved sign-in yet.".into())
+    cached_token(state, uuid).ok_or_else(|| "TGGClient hasn't read this account's saved sign-in yet.".into())
 }
 
 /// Whether reading the saved sign-in never asks the player anything: Windows' Credential Manager doesn't, while the macOS
@@ -692,7 +692,7 @@ fn renew_ahead_for(silent_store: bool, active: Option<StoredAccount>) -> Option<
     active.filter(|account| silent_store && !account.qa).map(|account| account.uuid)
 }
 
-/// Signs the active account in again in the background when Flint opens, so the first Play of the session finds a fresh
+/// Signs the active account in again in the background when TGGClient opens, so the first Play of the session finds a fresh
 /// Minecraft token instead of waiting for Microsoft, Xbox Live and Minecraft's services (six requests in a row, often one to
 /// three seconds; the token then lasts the day). A Play pressed meanwhile joins the same refresh. A failure is only logged:
 /// Play tries again and explains it.
@@ -718,7 +718,7 @@ fn remember_renewal(state: &AppState, session: &MinecraftSession) -> CmdResult<S
         let _ = state.credentials.delete(&state.keyring_service, &credential_account(uuid));
         state.minecraft_tokens.lock().unwrap().remove(uuid);
         state.refresh_tokens.lock().unwrap().remove(uuid);
-        return Err("That account isn't signed in to Flint any more.".into());
+        return Err("That account isn't signed in to TGGClient any more.".into());
     }
     remember(state, session, false)
 }
@@ -782,11 +782,11 @@ pub fn accounts_set_active(state: State<'_, AppState>, uuid: String) -> CmdResul
     set_active(&state, &uuid)
 }
 
-/// Makes a signed-in account Flint's active one (the app's account menu, or a game that switched to it).
+/// Makes a signed-in account TGGClient's active one (the app's account menu, or a game that switched to it).
 pub fn set_active(state: &AppState, uuid: &str) -> CmdResult<()> {
     let mut file = load_accounts(state);
     if !file.accounts.iter().any(|a| a.uuid == uuid) {
-        return Err("That account isn't signed in to Flint any more.".into());
+        return Err("That account isn't signed in to TGGClient any more.".into());
     }
     if file.active.as_deref() == Some(uuid) {
         return Ok(());
@@ -796,7 +796,7 @@ pub fn set_active(state: &AppState, uuid: &str) -> CmdResult<()> {
 }
 
 /// A Minecraft session for a game that asked through the game link: the account's token, renewed if it has expired (an
-/// action the player started, so macOS may ask for the keychain). A test identity gets an offline session. Flint's active
+/// action the player started, so macOS may ask for the keychain). A test identity gets an offline session. TGGClient's active
 /// account doesn't change here; the game says when it has switched.
 pub async fn game_session(app: &AppHandle, state: &AppState, uuid: &str) -> CmdResult<crate::gamelink::GameSession> {
     let account = linked_account(state, uuid)?;
@@ -814,7 +814,7 @@ fn linked_account(state: &AppState, uuid: &str) -> CmdResult<StoredAccount> {
         .accounts
         .into_iter()
         .find(|a| a.uuid == uuid)
-        .ok_or_else(|| "That account isn't signed in to Flint any more.".into())
+        .ok_or_else(|| "That account isn't signed in to TGGClient any more.".into())
 }
 
 /// A test identity's session: offline, with no token (as the QA identity launches).
@@ -891,8 +891,8 @@ pub fn accounts_remove(state: State<'_, AppState>, uuid: String) -> CmdResult<()
     remove_account(&state, &uuid).map(|_| ())
 }
 
-/// Signs an account out of Flint: its saved sign-in (keychain), its tokens for this run, its cached profile, its entry in the
-/// accounts file; Flint's active account moves to the first one left. From the app's account menu, or a game's account card
+/// Signs an account out of TGGClient: its saved sign-in (keychain), its tokens for this run, its cached profile, its entry in the
+/// accounts file; TGGClient's active account moves to the first one left. From the app's account menu, or a game's account card
 /// through the game link. True when there was such an account.
 pub fn remove_account(state: &AppState, uuid: &str) -> CmdResult<bool> {
     let uuid = uuid.to_owned();
@@ -910,9 +910,9 @@ pub fn remove_account(state: &AppState, uuid: &str) -> CmdResult<bool> {
     state.refresh_tokens.lock().unwrap().remove(&uuid);
     state.keychain_blocked.lock().unwrap().remove(&uuid);
     let _ = std::fs::remove_file(state.paths.cache().join("skins").join(format!("{uuid}-profile.json")));
-    // Its Flint Store session (revoked at the Store in the background) and its cached Store inventory.
+    // Its TGGClient Store session (revoked at the Store in the background) and its cached Store inventory.
     crate::store::forget_account(state, &uuid);
-    // Its Friends session (ended at Flint's server in the background) and its kept friends list.
+    // Its Friends session (ended at TGGClient's server in the background) and its kept friends list.
     crate::social::forget_account(state, &uuid);
     file.accounts.retain(|a| a.uuid != uuid);
     if file.active.as_deref() == Some(uuid.as_str()) {
@@ -967,7 +967,7 @@ mod tests {
         assert_eq!(sign_in_trouble("Xbox Live sign-in failed: could not connect (check your internet connection)"), "unreachable");
         // Rate limits and the keychain not being read yet aren't shown.
         assert_eq!(sign_in_trouble(&refresh_failure_message(429)), "unknown");
-        assert_eq!(sign_in_trouble("Flint hasn't read this account's saved sign-in yet."), "unknown");
+        assert_eq!(sign_in_trouble("TGGClient hasn't read this account's saved sign-in yet."), "unknown");
     }
 
     #[test]
@@ -1089,7 +1089,7 @@ mod tests {
         let (_dir, state, store) = state_with_store();
         store.secrets.lock().unwrap().insert(credential_account("u1"), "refresh-1".into());
         let calls = std::sync::atomic::AtomicUsize::new(0);
-        // Flint AI's quota, the Skins page and Play all asking at once in a fresh run.
+        // TGGClient AI's quota, the Skins page and Play all asking at once in a fresh run.
         let (ai, skins, play) = tokio::join!(token(&state, false, &calls, Some("refresh-2")), token(&state, false, &calls, Some("refresh-2")), token(&state, true, &calls, Some("refresh-2")));
         assert_eq!((ai.unwrap(), skins.unwrap(), play.unwrap()), ("access".into(), "access".into(), "access".into()));
         assert_eq!(reads(&store), 1, "one keychain read for all three");
@@ -1159,7 +1159,7 @@ mod tests {
             let (state, calls) = (state.clone(), calls.clone());
             tokio::spawn(async move { token(&state, explicit, &calls, Some("refresh-2")).await })
         };
-        // Flint AI asks first; the player presses Play while the macOS prompt is still showing,
+        // TGGClient AI asks first; the player presses Play while the macOS prompt is still showing,
         // then chooses Deny.
         let ai = ask(false);
         tokio::time::sleep(Duration::from_millis(30)).await;
@@ -1259,7 +1259,7 @@ mod tests {
         let (_dir, state, _store) = state_with_store();
         let pending = begin_sign_in(&state).await.unwrap();
         // The page the game opens: Microsoft's authorize endpoint, this attempt's PKCE challenge and state, and the loopback
-        // redirect Flint listens on (no secret in it: the verifier stays here).
+        // redirect TGGClient listens on (no secret in it: the verifier stays here).
         assert!(pending.url.starts_with(AUTHORIZE_URL), "{}", pending.url);
         let url = url::Url::parse(&pending.url).unwrap();
         let query: std::collections::HashMap<String, String> = url.query_pairs().into_owned().collect();

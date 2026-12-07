@@ -1,6 +1,6 @@
 /*
  * Adapted from Zoomify by isXander (https://github.com/isXander/Zoomify), licensed under the GNU Lesser General Public
- * License v3.0 (text in META-INF/licenses/LGPL-3.0-Zoomify.txt). Changed for Flint: ported from Kotlin to plain Java, with
+ * License v3.0 (text in META-INF/licenses/LGPL-3.0-Zoomify.txt). Changed for TGGClient: ported from Kotlin to plain Java, with
  * the settings read through suppliers.
  */
 package com.flintclient.client.control.feature;
@@ -16,7 +16,7 @@ import java.util.function.Supplier;
  */
 public final class ZoomifyZoom {
 	/**
-	 * The most the field of view is ever divided by, scroll and secondary zoom together: 50×, as Flint's zoom on every line
+	 * The most the field of view is ever divided by, scroll and secondary zoom together: 50×, as TGGClient's zoom on every line
 	 * ({@link ZoomState#MAX}, 1.8.9's). Zoomify itself went to 500×.
 	 */
 	public static final double MAX_DIVISOR = 50.0;

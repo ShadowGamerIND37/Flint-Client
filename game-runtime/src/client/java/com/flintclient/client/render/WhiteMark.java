@@ -3,7 +3,7 @@ package com.flintclient.client.render;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Another mod's icon as a white mark for Flint's main menu, so it sits with Flint's own white icons rather than in the mod's
+ * Another mod's icon as a white mark for TGGClient's main menu, so it sits with TGGClient's own white icons rather than in the mod's
  * colours (Mod Menu's blue square). An icon drawn on a solid tile of its own (Mod Menu's: a white list on blue) keeps what
  * stands out from that tile, in white, and loses the tile; an icon on a clear background keeps its shape, its light parts
  * white and its dark parts grey, so its details still read. Small pixel-art icons are enlarged by whole pixels, so they stay

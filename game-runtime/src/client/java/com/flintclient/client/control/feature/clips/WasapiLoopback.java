@@ -40,7 +40,7 @@ public final class WasapiLoopback implements AudioCapture {
 	private WasapiLoopback(long pid, Consumer<short[]> sink) {
 		this.pid = pid;
 		this.sink = sink;
-		thread = new Thread(this::run, "Flint Recap audio");
+		thread = new Thread(this::run, "TGGClient Recap audio");
 		thread.setDaemon(true);
 		thread.setPriority(Thread.NORM_PRIORITY + 1);
 	}

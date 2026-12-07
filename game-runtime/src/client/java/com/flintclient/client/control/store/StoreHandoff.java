@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  * <p>{@code assetCacheDir} (optional): the launcher's cache of verified cosmetic files ({@link AssetCache}), shared by every
  * game it starts; an absolute folder, else it is left out (the game then keeps its own in the profile).
  *
- * <p>{@code wearing} (optional, Flint 1.0.5): what the player just equipped in the launcher while its {@code PUT /me/equipped/} is
+ * <p>{@code wearing} (optional, TGGClient 1.0.5): what the player just equipped in the launcher while its {@code PUT /me/equipped/} is
  * on its way: {@code {"uuid": "<32 lowercase hex>", "slot": "cape"|"back"|"head"|"aura"|"pet"|"shield"|"hands",
  * "cosmeticId": "<id>"|null}} (null: the slot taken off). The game shows it on that player at once and keeps it over the
  * public lookup for that slot while it is there; the launcher clears it (moving {@code equipRevision}) once the Store answered,
@@ -108,7 +108,7 @@ public final class StoreHandoff {
 			// The first look is made here, as before (the Store to ask is known at once); later ones come from the watcher.
 			watching = true;
 			boolean changed = pollNow();
-			Thread watcher = new Thread(this::watch, "Flint Store handoff");
+			Thread watcher = new Thread(this::watch, "TGGClient Store handoff");
 			watcher.setDaemon(true);
 			watcher.setPriority(Thread.MIN_PRIORITY);
 			watcher.start();
@@ -197,7 +197,7 @@ public final class StoreHandoff {
 		if (s < 0) {
 			now = null;
 		} else if (s > MAX_BYTES) {
-			FlintLog.LOGGER.warn("Flint Store: {} is too large to be the launcher's handoff; using {}", FILE, StoreEndpoint.DEFAULT_BASE);
+			FlintLog.LOGGER.warn("TGGClient Store: {} is too large to be the launcher's handoff; using {}", FILE, StoreEndpoint.DEFAULT_BASE);
 			now = null;
 		} else {
 			if (readFailed || text == null) {
@@ -207,7 +207,7 @@ public final class StoreHandoff {
 			}
 			now = parse(text);
 			if (now == null) {
-				FlintLog.LOGGER.warn("Flint Store: {} isn't a handoff this runtime reads (schema {}, contract v{}); using {}", FILE, SCHEMA,
+				FlintLog.LOGGER.warn("TGGClient Store: {} isn't a handoff this runtime reads (schema {}, contract v{}); using {}", FILE, SCHEMA,
 					StoreEndpoint.CONTRACT_VERSION, StoreEndpoint.DEFAULT_BASE);
 			}
 		}

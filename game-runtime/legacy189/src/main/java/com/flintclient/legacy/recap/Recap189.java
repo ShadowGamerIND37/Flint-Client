@@ -16,11 +16,11 @@ import org.lwjgl.input.Keyboard;
  * Recap on 1.8.9: the link between the shared clips engine ({@link RecapEngine}, {@link Clips#service()}), the shared Recap UI
  * ({@link Recaps}: the card's settings, the save and its notice) and this game. Each frame, right before the buffer swap, the
  * engine hears whether a world is open and the frame grab ({@link RecapGrab189}) feeds its intake; the Save clip key is a
- * Minecraft key binding ("Save Recap", F8, under Flint Client in Controls, kept in step with the card's Save clip setting by
+ * Minecraft key binding ("Save Recap", F8, under TGGClient in Controls, kept in step with the card's Save clip setting by
  * {@code Flint.syncKeys}). Render thread (1.8.9's one game thread).
  */
 public final class Recap189 {
-	private static final Logger LOG = LogManager.getLogger("Flint");
+	private static final Logger LOG = LogManager.getLogger("TGGClient");
 	private static @Nullable KeyBinding saveKey;
 	private static @Nullable RecapEngine engine;
 	private static boolean failed;
@@ -37,7 +37,7 @@ public final class Recap189 {
 			// POV export's frame copy on this line (the POV viewer calls it after each re-rendered world).
 			PovGrab189.install();
 		} catch (RuntimeException | LinkageError e) {
-			LOG.warn("Flint: Recap couldn't start", e);
+			LOG.warn("TGGClient: Recap couldn't start", e);
 		}
 	}
 
@@ -51,7 +51,7 @@ public final class Recap189 {
 		return entry != null && entry.ip != null ? entry.ip : "";
 	}
 
-	/** The Save clip key binding (made on first use: Minecraft may read its options before Flint starts). */
+	/** The Save clip key binding (made on first use: Minecraft may read its options before TGGClient starts). */
 	public static synchronized KeyBinding saveKey() {
 		if (saveKey == null) {
 			saveKey = new KeyBinding("Save Recap", Keyboard.KEY_F8, com.flintclient.legacy.Flint.KEY_CATEGORY);
@@ -71,7 +71,7 @@ public final class Recap189 {
 			} catch (RuntimeException | LinkageError ex) {
 				failed = true;
 				RecapGrab189.intake(null);
-				LOG.warn("Flint: Recap stopped after an error", ex);
+				LOG.warn("TGGClient: Recap stopped after an error", ex);
 			}
 		}
 		RecapGrab189.beforePresent(width, height);
@@ -135,7 +135,7 @@ public final class Recap189 {
 		try {
 			com.flintclient.legacy.FriendNotices189.postRecap(card);
 		} catch (RuntimeException e) {
-			LOG.debug("Flint Recap: couldn't show a notice", e);
+			LOG.debug("TGGClient Recap: couldn't show a notice", e);
 		}
 	}
 }

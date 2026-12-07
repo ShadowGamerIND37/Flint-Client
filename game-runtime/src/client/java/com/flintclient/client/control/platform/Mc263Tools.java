@@ -32,7 +32,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class Mc263Tools {
 	private static final HookGuard GUARD = new HookGuard("animation and tool mods",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int ANIMATIONS = Mods.index(Animations.ID);
 	private static final int SEARCH = Mods.index(KeybindSearch.ID);
 	private static final int DROP = Mods.index(DropPrevention.ID);
@@ -229,7 +229,7 @@ public final class Mc263Tools {
 
 	private static final int ADVANCEMENTS = Mods.index(com.flintclient.client.control.model.mods.ToolMods.AdvancementsScreen.ID);
 
-	/** The screen to open: Flint's advancements list in place of Minecraft's advancements screen while the mod is on. */
+	/** The screen to open: TGGClient's advancements list in place of Minecraft's advancements screen while the mod is on. */
 	public static net.minecraft.client.gui.screens.Screen screen(net.minecraft.client.gui.screens.Screen screen) {
 		if (screen instanceof net.minecraft.client.gui.screens.advancements.AdvancementsScreen && GUARD.on() && Mods.on(ADVANCEMENTS)) {
 			return new com.flintclient.client.control.rshift.AdvancementsListScreen();

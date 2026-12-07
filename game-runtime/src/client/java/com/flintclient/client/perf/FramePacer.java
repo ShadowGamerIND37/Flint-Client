@@ -39,7 +39,7 @@ public final class FramePacer {
 	 * frame's input poll ({@code MouseHandler.handleAccumulatedMovement}, the tick's keys) comes before the next event poll in
 	 * {@code flipFrame}: a plain sleep would leave a move made during the wait for the frame after (up to one frame later, 16 ms
 	 * at 60 FPS). Polling right after the wait is what 26.1 and newer do (their sleep, then {@code RenderSystem.pollEvents} at the
-	 * top of the game loop): the same input reaches the same frame as without Flint.
+	 * top of the game loop): the same input reaches the same frame as without TGGClient.
 	 */
 	public static void limit(int fps, Runnable pollEvents) {
 		if (waitFor(fps) && pollEvents != null) {

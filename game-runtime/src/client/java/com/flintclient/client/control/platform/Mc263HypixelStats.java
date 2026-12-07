@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
 public final class Mc263HypixelStats {
 	private static final int MODULE = Mods.index(Hypixel.ID);
 	private static final HookGuard GUARD = new HookGuard("Hypixel stats",
-		(path, error) -> com.flintclient.client.FlintClient.LOGGER.warn("Flint: the {} failed; they're off for this session", path, error));
+		(path, error) -> com.flintclient.client.FlintClient.LOGGER.warn("TGGClient: the {} failed; they're off for this session", path, error));
 
 	private Mc263HypixelStats() {
 	}

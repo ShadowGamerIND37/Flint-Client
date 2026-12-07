@@ -6,11 +6,11 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 
 /**
- * Flint's key bindings, as ordinary Minecraft key mappings: they appear under "Flint Client" in Options →
+ * TGGClient's key bindings, as ordinary Minecraft key mappings: they appear under "TGGClient" in Options →
  * Controls → Key Binds, can be rebound there, and are saved in options.txt like vanilla's, where a player's
  * saved choice always wins over these defaults.
  * <ul>
- * <li>Open Flint Control Center: Right Shift by default. Vanilla binds nothing to it (sneak is Left
+ * <li>Open TGGClient Control Center: Right Shift by default. Vanilla binds nothing to it (sneak is Left
  * Shift).</li>
  * <li>Open HUD editor: unbound by default; the Control Center also opens the editor.</li>
  * </ul>
@@ -34,7 +34,7 @@ public final class ControlKeys {
 		return INSTANCE;
 	}
 
-	/** {@code keyMappings} (Minecraft's list) with Flint's bindings added if they're missing; see {@link MappingList}. */
+	/** {@code keyMappings} (Minecraft's list) with TGGClient's bindings added if they're missing; see {@link MappingList}. */
 	public KeyMapping[] addTo(KeyMapping[] keyMappings) {
 		return MappingList.appendMissing(keyMappings, all);
 	}

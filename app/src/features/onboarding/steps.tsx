@@ -30,7 +30,7 @@ export type Answers = {
   /** The Minecraft version the plan was checked for; a different version re-checks it. */
   planVersion?: string | null;
   launchAtLogin: boolean;
-  /** After sign-in: the guided setup, or straight to Home with Flint's defaults. */
+  /** After sign-in: the guided setup, or straight to Home with TGGClient's defaults. */
   path: "setup" | "skip";
 };
 
@@ -512,7 +512,7 @@ function ModRow({
   );
 }
 
-/** Flint's automatic performance set, as the Mods step and Review show it (names only: what fits is decided at install). */
+/** TGGClient's automatic performance set, as the Mods step and Review show it (names only: what fits is decided at install). */
 export function PerformanceSetNote({ compact }: { compact?: boolean }) {
   const t = useT();
   return (
@@ -598,7 +598,7 @@ const GROUP_NOTE: Record<DisplayGroup<PlanEntry>["kind"], MessageKey | null> = {
 export function ModsStep({ answers, set, setCanContinue }: StepProps) {
   const store = useStore();
   const t = useT();
-  // AI suggestions need the gateway and Flint Assist (Settings → General); otherwise Flint's smart search answers.
+  // AI suggestions need the gateway and TGGClient Assist (Settings → General); otherwise TGGClient's smart search answers.
   const { flintAssist } = useSettings().settings;
   const aiOn = store.info.gatewayConfigured && flintAssist;
   const fabric = versionMeta(answers.version).fabric;
@@ -653,7 +653,7 @@ export function ModsStep({ answers, set, setCanContinue }: StepProps) {
       if (requestRef.current !== requestId) return;
       set((a) => ({ plan: mergePlan(a.plan, result.plan.items), planVersion: answers.version, assistMode: result.mode }));
       const missed = result.plan.unmatched?.length ?? 0;
-      // The goals Flint AI understood are the AI's own words.
+      // The goals TGGClient AI understood are the AI's own words.
       const goals = result.goals.length ? t("onboarding.mods.status.understood", { goals: result.goals.join(", ") }) : "";
       // Whole sentences, joined with spaces.
       let parts: (string | null | undefined)[];
@@ -667,8 +667,8 @@ export function ModsStep({ answers, set, setCanContinue }: StepProps) {
       sound.play("success");
     } catch (e) {
       if (e instanceof QuotaExhausted) {
-        // The same allowance as the Library: when it's used up, Flint's free smart search answers instead.
-        // The reason reads as a clause: "{reason}, so Flint smart search answered instead".
+        // The same allowance as the Library: when it's used up, TGGClient's free smart search answers instead.
+        // The reason reads as a clause: "{reason}, so TGGClient smart search answered instead".
         const reason = e.quota.resetInMs
           ? t("onboarding.mods.status.quotaUsedReset", { count: e.quota.limit, time: formatDuration(e.quota.resetInMs) })
           : t("onboarding.mods.status.quotaUsed", { count: e.quota.limit });
@@ -798,7 +798,7 @@ export function ModsStep({ answers, set, setCanContinue }: StepProps) {
           <header>
             <h3>{t("onboarding.mods.plan.title")}</h3>
             {answers.assistMode === "ai" ? (
-              <Badge tone="accent">Flint AI</Badge>
+              <Badge tone="accent">TGGClient AI</Badge>
             ) : answers.assistMode === "fallback" ? (
               <span className="ob-assist-mode">{t("onboarding.mods.plan.smartSearch")}</span>
             ) : null}
@@ -892,7 +892,7 @@ export function StartupStep({ answers, set, setCanContinue }: StepProps) {
 // ---------------- Path ----------------
 
 /**
- * After sign-in (and the Import step): the guided setup, or Home straight away with Flint's defaults, or with
+ * After sign-in (and the Import step): the guided setup, or Home straight away with TGGClient's defaults, or with
  * the profiles just imported (`imported`: how many).
  */
 export function PathStep({ answers, set, setCanContinue, error, imported = 0 }: StepProps & { error: string | null; imported?: number }) {

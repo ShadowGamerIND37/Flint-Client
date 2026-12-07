@@ -10,7 +10,7 @@ public enum Availability {
 	AVAILABLE(null, null),
 	NEEDS_WORLD("Shows in a world", "NEEDS A WORLD"),
 	SERVERS_ONLY("Shows on multiplayer servers", "SERVERS ONLY"),
-	NETWORK_CORE_OFF("Flint Network Core is off", "NETWORK CORE OFF"),
+	NETWORK_CORE_OFF("TGGClient Network Core is off", "NETWORK CORE OFF"),
 	WAITING_FOR_SERVER("Waiting for the server to report it", "WAITING FOR SERVER");
 
 	private final @Nullable String reason;

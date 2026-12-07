@@ -1,9 +1,9 @@
 package com.flintclient.client.render;
 
 /**
- * The Flint watermark on Minecraft's own screens (owner round 11, after Feather Client's: its logo and FEATHER CLIENT sit at the
- * bottom right of the inventory, the pause menu and the connecting and joining screens, over the dimmed game): the Flint mark
- * and FLINT CLIENT, bold FLINT and regular CLIENT, in white at a high alpha, at the bottom right with a comfortable margin.
+ * The TGGClient watermark on Minecraft's own screens (owner round 11, after Feather Client's: its logo and FEATHER CLIENT sit at the
+ * bottom right of the inventory, the pause menu and the connecting and joining screens, over the dimmed game): the TGGClient mark
+ * and TGGCLIENT, bold FLINT and regular CLIENT, in white at a high alpha, at the bottom right with a comfortable margin.
  * The same on every line (26.x, 1.21.x, 1.19.x and 1.8.9); each line's hook says which screens get it, what is on them
  * ({@link #avoid}) and where the pointer is ({@link #pointer}), and this class keeps it off all of that: full size, then smaller,
  * then the mark alone, else not at all.
@@ -15,7 +15,7 @@ package com.flintclient.client.render;
  * left and {@link #POINTER_UP} up), so a tooltip there is never under it, on the lines that draw tooltips before it too
  * (1.8.9, 1.21.1, 1.19.x).
  *
- * <p>In the font setting's font ({@link UiFont}): Flint's typeface (Nunito Sans Black and Bold, or the gothic face), or
+ * <p>In the font setting's font ({@link UiFont}): TGGClient's typeface (Nunito Sans Black and Bold, or the gothic face), or
  * Minecraft's at the whole pixel scale nearest those capitals, its FLINT bold the way Minecraft draws bold (each letter twice,
  * one font pixel apart). No shadow. Drawn in window pixels ({@link Canvas}), so it is crisp at every GUI scale, 1.5, 2.5 and
  * 3.5 included. Render thread; nothing is allocated per frame (the words are remade only when the window's height changes).
@@ -41,10 +41,10 @@ public final class Watermark {
 	/** White at a high alpha: the brand reads, the game behind it still shows a little. */
 	static final int INK = 0xEBFFFFFF;
 	static final int INK_SOFT = 0xC8FFFFFF;
-	/** Flint's typefaces' capital height, a share of their size. */
+	/** TGGClient's typefaces' capital height, a share of their size. */
 	private static final float FACE_CAP = 0.705F;
 
-	private static final String BOLD = "FLINT";
+	private static final String BOLD = "TGG";
 	/** Per size (full, smaller): FLINT whole, its letters (Minecraft's font bolds letter by letter), CLIENT, and the size they were made at. */
 	private static final TextLine[] FLINT = new TextLine[2];
 	private static final TextLine[][] LETTERS = new TextLine[2][BOLD.length()];
@@ -279,7 +279,7 @@ public final class Watermark {
 		}
 	}
 
-	/** FLINT and CLIENT's width in pixels ({@code ps}: Minecraft's font's pixel scale, 0 in Flint's typeface). */
+	/** FLINT and CLIENT's width in pixels ({@code ps}: Minecraft's font's pixel scale, 0 in TGGClient's typeface). */
 	private static int wordsWidth(Canvas c, int level, int ps, int cap) {
 		int w = 0;
 		if (ps > 0) {

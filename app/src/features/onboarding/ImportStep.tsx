@@ -32,7 +32,7 @@ export function importPrimary(flow: ImportFlow, onDone: () => void): { label: st
 }
 
 /**
- * Onboarding's Import step, "Bring your profiles to Flint": a launcher, its profiles, the preview, the copy and
+ * Onboarding's Import step, "Bring your profiles to TGGClient": a launcher, its profiles, the preview, the copy and
  * the finished screen, in one step. Each inner screen keeps its scroll position for when Back returns to it.
  */
 export function ImportStep({ flow }: { flow: ImportFlow }) {

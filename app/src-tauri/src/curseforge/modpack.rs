@@ -1,5 +1,5 @@
 //! CurseForge modpacks: a pack's zip holds `manifest.json` (Minecraft version, mod loader, and the CurseForge files to
-//! download by project and file id) and an `overrides` folder (configs and bundled files). Flint installs Fabric packs
+//! download by project and file id) and an `overrides` folder (configs and bundled files). TGGClient installs Fabric packs
 //! as a new profile, like a Modrinth pack: every file verified against CurseForge's SHA-1, then the overrides, then the
 //! profile. Forge, NeoForge and Quilt packs are refused with a clear message, as are packs with files whose authors only
 //! allow downloads on CurseForge.
@@ -36,10 +36,10 @@ pub fn parse_manifest(v: &Value) -> Result<Manifest, String> {
     let lower = loader.to_ascii_lowercase();
     let loader_version = match lower.split_once('-') {
         Some(("fabric", version)) => version.to_owned(),
-        Some(("neoforge", _)) => return Err("This modpack needs NeoForge, which Flint doesn't support. Flint runs Fabric packs.".into()),
-        Some(("forge", _)) => return Err("This modpack needs Forge, which Flint doesn't support. Flint runs Fabric packs.".into()),
-        Some(("quilt", _)) => return Err("This modpack needs Quilt, which Flint doesn't support. Flint runs Fabric packs.".into()),
-        _ => return Err(format!("This modpack needs {loader}, which Flint doesn't support. Flint runs Fabric packs.")),
+        Some(("neoforge", _)) => return Err("This modpack needs NeoForge, which TGGClient doesn't support. TGGClient runs Fabric packs.".into()),
+        Some(("forge", _)) => return Err("This modpack needs Forge, which TGGClient doesn't support. TGGClient runs Fabric packs.".into()),
+        Some(("quilt", _)) => return Err("This modpack needs Quilt, which TGGClient doesn't support. TGGClient runs Fabric packs.".into()),
+        _ => return Err(format!("This modpack needs {loader}, which TGGClient doesn't support. TGGClient runs Fabric packs.")),
     };
     if loader_version.is_empty() || !loader_version.chars().all(|c| c.is_ascii_alphanumeric() || ".+-".contains(c)) {
         return Err("Unexpected Fabric loader version in the modpack.".into());
@@ -51,7 +51,7 @@ pub fn parse_manifest(v: &Value) -> Result<Manifest, String> {
         .filter(|f| f["required"].as_bool() != Some(false))
         .map(|f| match (f["projectID"].as_u64(), f["fileID"].as_u64()) {
             (Some(p), Some(file)) if p > 0 && file > 0 => Ok((p, file)),
-            _ => Err("The modpack lists a file Flint can't read.".to_string()),
+            _ => Err("The modpack lists a file TGGClient can't read.".to_string()),
         })
         .collect::<Result<Vec<_>, _>>()?;
     let overrides = v["overrides"].as_str().unwrap_or("overrides");
@@ -59,7 +59,7 @@ pub fn parse_manifest(v: &Value) -> Result<Manifest, String> {
     Ok(Manifest { name: v["name"].as_str().unwrap_or_default().chars().take(80).collect(), game_version, loader_version, files, overrides })
 }
 
-/// Where a pack's file goes in the profile, by its project's class; None for content Flint doesn't place from packs.
+/// Where a pack's file goes in the profile, by its project's class; None for content TGGClient doesn't place from packs.
 pub fn folder_for(class_id: Option<u64>) -> Option<(&'static str, &'static str)> {
     match class_id {
         Some(CLASS_MOD) => Some(("mods", "mod")),
@@ -98,14 +98,14 @@ pub async fn run(app: &AppHandle, state: &AppState, job: &str, mod_id: u64, vers
         Some(file_id) => super::version(state, file_id).await?,
         None => {
             let list = super::versions(state, mod_id, "modpack", None).await?;
-            pick_pack(list.as_array().map(Vec::as_slice).unwrap_or_default()).ok_or("This modpack has no Fabric release Flint can install.")?
+            pick_pack(list.as_array().map(Vec::as_slice).unwrap_or_default()).ok_or("This modpack has no Fabric release TGGClient can install.")?
         }
     };
     if version["project_id"] != project["id"] {
         return Err("That file belongs to a different project".into());
     }
     let file = &version["files"][0];
-    let url = file["url"].as_str().ok_or("This modpack's author allows downloads only on CurseForge, so Flint can't install it. Open it on CurseForge instead.")?.to_owned();
+    let url = file["url"].as_str().ok_or("This modpack's author allows downloads only on CurseForge, so TGGClient can't install it. Open it on CurseForge instead.")?.to_owned();
     let sha1 = file["hashes"]["sha1"].as_str().ok_or("CurseForge published no hash for this modpack")?.to_owned();
     if !file["filename"].as_str().is_some_and(|n| n.to_ascii_lowercase().ends_with(".zip")) {
         return Err("This release isn't a CurseForge modpack file.".into());
@@ -189,7 +189,7 @@ pub async fn run(app: &AppHandle, state: &AppState, job: &str, mod_id: u64, vers
             let more = kept_on_curseforge.len().saturating_sub(5);
             let listed = kept_on_curseforge.iter().take(5).cloned().collect::<Vec<_>>().join(", ");
             return Err(format!(
-                "This modpack includes files whose authors allow downloads only on CurseForge ({listed}{}), so Flint can't install it.",
+                "This modpack includes files whose authors allow downloads only on CurseForge ({listed}{}), so TGGClient can't install it.",
                 if more > 0 { format!(" and {more} more") } else { String::new() }
             ));
         }
@@ -229,7 +229,7 @@ pub async fn run(app: &AppHandle, state: &AppState, job: &str, mod_id: u64, vers
         let _ = std::fs::remove_file(&pack_path);
         std::fs::create_dir_all(staging.join("mods")).map_err(err("Could not prepare the new profile"))?;
         crate::ornithe::check_pack(&manifest.game_version, staging.join("mods")).await?;
-        // Flint's records of what came from CurseForge: labelled in the profile, and checked for updates like any install.
+        // TGGClient's records of what came from CurseForge: labelled in the profile, and checked for updates like any install.
         let entries: Vec<ContentEntry> = planned.into_iter().map(|p| p.entry).collect();
         let mod_count = entries.iter().filter(|e| e.kind == "mod").count();
         write_json(&staging.join("flint-content.json"), &entries)?;

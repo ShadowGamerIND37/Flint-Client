@@ -3217,7 +3217,7 @@
   white-space: nowrap;
 }
 
-/* Why a jar Flint didn't install can't run here (made for another Minecraft, not a Fabric mod, damaged). */
+/* Why a jar TGGClient didn't install can't run here (made for another Minecraft, not a Fabric mod, damaged). */
 .ct-name .ct-issue {
   display: flex;
   align-items: center;

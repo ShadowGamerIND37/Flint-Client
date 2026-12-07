@@ -37,7 +37,7 @@ public final class MapWorld {
 	private static final long QUIET_TICKS = 200;
 	private static final long LONGEST_TICKS = 1200;
 	private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> {
-		Thread t = new Thread(r, "Flint map files");
+		Thread t = new Thread(r, "TGGClient map files");
 		t.setDaemon(true);
 		t.setPriority(Thread.MIN_PRIORITY);
 		return t;
@@ -83,7 +83,7 @@ public final class MapWorld {
 				for (MapWorld world : OPEN) {
 					world.writeAllNow();
 				}
-			}, "Flint map save"));
+			}, "TGGClient map save"));
 		}
 	}
 

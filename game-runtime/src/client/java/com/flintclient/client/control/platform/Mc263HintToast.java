@@ -14,15 +14,15 @@ import net.minecraft.client.gui.components.toasts.ToastManager;
 
 /**
  * The menu hint ({@code store.MenuHint} says when): one small capsule at the top right, the player's own menu key on a keycap in
- * the theme's accent and "Flint menu" beside it ({@code render.KeyHint}). A toast, so it slides in and out with Minecraft's
- * own and stacks with them and Flint's notices instead of covering them; about three and a half seconds, gone at once when a
+ * the theme's accent and "TGGClient menu" beside it ({@code render.KeyHint}). A toast, so it slides in and out with Minecraft's
+ * own and stacks with them and TGGClient's notices instead of covering them; about three and a half seconds, gone at once when a
  * screen opens (the menu, say). It always fits the screen.
  */
 public final class Mc263HintToast implements Toast {
 	private static final long SHOW_MILLIS = KeyHint.SHOW_MILLIS;
 
 	private final TextLine key;
-	private final TextLine label = new TextLine(FlintFonts.SMALL, "Flint menu");
+	private final TextLine label = new TextLine(FlintFonts.SMALL, "TGGClient menu");
 	private long shownFor;
 	private Visibility wanted = Visibility.SHOW;
 	/** Its size in GUI units, as last drawn (a margin at the top and right included). */
@@ -46,7 +46,7 @@ public final class Mc263HintToast implements Toast {
 
 	@Override
 	public void update(ToastManager manager, long visibleMillis) {
-		// Once a screen opens (Flint's menu, say) the hint has done its job: it leaves rather than sit over the menu.
+		// Once a screen opens (TGGClient's menu, say) the hint has done its job: it leaves rather than sit over the menu.
 		boolean screen = net.minecraft.client.Minecraft.getInstance().gui.screen() != null;
 		shownFor = visibleMillis;
 		wanted = screen || wanted == Visibility.HIDE || visibleMillis >= SHOW_MILLIS * manager.getNotificationDisplayTimeMultiplier() ? Visibility.HIDE
@@ -87,12 +87,12 @@ public final class Mc263HintToast implements Toast {
 	}
 
 	private void draw(GuiGraphicsExtractor graphics, Font font, long visibleMillis) {
-		// The Flint app's theme and font, if they changed while no Flint screen was open.
+		// The TGGClient app's theme and font, if they changed while no TGGClient screen was open.
 		com.flintclient.client.control.ThemeSync.tick();
 		Canvas c = Canvas.begin(Frame.of(graphics));
 		int gui = c.guiScale();
 		int unit = KeyHint.unit(gui);
-		// In the font setting's font: Minecraft's at about half the interface scale (small, still whole pixels), or Flint's own.
+		// In the font setting's font: Minecraft's at about half the interface scale (small, still whole pixels), or TGGClient's own.
 		int fontMode = com.flintclient.client.render.UiFont.begin(unit);
 		try {
 			float alpha = NoticeStyle.alpha(shownFor, SHOW_MILLIS);

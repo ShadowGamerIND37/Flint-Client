@@ -120,7 +120,7 @@ public final class SuperSampleGl {
 			}
 		} catch (RuntimeException | LinkageError e) {
 			failed = true;
-			com.flintclient.client.FlintLog.LOGGER.warn("Flint Visual Polish: Render quality is off for this session", e);
+			com.flintclient.client.FlintLog.LOGGER.warn("TGGClient Visual Polish: Render quality is off for this session", e);
 			return false;
 		}
 	}
@@ -203,7 +203,7 @@ public final class SuperSampleGl {
 			setUp();
 		} catch (RuntimeException | LinkageError e) {
 			failed = true;
-			com.flintclient.client.FlintLog.LOGGER.warn("Flint Visual Polish: Render quality is off for this session", e);
+			com.flintclient.client.FlintLog.LOGGER.warn("TGGClient Visual Polish: Render quality is off for this session", e);
 		}
 	}
 

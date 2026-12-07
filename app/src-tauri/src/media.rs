@@ -1,5 +1,5 @@
 //! What's playing on this computer, for the game's Music Player: the media session Windows shows in its own media controls
-//! (the volume flyout), whichever app it belongs to: Spotify, Apple Music, a browser, Media Player... Flint never connects to
+//! (the volume flyout), whichever app it belongs to: Spotify, Apple Music, a browser, Media Player... TGGClient never connects to
 //! a music service: it reads what Windows already shows about the session (title, artist, album art, position) and presses
 //! the same Previous / Play-Pause / Next buttons Windows' controls press. The game asks over the game link (`gamelink.rs`:
 //! `media`, `mediaArt`, `mediaControl`).
@@ -634,7 +634,7 @@ mod windows_media {
         }
 
         /// A song played in this test (muted, silent), as Windows' media controls show it, with a 64 px cover: the left half
-        /// red, the right half blue. Read back through Flint's own path: title, artist, playing, the art (decoded, cropped,
+        /// red, the right half blue. Read back through TGGClient's own path: title, artist, playing, the art (decoded, cropped,
         /// scaled), then play/pause. Run by hand on Windows: `cargo test --lib media::windows_media -- --ignored --nocapture`.
         /// It presses play/pause only once it has read its own song as the one shown.
         #[test]
@@ -658,8 +658,8 @@ mod windows_media {
             let item = MediaPlaybackItem::Create(&MediaSource::CreateFromStream(&stream(&silence()), &"audio/wav".into()).unwrap()).unwrap();
             let shown = item.GetDisplayProperties().unwrap();
             shown.SetType(MediaPlaybackType::Music).unwrap();
-            shown.MusicProperties().unwrap().SetTitle(&"Flint Test Song".into()).unwrap();
-            shown.MusicProperties().unwrap().SetArtist(&"Flint QA".into()).unwrap();
+            shown.MusicProperties().unwrap().SetTitle(&"TGGClient Test Song".into()).unwrap();
+            shown.MusicProperties().unwrap().SetArtist(&"TGGClient QA".into()).unwrap();
             shown.SetThumbnail(&RandomAccessStreamReference::CreateFromStream(&png).unwrap()).unwrap();
             item.ApplyDisplayProperties(&shown).unwrap();
             player.SetSource(&item).unwrap();
@@ -669,7 +669,7 @@ mod windows_media {
             for _ in 0..40 {
                 std::thread::sleep(Duration::from_millis(250));
                 if let Ok(reply) = super::read(false) {
-                    if reply.title == "Flint Test Song" && reply.playing && reply.art_version != 0 {
+                    if reply.title == "TGGClient Test Song" && reply.playing && reply.art_version != 0 {
                         seen = Some(reply);
                         break;
                     }
@@ -677,7 +677,7 @@ mod windows_media {
             }
             let reply = seen.expect("the song played here is the one shown, with its art");
             println!("{reply:?}");
-            assert_eq!(reply.artist, "Flint QA");
+            assert_eq!(reply.artist, "TGGClient QA");
             assert!(reply.can_toggle);
             let art = super::art(16).expect("art");
             use base64::Engine;
@@ -692,7 +692,7 @@ mod windows_media {
             for _ in 0..20 {
                 std::thread::sleep(Duration::from_millis(150));
                 if let Ok(reply) = super::read(false) {
-                    if reply.title == "Flint Test Song" && !reply.playing {
+                    if reply.title == "TGGClient Test Song" && !reply.playing {
                         paused = true;
                         break;
                     }
@@ -730,7 +730,7 @@ mod tests {
         assert_eq!(app_name("Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic"), "Media Player");
         assert_eq!(app_name("chrome.exe"), "Chrome");
         assert_eq!(app_name("MSEdge"), "Edge");
-        assert_eq!(app_name("308046B0AF4A39CB"), "308046B0AF4A39CB", "an id Flint doesn't know is shown as it is");
+        assert_eq!(app_name("308046B0AF4A39CB"), "308046B0AF4A39CB", "an id TGGClient doesn't know is shown as it is");
         assert_eq!(app_name("C:\\Program Files\\Foo\\cooltunes.exe"), "Cooltunes");
         assert_eq!(app_name("Contoso.Player_abc123!App"), "Player");
         assert_eq!(app_name(""), "");

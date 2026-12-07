@@ -290,8 +290,8 @@ final class WardrobeModel {
 
 	/**
 	 * How a community reward the account doesn't have unlocks, in words (it is earned, never bought): the card's line, the
-	 * detail's kind tag and text, and the main button (null: nothing to do here). Null for an item for sale. The Flint Discord
-	 * rewards stay only while the condition holds: Flint's server unlocks and locks them.
+	 * detail's kind tag and text, and the main button (null: nothing to do here). Null for an item for sale. The TGGClient Discord
+	 * rewards stay only while the condition holds: TGGClient's server unlocks and locks them.
 	 */
 	record Unlock(String line, String tag, String body, @Nullable String button) {
 	}
@@ -303,12 +303,12 @@ final class WardrobeModel {
 		}
 		return switch (u) {
 			case "discord_member" -> new Unlock("Join Discord", "DISCORD REWARD",
-				"Join the Flint Discord to unlock. It stays yours while you're in the server.",
-				"Join the Flint Discord");
+				"Join the TGGClient Discord to unlock. It stays yours while you're in the server.",
+				"Join the TGGClient Discord");
 			case "discord_booster" -> new Unlock("Boost Discord", "DISCORD REWARD",
-				"Boost the Flint Discord to unlock. It stays yours while you boost.",
-				"Boost the Flint Discord");
-			case "first_launch" -> new Unlock("Reward", "COMMUNITY REWARD", "Unlocks the next time you sign in with the Flint app.", null);
+				"Boost the TGGClient Discord to unlock. It stays yours while you boost.",
+				"Boost the TGGClient Discord");
+			case "first_launch" -> new Unlock("Reward", "COMMUNITY REWARD", "Unlocks the next time you sign in with the TGGClient app.", null);
 			default -> new Unlock("Reward", "COMMUNITY REWARD", "A community reward: earned, not bought.", null);
 		};
 	}

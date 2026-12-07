@@ -79,9 +79,9 @@ if (params.has("demo")) {
     db.active = null;
   }
 }
-// `?demo&capes`: Cosmetica (it shows capes of its own) is on in the 26.2 profile, so wearing a Flint cape on the Store
-// page (`&store=in`) says it can hide the cape there; the Capes mod beside it doesn't count (Flint decides after it). `&capes=2`: MoreCosmetics is on in Iconic too,
-// beside Essential (Flint's cosmetics win over it, so it doesn't count) and a switched-off MinecraftCapes (which doesn't count). The mock's `modId` stands in for the jar's fabric.mod.json id (src-tauri/src/capemods.rs).
+// `?demo&capes`: Cosmetica (it shows capes of its own) is on in the 26.2 profile, so wearing a TGGClient cape on the Store
+// page (`&store=in`) says it can hide the cape there; the Capes mod beside it doesn't count (TGGClient decides after it). `&capes=2`: MoreCosmetics is on in Iconic too,
+// beside Essential (TGGClient's cosmetics win over it, so it doesn't count) and a switched-off MinecraftCapes (which doesn't count). The mock's `modId` stands in for the jar's fabric.mod.json id (src-tauri/src/capemods.rs).
 if (params.has("demo") && params.has("capes")) {
   const mod = (title: string, fileName: string, modId: string, enabled = true) => ({
     kind: "mod", title, projectId: `mock-${modId}`, fileName, versionNumber: "1.0.0", versionId: `v-${modId}`, iconUrl: null, source: "manual", size: 90_000, enabled, missing: false, tracked: false, identified: true, requires: [], modId,
@@ -135,13 +135,13 @@ const socialMock = createSocialMock(
   emit,
 );
 
-// The Flint Store (devMockStore.ts): `?store=in,many,anim,orders…` and `&cape=…`.
+// The TGGClient Store (devMockStore.ts): `?store=in,many,anim,orders…` and `&cape=…`.
 const communityMock = createCommunityMock(params, () => db.active);
 const storeMock = createStoreMock(params, (uuid) => db.accounts.find((a) => a.uuid === uuid)?.username ?? null, () => db.active, communityMock.extension);
 communityMock.attach(storeMock);
 
 /**
- * The demo profile's content: Flint's mods, a pinned and switched-off one, a beta, one added by hand that Modrinth knows
+ * The demo profile's content: TGGClient's mods, a pinned and switched-off one, a beta, one added by hand that Modrinth knows
  * and one it doesn't, a resource pack and a shader pack. `DEMO_UPDATES` has what the update check finds for them.
  */
 function demoContent() {
@@ -234,7 +234,7 @@ const SYNC_DEMO_PROFILES = [
   { id: "survival", name: "Survival", gameVersion: "26.3", lastPlayed: Date.now() / 1000 - 1800, backups: 3 },
   { id: "pvp", name: "PvP 1.8.9", gameVersion: "1.8.9", lastPlayed: Date.now() / 1000 - 86400, backups: 1 },
   { id: "modded", name: "Create Modded", gameVersion: "1.21.11", lastPlayed: Date.now() / 1000 - 3 * 86400, backups: 0 },
-  { id: "snapshot", name: "Old Snapshot", gameVersion: "1.20.1", lastPlayed: Date.now() / 1000 - 30 * 86400, backups: 0, note: "Shares its changes; Flint doesn't change Minecraft 1.20.1 files" },
+  { id: "snapshot", name: "Old Snapshot", gameVersion: "1.20.1", lastPlayed: Date.now() / 1000 - 30 * 86400, backups: 0, note: "Shares its changes; TGGClient doesn't change Minecraft 1.20.1 files" },
 ];
 function syncOverview() {
   const enabled = db.settings?.autoSync !== false;
@@ -393,7 +393,7 @@ async function install(id: string) {
   setState({ profileId: id, state: "ready" });
 }
 
-/** Flint AI searches left in the browser preview (the real count lives on the server). */
+/** TGGClient AI searches left in the browser preview (the real count lives on the server). */
 const mockQuota = { remaining: 3 };
 
 // ---------- Profile import (docs/PROFILE_IMPORT.md) ----------
@@ -548,7 +548,7 @@ function importLaunchers() {
 
 function importListing(launcher: string, folder: string | null) {
   const s = IMPORT_SOURCES[launcher];
-  if (!s) throw `${launcher} has no profiles Flint can read.`;
+  if (!s) throw `${launcher} has no profiles TGGClient can read.`;
   const now = Date.now() / 1000;
   const origins = new Map(db.profiles.filter((p) => p.origin).map((p) => [p.origin!.key, p]));
   const name = launcher === "folder" ? (folder?.split(/[\\/]/).pop() ?? s.name) : s.name;
@@ -570,9 +570,9 @@ function importListing(launcher: string, folder: string | null) {
       worlds: worlds ?? 0,
       support: !offered ? "unsupported" : settings ? "settings" : "full",
       supportNote: !offered
-        ? `Flint doesn't offer Minecraft ${version}, so this profile can't come over.`
+        ? `TGGClient doesn't offer Minecraft ${version}, so this profile can't come over.`
         : settings
-          ? `Flint can't run ${loader === "neoforge" ? "NeoForge" : loader === "quilt" ? "Quilt" : "Forge"} mods, so this brings its settings, keybinds, packs, servers and worlds without them.`
+          ? `TGGClient can't run ${loader === "neoforge" ? "NeoForge" : loader === "quilt" ? "Quilt" : "Forge"} mods, so this brings its settings, keybinds, packs, servers and worlds without them.`
           : null,
       imported: flint ? { profileId: flint.id, name: flint.name } : null,
       sharedFolder: !!s.shared,
@@ -592,7 +592,7 @@ function importPlan(launcher: string, folder: string | null, key: string, worlds
   const warnings: string[] = [];
   if (p.mods > 0) {
     if (p.support === "settings") parts.push(part("mods", "unsupported", p.mods, 0, 0, `${p.mods} ${p.loader === "neoforge" ? "NeoForge" : p.loader === "quilt" ? "Quilt" : "Forge"} mods stay behind.`));
-    else if (p.gameVersion === "1.8.9") parts.push(part("mods", "attention", p.mods, 0, 0, "These are Legacy Fabric mods, which don't run on Flint's 1.8.9, so they stay behind."));
+    else if (p.gameVersion === "1.8.9") parts.push(part("mods", "attention", p.mods, 0, 0, "These are Legacy Fabric mods, which don't run on TGGClient's 1.8.9, so they stay behind."));
     else if (p.mods > 30) parts.push(part("mods", "attention", p.mods, p.mods * 2.4 * MB, p.mods - 1, "1 file isn't a Fabric mod and stays behind."));
     else parts.push(part("mods", "compatible", p.mods, p.mods * 2.1 * MB, p.mods));
     if (p.support === "full" && p.gameVersion !== "1.8.9") parts.push(part("config", "compatible", p.mods * 3, p.mods * 41_000, p.mods * 3));
@@ -604,12 +604,12 @@ function importPlan(launcher: string, folder: string | null, key: string, worlds
   if (p.mods > 20 && p.support === "full") parts.push(part("other", "compatible", 14, 3.2 * MB, 14));
   const worldBytes = p.worlds * (120 + seed * 9) * MB;
   if (worlds && p.worlds) parts.push(part("worlds", "compatible", p.worlds * 420, worldBytes, p.worlds));
-  if (p.name === "Fabulously Optimized") warnings.push("Its options.txt was written by a newer Minecraft; Flint keeps it as it is.");
+  if (p.name === "Fabulously Optimized") warnings.push("Its options.txt was written by a newer Minecraft; TGGClient keeps it as it is.");
   let name = p.name;
   for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${p.name} (${n})`;
   taken.add(name.toLowerCase());
   // One that looked fine in the list: its folder went away since (a drive that was unplugged).
-  const blocker = p.support === "unsupported" ? (p.supportNote ?? "Flint can't import this profile.") : p.name === "Recording" ? "Its game folder on drive D isn't there any more. Connect the drive, then scan again." : null;
+  const blocker = p.support === "unsupported" ? (p.supportNote ?? "TGGClient can't import this profile.") : p.name === "Recording" ? "Its game folder on drive D isn't there any more. Connect the drive, then scan again." : null;
   return {
     key,
     name: p.name,
@@ -637,7 +637,7 @@ function importStart(request: { launcher: string; folder?: string | null; keys: 
   const preview = importPreview(request);
   const plans = preview.profiles.filter((p) => !p.blocker);
   if (!plans.length) throw "None of these profiles can be imported.";
-  if (!preview.enoughSpace) throw "There isn't enough free space on Flint's drive for this import.";
+  if (!preview.enoughSpace) throw "There isn't enough free space on TGGClient's drive for this import.";
   const jobId = `job-import-${Date.now().toString(36)}`;
   const source = importListing(request.launcher, request.folder ?? null).launcher.name;
   const total = plans.reduce((sum, p) => sum + p.bytes, 0);
@@ -711,7 +711,7 @@ function importStart(request: { launcher: string; folder?: string | null; keys: 
         state: "done",
         error: null,
         warnings: plan.warnings,
-        skipped: attention ? [{ path: "mods/OptiFine_HD_U_I7.jar", reason: "Not a Fabric mod: it has no fabric.mod.json, so Flint can't load it." }] : [],
+        skipped: attention ? [{ path: "mods/OptiFine_HD_U_I7.jar", reason: "Not a Fabric mod: it has no fabric.mod.json, so TGGClient can't load it." }] : [],
       });
       tick();
     }
@@ -728,11 +728,11 @@ function importStart(request: { launcher: string; folder?: string | null; keys: 
 async function launchMock(id: string) {
   const p = db.profiles.find((x) => x.id === id);
   if (!p?.installed) await install(id);
-  // `?fail=loader`: the owner's case, a 1.21.11 profile on Fabric Loader 0.19.2 that Flint's runtime refuses (Repair fixes it).
+  // `?fail=loader`: the owner's case, a 1.21.11 profile on Fabric Loader 0.19.2 that TGGClient's runtime refuses (Repair fixes it).
   if (fail === "loader" && (p?.loaderVersion ?? "0.19.2") !== "0.19.5") {
     setState({ profileId: id, state: "launching", label: "Starting Minecraft" });
     await sleep(700);
-    setState({ profileId: id, state: "error", message: "Fabric couldn't start this profile: Flint Client requires version 0.19.5 or later of fabricloader, but only the wrong version is present: 0.19.2." } as ProfileState);
+    setState({ profileId: id, state: "error", message: "Fabric couldn't start this profile: TGGClient requires version 0.19.5 or later of fabricloader, but only the wrong version is present: 0.19.2." } as ProfileState);
     return;
   }
   setState({ profileId: id, state: "launching", label: "Starting Minecraft" });
@@ -759,7 +759,7 @@ function mockAddFiles(profileId: string, paths: string[]) {
     const lower = fileName.toLowerCase();
     if (!lower.endsWith(".jar")) return { source, status: "refused", reason: "Only Fabric mod .jar files can be added here.", notes: [] };
     if (lower.includes("quilt")) return { source, status: "refused", reason: "It's a Quilt-only mod (quilt.mod.json, no fabric.mod.json). Fabric can't load it: look for its Fabric build.", notes: [] };
-    if (lower.includes("forge")) return { source, status: "refused", reason: "It's a Forge mod. Flint runs Fabric, which can't load Forge mods: look for its Fabric build.", notes: [] };
+    if (lower.includes("forge")) return { source, status: "refused", reason: "It's a Forge mod. TGGClient runs Fabric, which can't load Forge mods: look for its Fabric build.", notes: [] };
     if (lower.includes("broken")) return { source, status: "refused", reason: "It isn't a readable .jar file. It may be damaged or not fully downloaded: download it again.", notes: [] };
     if (lower.includes("library")) return { source, status: "refused", reason: "It isn't a Fabric mod (it has no fabric.mod.json). It may be a library another mod bundles, or a tool that isn't a mod.", notes: [] };
     const old = lower.includes("1.20.1") || (lower.includes("1.12.0") && game !== "1.21.3");
@@ -842,7 +842,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
       if (applied) return { ...applied, capeUrl: null };
       if (demoSkin(args.uuid)) return { dataUrl: demoSkin(args.uuid), model: params.has("slim") ? "slim" : "classic", capeUrl: null };
       if (communitySkin(args.uuid)) return { dataUrl: communitySkin(args.uuid), model: params.has("slim") ? "slim" : "classic", capeUrl: null };
-      // The Minecraft cape Mojang has active for the demo account (Skins → Capes), as Flint caches it with the skin.
+      // The Minecraft cape Mojang has active for the demo account (Skins → Capes), as TGGClient caches it with the skin.
       const active = CAPE_COLORS.find(([id]) => id === capeActive);
       return args.uuid === NOTCH.uuid ? { dataUrl: await skinData(), model: params.has("slim") ? "slim" : "classic", capeUrl: active ? capeArt(active[2]) : null } : { dataUrl: null, model: params.has("slim") ? "slim" : "classic" };
     }
@@ -886,7 +886,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
       save();
       return db.profiles.find((p) => p.id === args.id);
     case "profile_loader_versions": {
-      // Fabric's meta for the profile's version (cut to recent versions), checked against Flint's runtime minimum
+      // Fabric's meta for the profile's version (cut to recent versions), checked against TGGClient's runtime minimum
       // (>=0.19.5 on 1.19+ lines, >=0.20.1 on 1.8.9) as loader.rs does.
       await sleep(250);
       const p = db.profiles.find((x) => x.id === args.id);
@@ -903,7 +903,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
         const allowed = cmp(version, min) >= 0;
         const rec = allowed && stable && !recommended;
         if (rec) recommended = true;
-        return { version, stable, allowed, reason: allowed ? undefined : `Flint Client needs ${min} or newer`, recommended: rec, current: version === current };
+        return { version, stable, allowed, reason: allowed ? undefined : `TGGClient needs ${min} or newer`, recommended: rec, current: version === current };
       });
       return { loader: p?.gameVersion === "1.8.9" ? "Ornithe (Fabric for 1.8.9)" : "Fabric", current, versions, running: false };
     }
@@ -922,7 +922,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
       setState({ profileId: args.id, state: "ready" });
       return {
         fixed: [
-          { kind: "loader", name: "Fabric Loader", from, to: "0.19.5", reason: "Flint Client needs 0.19.5 or newer", undo: { kind: "loader", version: from } },
+          { kind: "loader", name: "Fabric Loader", from, to: "0.19.5", reason: "TGGClient needs 0.19.5 or newer", undo: { kind: "loader", version: from } },
           ...(params.get("repair") === "more"
             ? [
                 { kind: "installed", name: "Fabric API", reason: "needed by AppleSkin", undo: null },
@@ -986,10 +986,10 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
       await sleep(300);
       return catalog;
     case "news_feed": {
-      // Flint's public release feed as news_feed passes it on: every release this build knows, plus (?news=next) one it
+      // TGGClient's public release feed as news_feed passes it on: every release this build knows, plus (?news=next) one it
       // doesn't, as after a newer release is out; ?news=offline fails like a computer with no internet and no saved copy.
       await sleep(400);
-      if (params.get("news") === "offline") throw "Flint news: could not connect (check your internet connection)";
+      if (params.get("news") === "offline") throw "TGGClient news: could not connect (check your internet connection)";
       const known = RELEASE_NOTES.map(({ version, date, title, summary, page_url, image }) => ({ version, date, title, summary, page_url, image }));
       const next = { version: "9.9.9", date: "2026-12-01", title: "A sample newer release", summary: "Shown in the browser preview only, to check how news of a newer release looks.", page_url: "https://flintclient.com/releases/9.9.9/" };
       return { entries: params.get("news") === "next" ? [next, ...known] : known, offline: false };
@@ -1054,7 +1054,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
       } else if (params.has("noiris") && requests.some((r) => r.kind === "shader")) {
         items.push({ projectId: "YL57xq9U", slug: "iris", title: "Iris Shaders", description: "Shader pack support built for Sodium.", kind: "mod", versionId: "viris", versionNumber: "1.11.7", versionType: "release", fileName: "iris.jar", size: 2_900_000, source: "dependency", reason: "Shader packs need the Iris shader loader", requiredBy: items[0]?.title, required: true, status: "ok", role: "shaderLoader" });
       }
-      // `?noruntime`: the running game has no Flint runtime (vanilla, or the in-game menu off): packs are turned on by hand.
+      // `?noruntime`: the running game has no TGGClient runtime (vanilla, or the in-game menu off): packs are turned on by hand.
       return { items, unmatched: [], blockers: [], gameVersion: "26.3", loader: "fabric", gameApplies: !params.has("noruntime") };
     }
     case "content_install":
@@ -1262,7 +1262,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
       return list;
     }
     case "diagnostics_text":
-      return "Flint Client 0.5.2\nSystem: macos aarch64, 10 CPU threads\nMemory: 16.0 GB installed, 16.0 GB usable, up to 12.0 GB for Minecraft";
+      return "TGGClient 0.5.2\nSystem: macos aarch64, 10 CPU threads\nMemory: 16.0 GB installed, 16.0 GB usable, up to 12.0 GB for Minecraft";
     case "skin_profile":
       return { name: db.accounts.find((a) => a.uuid === args.uuid)?.username ?? "Notch", variant: "classic", capes: capes() };
     case "skin_upload":
@@ -1344,12 +1344,12 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
     case "java_args_review": {
       const list = String(args.text).split(/\s+/).filter(Boolean);
       const bad = list.find((a) => !a.startsWith("-") || /^-xm[xs]/i.test(a));
-      if (bad) throw `${bad} sets Java's memory, which Flint takes from Memory in Settings → Java and memory. Change it there.`;
+      if (bad) throw `${bad} sets Java's memory, which TGGClient takes from Memory in Settings → Java and memory. Change it there.`;
       if (list.includes("-XX:+UseG1GC") && list.includes("-XX:+UseZGC")) throw "-XX:+UseG1GC and -XX:+UseZGC each choose a garbage collector, and Java won't start with two. Keep one.";
       const notes = list.includes("-XX:+UseZGC")
         ? [
             "Minecraft runs with ZGC instead of the collector the official launcher uses (ZGC on 26.x, G1 on 1.21 and 1.8.9), which is left out while this is here.",
-            "-XX:+UseZGC needs Java 15 or newer. Minecraft won't start with it on Java 8 (1.8.9 without Flint's in-game menu).",
+            "-XX:+UseZGC needs Java 15 or newer. Minecraft won't start with it on Java 8 (1.8.9 without TGGClient's in-game menu).",
           ]
         : [];
       return { args: list, notes };
@@ -1411,8 +1411,8 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
         totalSize: 38_843_800,
         downloads: 12,
         createdAt: Date.now() / 1000,
-        generator: "Flint Client 0.5.2",
-        blocker: fail === "pack" ? "Minecraft 27.1 with Fabric isn't offered in this version of Flint." : null,
+        generator: "TGGClient 0.5.2",
+        blocker: fail === "pack" ? "Minecraft 27.1 with Fabric isn't offered in this version of TGGClient." : null,
       };
     }
     case "flintpack_export":
@@ -1453,7 +1453,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
     case "storage_clean": {
       await sleep(600);
       const plan = storageMock.plan(args.kind);
-      if (plan.id !== args.planId) throw "Flint's files changed since you looked. Review the cleanup again.";
+      if (plan.id !== args.planId) throw "TGGClient's files changed since you looked. Review the cleanup again.";
       storageMock.cleaned.add(args.kind);
       return { removedBytes: plan.bytes, removedFiles: plan.files, failed: [] };
     }
@@ -1466,12 +1466,12 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
       return { os: params.get("platform") === "windows" ? "Windows 10.0.26300" : "macOS 15.1", arch: "aarch64", cpu: "Apple M3 Pro", threads: 12, memoryMb: 16384 };
     case "diagnostics_export":
       await sleep(500);
-      return { path: "C:\\Users\\Steve\\Downloads\\Flint diagnostics 2026-11-02-19-27.zip", size: 1_840_000, files: 14 };
+      return { path: "C:\\Users\\Steve\\Downloads\\TGGClient diagnostics 2026-11-02-19-27.zip", size: 1_840_000, files: 14 };
     case "diagnostics_reveal":
       return;
     case "cape_mod_conflicts":
       return capeModConflicts();
-    // The Flint Store: devMockStore.ts (`?store=…` flags pick its state).
+    // The TGGClient Store: devMockStore.ts (`?store=…` flags pick its state).
     case "store_info":
     case "store_inventory":
     case "store_sign_in":
@@ -1537,7 +1537,7 @@ const storageMock = {
           { label: "Java's start-up cache", bytes: 689 * MB, files: 11 },
           { label: "Skins and capes", bytes: 28_000, files: 6 },
           { label: "Minecraft version list", bytes: 1_300, files: 1 },
-          { label: "Flint news", bytes: 2_100, files: 1 },
+          { label: "TGGClient news", bytes: 2_100, files: 1 },
         ];
       case "temporary":
         return [{ label: "Unfinished downloads", bytes: 18.4 * MB, files: 2 }];
@@ -1565,7 +1565,7 @@ const storageMock = {
       files: groups.reduce((s, g) => s + g.files, 0),
       groups,
       note: kind === "temporary" && groups.length ? "1 file changed in the last few minutes, so it is kept in case it is still in use." : null,
-      busy: params.get("storage") === "busy" ? "Minecraft is running. Close it first: Flint never removes files a running game may use." : null,
+      busy: params.get("storage") === "busy" ? "Minecraft is running. Close it first: TGGClient never removes files a running game may use." : null,
     };
   },
   overview() {
@@ -1593,7 +1593,7 @@ const storageMock = {
       linkedBytes: 0,
       reclaimable: { cache: size("cache"), temporary: size("temporary"), unusedGame: size("unusedGame"), rollback: size("rollback") },
       scannedAt: Date.now() / 1000,
-      busy: params.get("storage") === "busy" ? "Minecraft is running. Close it first: Flint never removes files a running game may use." : null,
+      busy: params.get("storage") === "busy" ? "Minecraft is running. Close it first: TGGClient never removes files a running game may use." : null,
     };
   },
   errors() {

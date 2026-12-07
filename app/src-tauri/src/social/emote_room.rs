@@ -1,8 +1,8 @@
-//! Emotes seen by others: a per-server room on the Flint Store (a Durable Object per server, next to Friends live), so the
-//! Flint players on the same Minecraft server see each other's emotes as they start and stop.
+//! Emotes seen by others: a per-server room on the TGGClient Store (a Durable Object per server, next to Friends live), so the
+//! TGGClient players on the same Minecraft server see each other's emotes as they start and stop.
 //!
 //! - **The room**: `wss://<store>/api/v1/social/emotes/?uuid=<the account>&room=<sha256 of the server's address>`, the
-//!   address normalised one way by every Flint ([`normalize`]): the host lowercased without a trailing dot, then `:` and the
+//!   address normalised one way by every TGGClient ([`normalize`]): the host lowercased without a trailing dot, then `:` and the
 //!   real port. The game reports the address it connected to after Minecraft's own SRV lookup (`_minecraft._tcp`), so
 //!   `example.com` and the `mc.example.com:25565` it points at are one room; no port is 25565. Singleplayer and LAN games
 //!   (and any loopback, private or link-local address, or `.local` / `.lan` name) never get a room.
@@ -22,7 +22,7 @@
 //!   one in a row up to 10 minutes. A connection that just broke (no close at all) comes back as Friends live's does.
 //! - **Times**: `at` and `server_time` are RFC 3339 UTC with milliseconds (`2026-11-11T21:04:05.123Z`); an emote started
 //!   `(now + offset) - at` ago, the offset being `server_time` minus this computer's clock when `ready` came.
-//! - Flint's own TCP and TLS, as Friends live; frames are at most 1 KiB. The token never appears in logs.
+//! - TGGClient's own TCP and TLS, as Friends live; frames are at most 1 KiB. The token never appears in logs.
 use super::live::{self, LiveTiming};
 use super::*;
 use futures_util::SinkExt;
@@ -43,7 +43,7 @@ pub const MAX_AGO_MS: u64 = 30_000;
 /// Minecraft's port when the address names none (and has no SRV record).
 pub const DEFAULT_PORT: u16 = 25565;
 
-/// The server's address as every Flint names it: `host:port`, the host lowercased without a trailing dot, the port the real
+/// The server's address as every TGGClient names it: `host:port`, the host lowercased without a trailing dot, the port the real
 /// one (25565 when none is given). None for an address that isn't a server on the Internet: singleplayer has none, and LAN
 /// games, loopback, private and link-local addresses, and `.local`, `.lan`, `.home`, `.internal` names never get a room.
 pub fn normalize(address: &str) -> Option<String> {

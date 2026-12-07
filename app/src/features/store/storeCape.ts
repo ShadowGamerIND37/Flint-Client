@@ -1,7 +1,7 @@
 /**
  * Store textures for the Store page, and an owned item as a cape the stage can show.
  *
- * The cape an account wears comes from the launcher-wide `useDisplayedCape(uuid)` (lib/displayedCape.ts: the worn Flint
+ * The cape an account wears comes from the launcher-wide `useDisplayedCape(uuid)` (lib/displayedCape.ts: the worn TGGClient
  * Store cape, else the Minecraft cape, else none). This file adds what only the Store page shows: an item pointed at, or
  * being put on, as a `ShownCape` for the same driver (lib/capeTexture.ts `createCapeDriver`).
  */
@@ -77,8 +77,8 @@ export function useStoreTexture(uuid: string, item: StoreItem | null): { url: st
 }
 
 /**
- * An animated cape's strips, checked by Flint (`store_cape_strip` for an owned one, `store_reward_strip` for a listed
- * reward); null for an item that isn't one Flint plays.
+ * An animated cape's strips, checked by TGGClient (`store_cape_strip` for an owned one, `store_reward_strip` for a listed
+ * reward); null for an item that isn't one TGGClient plays.
  */
 export function storeAnimation(uuid: string, item: StoreItem | null): AnimationSource | null {
   const anim = item?.asset?.animation;

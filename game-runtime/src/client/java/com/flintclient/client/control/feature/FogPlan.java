@@ -1,6 +1,6 @@
 /*
  * Custom Fog's fog configs are adapted from Custom Fog by Setadokalo (MIT License; text in META-INF/licenses/MIT-CustomFog.txt).
- * Changed for Flint: its configs are Flint settings, and the fog they give is written into each Minecraft line's own fog.
+ * Changed for TGGClient: its configs are TGGClient settings, and the fog they give is written into each Minecraft line's own fog.
  */
 package com.flintclient.client.control.feature;
 
@@ -66,7 +66,7 @@ public final class FogPlan {
 	}
 
 	/**
-	 * Keeps the fog of the water or powder snow you're in within {@code max} blocks: Flint's fog there is never clearer than
+	 * Keeps the fog of the water or powder snow you're in within {@code max} blocks: TGGClient's fog there is never clearer than
 	 * Minecraft's own best (seeing further would be seeing through what hides you and others).
 	 */
 	private static void fluidLimit(Distances fog, float max) {
@@ -101,7 +101,7 @@ public final class FogPlan {
 	 */
 	public static void adjust(Distances fog, Medium medium, boolean blind, @Nullable String dimension, float view, ModuleState s,
 		boolean skyAndClouds) {
-		// Minecraft's own fog in water or powder snow: Flint's is never clearer than that and the best Minecraft shows there.
+		// Minecraft's own fog in water or powder snow: TGGClient's is never clearer than that and the best Minecraft shows there.
 		float vanillaEnd = fog.environmentalEnd;
 		if (!blind && (medium == Medium.AIR || medium == Medium.WATER || medium == Medium.POWDER_SNOW)) {
 			FogCustomizer.Config config = medium == Medium.WATER ? FogCustomizer.WATER

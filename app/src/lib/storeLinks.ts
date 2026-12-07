@@ -1,5 +1,5 @@
 /*
- * Links into the Flint Store website: the most specific page there is, with the Store's own trailing slash, so a link
+ * Links into the TGGClient Store website: the most specific page there is, with the Store's own trailing slash, so a link
  * opens (and previews, when shared) without a redirect hop.
  */
 

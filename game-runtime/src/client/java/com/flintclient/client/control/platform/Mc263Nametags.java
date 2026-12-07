@@ -39,26 +39,26 @@ import org.jspecify.annotations.Nullable;
  * third person ({@link #own}, by Minecraft's own rules: {@link NametagRules}), hiding them by key, named mobs and pets always
  * named, ping after players' names, your own colour, how a nametag is drawn (size, shadow, opacity, background, rounded
  * corners, border, the hurt tint) and players' chat bubbles above it. Minecraft's visibility rules (teams, invisibility,
- * F1) are always applied first: Flint decorates the nametag Minecraft shows and never adds one beside it. Render thread;
+ * F1) are always applied first: TGGClient decorates the nametag Minecraft shows and never adds one beside it. Render thread;
  * fault-isolated (a failing path leaves Minecraft's nametag as it is).
  */
 public final class Mc263Nametags {
 	private static final int MODULE = Mods.index(Nametags.ID);
 	private static final HookGuard GUARD = new HookGuard("nametags",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static boolean allHidden;
 	private static boolean playersHidden;
 	private static boolean allKeyWas;
 	private static boolean playersKeyWas;
 	/** What Minecraft's living-entity rules said last (a mob's renderer asks them first). */
 	private static boolean lastLiving;
-	private static final HookGuard BADGE = new HookGuard("Flint nametag icon",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+	private static final HookGuard BADGE = new HookGuard("TGGClient nametag icon",
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final HookGuard OWN = new HookGuard("own nametag",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	/** How many pictures of an entity are being drawn now (the inventory's player, a HUD's): no own nametag on those. */
 	private static int pictures;
-	/** Each Flint mark as one glyph of Flint's badge font, in its own colours (white leaves them as they are), by tag. */
+	/** Each TGGClient mark as one glyph of TGGClient's badge font, in its own colours (white leaves them as they are), by tag. */
 	private static final Component[] MARKS = new Component[FlintPlayers.Tag.values().length];
 	/** A nametag background's corner radius and a chat bubble's, in text pixels. */
 	private static final float TAG_RADIUS = 3;
@@ -237,15 +237,15 @@ public final class Mc263Nametags {
 	}
 
 	/**
-	 * The Flint mark before the name of a player on Flint (you; others once Flint can know, see {@link FlintPlayers}): theirs,
-	 * the default unless Flint gave them another, while Flint's "Flint icon on nametags" option is on. Independent of the
+	 * The TGGClient mark before the name of a player on TGGClient (you; others once TGGClient can know, see {@link FlintPlayers}): theirs,
+	 * the default unless TGGClient gave them another, while TGGClient's "TGGClient icon on nametags" option is on. Independent of the
 	 * Nametags mod.
 	 */
 	public static Component badge(Entity entity, Component name) {
 		if (!(entity instanceof Player player)) {
 			return name;
 		}
-		// Tier Tagger's tier goes right before the name, the Flint mark before both.
+		// Tier Tagger's tier goes right before the name, the TGGClient mark before both.
 		// The Hypixel module's Player stats go before both.
 		Component tiered = Mc263HypixelStats.withStats(player.getUUID(), Mc263Tiers.nametag(player, name), false);
 		return BADGE.on() ? badge(player.getUUID(), tiered) : tiered;

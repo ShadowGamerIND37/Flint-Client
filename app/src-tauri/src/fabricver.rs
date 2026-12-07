@@ -3,7 +3,7 @@
 //! `^3.0.0`, `1.21.x`, `*`, several terms in one string (all must hold) and a list of strings (one must hold).
 //!
 //! Used by Repair (repair.rs) and the Fabric loader picker (loader.rs) to tell whether a loader, Minecraft, Java or
-//! another mod satisfies what a mod asks for. A predicate Flint can't read answers `None` ("don't know"), never a guess.
+//! another mod satisfies what a mod asks for. A predicate TGGClient can't read answers `None` ("don't know"), never a guess.
 
 use serde_json::Value;
 use std::cmp::Ordering;

@@ -3,7 +3,7 @@
  * docs/connections-rewards-api-v1.md): the shapes Rust answers with, and the rules Settings → Connected Accounts and the
  * Store page's Community Rewards follow, apart from React so they can be tested.
  *
- * Everything here is display. The Store decides what an account has earned; Flint never sends anything about Discord
+ * Everything here is display. The Store decides what an account has earned; TGGClient never sends anything about Discord
  * (linking is Discord's own page in the system browser) and never presents a conditional reward as owned for good.
  * A Store without these routes answers `off`, and then nothing here shows at all.
  */
@@ -49,7 +49,7 @@ export function showConnections(view: ConnectionsView | null): boolean {
 }
 
 /**
- * Signed out of the Store, Settings offers "Sign in to the Flint Store" on the Connected accounts row only when the Store
+ * Signed out of the Store, Settings offers "Sign in to the TGGClient Store" on the Connected accounts row only when the Store
  * has the feature on. Without a session the public catalog is the only signal: community rewards on (`enabled`) or Discord
  * rewards on (`discord_enabled`). A Store without the catalog (a 404, `off`), with both off, or not answering: no row.
  */
@@ -59,7 +59,7 @@ export function offerSignedOut(catalog: Pick<CommunityCatalog, "state" | "enable
 
 export type Tone = "neutral" | "accent" | "success" | "danger" | "warning";
 
-/** How Flint's server sees the linked account, in words. */
+/** How TGGClient's server sees the linked account, in words. */
 export function linkStatus(link: DiscordLink): { label: MessageKey; tone: Tone; checking: boolean } {
   switch (link.guild.state) {
     case "checking":
@@ -264,11 +264,11 @@ export function cardAction(card: RewardCard): CardAction {
   return null;
 }
 
-/** Flint's Discord server (src-tauri data.rs DISCORD_INVITE), for a Discord reward's button when the Store sends no invite. */
+/** TGGClient's Discord server (src-tauri data.rs DISCORD_INVITE), for a Discord reward's button when the Store sends no invite. */
 export const FLINT_DISCORD_INVITE = "https://discord.gg/flintclient";
 
 /**
- * A Flint Discord reward's own words (from the community catalog's `requirement.type`): how it unlocks, and its button to
+ * A TGGClient Discord reward's own words (from the community catalog's `requirement.type`): how it unlocks, and its button to
  * the server. Null for any other reward. Never "In the Store": these are earned, and the Store unlocks and locks them.
  */
 export function discordUnlock(reward: Pick<CommunityReward, "requirement">): { how: MessageKey; button: MessageKey } | null {

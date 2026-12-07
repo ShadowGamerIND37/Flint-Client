@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
 public final class Mc263EffectBars {
 	private static final int EFFECTS = Mods.index(ModuleId.EFFECTS);
 	private static final HookGuard GUARD = new HookGuard("effect bars",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	/** The bar's two rectangles, worked out by {@link #layout}: x0, y0, x1, y1 of the part left, then of the part used. */
 	private static final float[] RECTS = new float[8];
 

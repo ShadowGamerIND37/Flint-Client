@@ -17,11 +17,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Minecraft's own title screen, when the player chose it over Flint's main menu (the menu switch, or General › Vanilla Main
- * Menu): Flint's menu switch in its top-left corner, to come back, and the "What's new" and "Daily rewards" cards at the
- * bottom right ({@link VanillaTitleExtras}), each exactly as on Flint's menu; and while the player changes menus, Flint's
- * menu dissolving over it ({@link MenuBlend}). Only the exact vanilla class gets them (Flint's own main menu extends it but
- * lays itself out), and only while Flint's menu can run on this Minecraft.
+ * Minecraft's own title screen, when the player chose it over TGGClient's main menu (the menu switch, or General › Vanilla Main
+ * Menu): TGGClient's menu switch in its top-left corner, to come back, and the "What's new" and "Daily rewards" cards at the
+ * bottom right ({@link VanillaTitleExtras}), each exactly as on TGGClient's menu; and while the player changes menus, TGGClient's
+ * menu dissolving over it ({@link MenuBlend}). Only the exact vanilla class gets them (TGGClient's own main menu extends it but
+ * lays itself out), and only while TGGClient's menu can run on this Minecraft.
  */
 @Mixin(TitleScreen.class)
 abstract class TitleScreenFlintButtonMixin extends Screen {
@@ -46,7 +46,7 @@ abstract class TitleScreenFlintButtonMixin extends Screen {
 			}
 			flint$extras = extras;
 		} catch (RuntimeException | LinkageError e) {
-			FlintClient.LOGGER.warn("Flint: couldn't add Flint's menu switch and cards to Minecraft's title screen", e);
+			FlintClient.LOGGER.warn("TGGClient: couldn't add TGGClient's menu switch and cards to Minecraft's title screen", e);
 		}
 	}
 
@@ -62,7 +62,7 @@ abstract class TitleScreenFlintButtonMixin extends Screen {
 			}
 		} catch (RuntimeException | LinkageError e) {
 			flint$extras = List.of();
-			FlintClient.LOGGER.warn("Flint: the main menu blend stopped", e);
+			FlintClient.LOGGER.warn("TGGClient: the main menu blend stopped", e);
 		}
 	}
 }

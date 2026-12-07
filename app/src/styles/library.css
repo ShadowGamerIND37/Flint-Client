@@ -699,7 +699,7 @@
   color: var(--text-3);
 }
 
-/* Flint's own sets (Performance mods): the accent, so they read as Flint's rather than a missing icon. */
+/* TGGClient's own sets (Performance mods): the accent, so they read as TGGClient's rather than a missing icon. */
 .project-icon.is-feature {
   background:
     radial-gradient(120% 90% at 30% 15%, rgba(var(--accent-rgb), 0.42), transparent 70%),
@@ -1303,7 +1303,7 @@
   color: var(--success);
 }
 
-/* ---------- Find mods with Flint ---------- */
+/* ---------- Find mods with TGGClient ---------- */
 .lib-head-actions {
   display: flex;
   align-items: center;

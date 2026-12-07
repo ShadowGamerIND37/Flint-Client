@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Creates Flint's font sets on first use instead of declaring one per text role and GUI scale up front.
+ * Creates TGGClient's font sets on first use instead of declaring one per text role and GUI scale up front.
  * Minecraft keeps a font set (glyph tables and a glyph texture) for every declared font; declaring
  * them all would cost tens of megabytes for scales that are never shown. Only the roles drawn at the
  * current GUI scale are ever created (a handful), and they're dropped with the others on a resource
@@ -90,7 +90,7 @@ abstract class FontManagerMixin {
 			}
 			return set;
 		} catch (Exception e) {
-			FlintClient.LOGGER.warn("Couldn't load Flint font {}", id, e);
+			FlintClient.LOGGER.warn("Couldn't load TGGClient font {}", id, e);
 			return found;
 		}
 	}

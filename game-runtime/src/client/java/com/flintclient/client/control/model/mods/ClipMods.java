@@ -15,9 +15,9 @@ import com.flintclient.client.control.model.TextSetting;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Recap (the clips engine's {@code flint_clips}): Flint's instant replay. While it is on, the last moments of play are kept (video
+ * Recap (the clips engine's {@code flint_clips}): TGGClient's instant replay. While it is on, the last moments of play are kept (video
  * and the game's sound); the Save clip key (F8) keeps them as a clip in Recap's library, which the Right Shift menu opens (its
- * top-right button). A clip plays in Flint's own player; Export writes it to the export folder ({@link #EXPORT_PATH}, empty:
+ * top-right button). A clip plays in TGGClient's own player; Export writes it to the export folder ({@link #EXPORT_PATH}, empty:
  * Recap's own folder). The capture itself is the clips engine's ({@code control.feature.clips.ClipService}); this is what the
  * player chooses, handed to the engine by {@link #settings}.
  */

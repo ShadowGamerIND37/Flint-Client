@@ -9,7 +9,7 @@ test("hostOf reads the site of web links only", () => {
   assert.equal(hostOf("not a url"), null);
 });
 
-test("Flint's own sites are first party", () => {
+test("TGGClient's own sites are first party", () => {
   assert.ok(isFirstParty("flintclient.com"));
   assert.ok(isFirstParty("store.flintclient.com"));
   assert.ok(!isFirstParty("notflintclient.com"));

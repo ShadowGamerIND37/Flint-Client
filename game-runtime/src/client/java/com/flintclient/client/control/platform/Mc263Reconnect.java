@@ -25,7 +25,7 @@ public final class Mc263Reconnect {
 	private static final int RECONNECT = Mods.index(UtilityMods.Reconnect.ID);
 	private static final long STAYED_NS = 30_000_000_000L;
 	private static final HookGuard GUARD = new HookGuard("reconnect",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final ReconnectPlan PLAN = new ReconnectPlan();
 	private static @Nullable ServerAddress address;
 	private static @Nullable ServerData server;

@@ -5,7 +5,7 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Minecraft's own video options as the Right Shift menu's Graphics tab shows them. Flint keeps no copy: each row reads and
+ * Minecraft's own video options as the Right Shift menu's Graphics tab shows them. TGGClient keeps no copy: each row reads and
  * writes Minecraft's option itself (the platform's {@code MinecraftOptions}), so Minecraft's Video Settings and
  * {@code options.txt} always agree with the menu. Values are in the menu's units (percentages, whole steps, option
  * indexes); the defaults are Minecraft's. Pure data, free of Minecraft types.

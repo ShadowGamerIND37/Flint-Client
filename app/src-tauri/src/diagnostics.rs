@@ -113,7 +113,7 @@ const KNOWN: &[(&[&str], &str)] = &[
     (&["java.lang.OutOfMemoryError"], "Minecraft ran out of memory. Give it more memory in Settings, or remove some mods."),
     (
         &["UnsupportedClassVersionError", "compiled by a more recent version of the Java Runtime"],
-        "The Java runtime is too old for this version of Minecraft or one of its mods. Use Flint's managed Java or a newer Java.",
+        "The Java runtime is too old for this version of Minecraft or one of its mods. Use TGGClient's managed Java or a newer Java.",
     ),
     (
         &["Incompatible mods found", "Incompatible mod set", "Mod resolution failed", "requires version", "Missing dependency"],
@@ -262,7 +262,7 @@ fn named_mod_ids(text: &str) -> Vec<String> {
     ids
 }
 
-/// Mods never named as suspects: the game, the loader and the libraries every mod runs through, and Flint itself, which a
+/// Mods never named as suspects: the game, the loader and the libraries every mod runs through, and TGGClient itself, which a
 /// player can't switch off from the profile (its hooks sit in most rendering stacks without being the cause).
 fn never_suspected(id: &str) -> bool {
     matches!(id, "minecraft" | "java" | "fabricloader" | "fabric" | "fabric-api" | "mixinextras" | "flintclient") || id.starts_with("fabric-")
@@ -440,7 +440,7 @@ More details:
 
     #[test]
     fn crashes_name_the_mods_in_their_stack() {
-        let mods = [jar("sodium", "Sodium"), jar("iris", "Iris"), jar("flintclient", "Flint"), jar("appleskin", "AppleSkin")];
+        let mods = [jar("sodium", "Sodium"), jar("iris", "Iris"), jar("flintclient", "TGGClient"), jar("appleskin", "AppleSkin")];
         let report = "---- Minecraft Crash Report ----\nDescription: Rendering entity in world\n\njava.lang.NullPointerException: x\n\
 \tat net.minecraft.class_757.handler$zza000$flintclient$onRender(class_757.java:10)\n\
 \tat net.minecraft.class_757.handler$bcd123$iris$beforeRender(class_757.java:12)\n\

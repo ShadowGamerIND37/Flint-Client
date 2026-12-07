@@ -24,12 +24,12 @@ public final class GameState {
 		return minecraft.getConnection() != null && !minecraft.isLocalServer();
 	}
 
-	/** Flint Network Core is running (it can be switched off in flint-performance.json). */
+	/** TGGClient Network Core is running (it can be switched off in flint-performance.json). */
 	public static boolean networkCoreRunning() {
 		return NetworkCore.active();
 	}
 
-	/** The server has reported this player's latency (Flint Network Core reads what Minecraft already has). */
+	/** The server has reported this player's latency (TGGClient Network Core reads what Minecraft already has). */
 	public static boolean latencyKnown() {
 		return NetworkCore.active() && NetworkCore.stats().latencyMillis() != NetworkPlatform.UNKNOWN;
 	}

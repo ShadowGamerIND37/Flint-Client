@@ -17,17 +17,17 @@ import java.util.concurrent.Executors;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One theme everywhere: the player's theme in the Flint app is the game's too (the Right Shift menu, the main menu, notices,
- * Friends, Cosmetics, every Flint screen), and a theme picked on the Right Shift menu's Theme page becomes the app's. The app's
- * font (Settings › Appearance › Font) is the app's own: inside the game every Flint screen, notice and HUD text is drawn in
+ * One theme everywhere: the player's theme in the TGGClient app is the game's too (the Right Shift menu, the main menu, notices,
+ * Friends, Cosmetics, every TGGClient screen), and a theme picked on the Right Shift menu's Theme page becomes the app's. The app's
+ * font (Settings › Appearance › Font) is the app's own: inside the game every TGGClient screen, notice and HUD text is drawn in
  * Minecraft's font ({@link UiFont}), whatever the app shows, for the vanilla feel the owner asked for.
  *
  * <ul>
  * <li>At start-up ({@link #init}) the theme the app wrote for this launch ({@code config/flint-performance.json},
  * {@code ui.theme}) replaces the saved one, so the first frame is already in it.</li>
- * <li>While a Flint screen is open ({@link #tick}, each frame) the app is asked over the game link every
+ * <li>While a TGGClient screen is open ({@link #tick}, each frame) the app is asked over the game link every
  * {@link #POLL_MILLIS} on a worker thread; a change made in the app is taken at the next frame. An app without the question
- * (an older Flint) is asked once.</li>
+ * (an older TGGClient) is asked once.</li>
  * <li>A pick in the game ({@link #chosenInGame}) is sent to the app, which saves it and shows it at once.</li>
  * </ul>
  *
@@ -35,10 +35,10 @@ import org.jspecify.annotations.Nullable;
  * Platform-free (every line, 1.8.9 included). Render thread, except the link calls on the worker.
  */
 public final class ThemeSync {
-	/** How often the app is asked while a Flint screen is open. */
+	/** How often the app is asked while a TGGClient screen is open. */
 	static final long POLL_MILLIS = 2000;
 	private static final String CONFIG_FILE = "flint-performance.json";
-	/** The font of every Flint screen, notice and HUD text in the game: Minecraft's own, never the app's choice. */
+	/** The font of every TGGClient screen, notice and HUD text in the game: Minecraft's own, never the app's choice. */
 	static final UiFont.Family IN_GAME_FONT = UiFont.Family.MINECRAFT;
 
 	/** The look {@link Palette} was last given; null before the first. */
@@ -47,7 +47,7 @@ public final class ThemeSync {
 	private static @Nullable String launcherTheme;
 	private static long lastPoll = Long.MIN_VALUE / 2;
 	private static volatile boolean busy;
-	/** False once the app turned the question down (an older Flint): it isn't asked again this session. */
+	/** False once the app turned the question down (an older TGGClient): it isn't asked again this session. */
 	private static volatile boolean supported = true;
 	/** Bumped at each pick in the game, so an answer asked for before it is dropped. */
 	private static volatile int generation;
@@ -78,13 +78,13 @@ public final class ThemeSync {
 				take(theme);
 			}
 		} catch (RuntimeException e) {
-			FlintLog.LOGGER.warn("Flint: couldn't read the app's theme for this launch", e);
+			FlintLog.LOGGER.warn("TGGClient: couldn't read the app's theme for this launch", e);
 		}
 		apply();
 	}
 
 	/**
-	 * Each frame a Flint screen draws: takes a theme the app changed to, keeps {@link Palette} on the chosen look and, every
+	 * Each frame a TGGClient screen draws: takes a theme the app changed to, keeps {@link Palette} on the chosen look and, every
 	 * {@link #POLL_MILLIS}, asks the app again. Cheap: a few comparisons unless a question is due.
 	 */
 	public static void tick() {
@@ -143,7 +143,7 @@ public final class ThemeSync {
 			try {
 				link.setTheme(theme);
 			} catch (LauncherLink.LinkException e) {
-				// An app that can't take it (an older Flint): note what it shows, so the next answer doesn't undo the pick.
+				// An app that can't take it (an older TGGClient): note what it shows, so the next answer doesn't undo the pick.
 				try {
 					String shown = link.theme();
 					if (shown != null) {
@@ -170,7 +170,7 @@ public final class ThemeSync {
 
 	/**
 	 * Gives {@link Palette} the accent of the chosen look, when it changed, and {@link UiFont} Minecraft's font: in the game
-	 * Flint's text is always Minecraft's own, without a shadow (the app's font setting is for the app).
+	 * TGGClient's text is always Minecraft's own, without a shadow (the app's font setting is for the app).
 	 */
 	private static void apply() {
 		MenuTheme theme = ControlState.settings().menuTheme();
@@ -183,7 +183,7 @@ public final class ThemeSync {
 		useLook(look);
 	}
 
-	/** {@link Palette}'s accent for {@code look}: Flint's own orange for Ember, the app's colours for the others. */
+	/** {@link Palette}'s accent for {@code look}: TGGClient's own orange for Ember, the app's colours for the others. */
 	static void useLook(MenuTheme.Look look) {
 		Palette.useLight(look.light());
 		if (look == MenuTheme.Look.FLINT) {
@@ -227,7 +227,7 @@ public final class ThemeSync {
 	private static synchronized void run(Runnable task) {
 		if (worker == null) {
 			worker = Executors.newSingleThreadExecutor(r -> {
-				Thread thread = new Thread(r, "Flint theme");
+				Thread thread = new Thread(r, "TGGClient theme");
 				thread.setDaemon(true);
 				return thread;
 			});

@@ -29,13 +29,13 @@ import org.slf4j.LoggerFactory;
  * the explicit actions here (create, duplicate, rename, delete, switch), which save what they touch. The layout
  * in use is remembered in {@link ControlSettings} whenever it is chosen or first written, so a restart comes
  * back to it. A file that can't be read is listed as damaged with its notice and can only be deleted, so it is
- * never overwritten silently; it is deleted only once a copy is kept next to it. A file from a newer Flint can
+ * never overwritten silently; it is deleted only once a copy is kept next to it. A file from a newer TGGClient can
  * be used (and deleted on purpose) but is never written.
  */
 public final class LayoutStore {
 	public static final String DIR = "layouts";
 	public static final String DEFAULT_NAME = "Default";
-	private static final Logger LOGGER = LoggerFactory.getLogger("Flint Client");
+	private static final Logger LOGGER = LoggerFactory.getLogger("TGGClient");
 	private static final String DAMAGED = "This layout couldn't be read, so it can only be deleted.";
 
 	private final Path dir;
@@ -262,7 +262,7 @@ public final class LayoutStore {
 	/**
 	 * Deletes a layout and its file (the caller asks the player first). Never the last layout, and never the
 	 * one in use: switch away first. A file that couldn't be read is deleted only once a copy of it is kept
-	 * next to it (the copy is never touched); a file from a newer Flint is deleted like any other, on purpose.
+	 * next to it (the copy is never touched); a file from a newer TGGClient is deleted like any other, on purpose.
 	 */
 	public LayoutResult delete(String id) {
 		Entry entry = entry(id);
@@ -276,7 +276,7 @@ public final class LayoutStore {
 			return LayoutResult.failed("Switch to another layout before deleting this one.");
 		}
 		if (entry.layout == null && entry.onDisk && entry.store.keepCopy() == null) {
-			return LayoutResult.failed("Flint couldn't keep a copy of this file, so it wasn't deleted.");
+			return LayoutResult.failed("TGGClient couldn't keep a copy of this file, so it wasn't deleted.");
 		}
 		if (entry.onDisk) {
 			try {
@@ -317,21 +317,21 @@ public final class LayoutStore {
 			return LayoutResult.failed("Paste a profile code first.");
 		}
 		if (text.length() > MAX_IMPORT_CHARS) {
-			return LayoutResult.failed("That's too long to be a Flint profile code.");
+			return LayoutResult.failed("That's too long to be a TGGClient profile code.");
 		}
 		com.google.gson.JsonElement parsed;
 		try {
 			parsed = com.google.gson.JsonParser.parseString(text.strip());
 		} catch (RuntimeException | LinkageError e) {
-			return LayoutResult.failed("That isn't a Flint profile code.");
+			return LayoutResult.failed("That isn't a TGGClient profile code.");
 		}
 		if (!parsed.isJsonObject() || !parsed.getAsJsonObject().has("modules") || !parsed.getAsJsonObject().get("modules").isJsonObject()) {
-			return LayoutResult.failed("That isn't a Flint profile code.");
+			return LayoutResult.failed("That isn't a TGGClient profile code.");
 		}
 		com.google.gson.JsonObject root = parsed.getAsJsonObject();
 		com.google.gson.JsonElement schema = root.get(JsonStore.SCHEMA_KEY);
 		if (schema != null && schema.isJsonPrimitive() && schema.getAsJsonPrimitive().isNumber() && schema.getAsDouble() > LayoutCodec.SCHEMA) {
-			return LayoutResult.failed("This profile is from a newer Flint. Update Flint to import it.");
+			return LayoutResult.failed("This profile is from a newer TGGClient. Update TGGClient to import it.");
 		}
 		String given = JsonFields.string(root, "name");
 		String cleaned = given == null ? "" : LayoutNames.clean(given);
@@ -374,7 +374,7 @@ public final class LayoutStore {
 	 */
 	public LayoutResult importCode(@Nullable String text) {
 		if (ShortCodes.isShortCode(text)) {
-			return LayoutResult.failed("That's a short code: Flint has to fetch it from its servers first.");
+			return LayoutResult.failed("That's a short code: TGGClient has to fetch it from its servers first.");
 		}
 		if (ShortCodes.looksMistyped(text)) {
 			return LayoutResult.failed("Codes never use 0, O, 1, I or L. Check the code and try again.");
@@ -382,7 +382,7 @@ public final class LayoutStore {
 		if (ShareCodes.looksLikeCode(text)) {
 			String json = ShareCodes.decode(text);
 			if (json == null) {
-				return LayoutResult.failed("That code isn't a whole Flint profile code. Copy all of it and try again.");
+				return LayoutResult.failed("That code isn't a whole TGGClient profile code. Copy all of it and try again.");
 			}
 			return importText(json);
 		}
@@ -544,7 +544,7 @@ public final class LayoutStore {
 	private static String noticeOrDamaged(Entry entry) {
 		Path copy = entry.store.damagedCopy();
 		if (copy != null) {
-			return entry.store.file().getFileName() + " couldn't be read. Flint saved a copy as " + copy.getFileName()
+			return entry.store.file().getFileName() + " couldn't be read. TGGClient saved a copy as " + copy.getFileName()
 				+ "; this layout can only be deleted.";
 		}
 		String notice = entry.store.notice();

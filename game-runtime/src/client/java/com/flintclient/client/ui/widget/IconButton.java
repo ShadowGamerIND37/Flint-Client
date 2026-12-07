@@ -19,8 +19,8 @@ public final class IconButton extends FlintButton {
 	private final Icon icon;
 	private final IntSupplier badge;
 	/**
-	 * The count in the font setting's font: Minecraft's at the size Flint's caps would be, or Flint's small bold face (whose
-	 * digits the shortcut slots draw). Never Flint's caps face: a digit drawn in it (the menu's other caps are letters) was
+	 * The count in the font setting's font: Minecraft's at the size TGGClient's caps would be, or TGGClient's small bold face (whose
+	 * digits the shortcut slots draw). Never TGGClient's caps face: a digit drawn in it (the menu's other caps are letters) was
 	 * followed, about 30 s after it first showed, by one GL_INVALID_ENUM debug message raised inside the window's buffer swap
 	 * (26.3, seen on NVIDIA).
 	 */

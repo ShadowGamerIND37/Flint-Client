@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Mc263DamageTint {
 	private static final HookGuard GUARD = new HookGuard("damage tint",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int TINT = Mods.index(DamageTint.ID);
 	/** Whether the overlay texture holds the tint's rows now (and the coordinates point into them). */
 	private static boolean owns;
@@ -101,7 +101,7 @@ public final class Mc263DamageTint {
 		if (kind == HurtTints.NONE) {
 			return;
 		}
-		// A plain hurt the same tick as a damage event (or Flint's own landed hit) keeps the kind that one gave.
+		// A plain hurt the same tick as a damage event (or TGGClient's own landed hit) keeps the kind that one gave.
 		if (kind == HurtTints.HIT && HurtTints.recent(entity.getId(), entity.tickCount, 0) != HurtTints.NONE) {
 			return;
 		}

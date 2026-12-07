@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.ShulkerBoxBlock;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Shulker Preview, as Shulker Box Tooltip shows boxes (its behaviour, in Flint's own code and look): a box's items in its
+ * Shulker Preview, as Shulker Box Tooltip shows boxes (its behaviour, in TGGClient's own code and look): a box's items in its
  * tooltip, in a panel in the box's own colour.
  *
  * <ul>
@@ -51,7 +51,7 @@ import org.jspecify.annotations.Nullable;
 public final class Mc263Containers {
 	private static final int MODULE = Mods.index(ShulkerPreview.ID);
 	private static final HookGuard GUARD = new HookGuard("shulker preview", (path, error) -> FlintClient.LOGGER.warn(
-		"Flint: the {} hook failed; it's off for this session", path, error));
+		"TGGClient: the {} hook failed; it's off for this session", path, error));
 	/** An undyed shulker box's purple, the ender chest's teal, and a plain container's grey. */
 	private static final int SHULKER = 0x976797;
 	private static final int ENDER = 0x1B6B5E;

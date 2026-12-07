@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 /**
  * Hears the GUI scale {@code resizeGui} settles on (window resizes, the GUI scale option, fullscreen),
- * before the open screen is laid out again at it, so Flint's fonts for a new scale can start loading on
+ * before the open screen is laid out again at it, so TGGClient's fonts for a new scale can start loading on
  * a worker ({@code fontPreload}). Passing the argument through unchanged, rather than injecting a
  * callback, allocates nothing.
  */

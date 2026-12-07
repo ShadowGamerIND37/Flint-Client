@@ -40,7 +40,7 @@ export function PlayServerDialog({ target, navigate, onClose }: { target: { part
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opened listing
   }, [partner?.id, target?.choose]);
 
-  // Flint's own look at the server (from this computer), once per opened listing.
+  // TGGClient's own look at the server (from this computer), once per opened listing.
   useEffect(() => {
     if (!partner || !server) return;
     let live = true;

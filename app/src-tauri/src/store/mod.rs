@@ -1,19 +1,19 @@
-//! The Flint Store (store.flintclient.com) from the launcher: signing in with proof of Minecraft ownership, the account's
+//! The TGGClient Store (store.flintclient.com) from the launcher: signing in with proof of Minecraft ownership, the account's
 //! Store inventory and Store Merit balance, equipping cosmetics, and approving a browser's Store sign-in. The contract is the
 //! Store's versioned launcher API (its `docs/LAUNCHER-API.md`, v1); this is a port of its reference client
 //! (`clients/launcher-sync.ts`). Nothing here invents another contract.
 //!
-//! - **Sign-in**: `POST /api/v1/auth/challenge/` → Flint joins the challenge's `serverId` at Mojang's session server with the
+//! - **Sign-in**: `POST /api/v1/auth/challenge/` → TGGClient joins the challenge's `serverId` at Mojang's session server with the
 //!   account's own Minecraft access token (sent to Mojang only, as joining any server does) → `POST /api/v1/auth/verify/`.
-//!   The Store asks Mojang `hasJoined` and answers a bearer session for the account Mojang names. Flint keeps it only when
+//!   The Store asks Mojang `hasJoined` and answers a bearer session for the account Mojang names. TGGClient keeps it only when
 //!   that account is the one it signed in, in the system credential store (keychain), one item per Store and account.
-//! - **Ownership is the Store's**: the inventory Flint shows is the Store's last answer, cached per account as display data.
+//! - **Ownership is the Store's**: the inventory TGGClient shows is the Store's last answer, cached per account as display data.
 //!   Offline, the cached copy is shown marked stale and nothing can be changed. Nothing is granted, equipped or counted
 //!   locally; equipping is a request the Store decides. A refund or chargeback disappears with the next answer.
 //! - **Accounts never mix**: every command names the account; sessions, ETags, caches and textures are kept per Minecraft UUID
 //!   (and per Store), an answer for another account is refused, and the launcher's other accounts are never touched.
 //! - **Store Merit is not the daily-rewards Merits**: the balance here is the Store's wallet (`/me/inventory` `balance`,
-//!   `/me/wallet`). The game's Daily Rewards balance is a separate system (Flint presence, Backend `merit_wallets`) that
+//!   `/me/wallet`). The game's Daily Rewards balance is a separate system (TGGClient presence, Backend `merit_wallets`) that
 //!   this module never reads or changes.
 //! - Tokens are never logged or shown: errors carry fixed messages, and a session's `Debug` is redacted.
 
@@ -75,16 +75,16 @@ const MAX_JSON: usize = 8 * 1024 * 1024;
 /// cape's poster at 1024×512).
 const MAX_ASSET: usize = 2 * 1024 * 1024;
 const MAX_OWNED: usize = 2000;
-/// The Store asks for 25 s; Flint accepts 10 s to 5 min.
+/// The Store asks for 25 s; TGGClient accepts 10 s to 5 min.
 const DEFAULT_POLL_SECONDS: u64 = 25;
 const POLL_RANGE: (u64, u64) = (10, 300);
 
-const SIGN_IN_AGAIN: &str = "Your Flint Store sign-in has ended. Sign in again to see your Store items.";
-const OFFLINE: &str = "Flint can't reach the Flint Store right now. Check your connection and try again.";
+const SIGN_IN_AGAIN: &str = "Your TGGClient Store sign-in has ended. Sign in again to see your Store items.";
+const OFFLINE: &str = "TGGClient can't reach the TGGClient Store right now. Check your connection and try again.";
 
 // ---------- where the Store is ----------
 
-/// The Store and the Mojang session server Flint talks to. Release builds always use the real ones; development and
+/// The Store and the Mojang session server TGGClient talks to. Release builds always use the real ones; development and
 /// isolated QA builds may point at another Store with `FLINT_STORE_URL` (an https origin, or http on this computer).
 /// Mojang is never overridden in the app: the account's Minecraft token only ever goes to Mojang's session server.
 #[derive(Clone, Debug)]
@@ -230,7 +230,7 @@ impl StoreState {
     }
 }
 
-/// A Minecraft UUID as Flint keeps it: 32 lowercase hex digits. None for anything else.
+/// A Minecraft UUID as TGGClient keeps it: 32 lowercase hex digits. None for anything else.
 pub fn canonical(uuid: &str) -> Option<String> {
     let hex: String = uuid.chars().filter(|c| *c != '-').collect::<String>().to_ascii_lowercase();
     (hex.len() == 32 && hex.bytes().all(|b| b.is_ascii_hexdigit()) && uuid.len() <= 36).then_some(hex)
@@ -253,7 +253,7 @@ fn cache_path(state: &AppState, uuid: &str) -> PathBuf {
     account_dir(state, uuid).join("inventory.json")
 }
 
-/// A Flint account by any spelling of its UUID, with the UUID in Flint's form.
+/// A TGGClient account by any spelling of its UUID, with the UUID in TGGClient's form.
 fn flint_account(state: &AppState, uuid: &str) -> CmdResult<(String, StoredAccount)> {
     let id = canonical(uuid).ok_or("That isn't a Minecraft account id.")?;
     load_accounts(state)
@@ -261,7 +261,7 @@ fn flint_account(state: &AppState, uuid: &str) -> CmdResult<(String, StoredAccou
         .into_iter()
         .find(|a| canonical(&a.uuid).as_deref() == Some(id.as_str()))
         .map(|a| (id, a))
-        .ok_or_else(|| "That account isn't signed in to Flint any more.".into())
+        .ok_or_else(|| "That account isn't signed in to TGGClient any more.".into())
 }
 
 enum Lookup {
@@ -304,7 +304,7 @@ fn save_session(state: &AppState, uuid: &str, session: &Session) {
         Ok(()) => {
             state.store.blocked.lock().unwrap().remove(&name);
         }
-        Err(_) => eprintln!("[flint] the Flint Store sign-in is kept for this run only: the system credential store refused it"),
+        Err(_) => eprintln!("[flint] the TGGClient Store sign-in is kept for this run only: the system credential store refused it"),
     }
 }
 
@@ -314,7 +314,7 @@ fn drop_session(state: &AppState, uuid: &str) -> Option<Session> {
     let name = credential_name(state, uuid);
     let previous = state.store.sessions.lock().unwrap().insert(name.clone(), None).flatten();
     if state.credentials.delete(&state.keyring_service, &name).is_err() {
-        eprintln!("[flint] couldn't remove a saved Flint Store sign-in from the system credential store");
+        eprintln!("[flint] couldn't remove a saved TGGClient Store sign-in from the system credential store");
     }
     previous
 }
@@ -428,18 +428,18 @@ fn failure_text(failure: &Failure) -> String {
     match failure {
         Failure::Offline => OFFLINE.into(),
         Failure::SignedOut => SIGN_IN_AGAIN.into(),
-        Failure::Invalid => "The Flint Store sent an answer Flint couldn't read. Try again later.".into(),
+        Failure::Invalid => "The TGGClient Store sent an answer TGGClient couldn't read. Try again later.".into(),
         Failure::Refused { status, code } => match code.as_str() {
-            "not_verified" => "Mojang didn't confirm this Minecraft account to the Flint Store. Try again, or refresh the account in Settings → Accounts.".into(),
-            "mojang_unavailable" => "The Flint Store couldn't check your Minecraft account with Mojang right now. Try again later.".into(),
+            "not_verified" => "Mojang didn't confirm this Minecraft account to the TGGClient Store. Try again, or refresh the account in Settings → Accounts.".into(),
+            "mojang_unavailable" => "The TGGClient Store couldn't check your Minecraft account with Mojang right now. Try again later.".into(),
             "challenge_invalid" => "The sign-in took too long or was already used. Try again.".into(),
-            "account_locked" => "This Minecraft account can't use the Flint Store right now. Contact Flint support if you think that's wrong.".into(),
+            "account_locked" => "This Minecraft account can't use the TGGClient Store right now. Contact TGGClient support if you think that's wrong.".into(),
             "rate-limited" => "Too many attempts for now. Wait a few minutes and try again.".into(),
-            "not_owned" => "This account doesn't own that item (any more). The Flint Store decides what you own.".into(),
+            "not_owned" => "This account doesn't own that item (any more). The TGGClient Store decides what you own.".into(),
             "wrong_slot" | "invalid_slot" => "That item can't be worn there.".into(),
             "not_an_emote" | "invalid_slots" | "not_owned_emote" => "That emote can't go on your emote wheel.".into(),
-            "unavailable" => "The Flint Store isn't available right now. Try again in a few minutes.".into(),
-            _ => format!("The Flint Store refused that (HTTP {status}). Try again later."),
+            "unavailable" => "The TGGClient Store isn't available right now. Try again in a few minutes.".into(),
+            _ => format!("The TGGClient Store refused that (HTTP {status}). Try again later."),
         },
     }
 }
@@ -475,21 +475,21 @@ pub struct Asset {
     pub url: String,
     #[serde(default, skip_serializing)]
     pub sha256: String,
-    /// The same file on Flint's CDN (`cdn_url`), tried first; absent until the Store names one.
+    /// The same file on TGGClient's CDN (`cdn_url`), tried first; absent until the Store names one.
     #[serde(default, skip_serializing)]
     pub cdn_url: Option<String>,
     #[serde(default)]
     pub width: Option<u32>,
     #[serde(default)]
     pub height: Option<u32>,
-    /// An animated cape's frames and timing ([`anim`]); none for a static cape, or when the manifest isn't one Flint plays
+    /// An animated cape's frames and timing ([`anim`]); none for a static cape, or when the manifest isn't one TGGClient plays
     /// (the texture above, its poster, is then shown as a static cape).
     #[serde(default, deserialize_with = "anim::lenient")]
     pub animation: Option<anim::Animation>,
     /// A 3D cosmetic's files (cosmetics v2, [`model`]); none for a cape.
     #[serde(default, deserialize_with = "model::lenient", skip_serializing_if = "Option::is_none")]
     pub model: Option<model::Model>,
-    /// Whether `url` above is a texture Flint can use (`store_asset`). A 3D cosmetic may have only its model's files.
+    /// Whether `url` above is a texture TGGClient can use (`store_asset`). A 3D cosmetic may have only its model's files.
     #[serde(default, skip_deserializing)]
     pub has_texture: bool,
 }
@@ -500,9 +500,9 @@ pub struct Owned {
     pub cosmetic_id: String,
     #[serde(default)]
     pub slug: String,
-    /// The Store's kind ([`kinds`]): an older name is read as today's, and a kind Flint doesn't know is kept as it came.
+    /// The Store's kind ([`kinds`]): an older name is read as today's, and a kind TGGClient doesn't know is kept as it came.
     pub kind: String,
-    /// The slot the kind is worn in ([`kinds::slot_of`]); none for an emote or a kind Flint doesn't know.
+    /// The slot the kind is worn in ([`kinds::slot_of`]); none for an emote or a kind TGGClient doesn't know.
     #[serde(default, skip_deserializing)]
     pub slot: Option<String>,
     pub name: String,
@@ -644,7 +644,7 @@ fn parse_inventory(body: &Value) -> Option<Inventory> {
     Some(inventory)
 }
 
-/// What Flint last heard from the Store about one account: the answer as it came, its ETag and when.
+/// What TGGClient last heard from the Store about one account: the answer as it came, its ETag and when.
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct CacheFile {
@@ -672,7 +672,7 @@ fn save_cache(state: &AppState, uuid: &str, etag: Option<String>, inventory: &Va
     }
 }
 
-/// Removes everything Flint cached for the account from this Store (its inventory copy; the public files it showed stay in
+/// Removes everything TGGClient cached for the account from this Store (its inventory copy; the public files it showed stay in
 /// the shared cache by hash, [`asset_cache`], for anyone who wears them).
 fn clear_cache(state: &AppState, uuid: &str) {
     let _ = std::fs::remove_dir_all(account_dir(state, uuid));
@@ -747,7 +747,7 @@ pub async fn view(state: &AppState, uuid: &str, interactive: bool) -> StoreView 
         Lookup::Blocked => {
             return StoreView {
                 locked: true,
-                problem: Some("Flint couldn't read your saved Flint Store sign-in. Try again, and allow Flint if your system asks.".into()),
+                problem: Some("TGGClient couldn't read your saved TGGClient Store sign-in. Try again, and allow TGGClient if your system asks.".into()),
                 ..empty_view(state, uuid)
             }
         }
@@ -774,7 +774,7 @@ pub async fn view(state: &AppState, uuid: &str, interactive: bool) -> StoreView 
         Err(Failure::Refused { code, .. }) if code == "account_mismatch" => signed_out_view(
             state,
             uuid,
-            "The Flint Store answered for a different Minecraft account, so Flint signed this account out of the Store. Sign in again.",
+            "The TGGClient Store answered for a different Minecraft account, so TGGClient signed this account out of the Store. Sign in again.",
         ),
         Err(failure) => {
             let cached = load_cache(state, uuid);
@@ -794,11 +794,11 @@ pub async fn view(state: &AppState, uuid: &str, interactive: bool) -> StoreView 
 /// The Store's challenge: a single-use server id for Mojang's join.
 async fn challenge(state: &AppState) -> CmdResult<(String, String)> {
     let answer = call(state, Method::POST, "/api/v1/auth/challenge/", None, Some(json!({})), None).await.map_err(|f| failure_text(&f))?;
-    let id = answer.body["challengeId"].as_str().filter(|id| is_uuid(id)).ok_or("The Flint Store sent an unusable sign-in challenge.")?;
+    let id = answer.body["challengeId"].as_str().filter(|id| is_uuid(id)).ok_or("The TGGClient Store sent an unusable sign-in challenge.")?;
     let server_id = answer.body["serverId"]
         .as_str()
         .filter(|s| (1..=64).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-'))
-        .ok_or("The Flint Store sent an unusable sign-in challenge.")?;
+        .ok_or("The TGGClient Store sent an unusable sign-in challenge.")?;
     Ok((id.to_owned(), server_id.to_owned()))
 }
 
@@ -810,7 +810,7 @@ async fn mojang_join(state: &AppState, access_token: &str, uuid: &str, server_id
     // A 503 burst is asked again a few seconds apart before the player sees anything (crate::mojangjoin).
     match crate::mojangjoin::join(&state.http, url, REQUEST_TIMEOUT, access_token, uuid, server_id).await {
         Joined::Yes => Ok(()),
-        Joined::Unreachable => Err("Flint couldn't reach Mojang to confirm your Minecraft account. Check your connection and try again.".into()),
+        Joined::Unreachable => Err("TGGClient couldn't reach Mojang to confirm your Minecraft account. Check your connection and try again.".into()),
         Joined::Refused(401 | 403) => Err("Mojang didn't accept this account's Minecraft session. Refresh the account in Settings → Accounts, then try again.".into()),
         Joined::Busy(429) => Err("Mojang is limiting sign-ins right now. Try again in a minute.".into()),
         Joined::Busy(_) => Err("Mojang's session server is busy right now. Try again in a minute.".into()),
@@ -818,7 +818,7 @@ async fn mojang_join(state: &AppState, access_token: &str, uuid: &str, server_id
     }
 }
 
-/// Challenge → Mojang join → verify, for the Flint account `uuid` (Flint's form) named `username`, with its Minecraft
+/// Challenge → Mojang join → verify, for the TGGClient account `uuid` (TGGClient's form) named `username`, with its Minecraft
 /// access token. The session is kept only if the Store's answer is for this same account.
 pub async fn sign_in_with_token(state: &AppState, uuid: &str, username: &str, access_token: &str) -> CmdResult<Session> {
     let (challenge_id, server_id) = challenge(state).await?;
@@ -826,11 +826,11 @@ pub async fn sign_in_with_token(state: &AppState, uuid: &str, username: &str, ac
     let answer = call(state, Method::POST, "/api/v1/auth/verify/", None, Some(json!({ "challengeId": challenge_id, "username": username })), None)
         .await
         .map_err(|f| failure_text(&f))?;
-    let token = answer.body["token"].as_str().filter(|t| valid_token(t)).ok_or("The Flint Store sent an unusable sign-in.")?;
+    let token = answer.body["token"].as_str().filter(|t| valid_token(t)).ok_or("The TGGClient Store sent an unusable sign-in.")?;
     let player = &answer.body["player"];
     if player["uuid"].as_str().and_then(canonical).as_deref() != Some(uuid) {
         // The Store says this sign-in belongs to another Minecraft account: never keep it for this one.
-        return Err("The Flint Store signed in a different Minecraft account than this one, so Flint didn't keep that sign-in.".into());
+        return Err("The TGGClient Store signed in a different Minecraft account than this one, so TGGClient didn't keep that sign-in.".into());
     }
     let session = Session {
         token: token.to_owned(),
@@ -855,7 +855,7 @@ pub async fn sign_out(state: &AppState, uuid: &str) {
     clear_cache(state, uuid);
 }
 
-/// An account removed from Flint: its Store session is revoked in the background and forgotten here, with its cache.
+/// An account removed from TGGClient: its Store session is revoked in the background and forgotten here, with its cache.
 pub fn forget_account(state: &AppState, uuid: &str) {
     let Some(uuid) = canonical(uuid) else { return };
     if let Lookup::Found(session) = load_session(state, &uuid, true) {
@@ -877,8 +877,8 @@ fn session_for_action(state: &AppState, uuid: &str) -> CmdResult<Session> {
             clear_cache(state, uuid);
             Err(SIGN_IN_AGAIN.into())
         }
-        Lookup::Missing => Err("Sign in to the Flint Store first.".into()),
-        Lookup::Blocked => Err("Flint couldn't read your saved Flint Store sign-in. Allow Flint if your system asks, then try again.".into()),
+        Lookup::Missing => Err("Sign in to the TGGClient Store first.".into()),
+        Lookup::Blocked => Err("TGGClient couldn't read your saved TGGClient Store sign-in. Allow TGGClient if your system asks, then try again.".into()),
     }
 }
 
@@ -935,7 +935,7 @@ pub async fn equip(state: &AppState, uuid: &str, slot: &str, cosmetic_id: Option
         return Err("That item can't be worn there.".into());
     }
     if cosmetic_id.is_some_and(|id| !is_uuid(id)) {
-        return Err("That isn't a Flint Store item.".into());
+        return Err("That isn't a TGGClient Store item.".into());
     }
     let session = session_for_action(state, uuid)?;
     // Running games show it at once; the Store's answer (or refusal) then replaces it.
@@ -1036,9 +1036,9 @@ pub fn normalize_code(input: &str) -> Option<String> {
 }
 
 /// `POST /api/v1/store-link/approve/`: signs the browser showing `code` in to the Store as this account. Only after the
-/// player confirmed the code in Flint's prompt.
+/// player confirmed the code in TGGClient's prompt.
 pub async fn approve_link(state: &AppState, uuid: &str, code: &str) -> CmdResult<()> {
-    let code = normalize_code(code).ok_or("That doesn't look like a Flint Store code. It has eight letters and digits, like GXV9-MC1G.")?;
+    let code = normalize_code(code).ok_or("That doesn't look like a TGGClient Store code. It has eight letters and digits, like GXV9-MC1G.")?;
     let session = session_for_action(state, uuid)?;
     call(state, Method::POST, "/api/v1/store-link/approve/", Some(&session.token), Some(json!({ "code": code })), None)
         .await
@@ -1050,24 +1050,24 @@ pub async fn approve_link(state: &AppState, uuid: &str, code: &str) -> CmdResult
 }
 
 /// The Store has no sign-in waiting for a code (`code_invalid`). The Store gives one answer for every reason: a code typed
-/// wrong, older than its 10 minutes or already used, or one shown by another Flint Store. Each Store (the live one, staging, a
+/// wrong, older than its 10 minutes or already used, or one shown by another TGGClient Store. Each Store (the live one, staging, a
 /// local one) keeps its codes in its own database, so only a launcher connected to that Store can approve them.
 fn code_not_waiting(endpoints: &Endpoints) -> String {
     let host = endpoints.host();
     format!(
-        "{host} has no sign-in waiting for that code. A code works once, for 10 minutes, and only on the Flint Store that showed it: \
-         this Flint approves codes from {host}, so a code from a staging or test Store can't be approved here. Check the code, or \
+        "{host} has no sign-in waiting for that code. A code works once, for 10 minutes, and only on the TGGClient Store that showed it: \
+         this TGGClient approves codes from {host}, so a code from a staging or test Store can't be approved here. Check the code, or \
          start the sign-in again on {host}."
     )
 }
 
 /// Where the Store keeps cosmetic files in a Supabase project's public storage (Store src/lib/server/config.ts `assetUrl`).
 const SUPABASE_ASSETS: &str = "/storage/v1/object/public/cosmetic-assets/";
-/// Flint's asset CDN (Cloudflare R2): the same files as the Store's storage, by the same hashes (`cdn_url`).
+/// TGGClient's asset CDN (Cloudflare R2): the same files as the Store's storage, by the same hashes (`cdn_url`).
 pub const CDN_HOST: &str = "assets.flintclient.com";
 
 /// Where a cosmetic file may come from (as the game's `StoreEndpoint.allowsAsset`): the Store itself, a Supabase project's
-/// public `cosmetic-assets` bucket over https, or Flint's CDN over https. Never with credentials, a query, a fragment or
+/// public `cosmetic-assets` bucket over https, or TGGClient's CDN over https. Never with credentials, a query, a fragment or
 /// (outside the Store's own origin) a port.
 fn asset_url(endpoints: &Endpoints, raw: &str) -> Option<Url> {
     let url = Url::parse(raw).ok()?;
@@ -1098,13 +1098,13 @@ fn data_url(bytes: &[u8]) -> String {
     format!("data:image/png;base64,{}", STANDARD.encode(bytes))
 }
 
-pub const HASH_MISMATCH: &str = "This item's texture didn't match the Flint Store's checksum, so Flint didn't use it.";
+pub const HASH_MISMATCH: &str = "This item's texture didn't match the TGGClient Store's checksum, so TGGClient didn't use it.";
 
 /// The texture of a cosmetic this account owns, as the Store last listed it: from the account's cache by (asset id,
 /// version) when its SHA-256 still matches, otherwise downloaded (without the Store session), checked against the Store's
 /// SHA-256 and only then kept. Returned as a data URL.
 pub async fn asset(state: &AppState, uuid: &str, cosmetic_id: &str) -> CmdResult<String> {
-    let cached = load_cache(state, uuid).ok_or("Flint has no Store inventory for this account yet.")?;
+    let cached = load_cache(state, uuid).ok_or("TGGClient has no Store inventory for this account yet.")?;
     let asset = cached
         .inventory
         .owned
@@ -1116,8 +1116,8 @@ pub async fn asset(state: &AppState, uuid: &str, cosmetic_id: &str) -> CmdResult
     verified_texture(state, &asset).await.map(|bytes| data_url(&bytes))
 }
 
-/// A texture the Store approved (`asset`, its id already checked): from Flint's shared cache ([`asset_cache`], by SHA-256,
-/// rehashed) when it is there, otherwise downloaded (without the Store session; Flint's CDN first when the Store names it),
+/// A texture the Store approved (`asset`, its id already checked): from TGGClient's shared cache ([`asset_cache`], by SHA-256,
+/// rehashed) when it is there, otherwise downloaded (without the Store session; TGGClient's CDN first when the Store names it),
 /// checked against the Store's SHA-256 and only then kept there.
 pub(crate) async fn verified_texture(state: &AppState, asset: &Asset) -> CmdResult<Vec<u8>> {
     if !asset_cache::is_sha256(&asset.sha256) {
@@ -1135,9 +1135,9 @@ pub(crate) async fn verified_texture(state: &AppState, asset: &Asset) -> CmdResu
     asset_cache::fetch(state, &asset.sha256, asset.cdn_url.as_deref(), &asset.url, MAX_ASSET, "texture", check).await
 }
 
-/// A file the Store approved by its SHA-256 (a 3D cosmetic's geometry, texture, animation or thumbnail): from Flint's shared
+/// A file the Store approved by its SHA-256 (a 3D cosmetic's geometry, texture, animation or thumbnail): from TGGClient's shared
 /// cache ([`asset_cache`], rehashed) when it is there and passes `check`, otherwise downloaded (without the Store session)
-/// from Flint's CDN (`cdn`, when the Store names it) and, when that fails in any way, from `raw_url` (an address
+/// from TGGClient's CDN (`cdn`, when the Store names it) and, when that fails in any way, from `raw_url` (an address
 /// [`asset_url`] accepts), at most `max` bytes, checked against the hash and by `check`, and only then kept there.
 pub(crate) async fn verified_download(
     state: &AppState,
@@ -1314,12 +1314,12 @@ pub async fn store_inventory(state: State<'_, AppState>, uuid: String, interacti
     Ok(view(&state, &uuid, interactive.unwrap_or(false)).await)
 }
 
-/// Signs the account in to the Store: Flint's own Minecraft session for it (renewed if needed), joined at Mojang.
+/// Signs the account in to the Store: TGGClient's own Minecraft session for it (renewed if needed), joined at Mojang.
 #[tauri::command]
 pub async fn store_sign_in(app: AppHandle, state: State<'_, AppState>, uuid: String) -> CmdResult<StoreView> {
     let (uuid, account) = flint_account(&state, &uuid)?;
     if account.qa {
-        return Err("The test identity has no Minecraft account, so it can't sign in to the Flint Store.".into());
+        return Err("The test identity has no Minecraft account, so it can't sign in to the TGGClient Store.".into());
     }
     let access_token = crate::auth::minecraft_token_explicit(&app, &state, &account.uuid).await?;
     // A renewal may have brought a new name; Mojang's check is by the current one.

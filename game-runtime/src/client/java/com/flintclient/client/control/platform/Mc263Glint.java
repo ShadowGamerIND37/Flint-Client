@@ -19,14 +19,14 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Glint's tooltips, the glint mod's behaviour in Flint's own code: an item's tooltip takes the style of its deciding
+ * Glint's tooltips, the glint mod's behaviour in TGGClient's own code: an item's tooltip takes the style of its deciding
  * enchantment (or the generic one, or its rarity's), drawn flat: a soft glow, a background and a border in the style's
- * colours at the chosen intensity; each enchantment's line gets an icon (Flint's own) before it. Items with a tooltip style
+ * colours at the chosen intensity; each enchantment's line gets an icon (TGGClient's own) before it. Items with a tooltip style
  * of their own keep it. Fault-isolated.
  */
 public final class Mc263Glint {
 	private static final HookGuard GUARD = new HookGuard("glint tooltips",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int GLINT = Mods.index(Glint.ID);
 	private static final String PREFIX = "glint/";
 	/** Icons of the tooltip being set up: line index and style, valid for the next tooltip drawn. */

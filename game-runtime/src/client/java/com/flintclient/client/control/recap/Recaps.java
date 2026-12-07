@@ -36,7 +36,7 @@ public final class Recaps {
 	private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("MMM d", Locale.ROOT);
 	private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT);
 	private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
-		Thread t = new Thread(r, "Flint Recap library");
+		Thread t = new Thread(r, "TGGClient Recap library");
 		t.setDaemon(true);
 		t.setPriority(Thread.MIN_PRIORITY);
 		return t;
@@ -159,7 +159,7 @@ public final class Recaps {
 		try {
 			return e.open(clip.id());
 		} catch (RuntimeException | LinkageError ex) {
-			FlintLog.LOGGER.warn("Flint: Recap couldn't open clip {}", clip.id(), ex);
+			FlintLog.LOGGER.warn("TGGClient: Recap couldn't open clip {}", clip.id(), ex);
 			return null;
 		}
 	}
@@ -192,7 +192,7 @@ public final class Recaps {
 				e.apply(want);
 			}
 		} catch (RuntimeException | LinkageError ex) {
-			FlintLog.LOGGER.warn("Flint: Recap couldn't apply its settings", ex);
+			FlintLog.LOGGER.warn("TGGClient: Recap couldn't apply its settings", ex);
 		}
 	}
 
@@ -225,7 +225,7 @@ public final class Recaps {
 				}
 			});
 		} catch (RuntimeException | LinkageError ex) {
-			FlintLog.LOGGER.warn("Flint: Recap couldn't save a clip", ex);
+			FlintLog.LOGGER.warn("TGGClient: Recap couldn't save a clip", ex);
 			if (tell) {
 				notice.accept(failed(ex));
 			}
@@ -299,7 +299,7 @@ public final class Recaps {
 				java.nio.file.Files.createDirectories(file ? path.getParent() : path);
 				pb.start();
 			} catch (java.io.IOException | RuntimeException ex) {
-				FlintLog.LOGGER.warn("Flint: couldn't open {}", path, ex);
+				FlintLog.LOGGER.warn("TGGClient: couldn't open {}", path, ex);
 			}
 		});
 	}

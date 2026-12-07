@@ -37,7 +37,7 @@ final class FfSink implements FrameSink {
 		this.spec = spec;
 		this.encoder = encoder;
 		this.part = spec.output().resolveSibling(spec.output().getFileName() + ".part");
-		thread = new Thread(this::run, "Flint Recap export");
+		thread = new Thread(this::run, "TGGClient Recap export");
 		thread.setDaemon(true);
 		thread.start();
 	}

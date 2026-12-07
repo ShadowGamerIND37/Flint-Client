@@ -23,19 +23,19 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Friends as the game shows them: the Flint app's Friends state, asked for over the game link ({@link SocialLink}) while the
+ * Friends as the game shows them: the TGGClient app's Friends state, asked for over the game link ({@link SocialLink}) while the
  * Friends screen is open (with the chat it shows) or something needs the count (the main menu's Friends badge, the in-game
  * notices), never when nothing needs it.
  *
- * <p><b>At once</b>: Flint 1.0.4 and later hold each poll until their state changes (a message or request pushed to Flint, a
- * sync) and answer it then, so a message reaches the game within milliseconds of reaching Flint; the next poll goes out as
+ * <p><b>At once</b>: TGGClient 1.0.4 and later hold each poll until their state changes (a message or request pushed to TGGClient, a
+ * sync) and answer it then, so a message reaches the game within milliseconds of reaching TGGClient; the next poll goes out as
  * soon as one comes back. A poll held for the old chat or account is cut short when the chat or the account changes. Older
  * Flints answer at once (no revision), and are polled every {@link #OPEN_POLL_MILLIS} with the screen open and every
  * {@link #IDLE_POLL_MILLIS} otherwise, as before.
  *
  * <p>Polls run on a thread of their own and actions on another, so a held poll never holds an action up; answers are taken
- * on the render thread in {@link #tick}, so the screens read plain fields. What Flint says is kept as the last good answer;
- * why there is none (no Flint, Flint closed, another account, signed out…) is {@link #reach}.
+ * on the render thread in {@link #tick}, so the screens read plain fields. What TGGClient says is kept as the last good answer;
+ * why there is none (no TGGClient, TGGClient closed, another account, signed out…) is {@link #reach}.
  *
  * <p>Successive answers are compared ({@link #notice}): a new friend request, a request accepted, a friend coming online and
  * new messages become notices for the game's toasts, never on the first answer (what was already waiting isn't news).
@@ -44,7 +44,7 @@ import org.jspecify.annotations.Nullable;
 public final class FriendsClient {
 	public static final long OPEN_POLL_MILLIS = 4000;
 	public static final long IDLE_POLL_MILLIS = 15_000;
-	/** How long Flint may hold a poll for a change. */
+	/** How long TGGClient may hold a poll for a change. */
 	public static final int HOLD_MILLIS = 20_000;
 	/** A held poll that came back with nothing new goes out again no sooner than this after it left. */
 	static final long HELD_GAP_MILLIS = 1000;
@@ -54,15 +54,15 @@ public final class FriendsClient {
 
 	/** Why there is (or isn't) a Friends state to show. */
 	public enum Reach {
-		/** This game wasn't started by Flint (no game link). */
+		/** This game wasn't started by TGGClient (no game link). */
 		NO_APP,
 		/** Not asked yet. */
 		LOADING,
-		/** Flint isn't running any more (or doesn't answer). */
+		/** TGGClient isn't running any more (or doesn't answer). */
 		UNREACHABLE,
-		/** A Flint from before Friends in game: it doesn't know the question. */
+		/** A TGGClient from before Friends in game: it doesn't know the question. */
 		OLD_APP,
-		/** Flint's active account is another one than the game plays as. */
+		/** TGGClient's active account is another one than the game plays as. */
 		ACCOUNT,
 		SIGNED_OUT,
 		NOT_CONFIGURED,
@@ -110,7 +110,7 @@ public final class FriendsClient {
 		Friends friends(String playing, @Nullable String chat) throws LinkException;
 
 		/**
-		 * The same, held until Flint's state is no longer revision {@code since} (or {@code waitMillis} pass); {@code since} -1:
+		 * The same, held until TGGClient's state is no longer revision {@code since} (or {@code waitMillis} pass); {@code since} -1:
 		 * at once. {@code call} cuts it short. A source that can't hold answers at once with revision -1.
 		 */
 		default Held friends(String playing, @Nullable String chat, long since, int waitMillis, LauncherLink.@Nullable Call call)
@@ -119,7 +119,7 @@ public final class FriendsClient {
 		}
 	}
 
-	/** Work for the worker (an action): its answer, or a {@link LinkException} with Flint's code. */
+	/** Work for the worker (an action): its answer, or a {@link LinkException} with TGGClient's code. */
 	public interface Work<T> {
 		T run() throws LinkException;
 	}
@@ -149,11 +149,11 @@ public final class FriendsClient {
 	/** The answer notices compare with (the last ready one for this account). */
 	private @Nullable Friends compared;
 	private int pollGeneration;
-	/** Flint's revision of the last answer; -1: none yet, or a Flint that can't hold a poll. */
+	/** TGGClient's revision of the last answer; -1: none yet, or a TGGClient that can't hold a poll. */
 	private long flintRevision = -1;
 	/** The next poll is answered at once (the chat or the screen changed): it shows what is wanted now. */
 	private boolean fresh;
-	/** The poll Flint is holding, to cut short when it asks for the wrong chat or account. */
+	/** The poll TGGClient is holding, to cut short when it asks for the wrong chat or account. */
 	private LauncherLink.@Nullable Call held;
 
 	public FriendsClient(@Nullable Source source, Executor worker, LongSupplier clock, Supplier<@Nullable String> playing) {
@@ -178,7 +178,7 @@ public final class FriendsClient {
 				client = shared;
 				if (client == null) {
 					SocialLink link = SocialLink.get();
-					client = new FriendsClient(link, thread("Flint friends"), thread("Flint friends polls"), System::currentTimeMillis, playing);
+					client = new FriendsClient(link, thread("TGGClient friends"), thread("TGGClient friends polls"), System::currentTimeMillis, playing);
 					shared = client;
 				}
 			}
@@ -213,12 +213,12 @@ public final class FriendsClient {
 		return friends;
 	}
 
-	/** Flint's code for the last failure (when {@link #reach} is {@link Reach#ERROR}, or an otherwise ready state's). */
+	/** TGGClient's code for the last failure (when {@link #reach} is {@link Reach#ERROR}, or an otherwise ready state's). */
 	public @Nullable String error() {
 		return error;
 	}
 
-	/** Signed out because Flint's active account is its test identity. */
+	/** Signed out because TGGClient's active account is its test identity. */
 	public boolean testIdentity() {
 		return testIdentity;
 	}
@@ -253,13 +253,13 @@ public final class FriendsClient {
 		if (opened || !java.util.Objects.equals(chat, chatWith)) {
 			chat = chatWith;
 			nextPoll = Math.min(nextPoll, now);
-			// A poll Flint holds is for what was shown before: let it go, and have this one answered at once.
+			// A poll TGGClient holds is for what was shown before: let it go, and have this one answered at once.
 			letGo();
 			fresh = true;
 		}
 	}
 
-	/** Cuts short the poll Flint is holding (its answer, if any, is dropped). */
+	/** Cuts short the poll TGGClient is holding (its answer, if any, is dropped). */
 	private void letGo() {
 		LauncherLink.Call call = held;
 		if (call != null) {
@@ -333,7 +333,7 @@ public final class FriendsClient {
 		polling = true;
 		int generation = ++pollGeneration;
 		String askChat = open ? chat : null;
-		// Held until Flint's state changes, once Flint said it can hold (it gave a revision); at once otherwise.
+		// Held until TGGClient's state changes, once TGGClient said it can hold (it gave a revision); at once otherwise.
 		long since = fresh ? -1 : flintRevision;
 		fresh = false;
 		LauncherLink.Call call = since >= 0 ? new LauncherLink.Call() : null;
@@ -369,7 +369,7 @@ public final class FriendsClient {
 							took(got.friends());
 						}
 						if (got.revision() >= 0) {
-							// Flint holds polls: the next one goes out now (not straight away again if this one waited for nothing).
+							// TGGClient holds polls: the next one goes out now (not straight away again if this one waited for nothing).
 							long at = clock.getAsLong();
 							nextPoll = unchanged ? Math.max(at, now + HELD_GAP_MILLIS) : at;
 						}
@@ -386,7 +386,7 @@ public final class FriendsClient {
 	}
 
 	/**
-	 * Runs {@code work} on the worker; {@code done} or {@code failed} (with Flint's code, or "unreachable") gets its end on
+	 * Runs {@code work} on the worker; {@code done} or {@code failed} (with TGGClient's code, or "unreachable") gets its end on
 	 * the render thread, at the next {@link #tick}. A Friends state is asked for right after.
 	 */
 	public <T> void run(Work<T> work, Consumer<T> done, Consumer<String> failed) {

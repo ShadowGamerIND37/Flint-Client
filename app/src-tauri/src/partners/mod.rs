@@ -1,4 +1,4 @@
-//! Flint's partnership showcase, from the Store's Partners API v1 (`GET <Store>/api/v1/partners/`, the Store's
+//! TGGClient's partnership showcase, from the Store's Partners API v1 (`GET <Store>/api/v1/partners/`, the Store's
 //! docs/partners-api-v1.md): the listings in Library → Partnerships and the one featured partner on Home.
 //!
 //! - **Fetching**: the Store this build talks to (store::Endpoints: store.flintclient.com, or a staging build's staging
@@ -9,7 +9,7 @@
 //! - **Untrusted**: the body is at most 256 KB and must be a schema 1 feed; the page parses it strictly
 //!   (src/lib/partners.ts). The launcher checks again what it acts on: pictures (media.rs) and the server it adds to a
 //!   profile and joins (play.rs, rules.rs).
-//! - **Favourites**: kept in Flint's data folder (`partners/favorites.json`), for this launcher.
+//! - **Favourites**: kept in TGGClient's data folder (`partners/favorites.json`), for this launcher.
 
 pub mod game;
 pub mod media;
@@ -39,7 +39,7 @@ const FAILURE_PAUSE: Duration = Duration::from_secs(30);
 pub const OFFLINE_KEEP_MS: u64 = 6 * 3600 * 1000;
 const MAX_FAVORITES: usize = 200;
 
-/// Flint's Supabase projects (build.rs checks a build never mixes them up): partner pictures come from one of these.
+/// TGGClient's Supabase projects (build.rs checks a build never mixes them up): partner pictures come from one of these.
 const PRODUCTION_PROJECT: &str = "vkqzlqjbpvxrskwpvijt";
 const STAGING_PROJECT: &str = "mxgeolovubvnjjhwihsi";
 
@@ -253,7 +253,7 @@ pub async fn feed(state: &AppState, mode: Mode) -> FeedAnswer {
                 set_index(state, &c.body);
                 answer(Source::Confirmed, None, Some(c))
             }
-            // A 304 for a copy Flint doesn't have: ask again plainly next time.
+            // A 304 for a copy TGGClient doesn't have: ask again plainly next time.
             None => {
                 record(state, FAILURE_PAUSE);
                 answer(Source::None, Some(Problem::Invalid), None)

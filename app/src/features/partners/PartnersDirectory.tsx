@@ -18,7 +18,7 @@ const FILTERS: { value: Filter; label: MessageKey }[] = [
 ];
 
 /**
- * Library → Partnerships: every listing in the directory that is running now, in the Flint Store's order, each with its
+ * Library → Partnerships: every listing in the directory that is running now, in the TGGClient Store's order, each with its
  * wide picture, label, kind, short description, address and the numbers the Store checked in the last ten minutes.
  * Opening the section asks the Store again (the launcher answers from its cache within the Store's max-age).
  */

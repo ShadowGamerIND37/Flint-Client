@@ -65,23 +65,23 @@ import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint's main menu, shown in place of Minecraft's title screen. It extends {@link TitleScreen} so
+ * TGGClient's main menu, shown in place of Minecraft's title screen. It extends {@link TitleScreen} so
  * Minecraft still treats it as the title screen (menu music, Realms and other checks), but builds its
  * own controls and draws its own background (no panorama).
  *
  * <p>Every control does something real: Singleplayer and Multiplayer open Minecraft's own screens, the gear opens Minecraft's
- * options, Friends and Messages open Flint Friends (the Flint app's friends, requests and chats; the Friends icon counts what's
- * waiting), Cosmetics the player's Flint Store cosmetics, and Store a small dialog over the menu that opens the Flint Store.
- * This is Flint's menu: with Minecraft's own title screen chosen (the menu switch), its own Friends button opens Minecraft's
+ * options, Friends and Messages open TGGClient Friends (the TGGClient app's friends, requests and chats; the Friends icon counts what's
+ * waiting), Cosmetics the player's TGGClient Store cosmetics, and Store a small dialog over the menu that opens the TGGClient Store.
+ * This is TGGClient's menu: with Minecraft's own title screen chosen (the menu switch), its own Friends button opens Minecraft's
  * friends list, as always.
  *
  * <p>The left rail is Quick Play: the servers the player pinned in Multiplayer, one shortcut each (their
  * own icon, or a monogram), at most five. With nothing pinned there is no rail at all.
  *
- * <p>The top bar has the menu switch at the left (Flint and Vanilla side by side: Minecraft's own title screen then shows from
+ * <p>The top bar has the menu switch at the left (TGGClient and Vanilla side by side: Minecraft's own title screen then shows from
  * then on, with the same switch to come back, see {@link #titleFor}; the two menus blend into each other, {@link MenuBlend})
- * and the account at the right, whose pill opens the account card: Flint's Minecraft accounts, switched to right here
- * ({@link AccountSwitcher}), Add account (Flint's own sign-in) and Skin layers. Toasts start below the top bar.
+ * and the account at the right, whose pill opens the account card: TGGClient's Minecraft accounts, switched to right here
+ * ({@link AccountSwitcher}), Add account (TGGClient's own sign-in) and Skin layers. Toasts start below the top bar.
  */
 public final class FlintTitleScreen extends TitleScreen {
 	private static final long ENTRANCE_MILLIS = 220;
@@ -94,7 +94,7 @@ public final class FlintTitleScreen extends TitleScreen {
 
 	private final MenuLayout layout = new MenuLayout();
 	private final List<ServerSlot> slots = new ArrayList<>();
-	private final TextLine wordmark = new TextLine(FlintFonts.WORDMARK, "FLINT", 0.34F);
+	private final TextLine wordmark = new TextLine(FlintFonts.WORDMARK, "TGG", 0.34F);
 	private final TextLine footer = new TextLine(FlintFonts.SMALL, "");
 	private AccountPill account;
 	private IconButton friends;
@@ -121,12 +121,12 @@ public final class FlintTitleScreen extends TitleScreen {
 	private int ticks;
 	/** Where toasts start (GUI units), below the top bar. */
 	private int toastTop;
-	/** The menu switch (Flint, Vanilla), top-left. */
+	/** The menu switch (TGGClient, Vanilla), top-left. */
 	private MenuToggle menuSwitch;
 	/** Kept while this menu dissolves over Minecraft's title screen: its server icons are freed once that is over. */
 	private boolean iconsKept;
 
-	/** What the Flint app gives the menu (partners for Discover, the showcase, the Discord rewards), and what was laid out for it. */
+	/** What the TGGClient app gives the menu (partners for Discover, the showcase, the Discord rewards), and what was laid out for it. */
 	private final MenuFeeds feeds = MenuFeeds.get();
 	private int feedsSeen = -1;
 	private boolean discoverShown;
@@ -163,20 +163,20 @@ public final class FlintTitleScreen extends TitleScreen {
 	private int popW;
 	private int popH;
 
-	/** Set once Flint's title screen failed on this Minecraft: Minecraft's own title screen is shown for the rest of the run. */
+	/** Set once TGGClient's title screen failed on this Minecraft: Minecraft's own title screen is shown for the rest of the run. */
 	private static volatile boolean failed;
 
 	public FlintTitleScreen() {
 		super(false);
 	}
 
-	/** Whether Flint's title screen runs on this Minecraft (false once it failed). */
+	/** Whether TGGClient's title screen runs on this Minecraft (false once it failed). */
 	public static boolean fits() {
 		return !failed && UiFit.fits(FlintTitleScreen.class, MenuButton.class, ServerSlot.class, NewsCard.class, com.flintclient.client.ui.widget.RewardsCard.class, AccountPill.class, IconButton.class,
 			MenuToggle.class, CardRow.class, CardChip.class);
 	}
 
-	// ---------- Flint's main menu or Minecraft's ----------
+	// ---------- TGGClient's main menu or Minecraft's ----------
 
 	/** Whether the player chose Minecraft's own title screen (the menu choice, or General › Vanilla Main Menu). */
 	public static boolean vanillaChosen() {
@@ -189,7 +189,7 @@ public final class FlintTitleScreen extends TitleScreen {
 
 	/**
 	 * The screen to show in place of {@code screen} (from {@code Gui.setScreen}, every way a screen is shown): a title screen
-	 * becomes the one the player chose, Flint's or Minecraft's, so leaving a world, Back from a page and a stale title screen
+	 * becomes the one the player chose, TGGClient's or Minecraft's, so leaving a world, Back from a page and a stale title screen
 	 * kept by a screen opened before the choice all land on the chosen one. Any other screen is shown as it is.
 	 */
 	public static @Nullable Screen titleFor(@Nullable Screen screen) {
@@ -203,15 +203,15 @@ public final class FlintTitleScreen extends TitleScreen {
 		if (type == FlintTitleScreen.class && (vanillaChosen() || !fits())) {
 			return new TitleScreen();
 		}
-		// Minecraft's pause menu becomes Flint's pause screen while the player keeps it (platform.PauseHost).
+		// Minecraft's pause menu becomes TGGClient's pause screen while the player keeps it (platform.PauseHost).
 		return (Screen) com.flintclient.client.platform.PauseHost.swap(screen);
 	}
 
 	/**
 	 * Whether a screen of {@code type} is Minecraft's title screen as the player sees it: the class itself, or a subclass
 	 * another mod shows in its place that adds no code of its own (Force Close Loading Screen's {@code TitleBridgeScreen},
-	 * which only starts it without the fade-in). Such a stand-in becomes Flint's menu too; a mod's own title screen, with
-	 * code of its own, is left to that mod. Never Flint's menu.
+	 * which only starts it without the fade-in). Such a stand-in becomes TGGClient's menu too; a mod's own title screen, with
+	 * code of its own, is left to that mod. Never TGGClient's menu.
 	 */
 	public static boolean minecraftsTitle(Class<?> type) {
 		return type == TitleScreen.class || STAND_IN.get(type);
@@ -241,12 +241,12 @@ public final class FlintTitleScreen extends TitleScreen {
 				ControlState.saveAll();
 			}
 		} catch (RuntimeException | LinkageError e) {
-			FlintClient.LOGGER.warn("Flint: couldn't save the main menu choice", e);
+			FlintClient.LOGGER.warn("TGGClient: couldn't save the main menu choice", e);
 		}
 	}
 
 	/**
-	 * How far down toasts start while Flint's main menu is shown, in GUI units: clear of its top bar (the account and the
+	 * How far down toasts start while TGGClient's main menu is shown, in GUI units: clear of its top bar (the account and the
 	 * icons at the top right, where toasts slide in). 0 on any other screen.
 	 */
 	public static int toastInset() {
@@ -258,11 +258,11 @@ public final class FlintTitleScreen extends TitleScreen {
 		}
 	}
 
-	/** A Minecraft version Flint wasn't built for changed something this screen uses: Minecraft's own title screen takes over. */
+	/** A Minecraft version TGGClient wasn't built for changed something this screen uses: Minecraft's own title screen takes over. */
 	private void fallBack(Throwable error) {
 		if (!failed) {
 			failed = true;
-			FlintClient.LOGGER.error("Flint: the title screen doesn't fit this Minecraft; showing Minecraft's own", error);
+			FlintClient.LOGGER.error("TGGClient: the title screen doesn't fit this Minecraft; showing Minecraft's own", error);
 		}
 		minecraft.gui.setScreen(new TitleScreen());
 	}
@@ -295,7 +295,7 @@ public final class FlintTitleScreen extends TitleScreen {
 			multiplayer.active = false;
 			multiplayer.tooltip(multiplayerBlocked);
 		}
-		// Discover: the servers and communities Flint partners with (the Flint app's partner feed), with how many servers.
+		// Discover: the servers and communities TGGClient partners with (the TGGClient app's partner feed), with how many servers.
 		// Partnered Servers: always there (its window says when there are none yet).
 		discoverShown = true;
 		MenuButton discover = addColumnButton(Component.translatable("flintclient.menu.discover"), Icon.STAR, MenuButton.Style.NEUTRAL,
@@ -317,7 +317,7 @@ public final class FlintTitleScreen extends TitleScreen {
 			}));
 		menuSwitch.tooltip(Component.translatable("flintclient.menu.choice.tooltip"));
 		layout.menuSwitch = menuSwitch;
-		// Flint Friends, with what's waiting counted (Minecraft's own friends list is on its own title screen, the Vanilla menu).
+		// TGGClient Friends, with what's waiting counted (Minecraft's own friends list is on its own title screen, the Vanilla menu).
 		friends = addRenderableWidget(new IconButton(Component.translatable("flintclient.friends.open"), Icon.USERS, () -> friendRequests,
 			this::openFriends));
 		friends.tooltip(Component.translatable("flintclient.friends.tooltip"));
@@ -331,7 +331,7 @@ public final class FlintTitleScreen extends TitleScreen {
 		IconButton screenshots = addRenderableWidget(new IconButton(Component.translatable("flintclient.menu.screenshots"), Icon.CAMERA,
 			() -> minecraft.gui.setScreen(new ScreenshotsScreen(this))));
 		screenshots.tooltip(Component.translatable("flintclient.menu.screenshots"));
-		// The in-game Library (mods, resource packs and shaders for this profile, from the Flint app), where it is offered: its
+		// The in-game Library (mods, resource packs and shaders for this profile, from the TGGClient app), where it is offered: its
 		// own icon just before Utilities (its only place: Utilities has no Library row).
 		if (com.flintclient.client.platform.MenuHost.libraryOffered()) {
 			IconButton library = addRenderableWidget(new IconButton(Component.translatable("flintclient.utilities.library"), Icon.LIBRARY,
@@ -366,7 +366,7 @@ public final class FlintTitleScreen extends TitleScreen {
 			addFeedParts();
 		} catch (RuntimeException | LinkageError e) {
 			// The Discord card, the showcase and other mods' buttons are extras: the menu stands without them.
-			FlintClient.LOGGER.warn("Flint: the main menu's Discord card, showcase or other mods' buttons are left out", e);
+			FlintClient.LOGGER.warn("TGGClient: the main menu's Discord card, showcase or other mods' buttons are left out", e);
 			layout.discord = null;
 			layout.showcase = null;
 			layout.externals = List.of();
@@ -435,7 +435,7 @@ public final class FlintTitleScreen extends TitleScreen {
 		layout.externals = buttons;
 	}
 
-	/** The Discord card: Flint's Discord server's invite (after Minecraft's link confirmation), or, once in, the Cosmetics window. */
+	/** The Discord card: TGGClient's Discord server's invite (after Minecraft's link confirmation), or, once in, the Cosmetics window. */
 	private void discordPressed() {
 		MenuLink.Community community = feeds.community(com.flintclient.client.control.rshift.FlintFriendsScreen.playing());
 		if (DiscordCard.joined(community)) {
@@ -450,12 +450,12 @@ public final class FlintTitleScreen extends TitleScreen {
 		try {
 			net.minecraft.client.gui.screens.ConfirmLinkScreen.confirmLinkNow(this, java.net.URI.create(url));
 		} catch (RuntimeException e) {
-			FlintClient.LOGGER.warn("Flint: couldn't open a link from the main menu", e);
+			FlintClient.LOGGER.warn("TGGClient: couldn't open a link from the main menu", e);
 		}
 	}
 
 	/**
-	 * Asks the Flint app for what is due and takes its answers: the menu is laid out again only when a part comes or goes (the
+	 * Asks the TGGClient app for what is due and takes its answers: the menu is laid out again only when a part comes or goes (the
 	 * showcase takes new slides in place).
 	 */
 	private void followFeeds() {
@@ -583,7 +583,7 @@ public final class FlintTitleScreen extends TitleScreen {
 	private enum ChipRole {
 		/** An account's remove button (the bin), at the row's right. */
 		TRASH,
-		/** "Remove" in the row's "Remove from Flint?". */
+		/** "Remove" in the row's "Remove from TGGClient?". */
 		REMOVE,
 		/** "Keep", beside it. */
 		KEEP,
@@ -635,9 +635,9 @@ public final class FlintTitleScreen extends TitleScreen {
 	}
 
 	/**
-	 * The card's rows for what {@link AccountSwitcher} knows now: the game's account (ticked), Flint's other accounts (click
+	 * The card's rows for what {@link AccountSwitcher} knows now: the game's account (ticked), TGGClient's other accounts (click
 	 * one to switch; each with a remove button when there is more than one), then Microsoft's sign-in button (or, while a
-	 * sign-in waits, "Continue in your browser" with Copy link and Cancel) and Skin layers. Without Flint, the game's account
+	 * sign-in waits, "Continue in your browser" with Copy link and Cancel) and Skin layers. Without TGGClient, the game's account
 	 * and a note to open the app.
 	 */
 	private void buildAccountRows() {
@@ -731,7 +731,7 @@ public final class FlintTitleScreen extends TitleScreen {
 	}
 
 	/**
-	 * An account row's remove button (the bin, coming in as the pointer reaches the row) and its "Remove from Flint?" answer
+	 * An account row's remove button (the bin, coming in as the pointer reaches the row) and its "Remove from TGGClient?" answer
 	 * (Remove, Keep). The game's own account has the bin too, unavailable, its tooltip saying why.
 	 */
 	private void addRemoveChips(CardRow row, String uuid, String name, boolean playing) {
@@ -844,7 +844,7 @@ public final class FlintTitleScreen extends TitleScreen {
 		return x >= popX && x < popX + popW && y >= popY && y < popY + popH;
 	}
 
-	/** The card's state changed (a list from Flint, a switch begun or done, a sign-in): its rows are made again. */
+	/** The card's state changed (a list from TGGClient, a switch begun or done, a sign-in): its rows are made again. */
 	private void syncAccountCard() {
 		if (AccountSwitcher.revision() != builtRevision || !minecraft.getUser().getName().equals(builtUser)) {
 			boolean refocus = getFocused() instanceof CardRow || getFocused() instanceof CardChip;
@@ -967,7 +967,7 @@ public final class FlintTitleScreen extends TitleScreen {
 
 	// ---------- the Store dialog ----------
 
-	/** STORE: the in-game Flint Store (ui/FlintScreens, the one way in from every screen). */
+	/** STORE: the in-game TGGClient Store (ui/FlintScreens, the one way in from every screen). */
 	private void openStore() {
 		com.flintclient.client.ui.FlintScreens.openStore(this);
 	}
@@ -979,7 +979,7 @@ public final class FlintTitleScreen extends TitleScreen {
 		setFocused(null);
 	}
 
-	/** The Flint Store (the launcher's, from its handoff), after Minecraft's link confirmation, which comes back here. */
+	/** The TGGClient Store (the launcher's, from its handoff), after Minecraft's link confirmation, which comes back here. */
 	private void visitStore() {
 		closeStore();
 		String store = com.flintclient.client.control.store.StoreEndpoint.DEFAULT_BASE;
@@ -1056,7 +1056,7 @@ public final class FlintTitleScreen extends TitleScreen {
 		ConnectScreen.startConnecting(this, minecraft, ServerAddress.parseString(slot.address()), data, false, null);
 	}
 
-	/** Flint Friends' count (requests waiting, unread messages), asked of the Flint app every 15 s while the menu is up. */
+	/** TGGClient Friends' count (requests waiting, unread messages), asked of the TGGClient app every 15 s while the menu is up. */
 	private void refreshFriendRequests() {
 		com.flintclient.client.module.social.FriendsClient client = com.flintclient.client.module.social.FriendsClient.get(
 			com.flintclient.client.control.rshift.FlintFriendsScreen::playing);
@@ -1203,7 +1203,7 @@ public final class FlintTitleScreen extends TitleScreen {
 		}
 		// Servers may have been pinned, edited or deleted while away.
 		pins = null;
-		// Flint's accounts, so the account card opens with them.
+		// TGGClient's accounts, so the account card opens with them.
 		AccountSwitcher.refresh();
 	}
 
@@ -1225,7 +1225,7 @@ public final class FlintTitleScreen extends TitleScreen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int guiMouseX, int guiMouseY, float partialTick) {
-		// The Flint app's theme, if it changed: the menu's accent follows it. A new font (its font setting) lays the menu out again.
+		// The TGGClient app's theme, if it changed: the menu's accent follows it. A new font (its font setting) lays the menu out again.
 		com.flintclient.client.control.ThemeSync.tick();
 		if (laidOutFont != com.flintclient.client.render.UiFont.version()) {
 			laidOutFont = com.flintclient.client.render.UiFont.version();
@@ -1288,7 +1288,7 @@ public final class FlintTitleScreen extends TitleScreen {
 	 */
 	private void paintContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, float entrance, float opacity, float zoom,
 		boolean sharedToo) {
-		// TitleScreen's own drawing (panorama, logo, splash) is skipped; only Flint's controls are drawn.
+		// TitleScreen's own drawing (panorama, logo, splash) is skipped; only TGGClient's controls are drawn.
 		// With the Store dialog or the account card up, the menu underneath doesn't react to the pointer.
 		boolean covered = storeOpen || accountOpen;
 		int mx = covered ? -1 : mouseX;

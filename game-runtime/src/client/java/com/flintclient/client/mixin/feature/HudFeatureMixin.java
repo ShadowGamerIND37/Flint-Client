@@ -49,7 +49,7 @@ abstract class HudFeatureMixin implements com.flintclient.client.control.platfor
 	}
 
 	/**
-	 * Minecraft's effect icons hidden while Flint draws its own (Effects' tiles): its method returns at once, inside, so the call
+	 * Minecraft's effect icons hidden while TGGClient draws its own (Effects' tiles): its method returns at once, inside, so the call
 	 * itself still happens and the HUD layers other mods attach around it (Simple Voice Chat's group icons) are drawn. Else
 	 * Armor's Push: the icons move down below its strip.
 	 */
@@ -138,7 +138,7 @@ abstract class HudFeatureMixin implements com.flintclient.client.control.platfor
 
 	// ---------- crosshair (whether vanilla draws its own: HudCrosshairMixin) ----------
 
-	/** Crosshair (Custom Crosshair Mod): Minecraft's whole crosshair is left out (and under Flint's screens); Flint's is drawn over the GUI (CrosshairLayerMixin). */
+	/** Crosshair (Custom Crosshair Mod): Minecraft's whole crosshair is left out (and under TGGClient's screens); TGGClient's is drawn over the GUI (CrosshairLayerMixin). */
 	@Inject(method = "extractCrosshair", at = @At("HEAD"), cancellable = true)
 	private void flint$customCrosshair(CallbackInfo callback) {
 		if (com.flintclient.client.control.platform.Mc263Crosshair.skipsVanilla()) {

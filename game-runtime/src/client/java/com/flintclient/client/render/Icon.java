@@ -2,7 +2,7 @@ package com.flintclient.client.render;
 
 import java.util.function.Supplier;
 
-/** Flint's line icons, drawn on a 24-unit grid with a 1.8-unit stroke. */
+/** TGGClient's line icons, drawn on a 24-unit grid with a 1.8-unit stroke. */
 public enum Icon {
 	USER(() -> new Sdf.Path()
 		.circle(12, 7.5F, 4)
@@ -528,7 +528,7 @@ public enum Icon {
 		.move(9, 18).line(9, 5.5F).line(19, 3.5F).line(19, 16)
 		.circle(6.5F, 18, 2.5F)
 		.circle(16.5F, 16, 2.5F)),
-	/** The Library (as the Flint app's): three books standing and one leaning on them. */
+	/** The Library (as the TGGClient app's): three books standing and one leaning on them. */
 	LIBRARY(() -> new Sdf.Path()
 		.move(4, 4).line(4, 20)
 		.move(8, 8).line(8, 20)

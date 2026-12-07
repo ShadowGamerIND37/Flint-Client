@@ -35,7 +35,7 @@ public final class ChatStamps {
 		};
 	}
 
-	/** {@code line} without the timestamp (and its space) Flint put first in the brackets chosen; as it is when it has none. */
+	/** {@code line} without the timestamp (and its space) TGGClient put first in the brackets chosen; as it is when it has none. */
 	public static String strip(String line, int brackets) {
 		Pattern p = LEADING[brackets >= 0 && brackets < LEADING.length ? brackets : SQUARE];
 		return p.matcher(line).replaceFirst("");

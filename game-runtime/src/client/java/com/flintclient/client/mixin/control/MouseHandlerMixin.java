@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * have had their turn, so hooking that call counts exactly the clicks that reach gameplay. Passing the
  * argument through unchanged, rather than injecting a callback, allocates nothing.
  *
- * <p>Also records every button's state first thing ({@link MouseButtons}), before a screen can take the event: what Flint's
+ * <p>Also records every button's state first thing ({@link MouseButtons}), before a screen can take the event: what TGGClient's
  * keys bound to a mouse button read. A button event is a click, so the callback object doesn't matter.
  */
 @Mixin(MouseHandler.class)

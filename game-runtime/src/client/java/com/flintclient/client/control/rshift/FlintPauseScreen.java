@@ -22,10 +22,10 @@ import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint's pause screen, shown in place of Minecraft's pause menu (Esc in a world) while the player keeps it (the default; the
- * switch at the top right goes to Minecraft's own, whose Flint switch comes back: {@code PauseHost}). The live world behind it,
- * blurred as the menu blurs it and dimmed, with a faint rise of the theme's accent from the bottom; in the middle Flint's mark and FLINT
- * CLIENT over Back to Game, Flint Settings (the Right Shift menu), STORE (the accent), Options and Save and Quit to Title
+ * TGGClient's pause screen, shown in place of Minecraft's pause menu (Esc in a world) while the player keeps it (the default; the
+ * switch at the top right goes to Minecraft's own, whose TGGClient switch comes back: {@code PauseHost}). The live world behind it,
+ * blurred as the menu blurs it and dimmed, with a faint rise of the theme's accent from the bottom; in the middle TGGClient's mark and FLINT
+ * CLIENT over Back to Game, TGGClient Settings (the Right Shift menu), STORE (the accent), Options and Save and Quit to Title
  * (Disconnect on a server); at the top right the player and Mod Menu, Library, Social, Server List, Partnered Servers and the switch;
  * at the bottom right Advancements, Statistics, Open to LAN (single player, as Minecraft offers it) and Minecraft Folder.
  *
@@ -81,7 +81,7 @@ public final class FlintPauseScreen extends KitScreen {
 			try {
 				hostShow(PauseHost.vanillaScreen());
 			} catch (RuntimeException | LinkageError e) {
-				FlintLog.LOGGER.warn("Flint: couldn't show Minecraft's pause menu", e);
+				FlintLog.LOGGER.warn("TGGClient: couldn't show Minecraft's pause menu", e);
 			}
 		}
 	}
@@ -198,7 +198,7 @@ public final class FlintPauseScreen extends KitScreen {
 			int pw = c.px(hostGuiWidth());
 			int ph = c.px(hostGuiHeight());
 			c.fill(0, 0, pw, ph, MenuStyle.SCRIM);
-			// Every theme shows the world the same (owner round 5: no cream veil in a light theme); FLINT CLIENT reads in light ink.
+			// Every theme shows the world the same (owner round 5: no cream veil in a light theme); TGGCLIENT reads in light ink.
 			// A soft fall from the top, and the theme's accent rising faintly from the bottom edge: the middle stays the calm centre.
 			c.gradient(0, 0, pw, ph / 3, Palette.withAlpha(0xFF000000, 0.25F), 0x00000000);
 			c.gradient(0, ph * 2 / 3, pw, ph, 0x00000000, Palette.withAlpha(MenuStyle.ACCENT, 0.07F));
@@ -231,8 +231,8 @@ public final class FlintPauseScreen extends KitScreen {
 		private static final float EDGE = 36;
 		private static final float SQUARE = 48;
 
-		private final Label wordmark = new Label(Type.WORDMARK, "FLINT CLIENT");
-		private final Label wordmarkLarge = new Label(Type.ESC_WORDMARK, "FLINT CLIENT");
+		private final Label wordmark = new Label(Type.WORDMARK, "TGGCLIENT");
+		private final Label wordmarkLarge = new Label(Type.ESC_WORDMARK, "TGGCLIENT");
 		/** The column a little larger (owner round 5: about 13 %) where the window has room for it; today's size where it hasn't. */
 		static final float GROW = 1.13F;
 		private float grow = GROW;
@@ -250,21 +250,21 @@ public final class FlintPauseScreen extends KitScreen {
 		Page() {
 			boolean server = PauseHost.onServer();
 			buttons.add(add(new Big(vanillaWords(PauseHost.BACK, "Back to Game"), Glyph.CHEVRON_LEFT, false, () -> vanillaPress(PauseHost.BACK))));
-			buttons.add(add(new Big("Flint Settings", Glyph.SLIDERS, false, () -> MenuHost.openWindow(FlintPauseScreen.this))));
+			buttons.add(add(new Big("TGGClient Settings", Glyph.SLIDERS, false, () -> MenuHost.openWindow(FlintPauseScreen.this))));
 			buttons.add(add(new Big("STORE", Glyph.STORE, true, () -> com.flintclient.client.ui.FlintScreens.openStore(FlintPauseScreen.this))));
 			buttons.add(add(new Big(vanillaWords(PauseHost.OPTIONS, "Options"), Glyph.GEAR, false, () -> vanillaPress(PauseHost.OPTIONS))));
 			buttons.add(add(new Big(vanillaWords(PauseHost.QUIT, server ? "Disconnect" : "Save and Quit to Title"), server ? Glyph.LEAVE : Glyph.FLOPPY,
 				false, () -> vanillaPress(PauseHost.QUIT))));
 
 			player = add(new PlayerChip());
-			// Owner round 5: Store and Cosmetics left this row (STORE is the big button); Flint's mod menu and the Library came in.
-			// The grid opens Mod Menu's own list of mods when Mod Menu is installed (owner round 6), else Flint's mods page.
+			// Owner round 5: Store and Cosmetics left this row (STORE is the big button); TGGClient's mod menu and the Library came in.
+			// The grid opens Mod Menu's own list of mods when Mod Menu is installed (owner round 6), else TGGClient's mods page.
 			icons.add(add(new IconTile(Glyph.GRID, "Mod Menu", () -> {
 				Object mods = null;
 				try {
 					mods = PauseHost.modMenuScreen(FlintPauseScreen.this);
 				} catch (RuntimeException | LinkageError e) {
-					FlintLog.LOGGER.warn("Flint: couldn't open Mod Menu's list of mods", e);
+					FlintLog.LOGGER.warn("TGGClient: couldn't open Mod Menu's list of mods", e);
 				}
 				if (mods != null) {
 					open(mods);
@@ -308,15 +308,15 @@ public final class FlintPauseScreen extends KitScreen {
 				vanillaColumn = PauseHost.columnBox(vanilla);
 				layer = PauseHost.layer(vanilla);
 				if (layer != null) {
-					FlintLog.LOGGER.info("Flint: pause screen shows Replay Mod's controls as themselves");
+					FlintLog.LOGGER.info("TGGClient: pause screen shows Replay Mod's controls as themselves");
 				}
 			} catch (RuntimeException | LinkageError e) {
-				FlintLog.LOGGER.warn("Flint: couldn't read other mods' pause buttons", e);
+				FlintLog.LOGGER.warn("TGGClient: couldn't read other mods' pause buttons", e);
 				guests.clear();
 				guestHome.clear();
 			}
 			if (!guests.isEmpty()) {
-				FlintLog.LOGGER.info("Flint: pause screen shows {} other mods' button(s) as themselves", guests.size());
+				FlintLog.LOGGER.info("TGGClient: pause screen shows {} other mods' button(s) as themselves", guests.size());
 			}
 			FlintPauseScreen.this.hostSetGuests(guests, button -> PauseHost.pressButton(vanilla, button));
 		}
@@ -484,7 +484,7 @@ public final class FlintPauseScreen extends KitScreen {
 			}
 			if (!where.toString().equals(lastPlaced)) {
 				lastPlaced = where.toString();
-				FlintLog.LOGGER.info("Flint: other mods' pause buttons at{} (row {} GUI units)", lastPlaced, rowH);
+				FlintLog.LOGGER.info("TGGClient: other mods' pause buttons at{} (row {} GUI units)", lastPlaced, rowH);
 			}
 		}
 
@@ -529,7 +529,7 @@ public final class FlintPauseScreen extends KitScreen {
 				buttonW = widest;
 				layout();
 			}
-			// Flint's mark and FLINT CLIENT, centred over the buttons.
+			// TGGClient's mark and TGGCLIENT, centred over the buttons.
 			float cy = buttons.get(0).y() - g(40) - g(MARK) / 2;
 			int markH = Math.max(1, c.px(g(MARK)));
 			Label wordmark = grow > 1.0F ? wordmarkLarge : this.wordmark;
@@ -542,7 +542,7 @@ public final class FlintPauseScreen extends KitScreen {
 		}
 	}
 
-	/** A wide button with an icon before its label: Back to Game, Flint Settings, STORE (primary: the accent), Options, Quit. */
+	/** A wide button with an icon before its label: Back to Game, TGGClient Settings, STORE (primary: the accent), Options, Quit. */
 	private static final class Big extends Pressable {
 		private final Label normal;
 		private final Label larger;
@@ -645,7 +645,7 @@ public final class FlintPauseScreen extends KitScreen {
 		}
 	}
 
-	/** For other code that wants to know whether a screen object is Flint's pause screen. */
+	/** For other code that wants to know whether a screen object is TGGClient's pause screen. */
 	public static boolean is(@Nullable Object screen) {
 		return screen instanceof FlintPauseScreen;
 	}

@@ -55,7 +55,7 @@ public final class CrosshairDrawing {
 		try {
 			d.save(file());
 		} catch (IOException | RuntimeException e) {
-			FlintLog.LOGGER.warn("Flint couldn't save the drawn crosshair", e);
+			FlintLog.LOGGER.warn("TGGClient couldn't save the drawn crosshair", e);
 		}
 	}
 

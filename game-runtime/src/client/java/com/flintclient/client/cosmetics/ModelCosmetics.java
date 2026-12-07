@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
  * SHA-256 and byte count, parsed and baked within {@link CosmeticLimits} on a low-priority thread, then the texture uploaded on
  * the game's thread ({@link #upload}), at most a few a tick. A model or texture that breaks a limit is refused with a reason in
  * the log and not tried again for {@link #REFUSED_NANOS}; the player shows without it. Nothing on this computer can make a
- * cosmetic appear on anyone: only the Store's answer for that player (and, for Flint's developers, {@link DevCosmetics} with
+ * cosmetic appear on anyone: only the Store's answer for that player (and, for TGGClient's developers, {@link DevCosmetics} with
  * a system property, on yourself and test players only).
  *
  * <p>Budgets: at most {@link #MAX_LOADED} models and {@link #MAX_TEXELS} texels of textures at once; one nobody in view wears is
@@ -172,7 +172,7 @@ public final class ModelCosmetics<T> {
 	/** One low-priority daemon thread for loading models. */
 	public static Executor loaderThread() {
 		return Executors.newSingleThreadExecutor(r -> {
-			Thread thread = new Thread(r, "Flint 3D cosmetics");
+			Thread thread = new Thread(r, "TGGClient 3D cosmetics");
 			thread.setDaemon(true);
 			thread.setPriority(Thread.MIN_PRIORITY);
 			return thread;
@@ -183,7 +183,7 @@ public final class ModelCosmetics<T> {
 		return client.endpoint();
 	}
 
-	/** Lets local files under {@code root} be read ({@link DevCosmetics}: Flint's developers only). */
+	/** Lets local files under {@code root} be read ({@link DevCosmetics}: TGGClient's developers only). */
 	public void allowLocal(@Nullable Path root) {
 		devRoot = root == null ? null : root.toAbsolutePath().normalize();
 	}
@@ -696,7 +696,7 @@ public final class ModelCosmetics<T> {
 		fetcher = f;
 	}
 
-	/** Files the Flint app holds ({@link ModelItem#linked}): by item id and part, as the app checked them. */
+	/** Files the TGGClient app holds ({@link ModelItem#linked}): by item id and part, as the app checked them. */
 	public interface LinkFiles {
 		byte[] file(String id, String part) throws Exception;
 	}
@@ -714,7 +714,7 @@ public final class ModelCosmetics<T> {
 			LinkFiles l = linkFiles;
 			String[] path = file.url().getPath().split("/");
 			if (l == null || path.length != 3) {
-				throw new Refused("the Flint app isn't there to give this item's files");
+				throw new Refused("the TGGClient app isn't there to give this item's files");
 			}
 			byte[] bytes = l.file(path[1], path[2]);
 			if (bytes.length != file.bytes() || bytes.length > maxBytes) {
@@ -867,7 +867,7 @@ public final class ModelCosmetics<T> {
 				if (r.refused() != null) {
 					refusedCount++;
 				}
-				FlintLog.LOGGER.warn("Flint 3D cosmetics: {} {} {}: {}", l.item.kind().id, l.item.id(), r.refused() != null ? "refused" : "not loaded",
+				FlintLog.LOGGER.warn("TGGClient 3D cosmetics: {} {} {}: {}", l.item.kind().id, l.item.id(), r.refused() != null ? "refused" : "not loaded",
 					l.reason);
 				continue;
 			}
@@ -993,7 +993,7 @@ public final class ModelCosmetics<T> {
 		dirty = true;
 	}
 
-	/** A wardrobe item as a model item (its files from its addresses, else through the Flint app), or null when it has no model. */
+	/** A wardrobe item as a model item (its files from its addresses, else through the TGGClient app), or null when it has no model. */
 	private @Nullable ModelItem modelOf(com.flintclient.client.module.social.SocialLink.Item item) {
 		CosmeticKind kind = CosmeticKind.of(com.flintclient.client.control.feature.CosmeticKinds.normalize(item.kind()));
 		JsonObject model = item.model();

@@ -19,5 +19,5 @@ export function connectionNotice(online: boolean, health: SignInHealth | null): 
   return null;
 }
 
-/** How often the sign-in is checked while Flint is open (a check is free while this run's token is valid). */
+/** How often the sign-in is checked while TGGClient is open (a check is free while this run's token is valid). */
 export const SIGN_IN_CHECK_MS = 5 * 60_000;

@@ -1,10 +1,10 @@
 //! A 3D cosmetic's files (cosmetics v2: wings, hats, auras, pets, shields, gloves and emotes), as the Store
 //! lists them in `asset.model`: Bedrock geometry, its texture, an optional animation and a 512×512 thumbnail, each with
-//! its SHA-256 and size. Read leniently: a field Flint can't use is left out, never refusing the inventory. The files are
-//! downloaded only on demand ([`model_file`]; Flint's CDN first when the Store names it), checked against the Store's SHA-256
-//! and byte count, and kept in Flint's shared cache of verified files ([`super::asset_cache`]).
+//! its SHA-256 and size. Read leniently: a field TGGClient can't use is left out, never refusing the inventory. The files are
+//! downloaded only on demand ([`model_file`]; TGGClient's CDN first when the Store names it), checked against the Store's SHA-256
+//! and byte count, and kept in TGGClient's shared cache of verified files ([`super::asset_cache`]).
 //!
-//! The limits are the Store's upload limits (the Store enforces them; Flint checks them again before using a file).
+//! The limits are the Store's upload limits (the Store enforces them; TGGClient checks them again before using a file).
 use super::*;
 
 /// The Store's upload limits per file, in bytes.
@@ -26,7 +26,7 @@ pub struct ModelFile {
     pub url: String,
     #[serde(default, skip_serializing)]
     pub sha256: String,
-    /// The same file on Flint's CDN (`cdn_url`), tried first; absent until the Store names one.
+    /// The same file on TGGClient's CDN (`cdn_url`), tried first; absent until the Store names one.
     #[serde(default, skip_serializing)]
     pub cdn_url: Option<String>,
     #[serde(default, deserialize_with = "lenient_u64")]
@@ -95,7 +95,7 @@ fn lenient_frame_ms<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Vec<u3
     })
 }
 
-/// `asset.model` as it came, or none when it isn't an object Flint can read.
+/// `asset.model` as it came, or none when it isn't an object TGGClient can read.
 pub fn lenient<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<Model>, D::Error> {
     Ok(Option::<Value>::deserialize(deserializer)?.filter(Value::is_object).and_then(|v| serde_json::from_value(v).ok()))
 }
@@ -144,7 +144,7 @@ impl Part {
 }
 
 impl Model {
-    /// The model with only what Flint can use: files with a hash and a size within the Store's limits, an anchor Flint
+    /// The model with only what TGGClient can use: files with a hash and a size within the Store's limits, an anchor TGGClient
     /// knows, frames and durations within budget. None when nothing usable is left. An emote keeps its animation and
     /// thumbnail only.
     pub fn checked(mut self, kind: &str) -> Option<Model> {
@@ -185,7 +185,7 @@ fn image_type(bytes: &[u8], part: Part) -> Option<&'static str> {
 }
 
 /// A file of a 3D cosmetic for a game (`modelFile`): one the account owns, or one the Store lists in its catalog (another
-/// player's emote, a locked item's preview), as the bytes Flint checked (the Store's SHA-256 and size, that a picture is one
+/// player's emote, a locked item's preview), as the bytes TGGClient checked (the Store's SHA-256 and size, that a picture is one
 /// and that a model file parses). From the shared cache when it is there.
 pub async fn model_bytes(state: &AppState, uuid: &str, cosmetic_id: &str, part: &str) -> CmdResult<Vec<u8>> {
     let part = Part::parse(part).ok_or("That isn't part of a cosmetic.")?;
@@ -194,16 +194,16 @@ pub async fn model_bytes(state: &AppState, uuid: &str, cosmetic_id: &str, part: 
         Some(a) => Some(a),
         None => shop::listed(state).await.into_iter().find(|s| s.cosmetic_id == cosmetic_id).and_then(|s| s.asset),
     };
-    let asset = asset.ok_or("The Flint Store doesn't list that item.")?;
+    let asset = asset.ok_or("The TGGClient Store doesn't list that item.")?;
     let file = asset.model.as_ref().and_then(|m| part.of(m)).ok_or("This item doesn't have that file.")?;
     let expected = file.bytes.unwrap_or(0) as usize;
     verified_download(state, &file.url, file.cdn_url.as_deref(), &file.sha256, part.max() as usize, |bytes| {
         if bytes.len() != expected {
-            return Err("This item's file isn't the size the Flint Store listed, so Flint didn't use it.".into());
+            return Err("This item's file isn't the size the TGGClient Store listed, so TGGClient didn't use it.".into());
         }
         match part {
             Part::Texture | Part::Thumbnail => image_type(bytes, part).map(|_| ()).ok_or_else(|| "This item's picture isn't a PNG or WebP image.".to_owned()),
-            Part::Geometry | Part::Animation => serde_json::from_slice::<Value>(bytes).map(|_| ()).map_err(|_| "This item's model file isn't one Flint can read.".to_owned()),
+            Part::Geometry | Part::Animation => serde_json::from_slice::<Value>(bytes).map(|_| ()).map_err(|_| "This item's model file isn't one TGGClient can read.".to_owned()),
         }
     })
     .await
@@ -218,6 +218,6 @@ pub async fn model_file(state: &AppState, uuid: &str, cosmetic_id: &str, part: &
     let bytes = model_bytes(state, uuid, cosmetic_id, part).await?;
     Ok(match kind {
         Part::Texture | Part::Thumbnail => format!("data:{};base64,{}", image_type(&bytes, kind).unwrap_or("image/png"), STANDARD.encode(&bytes)),
-        Part::Geometry | Part::Animation => String::from_utf8(bytes).map_err(|_| "This item's model file isn't one Flint can read.".to_owned())?,
+        Part::Geometry | Part::Animation => String::from_utf8(bytes).map_err(|_| "This item's model file isn't one TGGClient can read.".to_owned())?,
     })
 }

@@ -89,7 +89,7 @@ public final class Mc263Overlay {
 	}
 
 	private static void off(String path, Throwable error) {
-		FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error);
+		FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error);
 	}
 
 	private static Minecraft mc() {
@@ -136,7 +136,7 @@ public final class Mc263Overlay {
 			boolean attack = frameSource == com.flintclient.client.control.feature.IndicatorChoice.ATTACK;
 			boolean asIs = state.option(PlayerMods.AttackIndicator.SHAPE) == 0 && state.integer(PlayerMods.AttackIndicator.SCALE) == 100
 				&& state.integer(PlayerMods.AttackIndicator.X_OFFSET) == 0 && state.integer(PlayerMods.AttackIndicator.Y_OFFSET) == 0;
-			// Shown full while charged (Hide when charged off) is Flint's to draw; Minecraft shows it full only on a target.
+			// Shown full while charged (Hide when charged off) is TGGClient's to draw; Minecraft shows it full only on a target.
 			vanillaIndicator = asIs && attack && (state.bool(PlayerMods.AttackIndicator.FULL_ONLY_TARGET) || SOURCES[frameSource] < 1);
 		} catch (RuntimeException | LinkageError e) {
 			DRAW.fail(e);
@@ -407,9 +407,9 @@ public final class Mc263Overlay {
 		}
 	}
 
-	// ---------- the overlay under Flint's HUD ----------
+	// ---------- the overlay under TGGClient's HUD ----------
 
-	/** From the HUD, just before Flint's modules: damage tint, waypoint markers and the damage direction. */
+	/** From the HUD, just before TGGClient's modules: damage tint, waypoint markers and the damage direction. */
 	public static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		if (!DRAW.on()) {
 			return;
@@ -491,7 +491,7 @@ public final class Mc263Overlay {
 				}
 			}
 			vignetteId = net.minecraft.resources.Identifier.fromNamespaceAndPath(com.flintclient.client.FlintClient.MOD_ID, "damage_vignette");
-			Minecraft.getInstance().getTextureManager().register(vignetteId, new Smooth("Flint damage vignette", image));
+			Minecraft.getInstance().getTextureManager().register(vignetteId, new Smooth("TGGClient damage vignette", image));
 		}
 		return vignetteId;
 	}
@@ -734,7 +734,7 @@ public final class Mc263Overlay {
 	private static final float[] PLACED = new float[4];
 
 	/**
-	 * Before the sidebar is drawn: Minecraft's own spot for it mapped onto where Flint's HUD placed the module (its
+	 * Before the sidebar is drawn: Minecraft's own spot for it mapped onto where TGGClient's HUD placed the module (its
 	 * position and scale), from the last HUD frame; Minecraft's spot when the module isn't placed (off, the HUD hidden).
 	 */
 	public static void scoreboardBegin(GuiGraphicsExtractor g) {
@@ -805,7 +805,7 @@ public final class Mc263Overlay {
 		return Mods.on(SCORE) ? 0xFF000000 | Mods.state(SCORE).rgb(UtilityMods.Scoreboard.TEXT_COLOR) : vanilla;
 	}
 
-	/** Before the boss bars are drawn: Minecraft's spot for them mapped onto where Flint's HUD placed the module. */
+	/** Before the boss bars are drawn: Minecraft's spot for them mapped onto where TGGClient's HUD placed the module. */
 	public static void bossBegin(GuiGraphicsExtractor g) {
 		g.pose().pushMatrix();
 		if (!Mods.on(BOSS) || !com.flintclient.client.control.hud.render.HudRenderer.lastRect(UtilityMods.BossBar.ID, PLACED)) {

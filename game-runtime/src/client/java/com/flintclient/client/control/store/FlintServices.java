@@ -11,10 +11,10 @@ import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Where Flint's online services are, as the build wrote it into the jar ({@code assets/flintclient/flint-services.json},
+ * Where TGGClient's online services are, as the build wrote it into the jar ({@code assets/flintclient/flint-services.json},
  * from the build's {@code FLINT_SUPABASE_URL} and {@code FLINT_SUPABASE_ANON_KEY}; never kept in the source). The key is
  * the project's publishable one, which is public by design: everything behind it is limited by the server. A build
- * without them says {@code "configured": false}, and Flint then works without the services (profiles are shared as long
+ * without them says {@code "configured": false}, and TGGClient then works without the services (profiles are shared as long
  * codes). Version-neutral.
  *
  * @param baseUrl the project's address, without a trailing slash ({@code https://<ref>.supabase.co})

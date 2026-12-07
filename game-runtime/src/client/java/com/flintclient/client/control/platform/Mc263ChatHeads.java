@@ -59,7 +59,7 @@ import org.jspecify.annotations.Nullable;
 public final class Mc263ChatHeads {
 	private static final int CHAT = Mods.index(Chat.ID);
 	private static final HookGuard GUARD = new HookGuard("chat heads", (path, error) -> FlintClient.LOGGER.warn(
-		"Flint: the {} hook failed; it's off for this session", path, error));
+		"TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final Pattern FORMAT = Pattern.compile("§.");
 	/** The resource a server's pack carries to turn heads off (Chat Heads' own, so servers that ask it are obeyed). */
 	public static final Identifier DISABLE_RESOURCE = Identifier.fromNamespaceAndPath("chat_heads", "disable");
@@ -131,13 +131,13 @@ public final class Mc263ChatHeads {
 	/** The server's resource packs carry {@link #DISABLE_RESOURCE}: no heads on this server. */
 	public static void disabledByServer() {
 		serverDisabled = true;
-		FlintClient.LOGGER.info("Flint: chat heads disabled by the server's request");
+		FlintClient.LOGGER.info("TGGClient: chat heads disabled by the server's request");
 	}
 
 	// ---- Putting the head into a message.
 
 	/**
-	 * A message on its way into chat (before Flint's own decorations): with its head before the sender's name (Before
+	 * A message on its way into chat (before TGGClient's own decorations): with its head before the sender's name (Before
 	 * Name), or unchanged with the sender remembered for {@link #beforeLine} (Before Line).
 	 */
 	public static Component incoming(Component message) {
@@ -594,7 +594,7 @@ public final class Mc263ChatHeads {
 		return message.getStyle().isStrikethrough() ? head.withStyle(ChatFormatting.STRIKETHROUGH) : head;
 	}
 
-	/** A head glyph Flint made: the chat log writes nothing for it. */
+	/** A head glyph TGGClient made: the chat log writes nothing for it. */
 	public interface HiddenInLog {
 		void flint$hideInLog();
 

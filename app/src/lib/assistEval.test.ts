@@ -1,4 +1,4 @@
-// Run with `npm test`. Flint AI's offline evaluation: every request in the evaluation set
+// Run with `npm test`. TGGClient AI's offline evaluation: every request in the evaluation set
 // (assistEvalSet.ts) is planned from recorded AI answers and with the smart search alone, then
 // "resolved" against recorded Modrinth data with the same relevance gate the Rust resolver uses
 // (shared cases in relevanceCases.json). Every pick is judged; the precision table is printed.
@@ -37,7 +37,7 @@ const hits = (kind: string, query: string, limit: number): Recorded[] => {
 };
 
 /**
- * What Flint's resolver would pick for each request, on recorded data: a named project as itself
+ * What TGGClient's resolver would pick for each request, on recorded data: a named project as itself
  * (it must be the kind asked for), a search as its first hit that matches it (`matches_query`).
  */
 function resolveOffline(requests: PlannedRequest[]): { picks: (JudgedItem & { reason: string })[]; unmatched: string[] } {
@@ -72,7 +72,7 @@ const answer = (raw: unknown) => {
   return parsed;
 };
 
-test("evaluation set: recorded Flint AI answers and the smart search give only relevant, correctly typed picks", async () => {
+test("evaluation set: recorded TGGClient AI answers and the smart search give only relevant, correctly typed picks", async () => {
   const rows: Record<string, string | number>[] = [];
   const wrong: string[] = [];
   for (const c of EVAL_SET) {
@@ -91,7 +91,7 @@ test("evaluation set: recorded Flint AI answers and the smart search give only r
       if (c.id !== "noise") assert.ok(r.picks.length > 0, `${c.id} · ${mode}: has picks`);
     }
   }
-  console.log("\nFlint AI evaluation (offline, recorded data)");
+  console.log("\nTGGClient AI evaluation (offline, recorded data)");
   console.table(rows);
   if (wrong.length) console.log(`Wrong recommendations:\n  ${wrong.join("\n  ")}`);
   assert.deepEqual(wrong, []);

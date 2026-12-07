@@ -13,10 +13,10 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Whether Flint's screens and widgets still fit the running Minecraft. On the version a jar was built for they always do. On a
+ * Whether TGGClient's screens and widgets still fit the running Minecraft. On the version a jar was built for they always do. On a
  * newer one (a 26.4 the launcher gave the 26.3 runtime) Minecraft may have reworked the classes they extend, and a screen or
- * widget that no longer fits would crash the game the moment Minecraft draws it: a method Minecraft made abstract that Flint
- * doesn't implement, or a Flint method meant to replace Minecraft's whose Minecraft counterpart now takes other arguments
+ * widget that no longer fits would crash the game the moment Minecraft draws it: a method Minecraft made abstract that TGGClient
+ * doesn't implement, or a TGGClient method meant to replace Minecraft's whose Minecraft counterpart now takes other arguments
  * (so Minecraft never calls it). Such a class is refused and the caller shows Minecraft's own screen instead. Checked once
  * per class.
  */
@@ -51,9 +51,9 @@ public final class UiFit {
 			if (problem == null) {
 				return true;
 			}
-			FlintClient.LOGGER.warn("Flint: {} doesn't fit this Minecraft ({}); Minecraft's own screen is shown instead", type.getSimpleName(), problem);
+			FlintClient.LOGGER.warn("TGGClient: {} doesn't fit this Minecraft ({}); Minecraft's own screen is shown instead", type.getSimpleName(), problem);
 		} catch (RuntimeException | LinkageError e) {
-			FlintClient.LOGGER.warn("Flint: {} doesn't fit this Minecraft ({}); Minecraft's own screen is shown instead", type.getSimpleName(), e.toString());
+			FlintClient.LOGGER.warn("TGGClient: {} doesn't fit this Minecraft ({}); Minecraft's own screen is shown instead", type.getSimpleName(), e.toString());
 		}
 		return false;
 	}
@@ -74,7 +74,7 @@ public final class UiFit {
 			}
 		}
 
-		// A Flint method named like one of Minecraft's (an override), where Minecraft's now takes other arguments.
+		// A TGGClient method named like one of Minecraft's (an override), where Minecraft's now takes other arguments.
 		Set<String> minecraftNames = new HashSet<>();
 		Set<String> minecraftSignatures = new HashSet<>();
 		for (Class<?> c : concat(chain, interfaces)) {

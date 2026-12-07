@@ -1,6 +1,6 @@
 //! Reading a source profile for an import: what each part holds, file by file, within limits. Only reads: links
 //! (and on Windows every reparse point: junctions, mount points, online-only files) are never followed below a
-//! profile's folders, nothing outside the parts Flint copies is opened, and every path is checked before it can become
+//! profile's folders, nothing outside the parts TGGClient copies is opened, and every path is checked before it can become
 //! a destination.
 //!
 //! A profile's top-level entries (`mods`, `options.txt`, `saves`…) usually live in its game folder, but some launchers
@@ -41,14 +41,14 @@ pub const OTHER_FOLDERS: [&str; 5] = ["schematics", "XaeroWaypoints", "XaeroWorl
 /// Essential mod), typed commands (they can hold `/login <password>`), other players' names, and launchers' own copies
 /// of the settings (Lunar's optionsLC.txt).
 const DENIED: [&str; 6] = ["command_history.txt", "_ias_accounts_do_not_send_to_anyone", "essential", "usercache.json", "optionslc.txt", "realms_persistence.json"];
-/// The longest destination path Flint creates (bytes of the `/`-separated relative path).
+/// The longest destination path TGGClient creates (bytes of the `/`-separated relative path).
 const MAX_PATH: usize = 1024;
 
-pub const LINK: &str = "It's a link to another place (or an online-only file), which Flint doesn't follow.";
-pub const SENSITIVE: &str = "Its name suggests sign-in data, which Flint never copies.";
-pub const DENIED_REASON: &str = "It can hold private data (sign-ins, typed commands or other players' names), so Flint never copies it.";
+pub const LINK: &str = "It's a link to another place (or an online-only file), which TGGClient doesn't follow.";
+pub const SENSITIVE: &str = "Its name suggests sign-in data, which TGGClient never copies.";
+pub const DENIED_REASON: &str = "It can hold private data (sign-ins, typed commands or other players' names), so TGGClient never copies it.";
 const UNSAFE_NAME: &str = "Its name or path can't be created safely on this computer.";
-const UNREADABLE: &str = "Flint couldn't read it.";
+const UNREADABLE: &str = "TGGClient couldn't read it.";
 const SAME_NAME: &str = "Another file here has the same name in different letter case.";
 
 /// Whether directory entry metadata (never followed) is a link: a symbolic link, or on Windows any reparse point
@@ -90,7 +90,7 @@ pub fn denied(name: &str) -> bool {
     DENIED.contains(&name.to_ascii_lowercase().as_str())
 }
 
-/// Names never copied and not worth listing: hidden files, the system's folder files, Flint's own partial files.
+/// Names never copied and not worth listing: hidden files, the system's folder files, TGGClient's own partial files.
 fn ignored(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
     name.starts_with('.') || lower == "desktop.ini" || lower == "thumbs.db" || lower.ends_with(crate::jobs::PART_SUFFIX) || lower.ends_with(crate::core::TMP_SUFFIX)
@@ -298,7 +298,7 @@ impl<'a> Walk<'a> {
 
     fn add(&mut self, rel: String, size: u64, part: ImportPart) {
         if size > self.limits.max_file {
-            let reason = format!("It's larger than {}, the most Flint copies in one file.", size_text(self.limits.max_file));
+            let reason = format!("It's larger than {}, the most TGGClient copies in one file.", size_text(self.limits.max_file));
             self.skip(rel, &reason);
             return;
         }
@@ -355,7 +355,7 @@ impl<'a> Walk<'a> {
                 Some(entries)
             }
             Err(_) => {
-                self.skip(rel_dir, "Flint couldn't read this folder.");
+                self.skip(rel_dir, "TGGClient couldn't read this folder.");
                 None
             }
         }
@@ -425,10 +425,10 @@ impl<'a> Walk<'a> {
 pub enum Mods {
     /// Fabric on a modern version: every Fabric jar comes over.
     Copy,
-    /// Fabric on 1.8.9: Legacy Fabric mods don't run on Flint's 1.8.9 (Ornithe), and a jar doesn't say which it was
+    /// Fabric on 1.8.9: Legacy Fabric mods don't run on TGGClient's 1.8.9 (Ornithe), and a jar doesn't say which it was
     /// made for, so none come over.
     Legacy189,
-    /// A loader Flint doesn't run (its label): the mods stay behind.
+    /// A loader TGGClient doesn't run (its label): the mods stay behind.
     NotRun(&'static str),
     /// Vanilla: no mods are loaded.
     Vanilla,
@@ -517,11 +517,11 @@ pub fn plan(source: &Source, how: How, limits: &Limits) -> Plan {
                     }
                     let why = match jar_kind(&entry.path()) {
                         JarKind::Fabric => None,
-                        JarKind::Quilt => Some("It's a Quilt mod; Flint runs Fabric."),
-                        JarKind::Forge => Some("It's a Forge mod; Flint runs Fabric."),
-                        JarKind::NeoForge => Some("It's a NeoForge mod; Flint runs Fabric."),
+                        JarKind::Quilt => Some("It's a Quilt mod; TGGClient runs Fabric."),
+                        JarKind::Forge => Some("It's a Forge mod; TGGClient runs Fabric."),
+                        JarKind::NeoForge => Some("It's a NeoForge mod; TGGClient runs Fabric."),
                         JarKind::Other => Some("It isn't a Fabric mod (it has no fabric.mod.json)."),
-                        JarKind::Damaged => Some("It's damaged or isn't a mod file (Flint couldn't open it as a jar)."),
+                        JarKind::Damaged => Some("It's damaged or isn't a mod file (TGGClient couldn't open it as a jar)."),
                     };
                     match why {
                         Some(reason) => walk.skip(rel, reason),
@@ -569,15 +569,15 @@ pub fn plan(source: &Source, how: How, limits: &Limits) -> Plan {
 
     // Limits.
     if walk.over {
-        out.blocker = Some(format!("It holds more than {} files or {}, more than Flint imports at once.", limits.max_files, size_text(limits.max_total)));
+        out.blocker = Some(format!("It holds more than {} files or {}, more than TGGClient imports at once.", limits.max_files, size_text(limits.max_total)));
     } else if how.copy_worlds && (worlds.over || walk.files.len() + worlds.files.len() > limits.max_files || walk.bytes + out.world_bytes > limits.max_total) {
         out.blocker = Some(format!(
-            "With its worlds it holds more than {} files or {}, more than Flint imports at once. Import it without worlds.",
+            "With its worlds it holds more than {} files or {}, more than TGGClient imports at once. Import it without worlds.",
             limits.max_files,
             size_text(limits.max_total)
         ));
     } else if !how.copy_worlds && worlds.over {
-        out.warnings.push("Its worlds are larger than Flint imports at once, so they can't come over.".into());
+        out.warnings.push("Its worlds are larger than TGGClient imports at once, so they can't come over.".into());
     }
 
     // The parts, as the preview lists them.
@@ -593,9 +593,9 @@ pub fn plan(source: &Source, how: How, limits: &Limits) -> Plan {
                 PartStatus::Attention,
                 files,
                 0,
-                Some(format!("{} stay behind: 1.8.9 mods are made for Legacy Fabric, which Flint's 1.8.9 doesn't run.", plural(mod_files, "mod", "mods"))),
+                Some(format!("{} stay behind: 1.8.9 mods are made for Legacy Fabric, which TGGClient's 1.8.9 doesn't run.", plural(mod_files, "mod", "mods"))),
             ),
-            Mods::NotRun(loader) => part(ImportPart::Mods, PartStatus::Unsupported, files, 0, Some(format!("{} stay behind: Flint doesn't run {loader}.", plural(mod_files, "mod", "mods")))),
+            Mods::NotRun(loader) => part(ImportPart::Mods, PartStatus::Unsupported, files, 0, Some(format!("{} stay behind: TGGClient doesn't run {loader}.", plural(mod_files, "mod", "mods")))),
             Mods::Vanilla => part(ImportPart::Mods, PartStatus::Unsupported, files, 0, Some(format!("{} stay behind: a Vanilla profile doesn't load mods.", plural(mod_files, "mod", "mods")))),
         });
     }
@@ -657,7 +657,7 @@ pub fn plan(source: &Source, how: How, limits: &Limits) -> Plan {
     out.files = copy;
     out.roots = roots;
     if out.skipped.iter().any(|s| s.reason == LINK) {
-        out.warnings.push("Some folders are links to other places; Flint doesn't follow links, so they stay behind.".into());
+        out.warnings.push("Some folders are links to other places; TGGClient doesn't follow links, so they stay behind.".into());
     }
     out
 }

@@ -47,7 +47,7 @@ public final class PetPreview {
 			return d.draw(frame, pet, x, y, w, h, yaw, millis);
 		} catch (RuntimeException | LinkageError e) {
 			drawer = null;
-			com.flintclient.client.FlintLog.LOGGER.warn("Flint cosmetics: the pet preview failed; pets show their picture instead", e);
+			com.flintclient.client.FlintLog.LOGGER.warn("TGGClient cosmetics: the pet preview failed; pets show their picture instead", e);
 			return false;
 		}
 	}

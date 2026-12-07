@@ -19,7 +19,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 use tauri::{AppHandle, Manager};
 
-/// Tells Flint's runtime that its game is the restarted one (hidden and silent until it is back where the player was).
+/// Tells TGGClient's runtime that its game is the restarted one (hidden and silent until it is back where the player was).
 pub const ENV_STANDBY: &str = "FLINT_SWAP_STANDBY";
 /// How long a handed-over game is waited for to end before the new one starts anyway.
 const OLD_GAME_ENDS: Duration = Duration::from_secs(90);
@@ -163,7 +163,7 @@ fn swaps(app: &AppHandle) -> std::sync::Arc<Swaps> {
 pub fn restart(app: &AppHandle, profile: &str) -> CmdResult<Value> {
     let state = app.state::<AppState>();
     if !crate::content::livepacks::running(&state, profile) {
-        return Err("Minecraft isn't running from Flint.".into());
+        return Err("Minecraft isn't running from TGGClient.".into());
     }
     crate::content::launch_preflight(&state, profile)?;
     crate::content::dependency_check(&state, profile)?;

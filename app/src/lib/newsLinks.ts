@@ -1,6 +1,6 @@
 /*
- * Home's news: Flint's own releases only (owner, 1.0.1; Minecraft's patch notes aren't shown). The notes this build ships
- * with (releaseNotes.json) always show. Flint's public release feed (src-tauri/src/data.rs `news_feed`, the same file
+ * Home's news: TGGClient's own releases only (owner, 1.0.1; Minecraft's patch notes aren't shown). The notes this build ships
+ * with (releaseNotes.json) always show. TGGClient's public release feed (src-tauri/src/data.rs `news_feed`, the same file
  * flintclient.com builds its changelog from) adds the releases this build doesn't know, so news of an update shows before
  * it installs. A release opens its own page on flintclient.com and only that version's page (`page_url`, which must be
  * exactly https://flintclient.com/releases/<version>/) and opens the changelog; anything else isn't clickable.
@@ -30,7 +30,7 @@ export function releasePage(note: { version: string; page_url?: unknown }): stri
 /**
  * A feed release's row picture: the 960-wide cover flintclient.com serves next to the release's own cover
  * (`/releases/covers/<version>-960.webp`), only when the feed's `image.url` is exactly that version's cover (.webp or .png).
- * Anything else: null (the row shows Flint's own picture).
+ * Anything else: null (the row shows TGGClient's own picture).
  */
 export function coverThumbnail(version: string, image: unknown): string | null {
   if (!VERSION.test(version) || !image || typeof image !== "object") return null;
@@ -57,7 +57,7 @@ function newestFirst(a: Pick<NewsRelease, "version">, b: Pick<NewsRelease, "vers
 const isNews = (n: Pick<NewsRelease, "version">) => newestFirst(n, { version: NEWS_SINCE }) <= 0;
 
 /**
- * The releases Home's news shows, newest first, `count` at most: this build's own notes, plus each release from Flint's
+ * The releases Home's news shows, newest first, `count` at most: this build's own notes, plus each release from TGGClient's
  * feed that they don't have, checked again here (a plain x.y.z version, a YYYY-MM-DD date, a title of at most 120
  * characters, a summary of at most 400; anything else is left out). For a version both have, this build's notes win.
  */

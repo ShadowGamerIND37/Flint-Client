@@ -120,13 +120,13 @@ export function ProjectDrawer({
   }, [hit]);
 
   if (!hit || !kind) return null;
-  // A CurseForge pack file may name no loader at all: its manifest decides (Flint refuses one that isn't Fabric).
+  // A CurseForge pack file may name no loader at all: its manifest decides (TGGClient refuses one that isn't Fabric).
   const fabricPack = (v: LibraryVersion) => v.loaders.includes("fabric") || (source === "curseforge" && !v.loaders.some((l) => ["forge", "neoforge", "quilt"].includes(l)));
   const compatible = versions?.filter((v) => (kind === "modpack" ? fabricPack(v) : true)) ?? null;
   const best = compatible?.find((v) => v.versionType === "release") ?? compatible?.[0] ?? null;
   const unavailable = kind !== "modpack" && !!profile && compatible !== null && compatible.length === 0 && !allVersions;
   const site = project?.websiteUrl ?? hit.websiteUrl ?? null;
-  /** A CurseForge file its author lets players get on CurseForge only: Flint links to it there. */
+  /** A CurseForge file its author lets players get on CurseForge only: TGGClient links to it there. */
   const keptOnSite = (v: LibraryVersion | null) => !!v && v.downloadable === false;
   const openOnSite = (v: LibraryVersion | null) => void api.openExternal(filePage(site, v?.id) ?? projectPage(hit, kind));
   const target = (v?: LibraryVersion | null): InstallTarget => ({
@@ -272,7 +272,7 @@ export function ProjectDrawer({
                         </div>
                         <span className="faint">
                           {v.gameVersions.slice(-4).join(", ")}
-                          {/* CurseForge packs name no loader: Flint's own placeholder loaders aren't shown. */}
+                          {/* CurseForge packs name no loader: TGGClient's own placeholder loaders aren't shown. */}
                           {source === "modrinth" || ["fabric", "forge", "neoforge", "quilt"].some((l) => v.loaders.includes(l)) ? ` · ${v.loaders.join(", ")}` : ""} · {shortDate(v.datePublished)}
                           {file ? ` · ${bytes(file.size)}` : ""}
                         </span>

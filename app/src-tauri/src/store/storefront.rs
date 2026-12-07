@@ -12,7 +12,7 @@
 //! - **Pictures** (avatars, banners): the game never sees an address. Each picture is an opaque id (the first 32 hex digits
 //!   of its address's SHA-256); `storeArt` downloads it here (https and a public host name only, or the Store's own
 //!   origin; at most [`MAX_ART`] bytes; PNG, JPEG or WebP by its first bytes, a WebP turned into a PNG) and keeps it in
-//!   Flint's cache folder by that id for a day.
+//!   TGGClient's cache folder by that id for a day.
 //! - **Buying** with Store Merit: `POST /api/v1/me/coins/buy/` with the account's Store session and a fresh idempotency key
 //!   (a UUID) for every Confirm, so a retried request can never buy twice. The Store's refusals reach the game as their
 //!   codes. After a purchase the account's inventory is read again (without its ETag), so `cosmetics` lists the item at once.
@@ -25,7 +25,7 @@ use std::sync::OnceLock;
 pub const FEATURED: usize = 8;
 /// A creator's avatar or banner, at most.
 pub const MAX_ART: usize = 4 * 1024 * 1024;
-/// A Merit price Flint passes on, at most.
+/// A Merit price TGGClient passes on, at most.
 pub const MAX_PRICE: i64 = 1_000_000_000;
 const ART_TIMEOUT: Duration = Duration::from_secs(20);
 /// A kept picture is downloaded again after a day (a creator may replace their avatar at the same address).
@@ -69,7 +69,7 @@ pub struct CreatorRef {
 pub struct StoreItem {
     #[serde(flatten)]
     pub item: game::GameShopItem,
-    /// None: one of Flint's own.
+    /// None: one of TGGClient's own.
     pub creator: Option<CreatorRef>,
     /// The staff collections it is in, by slug (a catalog's or Home's `collections` names them).
     pub collections: Vec<String>,
@@ -125,7 +125,7 @@ fn owned_ids(inventory: Option<&Inventory>) -> HashSet<String> {
     inventory.map(|i| i.owned.iter().map(|o| o.cosmetic_id.clone()).collect()).unwrap_or_default()
 }
 
-/// What the account owns as Flint last heard from the Store (no request).
+/// What the account owns as TGGClient last heard from the Store (no request).
 pub fn owned_cached(state: &AppState, uuid: &str) -> HashSet<String> {
     owned_ids(load_cache(state, uuid).as_ref().map(|c| &c.inventory))
 }
@@ -138,7 +138,7 @@ pub struct Catalog {
     pub collections: Vec<shop::Collection>,
     /// The account is signed in to the Store (otherwise nothing is marked owned and buying asks to sign in in the app).
     pub signed_in: bool,
-    /// What it owns is the last list Flint has (the Store couldn't be reached).
+    /// What it owns is the last list TGGClient has (the Store couldn't be reached).
     pub stale: bool,
 }
 
@@ -200,7 +200,7 @@ fn store_link(endpoints: &Endpoints, raw: &str) -> Option<String> {
     (same_origin || store_host).then(|| url.to_string())
 }
 
-/// `GET /api/v1/catalog/featured/` (store-api-105.md 6), checked: banners with a picture Flint may download, at most
+/// `GET /api/v1/catalog/featured/` (store-api-105.md 6), checked: banners with a picture TGGClient may download, at most
 /// [`MAX_BANNERS`]; featured and collection ids only once each. Err: the route's error code (`not_found` before the deploy).
 async fn featured_from_website(state: &AppState) -> CmdResult<StoreHome> {
     let body = public_get(state, "/api/v1/catalog/featured/").await?;
@@ -486,7 +486,7 @@ fn art_url(endpoints: &Endpoints, raw: &str) -> Option<Url> {
     safe_link(raw, LinkKind::Url).and_then(|link| Url::parse(&link).ok())
 }
 
-/// The opaque id a game asks `storeArt` for: none for an address Flint wouldn't download.
+/// The opaque id a game asks `storeArt` for: none for an address TGGClient wouldn't download.
 pub fn art_id(state: &AppState, raw: &str) -> Option<String> {
     let url = art_url(&state.store.endpoints, raw)?;
     let id = hex::encode(Sha256::digest(url.as_str().as_bytes()))[..32].to_owned();
@@ -522,7 +522,7 @@ async fn download(state: &AppState, url: &str) -> CmdResult<(&'static str, Vec<u
     tokio::task::spawn_blocking(move || crate::showcase::game::for_game(bytes)).await.ok().flatten().ok_or_else(|| "not_an_image".to_owned())
 }
 
-/// The picture `id` names (`png` or `jpeg`, and its bytes): Flint's copy from the last day, else downloaded and kept; an
+/// The picture `id` names (`png` or `jpeg`, and its bytes): TGGClient's copy from the last day, else downloaded and kept; an
 /// older copy when the download fails.
 pub async fn art(state: &AppState, id: &str) -> CmdResult<(&'static str, Vec<u8>)> {
     if !is_art_id(id) {
@@ -567,7 +567,7 @@ pub fn art_reply(kind: &str, bytes: &[u8]) -> Value {
 // ---------- Merit ----------
 
 /// The account's Store Merit, the balance the launcher's Store page shows (`GET /me/wallet/`): `{merits, stale}`; the last
-/// balance Flint has (`stale: true`) when the Store can't be reached. `account`: not signed in to the Store.
+/// balance TGGClient has (`stale: true`) when the Store can't be reached. `account`: not signed in to the Store.
 pub async fn merits(state: &AppState, uuid: &str) -> CmdResult<Value> {
     let session = session_for_action(state, uuid).map_err(|_| "account".to_owned())?;
     let failure = match call(state, Method::GET, "/api/v1/me/wallet/", Some(&session.token), None, None).await {
@@ -637,7 +637,7 @@ fn refused(code: &str, message: &str) -> Value {
 pub async fn buy(state: &AppState, uuid: &str, id: &str, expected: Option<i64>, key: Option<&str>) -> Bought {
     let done = |reply: Value| Bought { reply, view: None };
     if !is_uuid(id) || expected.is_some_and(|p| !(0..=MAX_PRICE).contains(&p)) || key.is_some_and(|k| !is_idempotency_key(k)) {
-        return done(refused("invalid", "That isn't a Flint Store item or price."));
+        return done(refused("invalid", "That isn't a TGGClient Store item or price."));
     }
     let session = match session_for_action(state, uuid) {
         Ok(session) => session,
@@ -652,7 +652,7 @@ pub async fn buy(state: &AppState, uuid: &str, id: &str, expected: Option<i64>, 
     let raw = match send(state, Method::POST, "/api/v1/me/coins/buy/", Some(&session.token), Some(body), None).await {
         Ok(raw) => raw,
         Err(Failure::Offline) => return done(refused("offline", OFFLINE)),
-        Err(_) => return done(refused("unavailable", "The Flint Store isn't available right now. Try again in a few minutes.")),
+        Err(_) => return done(refused("unavailable", "The TGGClient Store isn't available right now. Try again in a few minutes.")),
     };
     let number = |v: &Value| v.as_i64().or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()));
     match (raw.status, error_code(&raw.body).as_str()) {
@@ -683,10 +683,10 @@ pub async fn buy(state: &AppState, uuid: &str, id: &str, expected: Option<i64>, 
             Bought { reply: refused("already_owned", "You already own this item."), view: Some(view) }
         }
         (409, "not_for_sale") => done(refused("not_for_sale", "This item can't be bought with Merit right now.")),
-        (400, "gift_requires_cart") => done(refused("gift_requires_cart", "Gifts are bought in the Flint Store's cart.")),
-        (400, _) => done(refused("invalid", "The Flint Store didn't accept that purchase.")),
+        (400, "gift_requires_cart") => done(refused("gift_requires_cart", "Gifts are bought in the TGGClient Store's cart.")),
+        (400, _) => done(refused("invalid", "The TGGClient Store didn't accept that purchase.")),
         (429, _) => done(refused("rate_limited", "Too many purchases for now. Wait a minute and try again.")),
-        _ => done(refused("unavailable", "The Flint Store isn't available right now. Try again in a few minutes.")),
+        _ => done(refused("unavailable", "The TGGClient Store isn't available right now. Try again in a few minutes.")),
     }
 }
 
@@ -713,7 +713,7 @@ pub async fn gift_link(state: &AppState, id: &str, to: Option<&str>) -> CmdResul
 
 // ---------- the launcher's commands ----------
 
-/// An account the launcher names, in Flint's form.
+/// An account the launcher names, in TGGClient's form.
 fn account(state: &AppState, uuid: Option<String>) -> CmdResult<Option<String>> {
     uuid.map(|u| flint_account(state, &u).map(|(id, _)| id)).transpose()
 }
@@ -796,7 +796,7 @@ pub async fn store_buy(
     idempotency_key: Option<String>,
 ) -> CmdResult<Value> {
     let Ok((uuid, _)) = flint_account(&state, &uuid) else {
-        return Ok(refused("signed_out", "That account isn't signed in to Flint any more."));
+        return Ok(refused("signed_out", "That account isn't signed in to TGGClient any more."));
     };
     let mut bought = buy(&state, &uuid, &cosmetic_id, expected_price, idempotency_key.as_deref()).await;
     if let Some(view) = &bought.view {

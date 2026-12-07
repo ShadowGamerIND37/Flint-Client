@@ -112,6 +112,6 @@ function StartupFailure({ error }: { error: unknown }) {
 }
 
 boot().catch((error) => {
-  console.error("Flint start-up failed:", error);
+  console.error("TGGClient start-up failed:", error);
   root.render(<StartupFailure error={error} />);
 });

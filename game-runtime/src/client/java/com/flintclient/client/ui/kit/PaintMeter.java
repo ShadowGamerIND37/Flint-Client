@@ -45,7 +45,7 @@ final class PaintMeter {
 	/** The screen went away: one line if it drew anything, and a fresh count for its next opening. */
 	void report(String screen) {
 		if (frames > 0) {
-			FlintLog.LOGGER.info("Flint {}: first frame {} ms after opening ({} ms drawing it); then {} frames, slowest {} ms, {} over 16 ms",
+			FlintLog.LOGGER.info("TGGClient {}: first frame {} ms after opening ({} ms drawing it); then {} frames, slowest {} ms, {} over 16 ms",
 				screen, millis(firstFrame), millis(firstPaint), frames - 1, millis(slowest), slow);
 		}
 		openedAt = -1;

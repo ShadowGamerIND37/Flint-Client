@@ -3,7 +3,7 @@ package com.flintclient.client.control.model;
 import java.util.List;
 
 /**
- * The ids of Flint's original HUD modules (the others keep theirs on their own class in {@code model.mods}). They are the keys in layout files and the library's favourites and recents,
+ * The ids of TGGClient's original HUD modules (the others keep theirs on their own class in {@code model.mods}). They are the keys in layout files and the library's favourites and recents,
  * so they never change once released.
  */
 public final class ModuleId {

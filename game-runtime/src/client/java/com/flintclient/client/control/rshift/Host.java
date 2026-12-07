@@ -24,6 +24,6 @@ interface Host {
 	/** The list picker as a list of per-entry values (or ticks). */
 	void openValues(Node anchor, String name, List<ListPicker.Item> items, ListPicker.Values model, @Nullable Consumer<String> preview);
 
-	/** The page of the mod that holds Flint module {@code moduleId}. */
+	/** The page of the mod that holds TGGClient module {@code moduleId}. */
 	void openModule(String moduleId);
 }

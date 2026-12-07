@@ -44,7 +44,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Mc263OriginalHud {
 	private static final HookGuard GUARD = new HookGuard("original HUD mods",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int REACH = Mods.index(HudMods.ReachDisplay.ID);
 	private static final int PLAYTIME = Mods.index(HudMods.Playtime.ID);
 	private static final int PACKS = Mods.index(MoreHudMods.PackDisplay.ID);

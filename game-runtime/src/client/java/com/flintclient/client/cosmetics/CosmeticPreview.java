@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
  * doll included ({@code InventoryScreen.extractEntityInInventoryFollowsMouse} or any other way of drawing your player), over what
  * you wear, until {@link #clear}. On other lines {@link #available} is false and every call does nothing.
  *
- * <p>An item is a Store item as the Store and the Flint app describe it: {@code {"kind": "wings", "id" | "cosmetic_id": "…",
+ * <p>An item is a Store item as the Store and the TGGClient app describe it: {@code {"kind": "wings", "id" | "cosmetic_id": "…",
  * "asset": {"model": {…}}}} (or {@code "model"} at the top), see {@link ModelItem}. Its files come from the Store's hosts only,
  * checked against their SHA-256; loading takes a moment the first time ({@link #status}). Game thread.
  *
@@ -90,7 +90,7 @@ public final class CosmeticPreview {
 
 	/**
 	 * The emote wheel's 8 slots (the inventory's {@code emotes}, each a Store emote item or null), as the Cosmetics window reads
-	 * them from the Flint app. Until it is called the wheel offers the dev emotes only.
+	 * them from the TGGClient app. Until it is called the wheel offers the dev emotes only.
 	 */
 	public static void wheel(List<@Nullable JsonObject> slots) {
 		Backend b = backend;

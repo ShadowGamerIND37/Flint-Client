@@ -39,7 +39,7 @@ impl Adapter for Feather {
         let mods = match (settings.is_some(), mods) {
             (false, None) => return Found::NotHere,
             (_, None) => return Found::Profiles(Vec::new()),
-            (_, Some(Err(_))) => return Found::Unreadable("Feather's mod list (feather-mods.json) is damaged, so Flint couldn't read its versions.".into()),
+            (_, Some(Err(_))) => return Found::Unreadable("Feather's mod list (feather-mods.json) is damaged, so TGGClient couldn't read its versions.".into()),
             (_, Some(Ok(mods))) => mods,
         };
         let game = settings
@@ -65,7 +65,7 @@ impl Adapter for Feather {
 fn version(root: &Path, game: &Path, key: &str, user_mods: &[PathBuf]) -> Option<Source> {
     let (mc, loader) = match key.strip_suffix("-fabric") {
         Some(mc) => (mc, ImportLoader::Fabric),
-        // Feather's own builds for 1.8.9 and 1.12.2 aren't a loader Flint runs.
+        // Feather's own builds for 1.8.9 and 1.12.2 aren't a loader TGGClient runs.
         None => (key, ImportLoader::Unknown),
     };
     if !version_like(mc) {

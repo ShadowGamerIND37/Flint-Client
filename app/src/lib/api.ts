@@ -39,7 +39,7 @@ export type Profile = {
   icon?: ProfileIcon | null;
   /** When it was pinned to the sidebar (Unix seconds); absent when it isn't. */
   pinnedAt?: number | null;
-  /** Time played through Flint, in seconds. */
+  /** Time played through TGGClient, in seconds. */
   playSeconds?: number;
   /** The launcher profile it was imported from (src-tauri/src/import), so a later scan knows it's already here. */
   origin?: { launcher: ImportLauncherId; key: string; importedAt: number } | null;
@@ -47,17 +47,17 @@ export type Profile = {
 
 // ---------- importing profiles from other launchers (src-tauri/src/import, docs/PROFILE_IMPORT.md) ----------
 
-/** The launchers Flint reads profiles from. "folder" is a folder the player chose (portable or custom installs). */
+/** The launchers TGGClient reads profiles from. "folder" is a folder the player chose (portable or custom installs). */
 export type ImportLauncherId = "modrinth" | "curseforge" | "prism" | "multimc" | "lunar" | "feather" | "dawn" | "official" | "gdlauncher" | "atlauncher" | "folder";
 
 export type ImportLauncher = {
   id: ImportLauncherId;
   name: string;
-  /** found: it has profiles Flint can read. empty: installed, but no profiles. unreadable: its files couldn't be read (`message` says why). */
+  /** found: it has profiles TGGClient can read. empty: installed, but no profiles. unreadable: its files couldn't be read (`message` says why). */
   status: "found" | "empty" | "unreadable";
   /** Profiles listed, importable or not. */
   profiles: number;
-  /** Of those, how many Flint can bring over (fully or settings only). */
+  /** Of those, how many TGGClient can bring over (fully or settings only). */
   importable: number;
   message?: string | null;
 };
@@ -65,14 +65,14 @@ export type ImportLauncher = {
 export type ImportLoader = "vanilla" | "fabric" | "quilt" | "forge" | "neoforge" | "unknown";
 
 /**
- * full: Flint runs its version and loader, so the mods come too. settings: Flint runs its version but not its loader
- * (Forge, NeoForge, Quilt), so settings, keybinds, packs, servers and worlds come without the mods. unsupported: Flint
+ * full: TGGClient runs its version and loader, so the mods come too. settings: TGGClient runs its version but not its loader
+ * (Forge, NeoForge, Quilt), so settings, keybinds, packs, servers and worlds come without the mods. unsupported: TGGClient
  * doesn't offer its Minecraft version (or it couldn't be read); nothing is imported.
  */
 export type ImportSupport = "full" | "settings" | "unsupported";
 
 export type ImportSourceProfile = {
-  /** Stable, non-sensitive id of this source profile (a hash); kept on the Flint profile it becomes. */
+  /** Stable, non-sensitive id of this source profile (a hash); kept on the TGGClient profile it becomes. */
   key: string;
   name: string;
   gameVersion: string | null;
@@ -80,7 +80,7 @@ export type ImportSourceProfile = {
   loaderVersion: string | null;
   /** Unix seconds. */
   lastPlayed: number | null;
-  /** A small data: URL, when the launcher keeps an icon Flint can read. */
+  /** A small data: URL, when the launcher keeps an icon TGGClient can read. */
   icon: string | null;
   /** Mod files in its mods folder (enabled and disabled). */
   mods: number;
@@ -88,7 +88,7 @@ export type ImportSourceProfile = {
   support: ImportSupport;
   /** Why it's settings only or unsupported, in one sentence. */
   supportNote: string | null;
-  /** Already in Flint from an earlier import of this same source profile. */
+  /** Already in TGGClient from an earlier import of this same source profile. */
   imported: { profileId: string; name: string } | null;
   /** It shares its game folder with other profiles of the same launcher (the official launcher, Lunar). */
   sharedFolder: boolean;
@@ -111,7 +111,7 @@ export type ImportPartPreview = {
 export type ImportProfilePreview = {
   key: string;
   name: string;
-  /** The Flint profile it becomes (its unique name, version and loader), or null when it's blocked. */
+  /** The TGGClient profile it becomes (its unique name, version and loader), or null when it's blocked. */
   target: { name: string; gameVersion: string; loader: "fabric" | "vanilla" } | null;
   parts: ImportPartPreview[];
   /** Bytes copied with the current choices (worlds only when chosen). */
@@ -188,7 +188,7 @@ export type RepairFix = {
   name: string;
   from?: string | null;
   to?: string | null;
-  /** Why, in a few words ("Flint Client needs 0.19.5 or newer"). */
+  /** Why, in a few words ("TGGClient needs 0.19.5 or newer"). */
   reason?: string | null;
   undo?: RepairUndo | null;
 };
@@ -199,7 +199,7 @@ export type RepairResult = {
   /** What the last launch's log says, when nothing could be fixed. */
   logSays: string | null;
   logFile: { folder: string; name: string } | null;
-  /** The failure's technical details, for Flint AI. */
+  /** The failure's technical details, for TGGClient AI. */
   details: string;
 };
 export type RepairStep = { profileId: string; step: "read" | "check" | "fix" | "files" | "verify" | "done"; label?: string };
@@ -291,7 +291,7 @@ export type ModPlan = {
   unmatched?: { query: string; source: ModSource; message: string }[];
   /** mods_resolve only: the project each request resolved to, in request order (null when none). */
   matches?: (string | null)[];
-  /** content_plan only: whether the profile's game, while it runs, turns new packs on by itself (Flint's runtime is in it). */
+  /** content_plan only: whether the profile's game, while it runs, turns new packs on by itself (TGGClient's runtime is in it). */
   gameApplies?: boolean;
 };
 
@@ -322,7 +322,7 @@ export type InstalledItem = {
   identified?: boolean;
   /** A mod jar of the player's own that Modrinth doesn't know (a GitHub or CurseForge download, a build of their own). */
   custom?: boolean;
-  /** Why this jar (one Flint didn't install) can't run in the profile as it is: made for another Minecraft or Java, not a
+  /** Why this jar (one TGGClient didn't install) can't run in the profile as it is: made for another Minecraft or Java, not a
    *  Fabric mod, damaged (src-tauri/src/custommods.rs). */
   issue?: string | null;
   /** The player keeps this version: Update all leaves it unticked. */
@@ -354,7 +354,7 @@ export type AddFilesResult = {
   loader?: { from?: string | null; to: string; by: string[] } | null;
   /** Mods the added ones need, added from Modrinth. */
   installed: string[];
-  /** What they need that Flint couldn't find. */
+  /** What they need that TGGClient couldn't find. */
   missing: string[];
   /** The profile's game runs: the mods apply at its next start. */
   restart: boolean;
@@ -519,7 +519,7 @@ export type LibraryVersion = {
   changelog: string;
   dependencies: { project_id?: string | null; version_id?: string | null; dependency_type: string }[];
   files: { filename: string; size: number; primary: boolean }[];
-  /** CurseForge: false when its author allows downloads on CurseForge only (Flint links to the file there). */
+  /** CurseForge: false when its author allows downloads on CurseForge only (TGGClient links to the file there). */
   downloadable?: boolean;
 };
 
@@ -556,7 +556,7 @@ export type InstallItem = { versionId: string; kind?: ContentKind; source: ModSo
 export type UpdateRequest = { kind: ContentKind; fileName: string; versionId: string; world?: string | null };
 export type FolderKind = "data" | "game" | "profiles" | "profile" | "mods" | "resourcepacks" | "shaderpacks" | "saves" | "screenshots" | "config" | "logs" | "backups";
 
-/** Settings → Storage (src-tauri/src/storage.rs): every byte of Flint's folder in one of these. */
+/** Settings → Storage (src-tauri/src/storage.rs): every byte of TGGClient's folder in one of these. */
 export type StorageCategoryId = "game" | "profiles" | "runtimes" | "cache" | "rollback" | "sync" | "temporary" | "other";
 export type CleanupKind = "cache" | "temporary" | "unusedGame" | "rollback";
 export type StorageProfile = {
@@ -602,7 +602,7 @@ export type ErrorEntry = { at: number; kind: "job" | "profile" | "game"; title: 
 export type EnvironmentInfo = { os: string; arch: string; cpu: string | null; threads: number; memoryMb: number | null };
 export type SavedDiagnostics = { path: string; size: number; files: number };
 
-/** `news_feed`: a release from Flint's public release feed, already checked field by field (src-tauri/src/data.rs
+/** `news_feed`: a release from TGGClient's public release feed, already checked field by field (src-tauri/src/data.rs
  *  `feed_releases`; lib/newsLinks.ts `newsReleases` checks it again). `page_url` only when it is exactly the version's page. */
 export type FeedRelease = {
   version: string;
@@ -632,7 +632,7 @@ export type PartnerPlayPreview = { address: string; listed: boolean; listProblem
 export type PartnerListing = { address: string; added: boolean; alreadyListed: boolean; problem: string | null };
 /** The launcher's own status ping of a partner server (never the backend's verified numbers). */
 export type PartnerServerCheck = { reachable: boolean; pingMs: number | null; version: string | null };
-/** Home's sponsored card (src-tauri/src/showcase): Flint Admin's launcher slides, checked by the launcher. */
+/** Home's sponsored card (src-tauri/src/showcase): TGGClient Admin's launcher slides, checked by the launcher. */
 export type ShowcaseSlide = {
   id: string;
   title: string;
@@ -668,7 +668,7 @@ export type PackPreview = {
   downloads: number;
   createdAt: number;
   generator: string;
-  /** Why this Flint can't import it (an unsupported Minecraft version), or null. */
+  /** Why this TGGClient can't import it (an unsupported Minecraft version), or null. */
   blocker?: string | null;
 };
 
@@ -678,7 +678,7 @@ export type ResolveKind = "mod" | "resourcepack" | "shader";
 
 export type ResolveRequest = { project?: string; query?: string; source: ModSource; reason?: string; kind?: ResolveKind };
 
-/** Flint AI's searches for one verified Minecraft account, as the server counts them. */
+/** TGGClient AI's searches for one verified Minecraft account, as the server counts them. */
 /** Rich Presence as the backend sees it: off, waiting for a game, showing on Discord, or Discord not running. */
 export type DiscordStatus = "off" | "idle" | "connected" | "unavailable";
 
@@ -745,7 +745,7 @@ export type StorefrontItem = {
   /** "store": for sale; "reward": a community reward (earned). */
   source: "store" | "reward";
   unlock?: string;
-  /** null: one of Flint's own. */
+  /** null: one of TGGClient's own. */
   creator: { handle: string; name: string } | null;
   /** Staff collections by slug; `collection` is the first of them. */
   collections: string[];
@@ -853,7 +853,7 @@ export type CreatorSupport =
 
 export type AiQuota = { limit: number; remaining: number; resetInMs: number | null };
 
-/** The `ai_suggest` answer (the gateway's /v1/intents contract after Flint's validation). */
+/** The `ai_suggest` answer (the gateway's /v1/intents contract after TGGClient's validation). */
 export type AiIntentsResponse = {
   goals: { category: string; kind?: ResolveKind; label: string; why?: string | null; searches: string[]; projects: string[]; lookup?: boolean; nameHint?: string | null }[];
   constraints: { lowEndHardware: boolean; ramGb: number | null; keepVanilla: boolean };
@@ -1080,7 +1080,7 @@ export const api = {
     call<{ versions: LibraryVersion[]; stale: boolean }>("library_versions", { id, kind, gameVersion }),
   libraryTags: () => call<{ categories: Category[] }>("library_tags"),
   libraryStatus: () => call<{ base: string; staging: boolean; userAgent: string; rateLimit: RateLimit }>("library_status"),
-  /** CurseForge through Flint's Store proxy (src-tauri/src/curseforge.rs). Projects and versions open with libraryProject/libraryVersions (`cf:` ids). */
+  /** CurseForge through TGGClient's Store proxy (src-tauri/src/curseforge.rs). Projects and versions open with libraryProject/libraryVersions (`cf:` ids). */
   curseforgeSearch: (params: LibrarySearchParams) => call<LibraryResults>("curseforge_search", { params }),
   curseforgeCategories: () => call<{ categories: Category[] }>("curseforge_categories"),
   /** A CurseForge file's changelog (HTML, sanitized when shown), fetched when it's opened. */
@@ -1123,7 +1123,7 @@ export const api = {
   packInspect: (path: string) => call<PackPreview>("flintpack_inspect", { path }),
   packImport: (path: string, name: string) => call<string>("flintpack_import", { path, name }),
   packReveal: (path: string) => call<void>("flintpack_reveal", { path }),
-  /** The `.flintpack` Flint was opened with (double-click), handed over once. */
+  /** The `.flintpack` TGGClient was opened with (double-click), handed over once. */
   packTakeOpened: () => call<string | null>("flintpack_take_opened"),
   worlds: (profileId: string) => call<World[]>("profile_worlds", { profileId }),
   screenshots: (profileId: string) => call<Screenshot[]>("profile_screenshots", { profileId }),
@@ -1160,7 +1160,7 @@ export const api = {
   /** Settings → Java and memory: the extra arguments as a launch uses them, what they change and where they won't
    * start, or why they can't be saved. */
   reviewJavaArgs: (text: string) => call<{ args: string[]; notes: string[] }>("java_args_review", { text }),
-  /** Settings → Java and memory: each version's Java, the runtimes Flint keeps, and the custom Java. */
+  /** Settings → Java and memory: each version's Java, the runtimes TGGClient keeps, and the custom Java. */
   javaOverview: () => call<JavaOverview>("java_overview"),
   /** Settings → Troubleshooting → Copy troubleshooting details: versions, system, memory and Java, redacted. */
   diagnosticsText: () => call<string>("diagnostics_text"),
@@ -1171,13 +1171,13 @@ export const api = {
   errorHistory: () => call<ErrorEntry[]>("error_history"),
   clearErrorHistory: () => call<void>("error_history_clear"),
 
-  /** Flint AI: goals for a request (validated in Rust; parse again with `parseIntents`). Never installs anything. */
+  /** TGGClient AI: goals for a request (validated in Rust; parse again with `parseIntents`). Never installs anything. */
   aiSuggest: (requestId: string, target: ModTarget, prompt: string) => call<AiIntentsResponse>("ai_suggest", { requestId, ...target, prompt }),
   aiCancel: (requestId: string) => call<void>("ai_cancel", { requestId }),
   discordStatus: () => call<DiscordStatus>("discord_status"),
   /** Whether a gateway is configured and answers its health check. Never signs in. */
   aiStatus: () => call<{ configured: boolean; reachable: boolean }>("ai_status"),
-  /** The player's remaining Flint AI searches. Signs in to the gateway: call only on a player's action. */
+  /** The player's remaining TGGClient AI searches. Signs in to the gateway: call only on a player's action. */
   aiQuota: () => call<AiQuota>("ai_quota"),
 
   /** Opens a link in the browser; a site opened for the first time is confirmed once (lib/externalLinks.ts). */
@@ -1187,18 +1187,18 @@ export const api = {
   revealFolder: (which: FolderKind, profileId?: string) => call<void>("reveal_folder", { which, profileId }),
   launchAtLoginGet: () => call<boolean>("launch_at_login_get"),
   launchAtLoginSet: (enabled: boolean) => call<boolean>("launch_at_login_set", { enabled }),
-  /** What Flint's folder holds (measured off the window's thread; reused for a few seconds unless `refresh`). */
+  /** What TGGClient's folder holds (measured off the window's thread; reused for a few seconds unless `refresh`). */
   storageOverview: (refresh = false) => call<StorageOverview>("storage_overview", { refresh }),
   /** Exactly what a cleanup would remove, for its confirmation. */
   storagePlan: (kind: CleanupKind) => call<CleanupPlan>("storage_plan", { kind }),
-  /** Runs a cleanup as `planId` showed it (refused if Flint's files changed since, or a game or install is running). */
+  /** Runs a cleanup as `planId` showed it (refused if TGGClient's files changed since, or a game or install is running). */
   storageClean: (kind: CleanupKind, planId: string) => call<CleanupResult>("storage_clean", { kind, planId }),
   /** Server-list ping: connect and round-trip time in milliseconds (measurement only). */
   serverPing: (address: string) =>
     call<{ host: string; port: number; connectMs: number; pingMs: number; version: string | null; playersOnline: number | null; playersMax: number | null }>("server_ping", { address }),
 
   /**
-   * The Flint Store (src-tauri/src/store; the Store's launcher API v1). Every call names the Minecraft account; the Store
+   * The TGGClient Store (src-tauri/src/store; the Store's launcher API v1). Every call names the Minecraft account; the Store
    * session stays in Rust and the system credential store, never here.
    */
   storeInfo: () => call<StoreInfo>("store_info"),
@@ -1213,7 +1213,7 @@ export const api = {
   storeSetEmotes: (uuid: string, slots: (string | null)[]) => call<StoreView>("store_set_emotes", { uuid, slots }).then(fed),
   /** A file of a 3D cosmetic this account owns, checked against the Store's SHA-256 and size: a data URL (texture, thumbnail) or JSON text. */
   storeModelFile: (uuid: string, cosmeticId: string, part: "geometry" | "texture" | "animation" | "thumbnail") => call<string>("store_model_file", { uuid, cosmeticId, part }),
-  /** The profiles where a mod that shows its own capes is on (src-tauri/src/capemods.rs): they can hide a Flint cape there. */
+  /** The profiles where a mod that shows its own capes is on (src-tauri/src/capemods.rs): they can hide a TGGClient cape there. */
   capeModConflicts: () => call<CapeConflict[]>("cape_mod_conflicts"),
   /** The texture of an item this account owns, checked against the Store's SHA-256 (a data URL); kept across runs per approved version (lib/artKept.ts). */
   storeAsset: (uuid: string, cosmeticId: string) => keptPicture(uuid, cosmeticId, () => call<string>("store_asset", { uuid, cosmeticId })),
@@ -1223,7 +1223,7 @@ export const api = {
   storeShop: () => call<StoreShopItem[]>("store_shop"),
   /** A listed item's picture (its texture, else its thumbnail), checked against the catalog's SHA-256 (a data URL). */
   storeShopAsset: (cosmeticId: string) => keptPicture("shop", cosmeticId, () => call<string>("store_shop_asset", { cosmeticId })),
-  /** `warm`: only into Flint's disk cache (nothing comes back): the Store page fetching what a hover will play. */
+  /** `warm`: only into TGGClient's disk cache (nothing comes back): the Store page fetching what a hover will play. */
   storeShopStrip: (cosmeticId: string, index: number, preview = false, warm = false) => call<ArrayBuffer>("store_shop_strip", { cosmeticId, index, preview, warm }),
   storeWallet: (uuid: string) => call<StoreWallet>("store_wallet", { uuid }),
   /** Every listed item and reward with the Store-page fields, marked owned for `uuid` (none: nothing owned), and the collections. */
@@ -1276,7 +1276,7 @@ export const api = {
   storeForgetSupportedCreator: () => call<void>("store_forget_supported_creator"),
 
   /**
-   * Friends (src-tauri/src/social.rs), for Flint's active account. The backend keeps the state in sync in the background
+   * Friends (src-tauri/src/social.rs), for TGGClient's active account. The backend keeps the state in sync in the background
    * and sends it as "social:update" and "social:event"; errors are short codes (lib/social.ts `errorKey`).
    */
   socialSnapshot: () => call<SocialSnapshot>("social_snapshot"),

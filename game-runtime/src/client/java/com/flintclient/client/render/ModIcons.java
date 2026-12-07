@@ -207,7 +207,7 @@ public final class ModIcons {
 				art = new Art(argb, w, h, cell(argb, w, h), "mod_art/" + file);
 			}
 		} catch (Exception e) {
-			FlintLog.LOGGER.debug("Flint: no card art {}", file, e);
+			FlintLog.LOGGER.debug("TGGClient: no card art {}", file, e);
 		}
 		return Optional.ofNullable(art);
 	}
@@ -311,7 +311,7 @@ public final class ModIcons {
 				entry = trimmed(image, "mod_icon/" + key);
 			}
 		} catch (Exception e) {
-			FlintLog.LOGGER.debug("Flint: no card picture for {}", key, e);
+			FlintLog.LOGGER.debug("TGGClient: no card picture for {}", key, e);
 		}
 		return Optional.ofNullable(entry);
 	}

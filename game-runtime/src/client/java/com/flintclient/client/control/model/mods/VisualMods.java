@@ -64,7 +64,7 @@ public final class VisualMods {
 
 	/**
 	 * Fog Customizer: Custom Fog (Setadokalo, MIT) with its Default, Water, Powder Snow and per-dimension configs (the Nether's
-	 * off to start, two more dimensions of your choice), each with its mode and distances; plus Flint's no fog, distance,
+	 * off to start, two more dimensions of your choice), each with its mode and distances; plus TGGClient's no fog, distance,
 	 * color and clear water and lava.
 	 */
 	public static final class FogCustomizer {
@@ -132,8 +132,8 @@ public final class VisualMods {
 					+ "a config of their own use Default; lava, Blindness and Darkness keep Minecraft's fog, and water and powder snow "
 					+ "never get clearer than Minecraft's best there (96 blocks, 2 blocks); the sky's fog reaches your render "
 					+ "distance. Exponential modes are drawn with Minecraft's own fog ramp between the distances where they reach 5% and "
-					+ "95% (Flint doesn't replace Minecraft's or Sodium's shaders). No fog, the distance multiplier, the color and clear "
-					+ "water and lava are Flint's and apply on top.").build();
+					+ "95% (TGGClient doesn't replace Minecraft's or Sodium's shaders). No fog, the distance multiplier, the color and clear "
+					+ "water and lava are TGGClient's and apply on top.").build();
 		}
 	}
 
@@ -299,7 +299,7 @@ public final class VisualMods {
 	/**
 	 * Motion Blur: two modes ({@code control/fx/BlurRules}), Smooth (AFKZ Motion Blur's frame blend, the trail Lunar Client draws,
 	 * the default) and Natural (Natural Motion Blur 1.4.5's velocity blur, {@code control/fx/NmbTiming}), and one strength for
-	 * both. Flint 1.0.2's six settings ({@code blurAlgorithm}, {@code motionBlurStrength}, {@code refreshRateScaling},
+	 * both. TGGClient 1.0.2's six settings ({@code blurAlgorithm}, {@code motionBlurStrength}, {@code refreshRateScaling},
 	 * {@code blurProfile}, {@code quality}, {@code movementBlur}) are retired: the strength carries over
 	 * ({@code ModuleMigrations}), every algorithm becomes Smooth, Natural keeps Natural Motion Blur's recommended settings. The
 	 * passes are in each line's {@code control/fx/MotionBlur}.
@@ -471,7 +471,7 @@ public final class VisualMods {
 	}
 
 	/**
-	 * Item Physics: Realistic Item Drops' look (CC-BY-SA-4.0; items lie flat from the moment they drop) or Flint's tumble,
+	 * Item Physics: Realistic Item Drops' look (CC-BY-SA-4.0; items lie flat from the moment they drop) or TGGClient's tumble,
 	 * plus Dropped Item Tweaks' (LGPL-3.0) no bob and how many copies a stack shows. How big dropped items are is Item Customizer's
 	 * Dropped Item Size (its item scales moved there, ModuleMigrations).
 	 */
@@ -510,7 +510,7 @@ public final class VisualMods {
 
 	public static final class Skins3d {
 		public static final String ID = "3d_skins";
-		// 3D Skin Layers (tr7zw; behaviour only, Flint's own code): its settings with its ranges and defaults.
+		// 3D Skin Layers (tr7zw; behaviour only, TGGClient's own code): its settings with its ranges and defaults.
 		public static final IntSetting DISTANCE = new IntSetting("renderDistanceLOD", "Detail distance",
 			"Players and heads further away (blocks) show Minecraft's flat layers (cheaper)", 14, 4, 64, 1, " blocks");
 		public static final BoolSetting OTHERS = new BoolSetting("showOthers", "Show others' skins", "Off: only your own skin is 3D", true);
@@ -551,7 +551,7 @@ public final class VisualMods {
 		public static final int SIMULATION = 2;
 		public static final int SIMULATION_3D = 3;
 		public static final int DUNGEONS = 4;
-		// Wavey Capes (tr7zw; behaviour only, Flint's own code): its settings, with its ranges and defaults; and Realistic, the owner's
+		// Wavey Capes (tr7zw; behaviour only, TGGClient's own code): its settings, with its ranges and defaults; and Realistic, the owner's
 		// Feather client's realistic cloaks (control/feature/CapeCloth), the default. Its gravity, height and strafe settings shape
 		// Realistic too, at Feather's own values by default.
 		public static final OptionSetting STYLE = new OptionSetting("capeStyle", "Cape style", "Smooth bends like cloth; Blocky bends pixel by pixel",
@@ -578,7 +578,7 @@ public final class VisualMods {
 			.category(Category.VISUAL)
 			.section("Cape", STYLE, WIND_MODE, MOVEMENT, OTHERS).section("Physics", GRAVITY, HEIGHT, SIDEWAYS, GRAVITY_VECTOR)
 			.needs(Requirement.WORLD)
-			.note("Capes players wear (Mojang, Minecon and Flint Store capes) hang and move like cloth: they stream out behind as you run, "
+			.note("Capes players wear (Mojang, Minecon and TGGClient Store capes) hang and move like cloth: they stream out behind as you run, "
 				+ "lift as you fall, swing as you strafe and turn, settle when you stop and never pass into your back or a 3D jacket, "
 				+ "smoothly at any frame rate. Elytras and capes in menus are unchanged. Wavy Capes gives no one a cape: it moves the ones "
 				+ "players already wear.").build();
@@ -601,7 +601,7 @@ public final class VisualMods {
 			.build();
 	}
 
-	/** 2D Items: FlatDrop's look (1.8.9 Forge; behaviour only, Flint's own code): flat items as upright sprites that turn to face you. */
+	/** 2D Items: FlatDrop's look (1.8.9 Forge; behaviour only, TGGClient's own code): flat items as upright sprites that turn to face you. */
 	public static final class Items2d {
 		public static final String ID = "2d_items";
 		public static final OptionSetting RENDER_AS = new OptionSetting("renderAs", "Render as",
@@ -674,7 +674,7 @@ public final class VisualMods {
 			.section("Experimental", SPAWNERS, FALL_FACTOR, WINTER_FACTOR, START_RADIUS, DECAY_FACTOR, MAX_DECAY)
 			.note("Leaf blocks drop leaves coloured like the tree they fall from, which spin, drift on the wind and settle on the ground "
 				+ "or float on water; snowy trees shed snowflakes. Only your own view changes. The fall and winter factors need a seasons "
-				+ "mod, which Flint doesn't detect, so they don't apply.").build();
+				+ "mod, which TGGClient doesn't detect, so they don't apply.").build();
 	}
 
 	/** Model Gap Fix (MehVahdJukaar, GPL-3.0): its config, default and macOS sections. */

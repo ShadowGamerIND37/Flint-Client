@@ -1,6 +1,6 @@
 # Flint desktop application
 
-This is the primary Flint Client product: a Tauri 2 native desktop application with a React and TypeScript interface.
+This is the primary TGGClient product: a Tauri 2 native desktop application with a React and TypeScript interface.
 
 ```sh
 npm install

@@ -1,5 +1,5 @@
-//! The small sponsored card on Home: slides staff publish in Flint Admin (Store → Showcase, Backend 7780), from the Store's
-//! showcase feed (`GET <Store>/api/v1/showcase/?placement=launcher`, the Store's src/lib/server/showcase.ts). Flint's own
+//! The small sponsored card on Home: slides staff publish in TGGClient Admin (Store → Showcase, Backend 7780), from the Store's
+//! showcase feed (`GET <Store>/api/v1/showcase/?placement=launcher`, the Store's src/lib/server/showcase.ts). TGGClient's own
 //! slides only (sponsors, partners, promotions): no ad network and no third-party script, ever. Another source of slides
 //! would be another module answering the same `Answer`; the card (src/features/home/ShowcaseCard.tsx) doesn't change.
 //!
@@ -207,7 +207,7 @@ impl ShowcaseState {
                     self.record(max_age(&headers));
                     self.shown(now)
                 } else {
-                    // A 304 for a copy Flint doesn't have: ask plainly next time.
+                    // A 304 for a copy TGGClient doesn't have: ask plainly next time.
                     self.failed(FAILURE_PAUSE, now)
                 }
             }
@@ -244,10 +244,10 @@ pub async fn showcase_image(state: State<'_, AppState>, showcase: State<'_, Show
     Ok(tauri::ipc::Response::new(bytes))
 }
 
-/// Opens a showing slide's link in the system browser (never in Flint). Only links the feed gave and slide.rs accepted.
+/// Opens a showing slide's link in the system browser (never in TGGClient). Only links the feed gave and slide.rs accepted.
 #[tauri::command]
 pub fn showcase_open(app: AppHandle, showcase: State<'_, ShowcaseState>, id: String) -> CmdResult<()> {
     let slide = showcase.current(&id, now()).ok_or("This slide isn't showing any more.")?;
     let link = slide.link.ok_or("This slide has no link.")?;
-    app.opener().open_url(link.as_str(), None::<&str>).map_err(|_| "Flint couldn't open that link.".to_string())
+    app.opener().open_url(link.as_str(), None::<&str>).map_err(|_| "TGGClient couldn't open that link.".to_string())
 }

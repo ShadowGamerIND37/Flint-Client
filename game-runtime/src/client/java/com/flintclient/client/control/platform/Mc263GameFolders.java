@@ -91,7 +91,7 @@ public final class Mc263GameFolders {
 				refreshShaderList(screen);
 			}
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-			FlintClient.LOGGER.debug("Flint: couldn't bring the {} screen up to date; it is when opened again", kind.folder(), e);
+			FlintClient.LOGGER.debug("TGGClient: couldn't bring the {} screen up to date; it is when opened again", kind.folder(), e);
 		}
 	}
 
@@ -119,7 +119,7 @@ public final class Mc263GameFolders {
 				}
 			}
 		} catch (ReflectiveOperationException | RuntimeException e) {
-			FlintClient.LOGGER.debug("Flint: couldn't read a {} of {}", type.getSimpleName(), owner.getSimpleName(), e);
+			FlintClient.LOGGER.debug("TGGClient: couldn't read a {} of {}", type.getSimpleName(), owner.getSimpleName(), e);
 		}
 		return null;
 	}

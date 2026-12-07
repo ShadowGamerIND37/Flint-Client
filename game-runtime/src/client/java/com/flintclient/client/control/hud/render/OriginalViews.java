@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * The HUD modules drawn exactly as their original mods draw them, with Minecraft's own GUI drawing (its font, shadows, items
  * and textures) in GUI units, scaled to the module's size in the HUD editor: Day Counter (the day counter datapack), Playtime
  * (ptdisplay), Reach Display (Player Reach Display), Potion Counter (uku's PotionCounter) and Pack Display (Pack Displayer).
- * Flint only places them, so they have no panel or HUD look of Flint's. Text is made only when what it says changes.
+ * TGGClient only places them, so they have no panel or HUD look of TGGClient's. Text is made only when what it says changes.
  */
 final class OriginalViews {
 	private OriginalViews() {

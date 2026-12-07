@@ -32,7 +32,7 @@ const ALLOWED: Record<string, { values: string[]; why: string }[]> = {
   ],
   "styles/flintai.css": [{ values: ["#d9a651"], why: "fallback of --warning (a meaning)" }],
   "styles/friends.css": [{ values: ["#3fbf7f", "#e0625a", "#e2a640"], why: "online, busy and away statuses" }],
-  "styles/home.css": [{ values: ["rgba(255,140,60,0.35)"], why: "Flint news artwork: the flame's glow on its fire picture" }],
+  "styles/home.css": [{ values: ["rgba(255,140,60,0.35)"], why: "TGGClient news artwork: the flame's glow on its fire picture" }],
   "styles/library.css": [{ values: ["#1bd96a", "#f16436"], why: "Modrinth green and CurseForge orange (brands)" }],
   "styles/profiles.css": [
     { values: ["rgba(241,100,54,0.12)", "rgba(241,100,54,0.32)", "#f58a62", "#b8461e"], why: "the CurseForge source tag (brand; the deeper orange reads on Ice Cream)" },

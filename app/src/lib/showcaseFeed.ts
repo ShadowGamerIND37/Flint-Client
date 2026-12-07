@@ -1,5 +1,5 @@
 /*
- * The slides Home's sponsored card shows, kept in step with their source. Today that's Flint Admin's showcase feed
+ * The slides Home's sponsored card shows, kept in step with their source. Today that's TGGClient Admin's showcase feed
  * through the launcher (src-tauri/src/showcase: fetched from the Store, every slide checked, pictures checked against
  * their checksum); `source` below is the one place another source of slides would plug in.
  *
@@ -13,7 +13,7 @@ import { api } from "./api";
 import { EMPTY, FOCUS_MIN_MS, imageType, REFRESH_MS, sameSet, sane, type Slide, type SlideSet, type SlideSource } from "./showcase";
 import { onWindowFocus } from "./windowFocus";
 
-/** Flint Admin's launcher slides (Store → Showcase), as the launcher checked them. */
+/** TGGClient Admin's launcher slides (Store → Showcase), as the launcher checked them. */
 const flintAdmin: SlideSource = {
   load: () => api.showcaseSlides(),
   image: (slide) => api.showcaseImage(slide.id),

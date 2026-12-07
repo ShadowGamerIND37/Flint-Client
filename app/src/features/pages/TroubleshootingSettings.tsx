@@ -1,4 +1,4 @@
-// Settings → Troubleshooting: this copy of Flint and the computer, the details support asks for, Flint's folders and
+// Settings → Troubleshooting: this copy of TGGClient and the computer, the details support asks for, TGGClient's folders and
 // backups, and what went wrong recently (src-tauri/src/troubleshoot.rs).
 import { useEffect, useState } from "react";
 import { api, errorText, releaseLabel, type EnvironmentInfo, type ErrorEntry } from "../../lib/api";
@@ -21,7 +21,7 @@ export function EnvironmentCard() {
   const { info } = store;
   const processor = env ? [env.cpu, t("settings.troubleshooting.env.threads", { count: env.threads })].filter(Boolean).join(" · ") : "…";
   const rows: { id: string; term: string; value: string; mono?: boolean }[] = [
-    { id: "flint", term: "Flint", value: releaseLabel(info) },
+    { id: "flint", term: "TGGClient", value: releaseLabel(info) },
     { id: "system", term: t("settings.troubleshooting.env.system"), value: env ? `${env.os} · ${env.arch}` : `${info.platform} · ${info.arch}` },
     { id: "processor", term: t("settings.troubleshooting.env.processor"), value: processor },
     {
@@ -45,7 +45,7 @@ export function EnvironmentCard() {
 
 /**
  * Copies the launcher's troubleshooting details (redacted by the launcher), for a bug report. The details themselves,
- * like the diagnostics file below, come from the launcher in English: they're for Flint's developers, not translated.
+ * like the diagnostics file below, come from the launcher in English: they're for TGGClient's developers, not translated.
  */
 export function CopyDetailsButton() {
   const t = useT();

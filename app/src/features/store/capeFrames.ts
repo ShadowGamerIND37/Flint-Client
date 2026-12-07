@@ -27,7 +27,7 @@ export type AnimationSource = {
   manifest: CapeAnimation;
   strip: (index: number) => Promise<ArrayBuffer>;
   preview?: { manifest: CapeAnimation; strip: (index: number) => Promise<ArrayBuffer> };
-  /** Fetches strip `index` (of the lighter copy with `preview`) into Flint's disk cache only: nothing comes back. */
+  /** Fetches strip `index` (of the lighter copy with `preview`) into TGGClient's disk cache only: nothing comes back. */
   warm?: (index: number, preview: boolean) => Promise<unknown>;
 };
 

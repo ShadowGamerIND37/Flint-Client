@@ -4,7 +4,7 @@
 //! `CompressedStreamTools.read(File)` (a plain `DataInputStream`, no gzip).
 //!
 //! Tags are kept as they were read (strings stay in Java's modified UTF-8, numbers as their bits), so a file
-//! written back holds every tag Flint doesn't know, byte for byte.
+//! written back holds every tag TGGClient doesn't know, byte for byte.
 
 /// Minecraft refuses NBT nested deeper than this (`NbtAccounter`).
 const MAX_DEPTH: usize = 512;

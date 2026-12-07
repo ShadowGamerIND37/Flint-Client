@@ -97,7 +97,7 @@ public final class InstantSwap {
 		}
 
 
-		/** Closes the screens over the world (Flint's menus, a pause menu), before the last frame is taken. */
+		/** Closes the screens over the world (TGGClient's menus, a pause menu), before the last frame is taken. */
 		default void closeScreens() {
 		}
 
@@ -155,7 +155,7 @@ public final class InstantSwap {
 		/** Joins the world folder or the server (one is null), or stays at the main menu (both null). */
 		void join(@Nullable String world, @Nullable String server);
 
-		/** A short notice in Flint's style. */
+		/** A short notice in TGGClient's style. */
 		void notice(String text);
 
 		/** The process steps back (below-normal CPU priority) or comes forward again (normal). */
@@ -251,7 +251,7 @@ public final class InstantSwap {
 	private static volatile boolean promoted;
 	private static long nextPromotedCheck;
 
-	/** Whether this line can swap (it has an engine) and Flint started this game. */
+	/** Whether this line can swap (it has an engine) and TGGClient started this game. */
 	public static boolean available() {
 		return engine() != null && LibraryLink.get() != null;
 	}
@@ -261,10 +261,10 @@ public final class InstantSwap {
 			engineLooked = true;
 			try {
 				engine = (Engine) Class.forName(ENGINE).getDeclaredConstructor().newInstance();
-				FlintLog.LOGGER.info("Flint: Restart now: engine {}", engine.getClass().getSimpleName());
+				FlintLog.LOGGER.info("TGGClient: Restart now: engine {}", engine.getClass().getSimpleName());
 			} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
 				// The Library still works (mods apply at the next start); only Restart now is missing. Said once, with why.
-				FlintLog.LOGGER.warn("Flint: Restart now: no engine on this line ({})", e.toString());
+				FlintLog.LOGGER.warn("TGGClient: Restart now: no engine on this line ({})", e.toString());
 				engine = null;
 			}
 		}
@@ -274,7 +274,7 @@ public final class InstantSwap {
 	/** Early in the game Restart now started (the client initialiser): it starts hidden and silent, at normal priority. */
 	public static void standbyStarting() {
 		if (STANDBY) {
-			FlintLog.LOGGER.info("Flint: Restart now: Minecraft starting again ({})", URGENT ? "the player waits" : "in the background");
+			FlintLog.LOGGER.info("TGGClient: Restart now: Minecraft starting again ({})", URGENT ? "the player waits" : "in the background");
 		}
 	}
 
@@ -293,7 +293,7 @@ public final class InstantSwap {
 		LibraryLink link = LibraryLink.get();
 		Engine e = engine();
 		if (link == null || e == null) {
-			failed.accept("Close Minecraft and start it again from Flint.");
+			failed.accept("Close Minecraft and start it again from TGGClient.");
 			return;
 		}
 		if (waiting || joining || restarting()) {
@@ -305,10 +305,10 @@ public final class InstantSwap {
 			try {
 				link.restart();
 			} catch (LinkException ex) {
-				why = ex.unreachable() ? "Flint isn't running. Open the Flint app, then try again."
-					: ex.getMessage() == null ? "Flint couldn't restart Minecraft." : firstLine(ex.getMessage());
+				why = ex.unreachable() ? "TGGClient isn't running. Open the TGGClient app, then try again."
+					: ex.getMessage() == null ? "TGGClient couldn't restart Minecraft." : firstLine(ex.getMessage());
 			} catch (RuntimeException ex) {
-				why = "Flint couldn't restart Minecraft.";
+				why = "TGGClient couldn't restart Minecraft.";
 			}
 			String reason = why;
 			ON_RENDER.add(() -> {
@@ -317,14 +317,14 @@ public final class InstantSwap {
 					failed.accept(reason);
 					return;
 				}
-				FlintLog.LOGGER.info("Flint: Restart now: restarting Minecraft with the new mods");
+				FlintLog.LOGGER.info("TGGClient: Restart now: restarting Minecraft with the new mods");
 				pending = true;
 				nextPoll = 0;
 				// The world is saved now, in the background on its own thread (as an autosave would): the save at the handover
 				// then has only what changed since.
 				e.preSave();
 			});
-		}, "Flint restart");
+		}, "TGGClient restart");
 		thread.setDaemon(true);
 		thread.start();
 	}
@@ -350,7 +350,7 @@ public final class InstantSwap {
 				e.keepActive();
 				e.settle();
 				if (fitTicks == 0) {
-					FlintLog.LOGGER.info("Flint: Instant Swap: settled at {}", e.fit());
+					FlintLog.LOGGER.info("TGGClient: Instant Swap: settled at {}", e.fit());
 				}
 			}
 		}
@@ -402,7 +402,7 @@ public final class InstantSwap {
 			if ("taken".equals(status.state())) {
 				// The new game is in the world and drawn under the still: this window goes at once (the launcher fades the
 				// still only once this game has ended, so the frozen old window never shows over the new game), then it ends.
-				FlintLog.LOGGER.info("Flint: Instant Swap: the new game took over {} ms after the handover", System.currentTimeMillis() - handedAt);
+				FlintLog.LOGGER.info("TGGClient: Instant Swap: the new game took over {} ms after the handover", System.currentTimeMillis() - handedAt);
 				e.hide();
 				e.quit();
 			} else if ("failed".equals(status.state()) || System.currentTimeMillis() - handedAt > HANDOVER_LIMIT_MILLIS) {
@@ -444,7 +444,7 @@ public final class InstantSwap {
 				try {
 					e.captureFrame(frame, () -> captured = true);
 				} catch (RuntimeException | LinkageError ex) {
-					FlintLog.LOGGER.debug("Flint: Instant Swap: no still frame", ex);
+					FlintLog.LOGGER.debug("TGGClient: Instant Swap: no still frame", ex);
 					captureStarted = 0;
 				}
 			};
@@ -452,7 +452,7 @@ public final class InstantSwap {
 			captured = false;
 			captureStarted = 0;
 		} catch (RuntimeException | LinkageError ex) {
-			FlintLog.LOGGER.debug("Flint: Instant Swap: no still frame", ex);
+			FlintLog.LOGGER.debug("TGGClient: Instant Swap: no still frame", ex);
 			captured = false;
 			captureStarted = 0;
 		}
@@ -472,16 +472,16 @@ public final class InstantSwap {
 		leftWorld = e.world();
 		leftServer = leftWorld == null ? e.server() : null;
 		JsonObject window = e.window();
-		FlintLog.LOGGER.info("Flint: Instant Swap: handing over ({})", leftWorld != null ? "singleplayer" : leftServer != null ? "server" : "main menu");
+		FlintLog.LOGGER.info("TGGClient: Instant Swap: handing over ({})", leftWorld != null ? "singleplayer" : leftServer != null ? "server" : "main menu");
 		long leaveStart = System.currentTimeMillis();
 		try {
 			e.allowForeground();
 			e.saveOptions();
 			e.leave();
 		} catch (RuntimeException ex) {
-			FlintLog.LOGGER.warn("Flint: Instant Swap: couldn't leave cleanly", ex);
+			FlintLog.LOGGER.warn("TGGClient: Instant Swap: couldn't leave cleanly", ex);
 		}
-		FlintLog.LOGGER.info("Flint: Instant Swap: frame taken in {} ms, world saved and left in {} ms", leaveStart - captureStarted,
+		FlintLog.LOGGER.info("TGGClient: Instant Swap: frame taken in {} ms, world saved and left in {} ms", leaveStart - captureStarted,
 			System.currentTimeMillis() - leaveStart);
 		String world = leftWorld;
 		String server = leftServer;
@@ -491,7 +491,7 @@ public final class InstantSwap {
 		Thread go = new Thread(() -> {
 			try {
 				link.swapGo(world, server, window);
-				FlintLog.LOGGER.info("Flint: Instant Swap: left and handed over {} ms after the Library closed", System.currentTimeMillis() - handedAt);
+				FlintLog.LOGGER.info("TGGClient: Instant Swap: left and handed over {} ms after the Library closed", System.currentTimeMillis() - handedAt);
 				if (sequential) {
 					// Not enough memory for two games: the new one starts once this one has ended.
 					ON_RENDER.add(e::quit);
@@ -501,14 +501,14 @@ public final class InstantSwap {
 			} finally {
 				busy = false;
 			}
-		}, "Flint instant swap");
+		}, "TGGClient instant swap");
 		go.setDaemon(true);
 		go.start();
 	}
 
 	/** The new game couldn't take over: this one lets go of its frame and goes back where it was. */
 	private static void goBack(Engine e, LibraryLink.@Nullable SwapStatus status) {
-		FlintLog.LOGGER.warn("Flint: Instant Swap: the new game didn't take over; going back");
+		FlintLog.LOGGER.warn("TGGClient: Instant Swap: the new game didn't take over; going back");
 		handingOver = false;
 		frozen = false;
 		e.join(leftWorld, leftServer);
@@ -533,7 +533,7 @@ public final class InstantSwap {
 				nextPromotedCheck = now + 1000;
 				if (e.promoted()) {
 					promoted = true;
-					FlintLog.LOGGER.info("Flint: Instant Swap: the player is waiting; loading at full speed");
+					FlintLog.LOGGER.info("TGGClient: Instant Swap: the player is waiting; loading at full speed");
 				}
 			}
 		}
@@ -548,7 +548,7 @@ public final class InstantSwap {
 		Path dir = e.gameDir();
 		background(() -> {
 			link.swapReady();
-			FlintLog.LOGGER.info("Flint: Instant Swap: ready to take over");
+			FlintLog.LOGGER.info("TGGClient: Instant Swap: ready to take over");
 			preRead(dir);
 			waitForHandover(link, e);
 		});
@@ -562,7 +562,7 @@ public final class InstantSwap {
 				continue;
 			}
 			if (go.has("quit")) {
-				FlintLog.LOGGER.info("Flint: Instant Swap: not needed any more; quitting");
+				FlintLog.LOGGER.info("TGGClient: Instant Swap: not needed any more; quitting");
 				ON_RENDER.add(e::quit);
 				return;
 			}
@@ -581,11 +581,11 @@ public final class InstantSwap {
 		joinStarted = System.currentTimeMillis();
 		try {
 			if (e.reloadOptions(() -> join(e, go))) {
-				FlintLog.LOGGER.info("Flint: Instant Swap: the player's resource packs changed; loading them first");
+				FlintLog.LOGGER.info("TGGClient: Instant Swap: the player's resource packs changed; loading them first");
 				return;
 			}
 		} catch (RuntimeException ex) {
-			FlintLog.LOGGER.warn("Flint: Instant Swap: couldn't read the options", ex);
+			FlintLog.LOGGER.warn("TGGClient: Instant Swap: couldn't read the options", ex);
 		}
 		join(e, go);
 	}
@@ -595,7 +595,7 @@ public final class InstantSwap {
 		handoverWindow = w != null && w.isJsonObject() ? w.getAsJsonObject() : null;
 		String world = SocialLink.string(go, "world");
 		String server = SocialLink.string(go, "server");
-		FlintLog.LOGGER.info("Flint: Instant Swap: joining ({})", world != null ? "singleplayer" : server != null ? "server" : "main menu");
+		FlintLog.LOGGER.info("TGGClient: Instant Swap: joining ({})", world != null ? "singleplayer" : server != null ? "server" : "main menu");
 		settled = world == null && server == null ? SETTLE_TICKS : 0;
 		levelLogged = false;
 		e.join(world, server);
@@ -647,7 +647,7 @@ public final class InstantSwap {
 			int frames = framesSinceStage;
 			revealStage = 0;
 			fitTicks = FIT_TICKS;
-			FlintLog.LOGGER.info("Flint: Instant Swap: in front and drawn ({} frames presented), {} ms after the handover ({})", frames,
+			FlintLog.LOGGER.info("TGGClient: Instant Swap: in front and drawn ({} frames presented), {} ms after the handover ({})", frames,
 				now - joinStarted, e.fit());
 			LibraryLink link = LibraryLink.get();
 			if (link != null) {
@@ -658,10 +658,10 @@ public final class InstantSwap {
 		if (revealStage != before) {
 			framesSinceStage = 0;
 			stageSince = now;
-			FlintLog.LOGGER.info("Flint: Instant Swap: coming in, step {} ({} ms after the handover)", revealStage, now - joinStarted);
+			FlintLog.LOGGER.info("TGGClient: Instant Swap: coming in, step {} ({} ms after the handover)", revealStage, now - joinStarted);
 		} else if (now - stageSince > 10_000 && !slowLogged) {
 			slowLogged = true;
-			FlintLog.LOGGER.warn("Flint: Instant Swap: no frames on screen for 10 s at step {}; the still stays up until they come", revealStage);
+			FlintLog.LOGGER.warn("TGGClient: Instant Swap: no frames on screen for 10 s at step {}; the still stays up until they come", revealStage);
 		}
 	}
 
@@ -674,7 +674,7 @@ public final class InstantSwap {
 		e.keepActive();
 		if (!levelLogged && e.levelLoaded()) {
 			levelLogged = true;
-			FlintLog.LOGGER.info("Flint: Instant Swap: world loaded {} ms after the handover; drawing the chunks around", System.currentTimeMillis() - joinStarted);
+			FlintLog.LOGGER.info("TGGClient: Instant Swap: world loaded {} ms after the handover; drawing the chunks around", System.currentTimeMillis() - joinStarted);
 		}
 		if (settled >= SETTLE_TICKS || e.inWorldReady()) {
 			settled++;
@@ -697,10 +697,10 @@ public final class InstantSwap {
 			// the player with no Minecraft at all. It is shown as it is instead, so they can answer it, any frame counting.
 			revealAnyFrame = late;
 			if (late) {
-				FlintLog.LOGGER.warn("Flint: Instant Swap: not in the world {} ms after the handover; showing the game as it is",
+				FlintLog.LOGGER.warn("TGGClient: Instant Swap: not in the world {} ms after the handover; showing the game as it is",
 					System.currentTimeMillis() - joinStarted);
 			} else {
-				FlintLog.LOGGER.info("Flint: Instant Swap: in the world, {} ms after the handover ({})", System.currentTimeMillis() - joinStarted, e.fit());
+				FlintLog.LOGGER.info("TGGClient: Instant Swap: in the world, {} ms after the handover ({})", System.currentTimeMillis() - joinStarted, e.fit());
 			}
 		}
 	}
@@ -741,9 +741,9 @@ public final class InstantSwap {
 					}
 				}
 			}
-			FlintLog.LOGGER.info("Flint: Instant Swap: read {} MB of {} ahead", read >> 20, newest.getFileName());
+			FlintLog.LOGGER.info("TGGClient: Instant Swap: read {} MB of {} ahead", read >> 20, newest.getFileName());
 		} catch (IOException | RuntimeException ex) {
-			FlintLog.LOGGER.debug("Flint: Instant Swap: nothing read ahead", ex);
+			FlintLog.LOGGER.debug("TGGClient: Instant Swap: nothing read ahead", ex);
 		}
 	}
 
@@ -767,13 +767,13 @@ public final class InstantSwap {
 			try {
 				work.run();
 			} catch (LinkException ex) {
-				FlintLog.LOGGER.debug("Flint: Instant Swap: {}", ex.getMessage());
+				FlintLog.LOGGER.debug("TGGClient: Instant Swap: {}", ex.getMessage());
 				if (STANDBY && waiting) {
 					// The launcher is gone or doesn't know this game: a standby game never shows itself on its own, so after a
 					// few tries it quits (the player's game is untouched).
 					readySent = false;
 					if (++standbyFailures >= STANDBY_TRIES) {
-						FlintLog.LOGGER.info("Flint: Instant Swap: the Flint app isn't answering; this standby game quits");
+						FlintLog.LOGGER.info("TGGClient: Instant Swap: the TGGClient app isn't answering; this standby game quits");
 						Engine e = engine();
 						if (e != null) {
 							ON_RENDER.add(e::quit);
@@ -781,11 +781,11 @@ public final class InstantSwap {
 					}
 				}
 			} catch (RuntimeException ex) {
-				FlintLog.LOGGER.warn("Flint: Instant Swap failed", ex);
+				FlintLog.LOGGER.warn("TGGClient: Instant Swap failed", ex);
 			} finally {
 				busy = false;
 			}
-		}, "Flint instant swap");
+		}, "TGGClient instant swap");
 		thread.setDaemon(true);
 		thread.setPriority(Thread.MIN_PRIORITY);
 		thread.start();

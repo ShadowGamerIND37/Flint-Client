@@ -15,13 +15,13 @@ import net.minecraft.network.chat.MutableComponent;
 
 /**
  * Waypoints in chat: a line holding a shared waypoint or coordinates gets an "[+ Waypoint]" after it; clicking it runs
- * Flint's own command (answered here, never sent), which adds the waypoint to the active set of its dimension and says so.
+ * TGGClient's own command (answered here, never sent), which adds the waypoint to the active set of its dimension and says so.
  * Fault-isolated; render thread.
  */
 public final class Mc263WaypointShare {
 	private static final int WAYPOINTS = Mods.index(UtilityMods.Waypoints.ID);
 	private static final HookGuard GUARD = new HookGuard("shared waypoints",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} path failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} path failed; it's off for this session", path, error));
 
 	private Mc263WaypointShare() {
 	}

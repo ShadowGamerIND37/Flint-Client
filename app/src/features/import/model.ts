@@ -21,7 +21,7 @@ export function loaderLabel(loader: ImportLoader): string {
   return LOADER_NAME[loader];
 }
 
-/** The order the loader filter lists them in: what Flint runs first. */
+/** The order the loader filter lists them in: what TGGClient runs first. */
 const LOADER_ORDER: ImportLoader[] = ["fabric", "vanilla", "forge", "neoforge", "quilt", "unknown"];
 
 /**
@@ -51,16 +51,16 @@ export const SORTS: { value: SortKey; label: MessageKey }[] = [
   { value: "version", label: "import.sort.version" },
 ];
 
-/** Flint can bring it over, fully or settings only. */
+/** TGGClient can bring it over, fully or settings only. */
 export const selectable = (p: ImportSourceProfile) => p.support !== "unsupported";
 
 /**
- * Picked by Select all and by a Shift-click range. A profile already in Flint is left out of both: a second
+ * Picked by Select all and by a Shift-click range. A profile already in TGGClient is left out of both: a second
  * copy is only made when the player ticks that row itself.
  */
 export const bulkSelectable = (p: ImportSourceProfile) => selectable(p) && !p.imported;
 
-/** "All 34", then each loader present with its count, in Flint's order. */
+/** "All 34", then each loader present with its count, in TGGClient's order. */
 export function loaderCounts(profiles: ImportSourceProfile[]): { value: LoaderFilter; label: string; count: number }[] {
   const counts = new Map<ImportLoader, number>();
   for (const p of profiles) counts.set(p.loader, (counts.get(p.loader) ?? 0) + 1);
@@ -131,7 +131,7 @@ export function toggleKey(selected: string[], key: string, on: boolean): string[
 
 /**
  * A Shift-click: every row between the anchor (the last row clicked) and this one, in the order shown, takes
- * the clicked row's new state. Rows already in Flint stay as they are, unless it's the clicked row itself.
+ * the clicked row's new state. Rows already in TGGClient stay as they are, unless it's the clicked row itself.
  */
 export function selectRange(selected: string[], visible: ImportSourceProfile[], anchor: string | null, key: string, on: boolean): string[] {
   const to = visible.findIndex((p) => p.key === key);
@@ -180,7 +180,7 @@ export function chips<T>(items: T[], max = 3): { shown: T[]; more: number } {
   return { shown: items.slice(0, max - 1), more: items.length - (max - 1) };
 }
 
-/** "34 profiles, 2 already in Flint", or "12 of 34 profiles" while a search or filter hides some. */
+/** "34 profiles, 2 already in TGGClient", or "12 of 34 profiles" while a search or filter hides some. */
 export function countLine(total: number, shown: number, imported: number): string {
   const vars = { count: total, shown: number(shown), imported: number(imported) };
   if (shown === total) return t(imported ? "import.table.countImported" : "import.table.count", vars);

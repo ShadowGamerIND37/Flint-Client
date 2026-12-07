@@ -52,7 +52,7 @@ export default function ProfilesPage({ navigate, target, onOpenChange }: { navig
   const [duplicating, setDuplicating] = useState<Profile | null>(null);
   const [deleting, setDeleting] = useState<Profile | null>(null);
   const [exporting, setExporting] = useState<Profile | null>(null);
-  // A .flintpack Flint was opened with (double-click) opens its import preview straight away.
+  // A .flintpack TGGClient was opened with (double-click) opens its import preview straight away.
   const [importPath, setImportPath] = useState<string | null>(() => takePendingPack());
   const { settings, update } = useSettings();
   const view = settings.profilesView;
@@ -240,7 +240,7 @@ const sane = (seconds: number | null | undefined) => (seconds && seconds > 1_577
 function historyLine(p: Profile, t: Translate) {
   const played = sane(p.lastPlayed);
   const created = sane(p.createdAt);
-  // Flint counts the time spent in each profile (`play_seconds`); show it beside when it was last played.
+  // TGGClient counts the time spent in each profile (`play_seconds`); show it beside when it was last played.
   const total = playTime(p.playSeconds);
   if (played && total) return t("profiles.history.playedTotal", { when: relativeTime(played), total });
   if (played) return t("profiles.history.played", { when: relativeTime(played) });

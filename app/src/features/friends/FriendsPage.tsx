@@ -302,7 +302,7 @@ function SearchResults({ query, snapshot, onOpen }: { query: string; snapshot: S
 
   useEffect(() => {
     const id = ++asked.current;
-    // Flint's search starts at 2 characters (the backend refuses one, and counts it against the player's searches).
+    // TGGClient's search starts at 2 characters (the backend refuses one, and counts it against the player's searches).
     if (query.trim().length < 2) {
       setResults([]);
       return;

@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * The Right Shift menu's look, Dawn's: near-black slate blocks with a lit ring, white text, grey for what is off, green for
- * what is on and the theme's accent (Flint's orange) for what is chosen; every word in the font setting's font, without a shadow.
+ * what is on and the theme's accent (TGGClient's orange) for what is chosen; every word in the font setting's font, without a shadow.
  * Sizes are kept in the reference's own pixels ("R", from its 3200 × 2000 canvas); {@link #d} takes Dawn's design pixels. The menu is the reference
  * scaled to the window: {@link #apply} picks the factor (window pixels per R) and the interface scale, and {@link #r}
  * turns R into layout units. So the window keeps the reference's proportions at any size, with a floor that keeps
@@ -207,7 +207,7 @@ final class MenuStyle {
 	 * second (eased), and a change of font remakes the type. Called each frame by the screens: cheap unless a blend is running.
 	 */
 	static void applyTheme(MenuTheme t) {
-		// The Flint app's theme, if it changed (and the palette's accent with it).
+		// The TGGClient app's theme, if it changed (and the palette's accent with it).
 		com.flintclient.client.control.ThemeSync.tick();
 		syncFont();
 		if (!applied) {
@@ -282,7 +282,7 @@ final class MenuStyle {
 		return 0xFF000000 | rgb;
 	}
 
-	/** Dawn's own tokens for Flint's look; another look's, made the same way from its colours. */
+	/** Dawn's own tokens for TGGClient's look; another look's, made the same way from its colours. */
 	private static int[] tokens(MenuTheme.Look l) {
 		if (l == MenuTheme.Look.FLINT) {
 			return new int[] {0xFF0D0F12, 0xFF0F1215, 0xFF171B20, 0xFF0E1013, 0xFF3F4956, 0xFFEDEDED, 0xFFF97316};
@@ -327,7 +327,7 @@ final class MenuStyle {
 		ACCENT = a;
 		ACCENT_HOVER = Palette.lerp(a, 0xFFFFFFFF, 0.12F);
 		ACCENT_PRESS = Palette.lerp(a, 0xFF000000, 0.12F);
-		// Text on an accent fill: white on Flint's orange (Dawn's), each other theme's own ink, as the Flint app draws it (dark on
+		// Text on an accent fill: white on TGGClient's orange (Dawn's), each other theme's own ink, as the TGGClient app draws it (dark on
 		// Ice Cream's strawberry, Mint, Passion Fruit and Blueberry; light on Cherry's crimson).
 		ON_ACCENT = l == MenuTheme.Look.FLINT ? TEXT : solid(l.accentInk);
 		SOFT = Palette.withAlpha(TEXT, 0.05F);
@@ -446,12 +446,12 @@ final class MenuStyle {
 	/**
 	 * The menu's type, in the font setting's font ({@link UiFont}). Minecraft's own font is never drawn with a shadow and every size
 	 * is at one pixel scale for the window ({@link #pixelScale}) so no label drops a step below the others; only Dawn's 10 px
-	 * marks (the NEW badge, counts) are a step smaller. Its hierarchy comes from colour and placement, as Dawn's. Flint's own
-	 * typeface (Nunito Sans) is drawn at Dawn's sizes, in the weight each part had in Flint's menu, and scales with the layout.
+	 * marks (the NEW badge, counts) are a step smaller. Its hierarchy comes from colour and placement, as Dawn's. TGGClient's own
+	 * typeface (Nunito Sans) is drawn at Dawn's sizes, in the weight each part had in TGGClient's menu, and scales with the layout.
 	 */
 	enum Type {
 		WORDMARK(FlintFonts.UI_HEAVY, 20),
-		/** The pause screen's FLINT CLIENT and its buttons at the larger column size (FlintPauseScreen GROW). */
+		/** The pause screen's TGGCLIENT and its buttons at the larger column size (FlintPauseScreen GROW). */
 		ESC_WORDMARK(FlintFonts.UI_HEAVY, 23),
 		ESC_BUTTON(FlintFonts.UI_HEAVY, 18),
 		/** The open tab's name in the header, over the game. */
@@ -497,7 +497,7 @@ final class MenuStyle {
 		RANGE(FlintFonts.UI_HEAVY, 12),
 		CAPTION(FlintFonts.UI, 12);
 
-		/** The weight in Flint's own typeface. */
+		/** The weight in TGGClient's own typeface. */
 		private final FlintFonts role;
 		/** The size in R (1.8 per design pixel). */
 		private final float size;
@@ -701,7 +701,7 @@ final class MenuStyle {
 
 	/**
 	 * The faces the Right Shift window draws its text in for a {@code pxW × pxH} window, as {@link #apply} would choose them,
-	 * without changing the current ones: each type's own size in Flint's typeface (none with Minecraft's font, a bitmap that
+	 * without changing the current ones: each type's own size in TGGClient's typeface (none with Minecraft's font, a bitmap that
 	 * needs nothing made). For the font warm-up ({@link ModMenuScreen#menuFonts}). Pure but for the settings it reads.
 	 */
 	static List<FontFace> facesFor(int pxW, int pxH) {
@@ -764,7 +764,7 @@ final class MenuStyle {
 	 * 720). Parts that hold text (the mods grid's cards) give it that much more room there.
 	 */
 	static float textRoom() {
-		// Flint's own typeface scales with the layout, as the reference's text: it needs no more room than it gives.
+		// TGGClient's own typeface scales with the layout, as the reference's text: it needs no more room than it gives.
 		return UiFont.minecraft() ? textRoomFor(factor) : 1;
 	}
 
@@ -825,7 +825,7 @@ final class MenuStyle {
 	}
 
 	/**
-	 * A block, the menu's one surface, in Flint's own finish: a fine edge (lighter at the top, as if lit from above) around a
+	 * A block, the menu's one surface, in TGGClient's own finish: a fine edge (lighter at the top, as if lit from above) around a
 	 * fill that deepens downward, with a soft band of light along its top. {@code hover} warms the edge and lifts the light;
 	 * {@code active} turns it all the accent.
 	 */

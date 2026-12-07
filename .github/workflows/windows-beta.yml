@@ -1,8 +1,8 @@
-# Flint Client beta: Windows build. Runs only when started by hand (Actions -> "Windows beta build" -> Run workflow).
+# TGGClient beta: Windows build. Runs only when started by hand (Actions -> "TGGClient Windows beta build" -> Run workflow).
 # It builds the in-game runtime jar and the NSIS installer on a real Windows runner and keeps them as a build
 # artifact for testing. It publishes nothing: no release, no upload anywhere else, no signing (no certificate is set
 # up yet, so Windows SmartScreen will warn).
-name: Windows beta build
+name: TGGClient Windows beta build
 
 on:
   workflow_dispatch:
@@ -37,6 +37,17 @@ jobs:
       - name: Rust
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Check launch-signing mode
+        shell: pwsh
+        env:
+          FLINT_ATTEST_SK: ${{ secrets.FLINT_ATTEST_SK }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:FLINT_ATTEST_SK)) {
+            Write-Output "::warning::FLINT_ATTEST_SK is unset. This unofficial TGGClient build will be unsigned; TGGClient-specific in-game features are disabled."
+          } else {
+            Write-Output "Launch-signing key is present; the release build will validate it against the runtime public key."
+          }
+
       - name: Game runtime tests
         working-directory: game-runtime
         run: .\gradlew.bat test
@@ -52,14 +63,16 @@ jobs:
       - name: Release build (runtime jar + NSIS installer)
         working-directory: app
         env:
-          # The launch-signing key (build.rs refuses a release build without it).
+          # Use the owner's matching launch-signing key when configured. TGGClient fork builds may be unsigned;
+          # without a key, game-runtime enforcement disables Flint-only in-game features in that artifact.
           FLINT_ATTEST_SK: ${{ secrets.FLINT_ATTEST_SK }}
+          FLINT_ATTEST_ALLOW_UNSIGNED: "1"
         run: npm run release
 
       - name: Keep the installer
         uses: actions/upload-artifact@v4
         with:
-          name: flint-client-windows-beta
+          name: tggclient-windows-beta
           path: |
             app/src-tauri/target.noindex/release/bundle/nsis/*.exe
           retention-days: 14

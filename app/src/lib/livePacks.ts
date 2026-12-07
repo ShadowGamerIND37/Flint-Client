@@ -30,7 +30,7 @@ export const removableWhileRunning = (kind: ContentKind) => kind !== "mod";
 
 /**
  * An install job's result when it went into a running game (content.rs `commit_staged`); `applies`: the game turns packs on by
- * itself (Flint's runtime is in it).
+ * itself (TGGClient's runtime is in it).
  */
 export type LiveResult = { installed?: string[]; live?: { enable: boolean; datapack: boolean; applies?: boolean; restart?: boolean } | null };
 

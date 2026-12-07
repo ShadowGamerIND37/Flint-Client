@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * A square inside the main menu's top-right row (after Settings, before Utilities) for another mod's own title-screen
  * button (Flashback's replays, Mod Menu's Mods…), drawn as the row's own icons are, so it reads as part of the row:
- * Flint's dark rounded tile, its thin border lighting on hover, and the mod's icon as a white mark ({@code render.WhiteMark})
+ * TGGClient's dark rounded tile, its thin border lighting on hover, and the mod's icon as a white mark ({@code render.WhiteMark})
  * in the row's grey, white under the pointer (its initial in Minecraft's font when it has no icon). "Flashback · External" is its tooltip. Pressing it presses that mod's button, which opens what the mod opens.
  */
 public final class ExternalButton extends FlintButton {

@@ -1,9 +1,9 @@
-//! Whether Flint has checked a profile's Minecraft version against the game's own code, which decides
+//! Whether TGGClient has checked a profile's Minecraft version against the game's own code, which decides
 //! whether its settings may be changed.
 //!
 //! A version is VERIFIED only when its installed jar reports one of the data versions in the generated
-//! tables (each read from that version's real jar), UNVERIFIED when Flint knows the version but hasn't
-//! checked it (its settings are shown read-only), and UNKNOWN when there is nothing to go on (a version Flint
+//! tables (each read from that version's real jar), UNVERIFIED when TGGClient knows the version but hasn't
+//! checked it (its settings are shown read-only), and UNKNOWN when there is nothing to go on (a version TGGClient
 //! doesn't list, or a jar that isn't installed). Nothing is ever guessed from the version's name alone.
 //!
 //! Minecraft 1.8.9 has no `version.json` in its jar and no data version in its options.txt: it is verified
@@ -63,8 +63,8 @@ impl VersionSupport {
     }
 }
 
-/// Versions Flint offers whose settings format hasn't been checked against the game's code yet (no local
-/// jars to check them with). Their settings are shown, never written. Every version Flint offers today is
+/// Versions TGGClient offers whose settings format hasn't been checked against the game's code yet (no local
+/// jars to check them with). Their settings are shown, never written. Every version TGGClient offers today is
 /// checked: 1.19.x, 1.21.x and 26.x against the generated tables, 1.8.9 by its jar (`legacy189`).
 const UNVERIFIED_VERSIONS: &[(&str, &str)] = &[];
 
@@ -73,7 +73,7 @@ fn expected(game_version: &str) -> Option<(&'static FamilyData, u32)> {
     FAMILIES.iter().find_map(|family| family.versions.iter().find(|(name, _)| *name == game_version).map(|(_, data)| (family, *data)))
 }
 
-/// What Flint knows about `game_version`'s settings, reading its installed jar under `game_root`
+/// What TGGClient knows about `game_version`'s settings, reading its installed jar under `game_root`
 /// (the shared `minecraft` folder).
 pub fn resolve(game_root: &Path, game_version: &str) -> VersionSupport {
     if let Some((_, reason)) = UNVERIFIED_VERSIONS.iter().find(|(name, _)| *name == game_version) {
@@ -83,18 +83,18 @@ pub fn resolve(game_root: &Path, game_version: &str) -> VersionSupport {
         return resolve_legacy(game_root, game_version);
     }
     let Some((family, wanted)) = expected(game_version) else {
-        return VersionSupport::unknown(game_version, format!("Flint doesn't know Minecraft {game_version}'s settings format."));
+        return VersionSupport::unknown(game_version, format!("TGGClient doesn't know Minecraft {game_version}'s settings format."));
     };
     let jar = game_root.join("versions").join(game_version).join(format!("{game_version}.jar"));
     match jar_version(game_root, &jar) {
         None => VersionSupport::unknown(
             game_version,
-            format!("Minecraft {game_version} isn't installed yet, so Flint can't confirm its settings format. Install or play this profile once first."),
+            format!("Minecraft {game_version} isn't installed yet, so TGGClient can't confirm its settings format. Install or play this profile once first."),
         ),
         Some((id, data)) if id != game_version || data != wanted => VersionSupport::unverified(
             game_version,
             Some(data),
-            format!("This copy of Minecraft {game_version} reports version {id} (data version {data}), which Flint hasn't verified."),
+            format!("This copy of Minecraft {game_version} reports version {id} (data version {data}), which TGGClient hasn't verified."),
         ),
         Some((_, data)) => VersionSupport {
             level: SupportLevel::Verified,
@@ -113,10 +113,10 @@ fn resolve_legacy(game_root: &Path, game_version: &str) -> VersionSupport {
     match legacy_jar_sha1(game_root, &jar) {
         None => VersionSupport::unknown(
             game_version,
-            format!("Minecraft {game_version} isn't installed yet, so Flint can't confirm its settings format. Install or play this profile once first."),
+            format!("Minecraft {game_version} isn't installed yet, so TGGClient can't confirm its settings format. Install or play this profile once first."),
         ),
         Some(sha) if !legacy189::known_jar(&sha) => {
-            VersionSupport::unverified(game_version, None, format!("This copy of Minecraft {game_version} isn't Mojang's client jar, which Flint hasn't verified."))
+            VersionSupport::unverified(game_version, None, format!("This copy of Minecraft {game_version} isn't Mojang's client jar, which TGGClient hasn't verified."))
         }
         Some(_) => VersionSupport { level: SupportLevel::Verified, family: Some(legacy189::FAMILY), game_version: game_version.to_owned(), data_version: None, reason: None },
     }
@@ -149,7 +149,7 @@ fn legacy_jar_sha1(game_root: &Path, jar: &Path) -> Option<String> {
 }
 
 /// The memos' copy on disk (`<game>/.flint-jar-info.json`): what each client jar's `version.json` says, or a 1.8.9
-/// jar's SHA-1, with the size and modification time the jar had. A new run of Flint then doesn't open a 40 MB jar
+/// jar's SHA-1, with the size and modification time the jar had. A new run of TGGClient then doesn't open a 40 MB jar
 /// (34,000 entries: a fifth of a second) to learn its version at the first Play.
 #[derive(Serialize, Deserialize, Default, Clone)]
 struct Remembered {
@@ -248,7 +248,7 @@ fn jar_info(game_root: &Path, jar: &Path) -> Option<JarInfo> {
 /// The resource pack format `game_version`'s installed jar reports, as (major, minor): 26.x jars have
 /// `pack_version.resource_major` / `resource_minor` (26.3: 97.1, 26.2: 88.0, 26.1: 84.0, read from the real
 /// jars); older ones `pack_version.resource` or a bare number. None when the jar isn't installed or says
-/// nothing Flint can read.
+/// nothing TGGClient can read.
 pub fn resource_format(game_root: &Path, game_version: &str) -> Option<(u32, u32)> {
     if expected(game_version).is_none() && !UNVERIFIED_VERSIONS.iter().any(|(name, _)| *name == game_version) {
         return None;
@@ -303,7 +303,7 @@ mod tests {
         assert_eq!((entry.id.as_deref(), entry.data, entry.resource), (Some("26.3"), Some(5023), Some((97, 1))));
         assert!(on_disk[legacy.to_string_lossy().as_ref()].sha1.is_some());
 
-        // A new run of Flint (nothing in memory) takes it from disk while the jar keeps its size and time: proved by
+        // A new run of TGGClient (nothing in memory) takes it from disk while the jar keeps its size and time: proved by
         // a jar whose contents changed in place under the same stamp.
         let stamp = std::fs::metadata(&jar).unwrap().modified().unwrap();
         let len = std::fs::metadata(&jar).unwrap().len();

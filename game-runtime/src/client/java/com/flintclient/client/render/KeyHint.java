@@ -4,7 +4,7 @@ import java.util.Locale;
 
 /**
  * The menu hint's look, the same on every line (26.x, 1.21.x, 1.19.x, 1.8.9): one small capsule at the top right, the player's
- * menu key on a keycap in the theme's accent ("RShift") and "Flint menu" beside it, in Minecraft's font with no shadow. The
+ * menu key on a keycap in the theme's accent ("RShift") and "TGGClient menu" beside it, in Minecraft's font with no shadow. The
  * capsule follows the theme (dark and see-through, cream on a light theme). It eases in, stays about three and a half seconds
  * and fades out. Sizes are in Minecraft font pixels, drawn at {@link #unit} screen pixels each: about half the GUI scale, so it
  * stays small at every GUI scale and window size. Platform-free.

@@ -1,5 +1,5 @@
 // Role badges (src-tauri/src/store/badges.rs): the marks an account owns ("default" first, then the Store's rank order)
-// and the one other players see. A Store that doesn't send them yet answers `known: false`: the Flint mark only.
+// and the one other players see. A Store that doesn't send them yet answers `known: false`: the TGGClient mark only.
 
 export type BadgeTag = "default" | "owner" | "co_owner" | "developer" | "staff" | "content_creator" | "trial_creator" | "vip" | "special";
 
@@ -11,7 +11,7 @@ export const UNKNOWN: Badges = { known: false, badges: ["default"], badge: "defa
 
 export const isTag = (tag: string): tag is BadgeTag => (TAGS as readonly string[]).includes(tag);
 
-/** The owned marks Flint can show, "default" first and once, and a worn one that is among them (else "default"). */
+/** The owned marks TGGClient can show, "default" first and once, and a worn one that is among them (else "default"). */
 export function shown(b: Badges | null | undefined): { badges: BadgeTag[]; badge: BadgeTag } {
   const badges: BadgeTag[] = ["default"];
   for (const tag of b?.badges ?? []) if (isTag(tag) && !badges.includes(tag)) badges.push(tag);

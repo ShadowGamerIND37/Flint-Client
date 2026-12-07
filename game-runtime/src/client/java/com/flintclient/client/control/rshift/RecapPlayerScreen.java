@@ -248,7 +248,7 @@ public final class RecapPlayerScreen extends WindowScreen {
 				try {
 					player.close();
 				} catch (RuntimeException e) {
-					FlintLog.LOGGER.debug("Flint: Recap player close", e);
+					FlintLog.LOGGER.debug("TGGClient: Recap player close", e);
 				}
 			}
 			Texture t = frame;

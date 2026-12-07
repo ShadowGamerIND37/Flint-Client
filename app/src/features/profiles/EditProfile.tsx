@@ -404,7 +404,7 @@ export function EditProfile({ profile, onClose }: { profile: Profile | null; onC
 
 /**
  * Edit profile → Version: the Fabric loader versions this profile may use, newest first, as the Modrinth App's "Edit
- * installation" lists them. Versions that Flint's runtime or a mod can't run on are left out (one line says how many and
+ * installation" lists them. Versions that TGGClient's runtime or a mod can't run on are left out (one line says how many and
  * why); the profile's own version shows even then, with the reason. The recommended one is marked.
  */
 function LoaderPicker({ loaders, error, chosen, onChoose }: { loaders: LoaderVersions | null; error: string | null; chosen: string | null; onChoose: (v: string) => void }) {

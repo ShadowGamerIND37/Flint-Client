@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Which other Flint key settings share a key, for the warning under a key setting. Only modules that are on count (an
+ * Which other TGGClient key settings share a key, for the warning under a key setting. Only modules that are on count (an
  * off module's key does nothing). Version-neutral; Minecraft's own mappings are added by the platform.
  */
 public final class KeyConflicts {

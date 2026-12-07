@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Music Player › Colors › Accent: the progress bar's and the lit buttons' colour as one line of discs, as the Theme row picks a
- * theme. First the HUD style's own accent (a palette mark) and the album art's (a note), then Flint's curated swatches; a swatch is
+ * theme. First the HUD style's own accent (a palette mark) and the album art's (a note), then TGGClient's curated swatches; a swatch is
  * a Custom accent of that colour, so the Accent Color row under it opens the full picker for any other. The chosen disc is
  * ringed and named beside the discs; the one under the pointer is named instead. The arrow keys move the choice.
  */

@@ -94,7 +94,7 @@ public final class HypixelStats {
 		HttpRequest request;
 		try {
 			request = HttpRequest.newBuilder(URI.create(API + player)).timeout(Duration.ofSeconds(10)).header("API-Key", asked)
-				.header("User-Agent", "Flint").GET().build();
+				.header("User-Agent", "TGGClient").GET().build();
 		} catch (RuntimeException e) {
 			busy = false;
 			return;

@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
  * Listing and decoding happen off the render thread; images are scaled down to the size they're shown
  * at, so the gallery never holds full-size screenshots in GPU memory.
  *
- * <p>With the {@code decodeExecutor} module, decodes run one at a time on Flint's own low-priority
+ * <p>With the {@code decodeExecutor} module, decodes run one at a time on TGGClient's own low-priority
  * thread instead of Minecraft's shared worker pool (which also builds chunk meshes). The thread is made
  * on first use and ends after half a minute with nothing to do.
  */
@@ -43,7 +43,7 @@ public final class ScreenshotLibrary {
 	private ScreenshotLibrary() {
 	}
 
-	/** Decodes on Flint's own thread (the {@code decodeExecutor} module). Set once at start-up. */
+	/** Decodes on TGGClient's own thread (the {@code decodeExecutor} module). Set once at start-up. */
 	public static void useOwnDecoder(boolean on) {
 		ownDecoder = on;
 	}
@@ -120,7 +120,7 @@ public final class ScreenshotLibrary {
 		}
 		if (decoder == null) {
 			decoder = new ThreadPoolExecutor(1, 1, DECODER_IDLE_SECONDS, TimeUnit.SECONDS, new LinkedBlockingQueue<>(), runnable -> {
-				Thread thread = new Thread(runnable, "Flint screenshot decoder");
+				Thread thread = new Thread(runnable, "TGGClient screenshot decoder");
 				thread.setDaemon(true);
 				thread.setPriority(Thread.MIN_PRIORITY);
 				return thread;

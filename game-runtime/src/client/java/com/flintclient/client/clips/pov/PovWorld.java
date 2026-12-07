@@ -222,11 +222,11 @@ public final class PovWorld {
 		try {
 			DataInputStream in = new DataInputStream(new BufferedInputStream(inflater, 1 << 16));
 			if (in.readInt() != MAGIC) {
-				throw new IOException("not a Flint POV world");
+				throw new IOException("not a TGGClient POV world");
 			}
 			int version = in.readUnsignedByte();
 			if (version != VERSION) {
-				throw new IOException("POV world version " + version + " (this Flint reads " + VERSION + ")");
+				throw new IOException("POV world version " + version + " (this TGGClient reads " + VERSION + ")");
 			}
 			PovWorld w = new PovWorld(in.readUTF(), in.readUTF(), in.readLong(), in.readLong(), in.readLong(), in.readLong(), in.readFloat(),
 				in.readFloat(), in.readBoolean());

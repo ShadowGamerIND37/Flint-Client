@@ -59,7 +59,7 @@ public final class Layout {
 	/**
 	 * The shared style every module inherits. The theme, text colour and padding are always set; the background,
 	 * its opacity and the accent colour are null until set, meaning "whatever the style does" (Classic's panel is
-	 * lighter than Flint's, Minimal has none; each style has its own label colour); {@code showLabel} stays per
+	 * lighter than TGGClient's, Minimal has none; each style has its own label colour); {@code showLabel} stays per
 	 * module (null here, meaning on).
 	 */
 	public Appearance appearance() {

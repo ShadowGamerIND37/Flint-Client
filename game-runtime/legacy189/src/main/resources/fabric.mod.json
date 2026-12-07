@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "flintclient",
   "version": "${version}",
-  "name": "Flint Client",
-  "description": "Flint Client's in-game runtime for Minecraft 1.8.9: the Right Shift menu and Flint's PvP HUD mods.",
+  "name": "TGGClient",
+  "description": "TGGClient's in-game runtime for Minecraft 1.8.9: the Right Shift menu and TGGClient's PvP HUD mods.",
   "authors": [
-    "Flint Client Team"
+    "TGGClient Team"
   ],
   "license": "GPL-3.0-only",
   "environment": "client",

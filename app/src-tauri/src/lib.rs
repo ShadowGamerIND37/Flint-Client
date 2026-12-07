@@ -70,7 +70,7 @@ use tauri_plugin_autostart::MacosLauncher;
 pub fn run() {
     let isolated = std::env::var_os("FLINT_DATA_DIR").is_some();
     let mut context = tauri::generate_context!();
-    // Flint's data and the window's web data, in one folder named "Flint Client" (moved there from the folder older
+    // TGGClient's data and the window's web data, in one folder named "TGGClient" (moved there from the folder older
     // versions used, when nothing is using it: datadir.rs). Before the builder: the window's web data folder is chosen
     // as the window is made. Isolated runs keep their web data with the rest of their data, away from the app's.
     let dirs = match std::env::var_os("FLINT_DATA_DIR").map(std::path::PathBuf::from) {
@@ -86,7 +86,7 @@ pub fn run() {
             }));
     }
     let builder = tauri::Builder::default();
-    // One Flint at a time: opening it again (a double-clicked .flintpack, the Start menu) brings the
+    // One TGGClient at a time: opening it again (a double-clicked .flintpack, the Start menu) brings the
     // running window forward and hands it the file. Development and isolated QA runs stay separate so
     // they can run beside the installed app.
     let builder = if cfg!(debug_assertions) || isolated {
@@ -105,7 +105,7 @@ pub fn run() {
     };
     builder
         .plugin(tauri_plugin_opener::init())
-        // Signed self-updates from Flint's release channel (verified against the public key in tauri.conf.json).
+        // Signed self-updates from TGGClient's release channel (verified against the public key in tauri.conf.json).
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
@@ -137,7 +137,7 @@ pub fn run() {
                 responder.respond(response.expect("static response is valid"));
             });
         })
-        // Partner pictures (partners/media.rs): only checksums the current feed lists, fetched and checked by Flint.
+        // Partner pictures (partners/media.rs): only checksums the current feed lists, fetched and checked by TGGClient.
         .register_asynchronous_uri_scheme_protocol(partners::media::SCHEME, |ctx, request, responder| {
             let app = ctx.app_handle().clone();
             let path = request.uri().path().to_owned();
@@ -192,9 +192,9 @@ pub fn run() {
             let force_onboarding = env_overrides
                 && (std::env::args().any(|a| a == "--onboarding") || std::env::var("FLINT_ONBOARDING").is_ok_and(|v| v == "1"));
             let (http, stream_http) = build_clients();
-            // The Flint Store; development and isolated measurement builds may point at another one (FLINT_STORE_URL).
+            // The TGGClient Store; development and isolated measurement builds may point at another one (FLINT_STORE_URL).
             let store_endpoints = store::Endpoints::from_env(env_overrides);
-            // Friends (social.rs): Flint's Supabase project as the build names it; development builds may name another. Its
+            // Friends (social.rs): TGGClient's Supabase project as the build names it; development builds may name another. Its
             // live socket and writes go through the same Store (social/live.rs).
             let social = social::Social::new(http.clone(), social::Endpoints::from_build(env_overrides))
                 .with_store(store_endpoints.clone());
@@ -228,7 +228,7 @@ pub fn run() {
                 running: Mutex::new(HashMap::new()),
                 ai_cancel: Mutex::new(HashMap::new()),
                 modrinth: modrinth::Modrinth::new(qa || cfg!(debug_assertions)),
-                // CurseForge through Flint's Store proxy; development and isolated builds may name another (FLINT_CURSEFORGE_URL).
+                // CurseForge through TGGClient's Store proxy; development and isolated builds may name another (FLINT_CURSEFORGE_URL).
                 curseforge: curseforge::CurseForge::from_env(env_overrides),
                 jobs: jobs::Jobs::with_slots(install_slots),
                 game_link: Default::default(),
@@ -247,7 +247,7 @@ pub fn run() {
                 let _ = emitter.emit("discord-status", status);
             });
             app.manage(presence);
-            // Home's sponsored card (showcase/): Flint Admin's launcher slides, kept for this run only.
+            // Home's sponsored card (showcase/): TGGClient Admin's launcher slides, kept for this run only.
             app.manage(showcase::ShowcaseState::default());
             let selftest = cfg!(debug_assertions) && isolated && std::env::var_os("FLINT_SELFTEST").is_some();
             startup::prepare_window(app.handle(), selftest);
@@ -473,9 +473,9 @@ pub fn run() {
             social::social_read,
         ])
         .build(context)
-        .expect("Flint Client failed to start")
+        .expect("TGGClient failed to start")
         .run(|app, event| {
-            // Games keep running after Flint quits; a headless keeper keeps their Discord presence.
+            // Games keep running after TGGClient quits; a headless keeper keeps their Discord presence.
             if let tauri::RunEvent::Exit = event {
                 if let Some(presence) = app.try_state::<discord::Presence>() {
                     presence.hand_off();
@@ -534,12 +534,12 @@ mod tests {
     }
 
     /// The window may only minimize, maximize, close, drag, update and restart; no shell, file system or
-    /// opener access is granted to the interface (Flint's own commands check every path and link).
+    /// opener access is granted to the interface (TGGClient's own commands check every path and link).
     #[test]
     fn the_window_gets_no_shell_file_or_opener_permissions() {
         let capability: Value = serde_json::from_str(include_str!("../capabilities/default.json")).unwrap();
         assert_eq!(capability["windows"], serde_json::json!(["main"]));
-        assert!(capability.get("remote").is_none(), "no remote origin may call Flint");
+        assert!(capability.get("remote").is_none(), "no remote origin may call TGGClient");
         for permission in capability["permissions"].as_array().unwrap() {
             let name = permission.as_str().or_else(|| permission["identifier"].as_str()).unwrap();
             assert!(!["shell:", "fs:", "opener:", "http:"].iter().any(|p| name.starts_with(p)), "{name}");

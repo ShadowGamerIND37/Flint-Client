@@ -47,14 +47,14 @@ const LIST = [
   source("SMP main", { lastPlayed: daysAgo(1) }),
   source("Demon", { lastPlayed: daysAgo(2) }),
   source("PvP 1.8.9", { gameVersion: "1.8.9", loader: "forge", support: "settings", lastPlayed: daysAgo(5) }),
-  source("Create", { gameVersion: "1.20.1", loader: "forge", support: "unsupported", supportNote: "Flint doesn't offer Minecraft 1.20.1.", lastPlayed: daysAgo(9) }),
+  source("Create", { gameVersion: "1.20.1", loader: "forge", support: "unsupported", supportNote: "TGGClient doesn't offer Minecraft 1.20.1.", lastPlayed: daysAgo(9) }),
   source("Vanilla", { loader: "vanilla", gameVersion: "1.21.11", mods: 0 }),
   source("Older SMP", { gameVersion: "1.21.10", lastPlayed: daysAgo(40) }),
 ];
 const VIEW: TableView = { query: "", loader: "all", sort: "played", hideImported: false };
 const keys = (rows: ImportSourceProfile[]) => rows.map((r) => r.key);
 
-test("loader filter: All, then only the loaders present, in Flint's order, with counts", () => {
+test("loader filter: All, then only the loaders present, in TGGClient's order, with counts", () => {
   assert.deepEqual(
     loaderCounts(LIST).map((o) => `${o.label} ${o.count}`),
     ["All 7", "Fabric 4", "Vanilla 1", "Forge 2"],
@@ -97,7 +97,7 @@ test("last played reads by calendar day", () => {
   assert.equal(lastPlayedLabel(null, NOW), "Never");
 });
 
-test("Select all picks what can come over, never a profile already in Flint or one that can't", () => {
+test("Select all picks what can come over, never a profile already in TGGClient or one that can't", () => {
   const rows = visibleProfiles(LIST, VIEW);
   const all = toggleAll([], rows);
   assert.deepEqual(all, ["smp-main", "demon", "pvp-1-8-9", "older-smp", "vanilla"]);
@@ -113,21 +113,21 @@ test("Select all works on the rows shown and keeps picks hidden by a search", ()
   assert.deepEqual(toggleAll(picked, smp), ["demon"]);
 });
 
-test("a profile already in Flint is picked only deliberately, and then counts as a pick", () => {
+test("a profile already in TGGClient is picked only deliberately, and then counts as a pick", () => {
   const rows = visibleProfiles(LIST, VIEW);
   const deliberate = toggleKey([], "iconic", true);
   assert.deepEqual(deliberate, ["iconic"]);
   assert.equal(headerState(rows, deliberate).indeterminate, true);
 });
 
-test("Shift-click picks the range in the order shown, skipping rows that can't come over and ones in Flint", () => {
+test("Shift-click picks the range in the order shown, skipping rows that can't come over and ones in TGGClient", () => {
   const rows = visibleProfiles(LIST, VIEW);
   const range = selectRange(["smp-main"], rows, "smp-main", "older-smp", true);
   assert.deepEqual(range, ["smp-main", "demon", "pvp-1-8-9", "older-smp"]);
-  // Across a profile already in Flint: it stays as it was.
+  // Across a profile already in TGGClient: it stays as it was.
   const byName = visibleProfiles(LIST, { ...VIEW, sort: "name" });
   assert.deepEqual(selectRange([], byName, "demon", "older-smp", true), ["demon", "older-smp"]);
-  // Upwards, ending on the profile already in Flint: that one was clicked, so it's picked too.
+  // Upwards, ending on the profile already in TGGClient: that one was clicked, so it's picked too.
   assert.deepEqual(selectRange([], rows, "demon", "iconic", true), ["iconic", "smp-main", "demon"]);
   // Clearing a range.
   assert.deepEqual(selectRange(range, rows, "older-smp", "demon", false), ["smp-main"]);
@@ -146,7 +146,7 @@ test("chips collapse to the first few and +N more", () => {
 });
 
 test("counts and labels", () => {
-  assert.equal(countLine(34, 34, 2), "34 profiles, 2 already in Flint");
+  assert.equal(countLine(34, 34, 2), "34 profiles, 2 already in TGGClient");
   assert.equal(countLine(34, 12, 0), "12 of 34 profiles");
   assert.equal(countLine(1, 1, 0), "1 profile");
   assert.equal(importLabel(0), "Import profiles");
@@ -219,14 +219,14 @@ test("the headline never says imported for a profile that wasn't", () => {
   assert.deepEqual(outcome({ profiles: [done("Demon"), done("Iconic")] }, false), {
     tone: "success",
     title: "2 profiles imported",
-    body: "Demon and Iconic are now in your Flint profiles.",
+    body: "Demon and Iconic are now in your TGGClient profiles.",
     imported: 2,
   });
   assert.equal(outcome({ profiles: [done("Demon")] }, false).title, "1 profile imported");
   const partial = outcome({ profiles: [done("Demon"), done("Fern", "failed"), done("Iconic")] }, false);
   assert.equal(partial.tone, "partial");
   assert.equal(partial.title, "2 of 3 profiles imported");
-  assert.equal(partial.body, "Fern couldn't be imported. The others are in your Flint profiles.");
+  assert.equal(partial.body, "Fern couldn't be imported. The others are in your TGGClient profiles.");
   const none = outcome({ profiles: [done("Fern", "failed")] }, false);
   assert.equal(none.title, "Nothing was imported");
   assert.equal(none.imported, 0);

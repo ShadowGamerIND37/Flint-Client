@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { equipBadge, shown, UNKNOWN, type Badges } from "./badges.ts";
 
-test("today's Store (no badges sent) shows the Flint mark only", () => {
+test("today's Store (no badges sent) shows the TGGClient mark only", () => {
   assert.deepEqual(shown(UNKNOWN), { badges: ["default"], badge: "default" });
   assert.deepEqual(shown(null), { badges: ["default"], badge: "default" });
 });
 
-test("owned marks: default first and once, unknown names left out, a worn one not owned shows the Flint mark", () => {
+test("owned marks: default first and once, unknown names left out, a worn one not owned shows the TGGClient mark", () => {
   assert.deepEqual(shown({ known: true, badges: ["staff", "default", "emperor", "vip", "staff"], badge: "vip" }), { badges: ["default", "staff", "vip"], badge: "vip" });
   assert.equal(shown({ known: true, badges: ["default", "staff"], badge: "owner" }).badge, "default");
 });

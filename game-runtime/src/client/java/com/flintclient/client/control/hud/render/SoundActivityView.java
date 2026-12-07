@@ -29,7 +29,7 @@ import com.flintclient.client.render.Canvas;
  */
 public final class SoundActivityView {
 	private static final HookGuard GUARD = new HookGuard("nearby sound activity",
-		(path, error) -> FlintLog.LOGGER.warn("Flint: the {} overlay failed; it's off for this session", path, error));
+		(path, error) -> FlintLog.LOGGER.warn("TGGClient: the {} overlay failed; it's off for this session", path, error));
 	private static final HudPen PEN = new HudPen(HudText.HUD);
 	private static final HudStyle STYLE = new HudStyle();
 	private static final double[] LISTENER = new double[4];

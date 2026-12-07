@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Flint's per-frame world gizmos (Hitbox), right after Minecraft's own debug views emit theirs (26.1 does it in LevelRenderer). */
+/** TGGClient's per-frame world gizmos (Hitbox), right after Minecraft's own debug views emit theirs (26.1 does it in LevelRenderer). */
 @Mixin(targets = McCompat.LEVEL_EXTRACTOR_CLASS)
 abstract class LevelExtractorMixin {
 	@Inject(method = McCompat.EXTRACT_LEVEL, at = @At(value = "INVOKE",

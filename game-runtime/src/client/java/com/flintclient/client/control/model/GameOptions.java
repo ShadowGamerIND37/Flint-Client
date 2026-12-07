@@ -5,7 +5,7 @@ import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint's game options: client-wide settings that aren't a mod, shown on the Right Shift menu's General and Graphics tabs.
+ * TGGClient's game options: client-wide settings that aren't a mod, shown on the Right Shift menu's General and Graphics tabs.
  * Each is always in effect (there is nothing to turn on); the values live in {@code control-center.json}'s "game" section
  * ({@code ControlSettings#game}). Pure data, free of Minecraft types.
  */
@@ -30,11 +30,11 @@ public final class GameOptions {
 	public static final IntSetting IDLE_MINUTES = new IntSetting("idleMinutes", "Idle minutes", null, 5, 0, 60, 1, " min");
 	public static final IntSetting IDLE_SECONDS = new IntSetting("idleSeconds", "Idle seconds", null, 0, 0, 55, 5, " s");
 	/**
-	 * Smooth screen sharing (perf/GpuPriority): on Windows, while the game is in a window (Flint opens it maximized), its GPU work
+	 * Smooth screen sharing (perf/GpuPriority): on Windows, while the game is in a window (TGGClient opens it maximized), its GPU work
 	 * goes behind a screen capture's (Discord, OBS) when both want the GPU at once; in fullscreen and alone on the GPU nothing
 	 * changes. <b>Off by default</b>: lowering the game's own GPU scheduling priority smooths the outgoing stream but costs the game
 	 * its own frame rate whenever something else (a capture's encoder, the desktop compositor, a browser) wants the GPU at the same
-	 * time — especially when the game is GPU-bound (shaders, a high resolution). Flint keeps full GPU priority unless the player
+	 * time — especially when the game is GPU-bound (shaders, a high resolution). TGGClient keeps full GPU priority unless the player
 	 * turns this on, so a normal windowed game (and a recording of it) is never slowed. A streamer who would rather trade some of
 	 * the game's frame rate for a steadier stream can switch it on. Measured with shaders (GPU at 97%): on, a captured window's
 	 * stream had 0.1-0.7% of frames off by more than 8 ms instead of 1.6-4.5%.
@@ -47,7 +47,7 @@ public final class GameOptions {
 	 * Borderless fullscreen: Fullscreen (F11, Video Settings) is a borderless window over the whole monitor instead of exclusive
 	 * fullscreen. Measured on 26.3: Windows' window capture (Discord's "share an application") got 1 frame in 12 s of exclusive
 	 * fullscreen and every frame of borderless. On 26.x this is Minecraft's own Exclusive Fullscreen switch, kept in step both
-	 * ways (control/platform/FullscreenSync); on 1.21.x and 1.8.9 Flint makes the window (FullscreenModeMixin, BorderlessWindow189).
+	 * ways (control/platform/FullscreenSync); on 1.21.x and 1.8.9 TGGClient makes the window (FullscreenModeMixin, BorderlessWindow189).
 	 * Only at the screen's own resolution: a Fullscreen Resolution the player picks in Video Settings is real exclusive fullscreen
 	 * at that mode on every line (control/platform/FullscreenMode), so the display switches to it.
 	 */
@@ -64,13 +64,13 @@ public final class GameOptions {
 	public static final BoolSetting QUICK_LOADING_SCREEN = new BoolSetting("quickLoadingScreen", "Quick loading screen",
 		"Mojang's loading screen fades out in 0.15 s once loading is done, instead of 2 s. Off: Minecraft's own timing", true);
 
-	/** Flint's menu key (Right Shift unless changed), as Minecraft's Controls keeps it (not kept here). */
-	public static final KeySetting MENU_KEY = new KeySetting("menuKey", "Open Flint menu",
-		"The same binding as in Minecraft's Controls, under Flint Client", "key.keyboard.right.shift");
+	/** TGGClient's menu key (Right Shift unless changed), as Minecraft's Controls keeps it (not kept here). */
+	public static final KeySetting MENU_KEY = new KeySetting("menuKey", "Open TGGClient menu",
+		"The same binding as in Minecraft's Controls, under TGGClient", "key.keyboard.right.shift");
 
-	/** Flint's "Open HUD editor" key binding, as Minecraft's Controls keeps it (not kept here). */
+	/** TGGClient's "Open HUD editor" key binding, as Minecraft's Controls keeps it (not kept here). */
 	public static final KeySetting HUD_EDITOR_KEY = new KeySetting("hudEditorKey", "Open HUD editor",
-		"The same binding as in Minecraft's Controls, under Flint Client", KeySetting.NONE);
+		"The same binding as in Minecraft's Controls, under TGGClient", KeySetting.NONE);
 
 	public static final BoolSetting MENU_SOUND = new BoolSetting("menuSound", "Open and close sound", "A soft sound as the menu opens and closes",
 		true);
@@ -81,7 +81,7 @@ public final class GameOptions {
 	public static final FloatSetting MENU_SCALE = new FloatSetting("menuScale", "UI scaling", "The Right Shift menu's size", 1, 0.5F, 1.5F,
 		0.05F, "×");
 	public static final ChoiceSetting<MenuSize> MENU_SIZE = new ChoiceSetting<>("menuSize", "Menu size",
-		"The size of this menu and Flint's windows (Large is the size before 1.0.4)", MenuSize.class, MenuSize.MEDIUM);
+		"The size of this menu and TGGClient's windows (Large is the size before 1.0.4)", MenuSize.class, MenuSize.MEDIUM);
 	/**
 	 * How much of the game shows through the Right Shift menu's panels, cards and top row over a live game: 0 solid, up to 50 %.
 	 * Text stays readable at every step (MenuStyle lightens grey text as needed).
@@ -94,44 +94,44 @@ public final class GameOptions {
 	public static final FloatSetting HUD_SCALE_STEP = new FloatSetting("hudScalingStep", "Scaling step",
 		"How much one wheel notch resizes a HUD mod", 0.25F, 0.05F, 1, 0.05F, "×");
 
-	public static final BoolSetting FLINT_BADGE = new BoolSetting("flintBadge", "Flint icon on nametags",
-		"The Flint mark before the name of a player on Flint, on nametags and in the player list", true);
-	/** Whether Flint's servers are told you are on Flint (control/feature/FlintPresence), so other Flint players see your mark. */
-	public static final BoolSetting SHARE_PRESENCE = new BoolSetting("sharePresence", "Show I'm on Flint",
-		"Other Flint players see your Flint mark while you play. Off, Flint's servers aren't told", true);
+	public static final BoolSetting FLINT_BADGE = new BoolSetting("flintBadge", "TGGClient icon on nametags",
+		"The TGGClient mark before the name of a player on TGGClient, on nametags and in the player list", true);
+	/** Whether TGGClient's servers are told you are on TGGClient (control/feature/FlintPresence), so other TGGClient players see your mark. */
+	public static final BoolSetting SHARE_PRESENCE = new BoolSetting("sharePresence", "Show I'm on TGGClient",
+		"Other TGGClient players see your TGGClient mark while you play. Off, TGGClient's servers aren't told", true);
 
 	/**
-	 * Capes players equipped in the Flint Store (control/feature/StoreCapes), on you and on other Flint players. Off: only
+	 * Capes players equipped in the TGGClient Store (control/feature/StoreCapes), on you and on other TGGClient players. Off: only
 	 * Minecraft's own capes are drawn, and the Store isn't asked about anyone.
 	 */
-	public static final BoolSetting STORE_CAPES = new BoolSetting("storeCapes", "Flint Store capes",
-		"Capes equipped in the Flint Store, on you and other Flint players. Off: Minecraft's capes only, and the Store isn't asked", true);
+	public static final BoolSetting STORE_CAPES = new BoolSetting("storeCapes", "TGGClient Store capes",
+		"Capes equipped in the TGGClient Store, on you and other TGGClient players. Off: Minecraft's capes only, and the Store isn't asked", true);
 
 	/**
-	 * A Flint Store cape on the elytra (control/platform/Mc263CapeElytra): a player who wears one and an elytra has wings made of
-	 * the cape's own design, animated with it, as the Flint Store previews them. Off: Minecraft's elytra. For everyone you see.
+	 * A TGGClient Store cape on the elytra (control/platform/Mc263CapeElytra): a player who wears one and an elytra has wings made of
+	 * the cape's own design, animated with it, as the TGGClient Store previews them. Off: Minecraft's elytra. For everyone you see.
 	 */
 	public static final BoolSetting CAPE_ELYTRA = new BoolSetting("capeElytra", "Cape design on elytra",
-		"An elytra shows the wearer's Flint Store cape, animated with it, as the Flint Store previews it. Off: Minecraft's elytra", true);
+		"An elytra shows the wearer's TGGClient Store cape, animated with it, as the TGGClient Store previews it. Off: Minecraft's elytra", true);
 
-	/** Minecraft's own title screen (with a small Flint button to come back) instead of Flint's main menu. */
+	/** Minecraft's own title screen (with a small TGGClient button to come back) instead of TGGClient's main menu. */
 	public static final BoolSetting VANILLA_MAIN_MENU = new BoolSetting("vanillaMainMenu", "Vanilla main menu",
-		"Minecraft's own title screen instead of Flint's; its Flint button switches back", false);
+		"Minecraft's own title screen instead of TGGClient's; its TGGClient button switches back", false);
 
-	/** Minecraft's own pause menu (with a small Flint switch to come back) instead of Flint's pause screen. */
+	/** Minecraft's own pause menu (with a small TGGClient switch to come back) instead of TGGClient's pause screen. */
 	public static final BoolSetting VANILLA_PAUSE = new BoolSetting("vanillaPause", "Vanilla pause screen",
-		"Minecraft's own pause menu instead of Flint's; its Flint switch at the top right comes back", false);
+		"Minecraft's own pause menu instead of TGGClient's; its TGGClient switch at the top right comes back", false);
 
 	/**
-	 * The Flint mark and FLINT CLIENT at the bottom right of Minecraft's own screens (pause menu, inventory and containers,
-	 * connecting and joining a world), as Feather Client brands them ({@code render/Watermark}). On by default; Flint's own
+	 * The TGGClient mark and TGGCLIENT at the bottom right of Minecraft's own screens (pause menu, inventory and containers,
+	 * connecting and joining a world), as Feather Client brands them ({@code render/Watermark}). On by default; TGGClient's own
 	 * screens carry their own branding.
 	 */
-	public static final BoolSetting WATERMARK = new BoolSetting("flintWatermark", "Flint watermark",
-		"The Flint logo at the bottom right of the pause menu, inventories and the joining screens", true);
+	public static final BoolSetting WATERMARK = new BoolSetting("flintWatermark", "TGGClient watermark",
+		"The TGGClient logo at the bottom right of the pause menu, inventories and the joining screens", true);
 
 	/**
-	 * A card in game when someone asks to be friends, accepts your request or a friend comes online, from the Flint app's
+	 * A card in game when someone asks to be friends, accepts your request or a friend comes online, from the TGGClient app's
 	 * Friends (module/social/FriendsClient, SocialNotices). On by default. Switched on the Friends screen's settings and on
 	 * General › Social. Before 1.0.5 this one switch covered messages too; messages have their own switch now
 	 * ({@link #FRIEND_MESSAGE_NOTICES}), so a player who turned this off keeps every Friends card off.
@@ -157,7 +157,7 @@ public final class GameOptions {
 	public static final IntSetting MENU_SIZE_VERSION = menuSize("menuSizeVersion", "Version line");
 	public static final IntSetting MENU_SIZE_REWARDS = menuSize("menuSizeRewards", "Daily Rewards card");
 	public static final IntSetting MENU_SIZE_NEWS = menuSize("menuSizeNews", "What's New card");
-	public static final IntSetting MENU_SIZE_SWITCH = menuSize("menuSizeSwitch", "Flint | Vanilla switch");
+	public static final IntSetting MENU_SIZE_SWITCH = menuSize("menuSizeSwitch", "TGGClient | Vanilla switch");
 	public static final IntSetting MENU_SIZE_TOP_RIGHT = menuSize("menuSizeTopRight", "Account and icons");
 	public static final IntSetting MENU_SIZE_DISCORD = menuSize("menuSizeDiscord", "Join our Discord card");
 	public static final IntSetting MENU_SIZE_SHOWCASE = menuSize("menuSizeShowcase", "Showcase");

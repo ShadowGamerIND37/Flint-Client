@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  *             "hud":{"anchor":"TOP_LEFT","x":4.0,"y":4.0,"scale":1.0,"appearance":{ overrides }}}}}
  * </pre>
  * The shared {@code "background"}, {@code "backgroundOpacity"} and {@code "accentColor"} are written only once set:
- * without them the panel and the label colour follow the style (Flint 70 %, Classic 40 %, Minimal none), so choosing
+ * without them the panel and the label colour follow the style (TGGClient 70 %, Classic 40 %, Minimal none), so choosing
  * a style never bakes in another style's look.
  *
  * <p>Settings that replaced older ones read the older keys when the new ones are missing ({@link ModuleMigrations});
@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Reading never fails: each missing or unusable field takes its default (numbers are clamped), so one bad value
  * costs only itself. Writing updates the given object in place, so keys this version doesn't know survive, and
  * rewrites a known field only when its value differs from what the file's value reads as, so a value this
- * version can't use (a style added by a newer Flint, say) stays until the player changes that field. Every
+ * version can't use (a style added by a newer TGGClient, say) stays until the player changes that field. Every
  * module is written, on or off, so a file says exactly what it shows.
  */
 public final class LayoutCodec {

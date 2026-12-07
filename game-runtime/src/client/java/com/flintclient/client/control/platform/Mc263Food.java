@@ -72,7 +72,7 @@ import org.jspecify.annotations.Nullable;
 public final class Mc263Food {
 	private static final int MODULE = Mods.index(Saturation.ID);
 	private static final HookGuard GUARD = new HookGuard("saturation overlay",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final Identifier ICONS = Identifier.fromNamespaceAndPath("flintclient", "textures/gui/appleskin/icons.png");
 	private static final Identifier ICONS_TINT = Identifier.fromNamespaceAndPath("flintclient", "textures/gui/appleskin/icons_tint.png");
 	private static final Identifier FULL = Identifier.withDefaultNamespace("hud/food_full");
@@ -641,7 +641,7 @@ public final class Mc263Food {
 			int flint = state.option(Saturation.DEBUG);
 			DebugScreenEntryStatus vanilla = list.getStatus(ID);
 			if (lastFlint < 0 || flint == lastFlint && vanilla != lastVanilla) {
-				// At start-up (Minecraft's file is the one that is always saved) and after a change in Debug Options: Flint follows.
+				// At start-up (Minecraft's file is the one that is always saved) and after a change in Debug Options: TGGClient follows.
 				int index = java.util.Arrays.asList(STATUS).indexOf(vanilla);
 				if (index >= 0 && index != flint && state.set(Saturation.DEBUG, index)) {
 					ControlState.saveAll();

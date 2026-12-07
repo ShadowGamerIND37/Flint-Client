@@ -1,4 +1,4 @@
-// Run with `npm test`. Covers turning requests into balanced, grouped mod plans, with and without Flint AI.
+// Run with `npm test`. Covers turning requests into balanced, grouped mod plans, with and without TGGClient AI.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -253,7 +253,7 @@ test("a missing dependency holds back every project that needs it, down chains",
   assert.deepEqual(selectPlan(items, { Zoom: true, Map: true, Hud: true, Fine: true }).on, new Set(["Fine"]));
 });
 
-test("each display group carries Flint AI's explanation, never the smart search's", () => {
+test("each display group carries TGGClient AI's explanation, never the smart search's", () => {
   const intents = parseIntents({
     goals: [
       { category: "pvp", label: "PvP & HUD", why: "Fair zoom and HUD readouts for fights.", searches: ["armor hud"], projects: ["zoomify"] },

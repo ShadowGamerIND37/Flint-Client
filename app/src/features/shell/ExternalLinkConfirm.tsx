@@ -6,7 +6,7 @@ import { Modal } from "../../ui/overlays";
 
 type Ask = { url: string; host: string };
 
-/** "Open external link?": asked once per site (lib/externalLinks.ts remembers a yes); Flint's own sites never ask. */
+/** "Open external link?": asked once per site (lib/externalLinks.ts remembers a yes); TGGClient's own sites never ask. */
 export function ExternalLinkConfirm() {
   const t = useT();
   const [ask, setAsk] = useState<Ask | null>(null);

@@ -5,7 +5,7 @@ export const SIDEBAR_PROFILES = 5;
 
 /**
  * The profiles the sidebar lists: the pinned ones first, in the order they were pinned, then the most played (time played
- * through Flint, then the most recently played, then the newest), at most {@link SIDEBAR_PROFILES}. `more` says whether
+ * through TGGClient, then the most recently played, then the newest), at most {@link SIDEBAR_PROFILES}. `more` says whether
  * there are others to see on the Profiles page.
  */
 export function sidebarProfiles(profiles: readonly Profile[]): { shown: Profile[]; more: boolean } {

@@ -5,7 +5,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Whether Iris is drawing the world with a shader pack (as Natural Motion Blur's IrisCompat asks it: Iris's public API, by
- * reflection, so Flint needs no Iris at build time and runs the same without it). A shader pack draws the world through its own
+ * reflection, so TGGClient needs no Iris at build time and runs the same without it). A shader pack draws the world through its own
  * passes and buffers, so Motion Blur then leaves Minecraft's terrain pass alone and blurs the finished image: Smooth as always, and
  * Natural, whose depth buffer no longer describes that image, as Smooth ({@link BlurRules#effectiveMode}). Asked once a client
  * tick ({@link #refresh}), never per frame; any failure reads as no pack.

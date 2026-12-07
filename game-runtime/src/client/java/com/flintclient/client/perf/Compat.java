@@ -5,8 +5,8 @@ import java.util.function.Predicate;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
- * Which well-known performance mods are loaded, taken once at start-up, so Flint's modules can step aside
- * where one of them already covers the same ground. None does yet: today's modules only touch Flint's own
+ * Which well-known performance mods are loaded, taken once at start-up, so TGGClient's modules can step aside
+ * where one of them already covers the same ground. None does yet: today's modules only touch TGGClient's own
  * menu, so this is only logged.
  */
 public record Compat(

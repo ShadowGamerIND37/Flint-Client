@@ -1,5 +1,5 @@
 //! Discord connections and community rewards (community.rs) against the fake Store (fake.rs), and the checks on every
-//! address Flint would open or show. The fake starts as today's production Store: none of these routes exist.
+//! address TGGClient would open or show. The fake starts as today's production Store: none of these routes exist.
 use super::community::*;
 use super::fake::{dashed, FakeDiscord};
 use super::tests::{owned, rig, Rig, ALEX, EMBER, STEVE};
@@ -206,7 +206,7 @@ fn only_discords_own_authorize_page_with_identify_and_pkce_is_opened() {
 
 #[test]
 fn only_discord_invites_and_discord_cdn_avatars_are_used() {
-    for good in ["https://discord.gg/flint", "https://discord.com/invite/flint", "https://www.discord.com/invite/Flint-2", "https://discord.gg/flint/"] {
+    for good in ["https://discord.gg/flint", "https://discord.com/invite/flint", "https://www.discord.com/invite/TGGClient-2", "https://discord.gg/flint/"] {
         assert!(invite_url(good).is_some(), "{good}");
     }
     for bad in [
@@ -266,7 +266,7 @@ async fn a_store_sending_another_authorize_page_is_refused_and_nothing_is_kept()
     let c = connections(&rig.state, STEVE).await;
     assert_eq!(c.discord.as_ref().unwrap().avatar_url, None);
     let r = rewards(&rig.state, STEVE).await;
-    // The Store's invite address is never used: every invite action opens Flint's own server.
+    // The Store's invite address is never used: every invite action opens TGGClient's own server.
     assert!(r.rewards.iter().all(|x| x.action.kind == "join_discord" && x.action.url.as_deref() == Some(crate::data::DISCORD_INVITE)), "{r:?}");
 }
 
@@ -340,7 +340,7 @@ async fn a_discord_account_linked_to_another_minecraft_account_is_never_moved() 
     rig.sign_in(STEVE).await;
     rig.sign_in(ALEX).await;
     link(&rig, STEVE, fan());
-    // Alex approves Flint on Discord with Steve's Discord account.
+    // Alex approves TGGClient on Discord with Steve's Discord account.
     rig.fake.with(|w| w.link_as = Some(fan()));
     let LinkStart::Started { attempt_id, .. } = start_link(&rig.state, ALEX).await.unwrap().0 else { panic!() };
     let mut last = String::new();
@@ -433,7 +433,7 @@ async fn check_again_runs_at_most_once_a_minute_and_reports_when_it_may_run_agai
     assert_eq!(connections.discord.unwrap().guild.member, Some(true));
     assert_eq!(status_of(&rewards, &member).0, "eligible");
 
-    // Pressed again at once: Flint answers itself, nothing is sent.
+    // Pressed again at once: TGGClient answers itself, nothing is sent.
     let before = requests(&rig);
     let Recheck::Limited { next_allowed_at } = recheck(&rig.state, STEVE).await.unwrap() else { panic!() };
     assert_eq!(requests(&rig), before);
@@ -481,7 +481,7 @@ async fn joining_unlocks_leaving_takes_it_away_and_boosting_comes_and_goes() {
     change(&rig, STEVE, |d| d.member = false);
     let view = rig.view(STEVE).await;
     assert!(item(&view, &member).is_none());
-    assert_eq!(view.inventory.as_ref().unwrap().equipped.get("cape"), None, "the Store took it off; Flint shows that");
+    assert_eq!(view.inventory.as_ref().unwrap().equipped.get("cape"), None, "the Store took it off; TGGClient shows that");
     assert_eq!(owned(&view), ["ember-cape"]);
     assert!(equip(&rig.state, STEVE, "cape", Some(&member)).await.is_err());
 }
@@ -567,13 +567,13 @@ async fn the_first_launch_reward_is_the_stores_once_per_account_never_the_launch
     rig.sign_in(STEVE).await;
     let view = rig.view(STEVE).await;
     assert_eq!(item(&view, &first).unwrap().obtained_via.as_deref(), Some("first_launch"));
-    // A reinstall: nothing in memory, no cached copy. The Store never gives it twice; Flint never asks for it.
+    // A reinstall: nothing in memory, no cached copy. The Store never gives it twice; TGGClient never asks for it.
     rig.restart();
     std::fs::remove_dir_all(rig.state.paths.cache().join("store")).ok();
     let view = rig.view(STEVE).await;
     assert_eq!(view.inventory.as_ref().unwrap().owned.iter().filter(|o| o.cosmetic_id == first).count(), 1);
     assert_eq!(status_of(&rewards(&rig.state, STEVE).await, &first), ("owned".into(), "none".into(), None));
-    assert!(rig.fake.with(|w| w.log.iter().all(|l| !l.starts_with("POST /api/v1/me/"))), "Flint only reads");
+    assert!(rig.fake.with(|w| w.log.iter().all(|l| !l.starts_with("POST /api/v1/me/"))), "TGGClient only reads");
 }
 
 // ---------- the community catalog ----------
@@ -584,10 +584,10 @@ async fn the_community_catalog_is_asked_once_a_minute_with_its_etag_and_follows_
     let first = rig.fake.with(|w| w.add_reward("first-launch", "first_launch", FIRST_ART));
     let c = catalog(&rig.state).await;
     assert_eq!((c.state, c.enabled, c.discord_enabled), (Avail::Ok, true, true));
-    assert_eq!(c.invite_url.as_deref(), Some("https://discord.gg/flint"), "the catalog names Flint's Discord server");
+    assert_eq!(c.invite_url.as_deref(), Some("https://discord.gg/flint"), "the catalog names TGGClient's Discord server");
     assert_eq!(c.rewards.iter().map(|r| r.cosmetic_id.clone()).collect::<Vec<_>>(), [member.clone(), booster.clone(), first.clone()]);
     let m = &c.rewards[0];
-    assert_eq!((m.requirement.kind.as_str(), m.requirement.label.as_str(), m.permanence.as_str()), ("discord_member", "Member of the Flint Discord server", "conditional"));
+    assert_eq!((m.requirement.kind.as_str(), m.requirement.label.as_str(), m.permanence.as_str()), ("discord_member", "Member of the TGGClient Discord server", "conditional"));
     assert_eq!(c.rewards[2].permanence, "permanent");
     let shown = serde_json::to_value(&c).unwrap();
     assert!(shown["rewards"][0]["asset"].get("url").is_none() && shown["rewards"][0]["asset"].get("sha256").is_none());
@@ -695,7 +695,7 @@ fn an_inventory_reads_with_and_without_the_new_fields_and_a_reward_is_never_read
             (None, None, None),
             (None, None, None),
         ],
-        "values Flint doesn't know, or of the wrong type, read as none"
+        "values TGGClient doesn't know, or of the wrong type, read as none"
     );
     assert_eq!(inventory.owned.len(), 6, "never refusing the item or the inventory");
 }
@@ -706,8 +706,8 @@ async fn the_game_hears_how_a_discord_cape_unlocks_never_that_it_is_in_the_store
     rig.sign_in(STEVE).await;
     let shown = super::game::cosmetics(&rig.state, STEVE).await.unwrap();
     let of = |id: &str| shown.shop.iter().find(|s| s.id == id).map(|s| (s.source, s.unlock.clone(), s.price_coins));
-    assert_eq!(of(&member), Some(("reward", Some("discord_member".into()), None)), "join the Flint Discord");
-    assert_eq!(of(&booster), Some(("reward", Some("discord_booster".into()), None)), "boost the Flint Discord");
+    assert_eq!(of(&member), Some(("reward", Some("discord_member".into()), None)), "join the TGGClient Discord");
+    assert_eq!(of(&booster), Some(("reward", Some("discord_booster".into()), None)), "boost the TGGClient Discord");
     let json = serde_json::to_value(&shown).unwrap();
     assert!(json["shop"].as_array().unwrap().iter().any(|s| s["unlock"] == "discord_booster"), "{json}");
 }

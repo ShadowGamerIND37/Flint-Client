@@ -1,7 +1,7 @@
 package com.flintclient.client.render;
 
 /**
- * Flint's in-game colours (ARGB), matched to the launcher's dark theme and the brand mark. The accent family follows the
+ * TGGClient's in-game colours (ARGB), matched to the launcher's dark theme and the brand mark. The accent family follows the
  * player's theme ({@link #useAccent}, set by {@code ThemeSync}); the rest is fixed.
  */
 public final class Palette {
@@ -36,7 +36,7 @@ public final class Palette {
 	/** The colour light tints and hairlines are made from: white on the dark themes, the text (cocoa) on a light one. */
 	public static int TINT = 0xFFFFFFFF;
 
-	/** Flint orange, from the brand mark: the accent while the theme is Ember (the default). */
+	/** TGGClient orange, from the brand mark: the accent while the theme is Ember (the default). */
 	public static final int EMBER_ACCENT = 0xFFD97706;
 	public static final int EMBER_ACCENT_HOVER = 0xFFE58717;
 	public static final int EMBER_ACCENT_PRESS = 0xFFC26A05;
@@ -44,7 +44,7 @@ public final class Palette {
 	public static final int EMBER_ACCENT_TEXT = 0xFFE7962F;
 
 	/*
-	 * The accent: the player's theme (chosen in the Flint app, or on the Right Shift menu's Theme page), set by
+	 * The accent: the player's theme (chosen in the TGGClient app, or on the Right Shift menu's Theme page), set by
 	 * control/ThemeSync through useAccent. Not constants: read them where they are drawn and never copy them into a static
 	 * final, so every screen, notice and control follows a change of theme at once. Render thread.
 	 */
@@ -149,7 +149,7 @@ public final class Palette {
 			light ? a : lerp(a, 0xFFFFFFFF, 0.25F));
 	}
 
-	/** Back to Flint's own orange (the Ember theme). */
+	/** Back to TGGClient's own orange (the Ember theme). */
 	public static void useEmberAccent() {
 		useAccent(EMBER_ACCENT, EMBER_ACCENT_HOVER, EMBER_ACCENT_PRESS, EMBER_ACCENT_INK, EMBER_ACCENT_TEXT);
 	}
@@ -172,13 +172,13 @@ public final class Palette {
 		}
 	}
 
-	/** Whether the accent is Flint's own orange (the Ember theme, the default). */
+	/** Whether the accent is TGGClient's own orange (the Ember theme, the default). */
 	public static boolean ember() {
 		return ACCENT == EMBER_ACCENT;
 	}
 
 	/**
-	 * A colour a screen draws in Flint's orange ({@code emberArgb}, its alpha included): itself on Ember, else the theme's accent
+	 * A colour a screen draws in TGGClient's orange ({@code emberArgb}, its alpha included): itself on Ember, else the theme's accent
 	 * at the same alpha. For the places that had their own shade of orange, so Ember looks exactly as before.
 	 */
 	public static int themed(int emberArgb) {

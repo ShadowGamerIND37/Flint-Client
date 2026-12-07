@@ -2,10 +2,10 @@
 //!
 //! An icon is one of:
 //! - a Minecraft item or block on a coloured tile, `{"kind":"item","name":"item/diamond","color":"ember"}`. The picture is
-//!   read from the player's own installed Minecraft (its client jars), never shipped with Flint: [`ICON_GROUPS`] lists
+//!   read from the player's own installed Minecraft (its client jars), never shipped with TGGClient: [`ICON_GROUPS`] lists
 //!   the textures offered; the tile is one of [`COLORS`] or any colour picked, `#rrggbb`;
 //! - a drawn icon on a coloured tile, `{"kind":"glyph","name":"flame","color":"aurora"}`, one of [`GLYPHS`];
-//! - the player's own picture, `{"kind":"image","file":"<id>-<n>.png"}`, copied into `profile-icons/` in Flint's data
+//! - the player's own picture, `{"kind":"image","file":"<id>-<n>.png"}`, copied into `profile-icons/` in TGGClient's data
 //!   folder (PNG, JPEG, WebP or GIF, at most [`MAX_PICTURE`] bytes). A profile made from a modpack gets the pack's
 //!   own icon this way ([`modpack_icon`]), downloaded once from Modrinth's or CurseForge's image servers.
 //!
@@ -204,7 +204,7 @@ fn folder(state: &AppState) -> PathBuf {
     state.paths.root.join("profile-icons")
 }
 
-/// Whether `icon` is one Flint knows how to show.
+/// Whether `icon` is one TGGClient knows how to show.
 pub fn valid(icon: &Value) -> bool {
     match icon["kind"].as_str() {
         Some("item") => {
@@ -218,7 +218,7 @@ pub fn valid(icon: &Value) -> bool {
     }
 }
 
-/// `<profile id>-<number>.<png|jpg|webp|gif>`: a name Flint made, never a path.
+/// `<profile id>-<number>.<png|jpg|webp|gif>`: a name TGGClient made, never a path.
 fn picture_name_ok(name: &str) -> bool {
     let Some((stem, ext)) = name.rsplit_once('.') else { return false };
     matches!(ext, "png" | "jpg" | "webp" | "gif")
@@ -288,7 +288,7 @@ fn mime_of(file: &str) -> &'static str {
 pub async fn profiles_set_icon(state: State<'_, AppState>, id: String, icon: Option<Value>) -> CmdResult<Profile> {
     if let Some(icon) = &icon {
         if !(icon["kind"] == "item" || icon["kind"] == "glyph") || !valid(icon) {
-            return Err("That icon isn't one Flint offers.".into());
+            return Err("That icon isn't one TGGClient offers.".into());
         }
     }
     let before = find_profile(&state, &id)?;
@@ -297,7 +297,7 @@ pub async fn profiles_set_icon(state: State<'_, AppState>, id: String, icon: Opt
     Ok(updated)
 }
 
-/// Uses a picture from this computer as a profile's icon: the system's open dialog, then a copy into Flint's data
+/// Uses a picture from this computer as a profile's icon: the system's open dialog, then a copy into TGGClient's data
 /// folder. None when the dialog was cancelled.
 #[tauri::command]
 pub async fn profiles_choose_icon_picture(state: State<'_, AppState>, window: tauri::Window, id: String) -> CmdResult<Option<Profile>> {
@@ -389,7 +389,7 @@ async fn download_picture(state: &AppState, id: &str, url: &str) -> CmdResult<St
     save_picture(state, id, &bytes)
 }
 
-/// Keeps a checked picture (a PNG, JPEG, WebP or GIF by its first bytes, never SVG) under a name Flint makes.
+/// Keeps a checked picture (a PNG, JPEG, WebP or GIF by its first bytes, never SVG) under a name TGGClient makes.
 fn save_picture(state: &AppState, id: &str, bytes: &[u8]) -> CmdResult<String> {
     let Some((ext, _)) = picture_kind(bytes) else {
         return Err("That file isn't a PNG, JPEG, WebP or GIF picture.".into());
@@ -404,7 +404,7 @@ fn save_picture(state: &AppState, id: &str, bytes: &[u8]) -> CmdResult<String> {
     Ok(file)
 }
 
-/// Checks a picture (size, and that it really is one) and copies it in under a name Flint makes.
+/// Checks a picture (size, and that it really is one) and copies it in under a name TGGClient makes.
 fn copy_picture(state: &AppState, id: &str, source: &Path) -> CmdResult<String> {
     let size = std::fs::metadata(source).map_err(|e| format!("Couldn't read that picture: {e}"))?.len();
     if size > MAX_PICTURE {

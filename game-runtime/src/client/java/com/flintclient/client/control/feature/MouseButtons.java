@@ -4,7 +4,7 @@ package com.flintclient.client.control.feature;
  * Which mouse buttons are held, every button, whatever screen is open: fed from the first thing Minecraft's mouse
  * handler does with a button event on the game window ({@code MouseHandlerMixin}), before a screen or an overlay can
  * take the event. Minecraft keeps a state only for left, middle and right, and only while no screen is open, so a
- * Flint key bound to a side button (mouse 4 or 5) was never seen held, and one let go in a screen stayed held after it.
+ * TGGClient key bound to a side button (mouse 4 or 5) was never seen held, and one let go in a screen stayed held after it.
  * Buttons are the version's own numbers (0-based on GLFW, 1-based on SDL). Render thread; allocates nothing.
  */
 public final class MouseButtons {

@@ -57,7 +57,7 @@ public final class CardRow extends FlintButton {
 	private final TextLine title;
 	private final @Nullable TextLine detail;
 	private final Supplier<Trail> trail;
-	/** A second line that changes with the card's state (an account's "Remove from Flint?"), or null for the fixed one. */
+	/** A second line that changes with the card's state (an account's "Remove from TGGClient?"), or null for the fixed one. */
 	private @Nullable Supplier<String> detailSource;
 	/** Whether the second line is a warning (drawn in red). */
 	private BooleanSupplier warn = () -> false;
@@ -83,7 +83,7 @@ public final class CardRow extends FlintButton {
 		return new CardRow(Component.literal(name + ", " + detail), Lead.FACE, uuid, null, false, name, detail, trail, action);
 	}
 
-	/** An action with an icon in a round badge (Skin layers); {@code accent}: the badge in Flint orange. */
+	/** An action with an icon in a round badge (Skin layers); {@code accent}: the badge in TGGClient orange. */
 	public static CardRow action(Icon icon, boolean accent, String title, @Nullable String detail, Supplier<Trail> trail, Runnable action) {
 		return new CardRow(Component.literal(detail == null ? title : title + ", " + detail), Lead.ICON, null, icon, accent, title, detail,
 			trail, action);

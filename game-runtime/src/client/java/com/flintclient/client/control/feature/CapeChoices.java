@@ -8,13 +8,13 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What you pick in Flint's Cosmetics window ({@code rshift/FlintCosmeticsScreen}), handed to the game's {@link StoreCapes} so
- * the cape is on you at once, before the Flint Store answers. Platform-free (every line's Cosmetics window and Store capes
+ * What you pick in TGGClient's Cosmetics window ({@code rshift/FlintCosmeticsScreen}), handed to the game's {@link StoreCapes} so
+ * the cape is on you at once, before the TGGClient Store answers. Platform-free (every line's Cosmetics window and Store capes
  * meet here): the window calls in from the game's thread or its worker, and {@link StoreCapes} takes the notes on the game's
  * thread every tick.
  *
  * <ul>
- * <li>{@link #choose}: you picked a cape (its picture as the Flint app checked it: the PNG the Store hashed, decoded) or None.
+ * <li>{@link #choose}: you picked a cape (its picture as the TGGClient app checked it: the PNG the Store hashed, decoded) or None.
  * Shown on you at once, from that picture: nothing is downloaded for it.</li>
  * <li>{@link #settled}: the Store accepted the pick (it then stays until the Store's public answer agrees, or for
  * {@link StoreCapes#CONFIRMED_HOLD_NANOS} at most) or refused it (it goes at once: what the Store last said is shown again).
@@ -33,7 +33,7 @@ public final class CapeChoices {
 	sealed interface Note permits Chose, Settled, Released, Seen {
 	}
 
-	/** {@code sha256} null: None (no Flint cape). {@code image}: the cape's texture, or null when it isn't known yet. */
+	/** {@code sha256} null: None (no TGGClient cape). {@code image}: the cape's texture, or null when it isn't known yet. */
 	record Chose(UUID player, long serial, @Nullable String sha256, CapePng.@Nullable Image image,
 		com.flintclient.client.control.store.@Nullable CapeAnimation animation) implements Note {
 	}
@@ -88,7 +88,7 @@ public final class CapeChoices {
 	}
 
 	/**
-	 * A cape texture the Flint app checked against the Store's SHA-256 ({@code png}, as the Store hashed it), kept in the game's
+	 * A cape texture the TGGClient app checked against the Store's SHA-256 ({@code png}, as the Store hashed it), kept in the game's
 	 * cape cache. Answers its SHA-256. Any thread.
 	 */
 	public static String seen(byte[] png) {

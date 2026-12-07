@@ -156,15 +156,15 @@ public final class RewardsCard extends FlintButton {
 					s2 = "Sign in needed";
 				}
 				case OFFLINE -> {
-					s = "Can't reach Flint right now";
+					s = "Can't reach TGGClient right now";
 					s2 = "Offline";
 				}
 				case UNAVAILABLE, PAUSED -> {
-					s = "Coming soon to Flint";
+					s = "Coming soon to TGGClient";
 					s2 = "Coming soon";
 				}
 				case STORE_ACCOUNT -> {
-					s = "Sign in to the Flint Store first";
+					s = "Sign in to the TGGClient Store first";
 					s2 = "Sign in first";
 				}
 				default -> {

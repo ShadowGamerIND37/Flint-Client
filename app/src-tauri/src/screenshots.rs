@@ -1,5 +1,5 @@
 //! A profile's screenshots for the Screenshots tab: the list (newest first), a small picture of each, and opening one in the
-//! system's viewer or showing it in its folder. Read-only: Flint never changes or deletes a screenshot.
+//! system's viewer or showing it in its folder. Read-only: TGGClient never changes or deletes a screenshot.
 
 use crate::core::*;
 use base64::engine::general_purpose::STANDARD;

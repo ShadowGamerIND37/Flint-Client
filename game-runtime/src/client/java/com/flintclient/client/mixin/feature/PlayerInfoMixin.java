@@ -13,13 +13,13 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * A player's skin on your screen: the cape they equipped in the Flint Store, if any (control/platform/Mc263StoreCapes), then
+ * A player's skin on your screen: the cape they equipped in the TGGClient Store, if any (control/platform/Mc263StoreCapes), then
  * Nick Hider (a default skin, on your screen only, for you and/or others; a hidden skin shows no Store cape either).
  *
- * <p>Flint decides last. Cape mods (the Capes mod with its OptiFine, LabyMod and MinecraftCapes capes, among others) put their
+ * <p>TGGClient decides last. Cape mods (the Capes mod with its OptiFine, LabyMod and MinecraftCapes capes, among others) put their
  * cape in this same skin with injections of their own; the Capes mod's is a cancellable one at the method's end that returns its
  * skin at once, so no hook beside it could come after it. The whole method is wrapped instead ({@code @WrapMethod} goes around
- * every other mod's injections into it), and Flint sees the skin as the mods left it: a player wearing a Flint Store cape gets
+ * every other mod's injections into it), and TGGClient sees the skin as the mods left it: a player wearing a TGGClient Store cape gets
  * that cape (another mod's cape for them is hidden, and so is that mod's elytra texture: their wings are Minecraft's), and a
  * player without one keeps the skin the mods made, so the Capes mod's cape shows. Only one cape is ever on.
  *

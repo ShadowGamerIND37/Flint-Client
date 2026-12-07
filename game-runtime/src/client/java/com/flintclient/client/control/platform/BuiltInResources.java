@@ -23,11 +23,11 @@ import net.minecraft.server.packs.resources.ResourceMetadata;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Makes Flint's own assets (fonts, menu artwork, translations) load when Fabric API isn't installed.
+ * Makes TGGClient's own assets (fonts, menu artwork, translations) load when Fabric API isn't installed.
  * Minecraft only reads assets from resource packs and Fabric Loader adds none for mods; Fabric API's
  * resource loader is what normally turns each mod into one. Without it, this adds a built-in client pack
- * for Flint's jar: required (always on), fixed at the top of the list, and written nowhere (options.txt
- * leaves fixed packs out). With Fabric's resource loader present it does nothing at all, so Flint loads
+ * for TGGClient's jar: required (always on), fixed at the top of the list, and written nowhere (options.txt
+ * leaves fixed packs out). With Fabric's resource loader present it does nothing at all, so TGGClient loads
  * exactly as before.
  *
  * <p>The pack's description and format come from code, as for Minecraft's own built-in pack, so the jar
@@ -50,7 +50,7 @@ public final class BuiltInResources {
 	}
 
 	/**
-	 * From the end of {@code ClientPackSource.populatePackList}: offers Flint's pack alongside Minecraft's
+	 * From the end of {@code ClientPackSource.populatePackList}: offers TGGClient's pack alongside Minecraft's
 	 * built-in ones, unless Fabric's resource loader already provides it. Runs on every resource pack scan,
 	 * which only happens on (re)loads.
 	 */
@@ -62,7 +62,7 @@ public final class BuiltInResources {
 			if (needed == null) {
 				needed = needsPack(FabricLoader.getInstance()::isModLoaded);
 				if (needed) {
-					FlintClient.LOGGER.info("Fabric API's resource loader isn't installed; Flint's assets load as a built-in resource pack");
+					FlintClient.LOGGER.info("Fabric API's resource loader isn't installed; TGGClient's assets load as a built-in resource pack");
 				}
 			}
 			if (!needed) {
@@ -72,7 +72,7 @@ public final class BuiltInResources {
 			if (root == null) {
 				if (!warned) {
 					warned = true;
-					FlintClient.LOGGER.warn("Couldn't find Flint's assets in its mod files; Flint's fonts and text may be missing");
+					FlintClient.LOGGER.warn("Couldn't find TGGClient's assets in its mod files; TGGClient's fonts and text may be missing");
 				}
 				return;
 			}
@@ -83,7 +83,7 @@ public final class BuiltInResources {
 	}
 
 	/**
-	 * Whether Flint has to add its own pack: only when none of Fabric API's resource loader modules is
+	 * Whether TGGClient has to add its own pack: only when none of Fabric API's resource loader modules is
 	 * installed, as any of them already makes every mod a pack. Asks {@code isModLoaded} about mod ids.
 	 */
 	static boolean needsPack(Predicate<String> isModLoaded) {
@@ -96,7 +96,7 @@ public final class BuiltInResources {
 	}
 
 	/**
-	 * The mod root that holds Flint's assets. The released jar has one root; a development run has one
+	 * The mod root that holds TGGClient's assets. The released jar has one root; a development run has one
 	 * per build output folder, and only the resources folder has assets.
 	 */
 	private static @Nullable Path assetRoot() {
@@ -127,7 +127,7 @@ public final class BuiltInResources {
 	}
 
 	private static void turnedOff(String path, Throwable error) {
-		FlintClient.LOGGER.warn("Flint's built-in resource pack couldn't be added and is off for this session; Flint's fonts and text may be missing", error);
+		FlintClient.LOGGER.warn("TGGClient's built-in resource pack couldn't be added and is off for this session; TGGClient's fonts and text may be missing", error);
 	}
 
 	/** The jar's files, with the pack's metadata answered from code instead of a pack.mcmeta file ({@link BuiltInPackSupplier} opens it). */
@@ -141,7 +141,7 @@ public final class BuiltInResources {
 		@Override
 		public <T> @Nullable T getMetadataSection(MetadataSectionType<T> type) {
 			if (metadata == null) {
-				PackMetadataSection pack = new PackMetadataSection(Component.literal("Flint Client's built-in assets"),
+				PackMetadataSection pack = new PackMetadataSection(Component.literal("TGGClient's built-in assets"),
 					SharedConstants.getCurrentVersion().packVersion(PackType.CLIENT_RESOURCES).minorRange());
 				metadata = ResourceMetadata.of(PackMetadataSection.CLIENT_TYPE, pack);
 			}

@@ -37,10 +37,10 @@ import net.minecraft.network.chat.Component;
 public final class Mc263ScreenshotClipboard {
 	private static final int SCREENSHOTS = Mods.index(Screenshots.ID);
 	private static final HookGuard GUARD = new HookGuard("screenshot clipboard",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final boolean MAC = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("mac");
 	private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(runnable -> {
-		Thread thread = new Thread(runnable, "Flint screenshot clipboard");
+		Thread thread = new Thread(runnable, "TGGClient screenshot clipboard");
 		thread.setDaemon(true);
 		return thread;
 	});
@@ -77,7 +77,7 @@ public final class Mc263ScreenshotClipboard {
 			try {
 				copied = MAC ? copyMac(image) : copyAwt(toBufferedImage(image));
 			} catch (Exception | LinkageError e) {
-				FlintClient.LOGGER.warn("Flint: couldn't copy the screenshot to the clipboard", e);
+				FlintClient.LOGGER.warn("TGGClient: couldn't copy the screenshot to the clipboard", e);
 				copied = false;
 			} finally {
 				image.close();
@@ -112,7 +112,7 @@ public final class Mc263ScreenshotClipboard {
 				Files.deleteIfExists(file);
 			}
 		} catch (Exception | LinkageError e) {
-			FlintClient.LOGGER.warn("Flint: couldn't put the picture on the clipboard", e);
+			FlintClient.LOGGER.warn("TGGClient: couldn't put the picture on the clipboard", e);
 			return false;
 		}
 	}
@@ -191,7 +191,7 @@ public final class Mc263ScreenshotClipboard {
 			return;
 		}
 		if (type == 2 || mc.player == null) {
-			// The popup: Flint's own notice (one style for every Flint notification).
+			// The popup: TGGClient's own notice (one style for every TGGClient notification).
 			Mc263NoticeToast.show(text.getString());
 		} else if (type == 0) {
 			com.flintclient.client.compat.McCompat.hud().getChat().addClientSystemMessage(text);

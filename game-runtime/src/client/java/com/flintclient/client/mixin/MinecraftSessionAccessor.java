@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 /**
  * What Minecraft builds from the signed-in player when it starts, so the main menu's account card can switch accounts without
  * a restart (module.account.SessionSwitch): the user, the profile and properties it fetched, the user API service and what
- * was made from it (friends and blocking, telemetry, chat signing keys, reporting, Realms). Every Minecraft line Flint runs on
+ * was made from it (friends and blocking, telemetry, chat signing keys, reporting, Realms). Every Minecraft line TGGClient runs on
  * has these fields under these names.
  */
 @Mixin(Minecraft.class)

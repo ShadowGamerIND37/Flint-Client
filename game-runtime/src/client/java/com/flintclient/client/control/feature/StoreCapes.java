@@ -33,7 +33,7 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The capes players equipped in the Flint Store, for the players this game draws: what the Store's public lookup answers for
+ * The capes players equipped in the TGGClient Store, for the players this game draws: what the Store's public lookup answers for
  * each of them ({@link StoreCosmeticsClient}), the texture downloaded, checked and uploaded, and nothing else. Equipping
  * happens in the launcher; the game holds no Store token and nothing on this computer (a file, a setting) can make a cape
  * appear: only the Store's answer for that player, now or within {@link #STALE_NANOS} of its last answer while it can't be
@@ -45,20 +45,20 @@ import org.jspecify.annotations.Nullable;
  * {@link #DEBOUNCE_NANOS} so players arriving together share one request. Only version-4 UUIDs (Mojang accounts) are asked
  * about: offline-mode players and server NPCs are never sent. On an offline-mode server, a player is drawn under the server's
  * name-based UUID but looked up as their account when {@link OfflineIdentities} knows it (you always; another player once
- * Flint proves that account is playing): {@link #alias}.</li>
+ * TGGClient proves that account is playing): {@link #alias}.</li>
  * <li>An answer is kept for the Store's {@code max-age} (bounded to {@link #MIN_FRESH_NANOS}–{@link #MAX_FRESH_NANOS}), then
  * asked again. A player the answer leaves out wears nothing: an unequipped or revoked cape goes at the next refresh.</li>
  * <li>A failed lookup (offline, 429, 5xx, a malformed answer) keeps what was known and waits (Retry-After when given, else
  * doubling from {@link #RETRY_NANOS} to {@link #MAX_RETRY_NANOS}); an answer older than {@link #STALE_NANOS} is dropped.</li>
- * <li>Assets: loaded on one low-priority thread from Flint's shared disk cache ({@link AssetCache}: by SHA-256, rehashed on
- * every read, shared with the launcher and every profile) or downloaded from an address {@code StoreEndpoint} allows (Flint's
+ * <li>Assets: loaded on one low-priority thread from TGGClient's shared disk cache ({@link AssetCache}: by SHA-256, rehashed on
+ * every read, shared with the launcher and every profile) or downloaded from an address {@code StoreEndpoint} allows (TGGClient's
  * CDN first when the Store names it, else or when that fails the Store's storage), checked against the Store's SHA-256 and size, decoded by {@link CapePng} within the
  * cape limits, then uploaded on the game's thread ({@link #upload}). At most {@link #MAX_TEXTURES} textures and
  * {@link #MAX_TEXELS} texels; a texture nobody in view wears is released after {@link #RELEASE_NANOS}.</li>
  * <li>A player whose cape changes keeps the one shown until the new one is up (its texture uploaded), then switches in one
  * frame: never Minecraft's cape (or none) in between. Taking a cape off, or one that can't be loaded, shows Minecraft's at
  * once.</li>
- * <li>Your own pick in Flint's Cosmetics window ({@link CapeChoices}) is on you at once, from the picture the Flint app
+ * <li>Your own pick in TGGClient's Cosmetics window ({@link CapeChoices}) is on you at once, from the picture the TGGClient app
  * checked, while the Store answers: refused, what the Store last said comes back; accepted, it stays until the Store's
  * public answer agrees (or {@link #CONFIRMED_HOLD_NANOS} at most), so a cape never goes back and forth on the way.</li>
  * <li>Animated capes ({@link CapeAnimation}): the poster first, exactly as a static cape; once it is up, the strips, one per
@@ -215,7 +215,7 @@ public final class StoreCapes<T> {
 	/** A pick from the Cosmetics window ({@link CapeChoices}). */
 	private static final class Choice<T> {
 		final long serial;
-		/** None: no Flint cape. */
+		/** None: no TGGClient cape. */
 		final boolean none;
 		final @Nullable String sha256;
 		/** Its texture (null: None, or its picture isn't here). */
@@ -470,7 +470,7 @@ public final class StoreCapes<T> {
 	/** One low-priority daemon thread for asset loading. */
 	public static Executor loaderThread() {
 		return Executors.newSingleThreadExecutor(r -> {
-			Thread thread = new Thread(r, "Flint Store capes");
+			Thread thread = new Thread(r, "TGGClient Store capes");
 			thread.setDaemon(true);
 			thread.setPriority(Thread.MIN_PRIORITY);
 			return thread;
@@ -482,7 +482,7 @@ public final class StoreCapes<T> {
 	}
 
 	/**
-	 * Flint's shared cache of verified cosmetic files this game uses (null: none): anything else that loads Store files (the
+	 * TGGClient's shared cache of verified cosmetic files this game uses (null: none): anything else that loads Store files (the
 	 * Cosmetics window, 3D cosmetics) reads and keeps them there, by SHA-256, so nothing is downloaded twice.
 	 */
 	public @Nullable AssetCache cache() {
@@ -525,7 +525,7 @@ public final class StoreCapes<T> {
 
 	/**
 	 * Any Store file by its SHA-256 (a 3D cosmetic's geometry, texture or animation): the shared cache's copy, else downloaded
-	 * from Flint's CDN ({@code cdn}, when given and allowed) and, when that fails, from {@code url}, checked and kept in the
+	 * from TGGClient's CDN ({@code cdn}, when given and allowed) and, when that fails, from {@code url}, checked and kept in the
 	 * cache. At most {@code maxBytes}. Blocking: a worker thread.
 	 */
 	public byte[] file(java.net.@Nullable URI cdn, java.net.URI url, String sha256, int maxBytes, String what) throws Exception {
@@ -557,7 +557,7 @@ public final class StoreCapes<T> {
 			if (png == null) {
 				throw e;
 			}
-			FlintLog.LOGGER.warn("Flint Store capes: a WebP strip ({}) didn't decode ({}); playing its PNG", s.sha256(), e.getMessage());
+			FlintLog.LOGGER.warn("TGGClient Store capes: a WebP strip ({}) didn't decode ({}); playing its PNG", s.sha256(), e.getMessage());
 			return CapeAnimation.decode(png, strip(png), width, height);
 		}
 	}
@@ -740,7 +740,7 @@ public final class StoreCapes<T> {
 			if (frameWrites % 240 == 0) {
 				// What an animated cape's frame costs the render thread: its first showing uploads it, every change after that
 				// copies it on the GPU.
-				FlintLog.LOGGER.info("Flint Store capes: {} frame changes of {}x{}, {} µs on average, {} µs at most; {} copied on the GPU,"
+				FlintLog.LOGGER.info("TGGClient Store capes: {} frame changes of {}x{}, {} µs on average, {} µs at most; {} copied on the GPU,"
 					+ " {} µs on average, {} µs at most", frameWrites, l.frameWidth(), l.frameHeight(), frameWriteNanos / 1000 / frameWrites,
 					frameWriteMax / 1000, frameSwitches, frameSwitches == 0 ? 0 : frameSwitchNanos / 1000 / frameSwitches, frameSwitchMax / 1000);
 			}
@@ -766,7 +766,7 @@ public final class StoreCapes<T> {
 		long freed = l.frameBytes();
 		l.pixels = new int[l.animation.frameCount()][];
 		l.cpuReleased = true;
-		FlintLog.LOGGER.info("Flint Store capes: {} has all {} frames on the GPU; their {} KiB on the heap are freed", l.asset,
+		FlintLog.LOGGER.info("TGGClient Store capes: {} has all {} frames on the GPU; their {} KiB on the heap are freed", l.asset,
 			l.animation.frameCount(), freed / 1024);
 	}
 
@@ -776,7 +776,7 @@ public final class StoreCapes<T> {
 	 * texture keeps the frame it shows meanwhile; the cape plays again once the first strip is in.
 	 */
 	private void redecode(Loaded<T> l, String reason) {
-		FlintLog.LOGGER.warn("Flint Store capes: {}'s frames on the GPU {}; decoding them again", l.asset, reason);
+		FlintLog.LOGGER.warn("TGGClient Store capes: {}'s frames on the GPU {}; decoding them again", l.asset, reason);
 		stopFrames(l);
 		l.keepCpu = true;
 		visibleDirty = true;
@@ -1109,7 +1109,7 @@ public final class StoreCapes<T> {
 				}
 				retry = RETRY_NANOS;
 				if (failing || !answeredOnce) {
-					FlintLog.LOGGER.info("Flint Store capes: {} answers ({} of {} players asked wear a cape)", client.endpoint().host(),
+					FlintLog.LOGGER.info("TGGClient Store capes: {} answers ({} of {} players asked wear a cape)", client.endpoint().host(),
 						l.capes().size(), a.asked().size());
 				}
 				failing = false;
@@ -1125,11 +1125,11 @@ public final class StoreCapes<T> {
 				backoffUntil = now + wait;
 				retry = Math.min(retry * 2, MAX_RETRY_NANOS);
 				if (!failing) {
-					FlintLog.LOGGER.warn("Flint Store capes: {} {}; asking again in {} s (capes already shown stay up to {} min)",
+					FlintLog.LOGGER.warn("TGGClient Store capes: {} {}; asking again in {} s (capes already shown stay up to {} min)",
 						client.endpoint().host(), switch (l.status()) {
 							case OFFLINE -> "can't be reached";
 							case BUSY -> "is busy";
-							default -> "answered in a way Flint doesn't understand";
+							default -> "answered in a way TGGClient doesn't understand";
 						}, TimeUnit.NANOSECONDS.toSeconds(wait), TimeUnit.NANOSECONDS.toMinutes(STALE_NANOS));
 				}
 				failing = true;
@@ -1178,14 +1178,14 @@ public final class StoreCapes<T> {
 				l.loading = null;
 				l.complete = true;
 				l.framesRetry = ASSET_RETRY_NANOS;
-				FlintLog.LOGGER.info("Flint Store capes: {} has all {} frames {} ms after they were asked for", l.asset, l.animation.frameCount(),
+				FlintLog.LOGGER.info("TGGClient Store capes: {} has all {} frames {} ms after they were asked for", l.asset, l.animation.frameCount(),
 					System.currentTimeMillis() - l.framesAskedAt);
 			}
 			if (l.frames == FRAMES_LOADING) {
 				// Its first strip: it plays now, the rest fill in as they come (owner round 13).
 				l.frames = FRAMES_READY;
 				readyFrames.add(l);
-				FlintLog.LOGGER.info("Flint Store capes: {} moves {} ms after its strips were asked for (strip 1 of {})", l.asset,
+				FlintLog.LOGGER.info("TGGClient Store capes: {} moves {} ms after its strips were asked for (strip 1 of {})", l.asset,
 					System.currentTimeMillis() - l.framesAskedAt, l.animation.strips().size());
 			}
 		}
@@ -1307,13 +1307,13 @@ public final class StoreCapes<T> {
 	private void fail(Loaded<T> l, long now, boolean refused, String reason) {
 		l.state = FAILED;
 		l.image = null;
-		// A player kept on their previous cape while this one loaded gets no Flint cape now (Minecraft's, as before).
+		// A player kept on their previous cape while this one loaded gets no TGGClient cape now (Minecraft's, as before).
 		visibleDirty = true;
 		if (refused) {
 			l.retryAt = now + ASSET_REFUSED_NANOS;
 			if (!l.warned) {
 				l.warned = true;
-				FlintLog.LOGGER.warn("Flint Store capes: {} refused: {}", l.asset, reason);
+				FlintLog.LOGGER.warn("TGGClient Store capes: {} refused: {}", l.asset, reason);
 			}
 		} else {
 			l.retryAt = now + l.retry;
@@ -1390,7 +1390,7 @@ public final class StoreCapes<T> {
 		}
 		if (!fits(need, 0)) {
 			if (l.frames != FRAMES_WAITING) {
-				FlintLog.LOGGER.info("Flint Store capes: {} keeps its poster until other animations make room ({} MiB of frames shown)",
+				FlintLog.LOGGER.info("TGGClient Store capes: {} keeps its poster until other animations make room ({} MiB of frames shown)",
 					l.asset, frameBytes() / (1024 * 1024));
 			}
 			l.frames = FRAMES_WAITING;
@@ -1484,7 +1484,7 @@ public final class StoreCapes<T> {
 			l.frames = FRAMES_PLAYING;
 			playing.add(l);
 			visibleDirty = true;
-			FlintLog.LOGGER.info("Flint Store capes: {} plays at {} px per unit ({} KiB of frames, {})", l.asset, l.keptScale,
+			FlintLog.LOGGER.info("TGGClient Store capes: {} plays at {} px per unit ({} KiB of frames, {})", l.asset, l.keptScale,
 				l.frameBytes() / 1024, own == null ? "in its poster's texture" : "in a texture of its own");
 			return own == null ? null : poster;
 		} catch (RuntimeException e) {
@@ -1521,7 +1521,7 @@ public final class StoreCapes<T> {
 			l.framesRetryAt = now + ASSET_REFUSED_NANOS;
 			if (!l.framesWarned) {
 				l.framesWarned = true;
-				FlintLog.LOGGER.warn("Flint Store capes: the animation of {} refused (its poster stays): {}", l.asset, reason);
+				FlintLog.LOGGER.warn("TGGClient Store capes: the animation of {} refused (its poster stays): {}", l.asset, reason);
 			}
 		} else {
 			l.framesRetryAt = now + l.framesRetry;
@@ -1608,7 +1608,7 @@ public final class StoreCapes<T> {
 
 	/**
 	 * What {@code e} is drawn with: your pick while there is one, else the Store's answer, once its texture is up. While that
-	 * one loads, what is shown stays (never Minecraft's cape in between); None, or a cape that can't come, is no Flint cape.
+	 * one loads, what is shown stays (never Minecraft's cape in between); None, or a cape that can't come, is no TGGClient cape.
 	 */
 	private @Nullable Loaded<T> drawn(Entry<T> e) {
 		Choice<T> c = e.choice;
@@ -1754,7 +1754,7 @@ public final class StoreCapes<T> {
 
 	/**
 	 * The Cosmetics window's preview player: the texture of the cape whose whole texture is {@code poster} (its PNG hashing to
-	 * {@code sha256}, as the Flint app checked it), playing {@code animation} (null: a still cape) exactly as your cape plays in
+	 * {@code sha256}, as the TGGClient app checked it), playing {@code animation} (null: a still cape) exactly as your cape plays in
 	 * the world: the same frames, kept and advanced by this same code at the wall clock's frame ({@link CapeAnimation#frameAt}
 	 * of {@code epochMillis}). Made from the window's picture (nothing is downloaded for the poster; the frames come from the
 	 * strips through the shared cache, checked), uploaded at once, first frame within a tick of its strips being cut. A pick of
@@ -1897,7 +1897,7 @@ public final class StoreCapes<T> {
 			try {
 				t = textures.uploadPreview("store-capes/preview-" + ++sharpSerial, 64 * scale, 32 * scale);
 			} catch (RuntimeException e) {
-				FlintLog.LOGGER.warn("Flint Store capes: the preview's texture couldn't be made; it draws the worn one", e);
+				FlintLog.LOGGER.warn("TGGClient Store capes: the preview's texture couldn't be made; it draws the worn one", e);
 				t = null;
 			}
 			if (t == null) {
@@ -1929,7 +1929,7 @@ public final class StoreCapes<T> {
 			try {
 				textures.writePreview(texture, frames[f], CapeAnimation.ATLAS_WIDTH * shown.scale, CapeAnimation.ATLAS_HEIGHT * shown.scale);
 			} catch (RuntimeException e) {
-				FlintLog.LOGGER.warn("Flint Store capes: the preview's frame couldn't be written; it draws the worn texture", e);
+				FlintLog.LOGGER.warn("TGGClient Store capes: the preview's frame couldn't be written; it draws the worn texture", e);
 				sharpOff = true;
 				dropSharp();
 				return null;
@@ -1937,7 +1937,7 @@ public final class StoreCapes<T> {
 			shown.shown = f;
 			sharpWriteNanos += System.nanoTime() - start;
 			if (++sharpWrites % 240 == 0) {
-				FlintLog.LOGGER.info("Flint Store capes: preview frame writes of {}x{}: {} µs on average", CapeAnimation.ATLAS_WIDTH * shown.scale,
+				FlintLog.LOGGER.info("TGGClient Store capes: preview frame writes of {}x{}: {} µs on average", CapeAnimation.ATLAS_WIDTH * shown.scale,
 					CapeAnimation.ATLAS_HEIGHT * shown.scale, sharpWriteNanos / 1000 / sharpWrites);
 			}
 		}
@@ -1949,7 +1949,7 @@ public final class StoreCapes<T> {
 		Executor worker = sharpWorker;
 		if (worker == null) {
 			worker = Executors.newSingleThreadExecutor(r -> {
-				Thread thread = new Thread(r, "Flint cape preview");
+				Thread thread = new Thread(r, "TGGClient cape preview");
 				thread.setDaemon(true);
 				thread.setPriority(Thread.NORM_PRIORITY - 1);
 				return thread;
@@ -2001,7 +2001,7 @@ public final class StoreCapes<T> {
 						out = new int[][] {CapeFrames.area(region, sw, sh, layout, dw, dh)};
 					}
 					s.frames = out;
-					FlintLog.LOGGER.info("Flint Store capes: the preview of {} made at {} px per unit from {} ({} {}) in {} ms", what, to, from,
+					FlintLog.LOGGER.info("TGGClient Store capes: the preview of {} made at {} px per unit from {} ({} {}) in {} ms", what, to, from,
 						out.length, source != null ? "frames" : s.fromFrames ? "frames decoded again" : "poster", (System.nanoTime() - began) / 1_000_000);
 				} catch (Exception | OutOfMemoryError e) {
 					if (e instanceof InterruptedException) {
@@ -2253,10 +2253,10 @@ public final class StoreCapes<T> {
 			java.nio.ByteBuffer buf = java.nio.ByteBuffer.allocate(argb.length * 4);
 			buf.asIntBuffer().put(argb);
 			md.update(buf.array());
-			FlintLog.LOGGER.info("Flint Store capes: strip {} {} ({} bytes) decoded in {} ms, pixels {}", index, s.webp() ? "webp" : "png", bytes,
+			FlintLog.LOGGER.info("TGGClient Store capes: strip {} {} ({} bytes) decoded in {} ms, pixels {}", index, s.webp() ? "webp" : "png", bytes,
 				nanos / 1_000_000, java.util.HexFormat.of().formatHex(md.digest(), 0, 8));
 		} catch (java.security.NoSuchAlgorithmException e) {
-			// Not on any Java Flint runs on.
+			// Not on any Java TGGClient runs on.
 		}
 	}
 

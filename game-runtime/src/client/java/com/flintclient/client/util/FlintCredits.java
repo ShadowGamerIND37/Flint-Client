@@ -4,9 +4,9 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What Flint's credits page says (ui/screen/FlintCreditsScreen): who made Flint Client, its licence, the open-source software
+ * What TGGClient's credits page says (ui/screen/FlintCreditsScreen): who made TGGClient, its licence, the open-source software
  * it runs on and ships, and the mods whose code or assets its features adapt, each with its licence as its own licence file
- * states it. Every licence text Flint ships is in the runtime jar's {@code META-INF/licenses}, one file per entry that has
+ * states it. Every licence text TGGClient ships is in the runtime jar's {@code META-INF/licenses}, one file per entry that has
  * one ({@link Entry#licenseFile}); a test keeps this list and that folder in step. Plain data, free of Minecraft types.
  */
 public final class FlintCredits {
@@ -18,13 +18,13 @@ public final class FlintCredits {
 	public record Section(String title, List<Entry> entries) {
 	}
 
-	public static final String PRODUCT = "Flint Client";
-	public static final String CREATOR = "Created by IconicDemon";
-	public static final String LICENSE = "Flint Client is free software, released under the GNU General Public License, version 3. "
-		+ "The software below keeps its own licence; every licence text Flint ships is inside Flint's game files (META-INF/licenses).";
+	public static final String PRODUCT = "TGGClient";
+	public static final String CREATOR = "TGGClient fork · original project by IconicDemon";
+	public static final String LICENSE = "TGGClient is free software, released under the GNU General Public License, version 3. "
+		+ "The software below keeps its own licence; every licence text TGGClient ships is inside TGGClient's game files (META-INF/licenses).";
 	/** Mojang's brand guidelines' wording for a product that isn't theirs. */
-	public static final String NOT_OFFICIAL = "Flint Client is not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.";
-	public static final String MINECRAFT = "Minecraft is a trademark of Mojang AB. Flint doesn't include Minecraft's game files: the launcher "
+	public static final String NOT_OFFICIAL = "TGGClient is not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.";
+	public static final String MINECRAFT = "Minecraft is a trademark of Mojang AB. TGGClient doesn't include Minecraft's game files: the launcher "
 		+ "downloads them from Mojang for players who own the game.";
 
 	public static final List<Section> SECTIONS = List.of(

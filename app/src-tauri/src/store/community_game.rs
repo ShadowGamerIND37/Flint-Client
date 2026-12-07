@@ -52,7 +52,7 @@ pub struct GameCommunity {
     pub enabled: bool,
     pub discord_enabled: bool,
     pub can_link: bool,
-    /// The Discord server to join: always Flint's own, discord.gg/flintclient.
+    /// The Discord server to join: always TGGClient's own, discord.gg/flintclient.
     pub invite: String,
     pub discord: Option<GameDiscord>,
     pub standing: Option<Standing>,
@@ -67,7 +67,7 @@ fn running(starts: &Option<String>, ends: &Option<String>, now_secs: i64) -> boo
         }
     };
     match (at(starts), at(ends)) {
-        // A schedule Flint can't read: not shown.
+        // A schedule TGGClient can't read: not shown.
         (Some(s), Some(e)) => s.is_none_or(|s| s <= now_secs) && e.is_none_or(|e| now_secs < e),
         _ => false,
     }
@@ -110,8 +110,8 @@ pub fn view(catalog: &Catalog, connections: &ConnectionsView, rewards: &RewardsV
             art: r.asset.version,
         })
         .collect();
-    // Always Flint's own server, discord.gg/flintclient (owner, 1.0.4): whatever invite the Store has stored, the card opens
-    // the one Flint ships. Membership is checked through the linked Discord account, not the invite code.
+    // Always TGGClient's own server, discord.gg/flintclient (owner, 1.0.4): whatever invite the Store has stored, the card opens
+    // the one TGGClient ships. Membership is checked through the linked Discord account, not the invite code.
     let invite = crate::data::DISCORD_INVITE.to_owned();
     let discord = account(connections.state)
         .then_some(connections.discord.as_ref())
@@ -136,7 +136,7 @@ pub fn view(catalog: &Catalog, connections: &ConnectionsView, rewards: &RewardsV
     }
 }
 
-/// The community view for the account `uuid` (a Microsoft account of Flint's): the catalog (asked at most once a minute),
+/// The community view for the account `uuid` (a Microsoft account of TGGClient's): the catalog (asked at most once a minute),
 /// then the account's connection and rewards, read together.
 pub async fn game(state: &AppState, uuid: &str) -> GameCommunity {
     let catalog = community::catalog(state).await;
@@ -249,13 +249,13 @@ mod tests {
         assert!(shown.rewards[1].animated);
         assert_eq!(shown.discord.as_ref().map(|d| (d.username.as_str(), d.member, d.guild.as_str())), Some(("flintfan", Some(true), "verified")));
         assert!(shown.standing.as_ref().is_some_and(|s| s.member));
-        assert_eq!(shown.invite, crate::data::DISCORD_INVITE, "nothing to join: Flint's own invite");
+        assert_eq!(shown.invite, crate::data::DISCORD_INVITE, "nothing to join: TGGClient's own invite");
     }
 
     #[test]
     fn a_player_who_hasnt_joined_gets_flints_invite() {
         let shown = view(&catalog(), &connections(Avail::Ok, Some(false)), &rewards(Avail::Ok, false), NOW);
-        assert_eq!(shown.invite, crate::data::DISCORD_INVITE, "Flint's own invite, not the one the Store stored");
+        assert_eq!(shown.invite, crate::data::DISCORD_INVITE, "TGGClient's own invite, not the one the Store stored");
         assert_eq!(shown.rewards[0].status, "locked");
         let json = serde_json::to_value(&shown).unwrap();
         assert_eq!(json["discordEnabled"], true);

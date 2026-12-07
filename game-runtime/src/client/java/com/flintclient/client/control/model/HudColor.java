@@ -1,13 +1,13 @@
 package com.flintclient.client.control.model;
 
 /**
- * Flint's own HUD text colours. None of them carries meaning on its own (no red/green pairs), so a player
+ * TGGClient's own HUD text colours. None of them carries meaning on its own (no red/green pairs), so a player
  * can pick any of them without losing information. {@link #DEFAULT} means "whatever the theme uses".
  */
 public enum HudColor implements Labelled {
 	DEFAULT("Default", 0),
 	WHITE("White", 0xFFF3ECE2),
-	/** Flint's orange; shown as "Orange", like the theme (saved as {@code EMBER}). */
+	/** TGGClient's orange; shown as "Orange", like the theme (saved as {@code EMBER}). */
 	EMBER("Orange", 0xFFE7962F),
 	SAND("Sand", 0xFFE3C58F),
 	SKY("Sky", 0xFF8EC3E6),

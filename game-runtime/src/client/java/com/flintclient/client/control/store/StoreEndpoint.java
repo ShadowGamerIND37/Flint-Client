@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Where the Flint Store is, for the cosmetics the game draws ({@link StoreCosmeticsClient}), and which addresses its assets may
+ * Where the TGGClient Store is, for the cosmetics the game draws ({@link StoreCosmeticsClient}), and which addresses its assets may
  * come from. The game needs no Store token: it reads only the Store's public lookup ({@code GET
  * /api/v1/players/cosmetics/?uuids=…}, Store docs/LAUNCHER-API.md).
  *
@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Assets are downloaded only from the Store's own origin, or over {@code https} from a Supabase project's public
  * {@code cosmetic-assets} bucket (where the Store keeps real textures: Store src/lib/server/config.ts {@code assetUrl}), or over
- * {@code https} from Flint's asset CDN ({@value #CDN_HOST}, no port: the same files by the same hashes, {@code cdn_url}); never
+ * {@code https} from TGGClient's asset CDN ({@value #CDN_HOST}, no port: the same files by the same hashes, {@code cdn_url}); never
  * with credentials, a query, or a {@code .}/{@code ..} path segment. Pure Java; version-neutral.
  */
 public final class StoreEndpoint {
@@ -33,7 +33,7 @@ public final class StoreEndpoint {
 	public static final String PROPERTY = "flint.store.baseUrl";
 	public static final String LOOKUP_PATH = "/api/v1/players/cosmetics/";
 	static final String SUPABASE_ASSETS = "/storage/v1/object/public/cosmetic-assets/";
-	/** Flint's asset CDN (Cloudflare R2): the same files as the Store's storage, by the same hashes ({@code cdn_url}). */
+	/** TGGClient's asset CDN (Cloudflare R2): the same files as the Store's storage, by the same hashes ({@code cdn_url}). */
 	public static final String CDN_HOST = "assets.flintclient.com";
 	private static final Pattern SUPABASE_HOST = Pattern.compile("[a-z0-9]{20}\\.supabase\\.co");
 	private static final Pattern HOST = Pattern.compile("[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*");
@@ -95,7 +95,7 @@ public final class StoreEndpoint {
 		}
 		StoreEndpoint endpoint = parse(property, "-D" + PROPERTY);
 		if (endpoint == null) {
-			FlintLog.LOGGER.warn("Flint Store: -D{} isn't an https origin (or http on localhost); it's ignored", PROPERTY);
+			FlintLog.LOGGER.warn("TGGClient Store: -D{} isn't an https origin (or http on localhost); it's ignored", PROPERTY);
 		}
 		return endpoint;
 	}

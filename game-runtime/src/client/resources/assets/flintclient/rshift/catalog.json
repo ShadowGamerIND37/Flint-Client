@@ -14,7 +14,7 @@
 					"title": "Menu",
 					"rows": [
 						{
-							"label": "Open Flint menu",
+							"label": "Open TGGClient menu",
 							"kind": "key",
 							"bind": "global/menuKey"
 						},
@@ -54,7 +54,7 @@
 							"bind": "global/vanillaPause"
 						},
 						{
-							"label": "Flint watermark",
+							"label": "TGGClient watermark",
 							"kind": "toggle",
 							"bind": "global/flintWatermark"
 						},
@@ -119,12 +119,12 @@
 							"bind": "global/friendNotices"
 						},
 						{
-							"label": "Flint icon on nametags",
+							"label": "TGGClient icon on nametags",
 							"kind": "toggle",
 							"bind": "global/flintBadge"
 						},
 						{
-							"label": "Show I'm on Flint",
+							"label": "Show I'm on TGGClient",
 							"kind": "toggle",
 							"bind": "global/sharePresence"
 						},
@@ -420,7 +420,7 @@
 					"title": "Effects",
 					"rows": [
 						{
-							"label": "Blur behind Flint menus",
+							"label": "Blur behind TGGClient menus",
 							"kind": "toggle",
 							"bind": "global/transitionBlur"
 						},
@@ -9580,7 +9580,7 @@
 					"title": "General",
 					"rows": [
 						{
-							"label": "Use Flint Scaling",
+							"label": "Use TGGClient Scaling",
 							"kind": "toggle"
 						},
 						{
@@ -10357,7 +10357,7 @@
 					]
 				},
 				{
-					"title": "More in Flint · Style",
+					"title": "More in TGGClient · Style",
 					"rows": [
 						{
 							"label": "HUD Style",

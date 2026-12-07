@@ -12,7 +12,7 @@ import com.flintclient.client.control.model.mods.VisualMods;
 public final class Mc263Weather {
 	private static final int WEATHER = Mods.index(VisualMods.WeatherChanger.ID);
 	private static final HookGuard GUARD = new HookGuard("weather",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 
 	private Mc263Weather() {
 	}

@@ -22,7 +22,7 @@ fn stability(v: &Value) -> u8 {
     }
 }
 
-/// Whether Flint can install a version's file as this kind of content: a plain file name of the right type,
+/// Whether TGGClient can install a version's file as this kind of content: a plain file name of the right type,
 /// with a published hash (Modrinth's SHA-512, CurseForge's SHA-1) and an address.
 fn installable(v: &Value, kind: &str) -> bool {
     let algo = if curseforge::is_ref(v["project_id"].as_str().unwrap_or_default()) { "sha1" } else { "sha512" };
@@ -100,12 +100,12 @@ fn dependency_needs(version: &Value, present: &HashMap<String, String>) -> (Vec<
     (missing, clashes)
 }
 
-/// The projects in a profile, by id, with their titles: Flint's records and the hand-added files Modrinth knows.
+/// The projects in a profile, by id, with their titles: TGGClient's records and the hand-added files Modrinth knows.
 fn present_titles(installed: &[ContentEntry]) -> HashMap<String, String> {
     installed.iter().filter(|e| !e.project_id.is_empty()).map(|e| (e.project_id.clone(), e.title.clone())).collect()
 }
 
-/// Flint's records plus the hand-added files Modrinth identified, as the resolver counts what's installed.
+/// TGGClient's records plus the hand-added files Modrinth identified, as the resolver counts what's installed.
 fn present_entries(manifest: &[ContentEntry], identified: &HashMap<String, Identified>) -> Vec<ContentEntry> {
     let mut out = manifest.to_vec();
     for (key, found) in identified {
@@ -145,7 +145,7 @@ impl Needs {
                 (Some(id), _) => id,
                 (None, Some(vid)) => match catalog.version(vid).await {
                     Ok(v) => v["project_id"].as_str().unwrap_or_default().to_owned(),
-                    Err(_) => return Err("Flint couldn't check what this version needs. Try again later.".into()),
+                    Err(_) => return Err("TGGClient couldn't check what this version needs. Try again later.".into()),
                 },
                 (None, None) => continue,
             };
@@ -171,7 +171,7 @@ impl Needs {
     }
 
     async fn plan(catalog: &impl Catalog, profile: &Profile, installed: &[ContentEntry], project_id: &str, version: Option<String>, title: &str, kind: &str) -> Result<Vec<Value>, String> {
-        let unchecked = || "Flint couldn't check what this version needs. Try again later.".to_string();
+        let unchecked = || "TGGClient couldn't check what this version needs. Try again later.".to_string();
         let project = catalog.project(project_id).await.map_err(|_| unchecked())?;
         // The same mod from the other site is already in the profile (Fabric API from Modrinth for a CurseForge update).
         let slug = project["slug"].as_str().map(slug_key).unwrap_or_default();
@@ -223,7 +223,7 @@ impl UpdateSource for AppState {
     }
 }
 
-/// One installed file the check can ask about: its project is known, by Flint's records or by its hash.
+/// One installed file the check can ask about: its project is known, by TGGClient's records or by its hash.
 #[derive(Clone, Debug, Default)]
 struct Installed {
     kind: String,
@@ -439,7 +439,7 @@ async fn find_updates(source: &impl UpdateSource, profile: &Profile, installed: 
     Ok(updates)
 }
 
-/// Updates for everything in a profile that Flint can check, and the files it can't.
+/// Updates for everything in a profile that TGGClient can check, and the files it can't.
 #[tauri::command]
 pub async fn content_updates(state: State<'_, AppState>, profile_id: String) -> CmdResult<Value> {
     let profile = find_profile(&state, &profile_id)?;
@@ -449,7 +449,7 @@ pub async fn content_updates(state: State<'_, AppState>, profile_id: String) -> 
 
 async fn check_profile(state: &AppState, source: &impl UpdateSource, profile: &Profile) -> CmdResult<Value> {
     let (mut files, mut unmanaged) = survey(state, profile);
-    // Records from before Flint kept hashes: the file on disk is hashed instead.
+    // Records from before TGGClient kept hashes: the file on disk is hashed instead.
     // CurseForge items are checked by their ids, not a hash.
     for file in files.iter_mut().filter(|f| f.sha512.is_empty() && !curseforge::is_ref(&f.project_id)) {
         let path = file.path.clone();
@@ -474,8 +474,8 @@ async fn check_profile(state: &AppState, source: &impl UpdateSource, profile: &P
 
 // ---------- pinning ----------
 
-/// A record for a file Flint didn't install, from what Modrinth said about it (if anything), so it can be pinned,
-/// updated and rolled back like Flint's own.
+/// A record for a file TGGClient didn't install, from what Modrinth said about it (if anything), so it can be pinned,
+/// updated and rolled back like TGGClient's own.
 fn adopted(identified: &HashMap<String, Identified>, kind: &str, world: Option<&str>, file_name: &str, dir: &Path) -> ContentEntry {
     let on = dir.join(file_name);
     let real = if on.exists() { on } else { dir.join(format!("{file_name}{DISABLED}")) };
@@ -575,7 +575,7 @@ fn new_file(version: &Value, project: Option<&Value>, kind: &str, world: Option<
         return Err("This version's file name isn't safe to use".into());
     }
     if !file_fits(kind, name) {
-        return Err(format!("{name} isn't a file type Flint installs for this content"));
+        return Err(format!("{name} isn't a file type TGGClient installs for this content"));
     }
     let from_curseforge = curseforge::is_ref(version["project_id"].as_str().unwrap_or_default());
     let hash = |algo: &str| file["hashes"][algo].as_str().filter(|h| !h.is_empty()).map(str::to_owned);
@@ -793,7 +793,7 @@ fn item_title(state: &AppState, profile_id: &str, item: &UpdateItem) -> String {
         .unwrap_or_else(|| item.file_name.trim_end_matches(".jar").trim_end_matches(".zip").to_owned())
 }
 
-/// Works out one update: the file must still be there, Flint must know its project, and the version must be
+/// Works out one update: the file must still be there, TGGClient must know its project, and the version must be
 /// that project's and built for this profile.
 async fn plan_swap(state: &AppState, catalog: &impl Catalog, profile: &Profile, manifest: &[ContentEntry], identified: &HashMap<String, Identified>, item: &UpdateItem) -> CmdResult<Option<Swap>> {
     if !takes(profile, &item.kind) {
@@ -808,7 +808,7 @@ async fn plan_swap(state: &AppState, catalog: &impl Catalog, profile: &Profile, 
         None => adopted(identified, &item.kind, item.world.as_deref(), &item.file_name, &dir),
     };
     if old.project_id.is_empty() {
-        return Err("Flint couldn't match this file on Modrinth, so it can't update it".into());
+        return Err("TGGClient couldn't match this file on Modrinth, so it can't update it".into());
     }
     // Asked for together: the project only names the new file's record, and waiting for each in turn doubled the time.
     let (version, project) = futures_util::join!(catalog.version(&item.version_id), catalog.project(&old.project_id));
@@ -1060,7 +1060,7 @@ async fn dependency_file(catalog: &impl Catalog, item: &Value, world: Option<&st
     new_file(&version, project.as_ref(), kind, if kind == "datapack" { world } else { None }, item["title"].as_str().unwrap_or_default())
 }
 
-/// Something `commit` put into the profile, so it can be taken back out if Flint's records can't be saved.
+/// Something `commit` put into the profile, so it can be taken back out if TGGClient's records can't be saved.
 enum Placed {
     /// An update: the new file at `target`, the old one kept at `backup` (from `original`).
     Swap { target: PathBuf, backup: PathBuf, original: PathBuf, aside: Option<PathBuf> },
@@ -1099,7 +1099,7 @@ fn swap_in(io: &impl Transfer, dir: &Path, backups: &Path, manifest: &[ContentEn
     if backup.exists() {
         // An earlier version kept under this name: this item's own (which this update replaces) may go, another item's may not.
         if manifest.iter().any(|m| !same(m) && m.kind == old.kind && m.previous.as_ref().is_some_and(|p| p.file_name == old.file_name)) {
-            return Err("Flint keeps an earlier version of another item under this file name. Roll that one back or remove it first.".into());
+            return Err("TGGClient keeps an earlier version of another item under this file name. Roll that one back or remove it first.".into());
         }
         std::fs::remove_file(&backup).map_err(err("Couldn't keep the current file"))?;
     }
@@ -1111,7 +1111,7 @@ fn swap_in(io: &impl Transfer, dir: &Path, backups: &Path, manifest: &[ContentEn
     let target = dir.join(if disabled { format!("{}{DISABLED}", new.file_name) } else { new.file_name.clone() });
     let mut aside = None;
     if target.exists() {
-        // A file Flint tracks for another item, or a pack added by hand, is never overwritten. A hand-added jar is kept aside.
+        // A file TGGClient tracks for another item, or a pack added by hand, is never overwritten. A hand-added jar is kept aside.
         let other = manifest.iter().any(|m| !same(m) && m.kind == new.kind && m.world == new.world && m.file_name == new.file_name);
         if other || new.kind != "mod" {
             return Err(restore(format!("A file named {} is already in this profile", new.file_name)));
@@ -1263,7 +1263,7 @@ fn commit(state: &AppState, io: &impl Transfer, profile_id: &str, swaps: &mut [S
             }
         }
         for &index in &updated {
-            swaps[index].failed = Some(format!("Couldn't save Flint's records, so nothing was changed: {e}"));
+            swaps[index].failed = Some(format!("Couldn't save TGGClient's records, so nothing was changed: {e}"));
         }
         updated.clear();
         kept.clear();
@@ -1465,7 +1465,7 @@ mod tests {
         fake.versions.iter().find(|v| v["id"] == id).unwrap()["files"][0]["filename"].as_str().unwrap().to_owned()
     }
 
-    /// A Fabric profile for 26.2 holding Sodium S1 and Cloth C1 (Flint's), Lithium L1 (Flint's, switched off and
+    /// A Fabric profile for 26.2 holding Sodium S1 and Cloth C1 (TGGClient's), Lithium L1 (TGGClient's, switched off and
     /// pinned), Zoomify Z1 (added by hand, known by its hash) and a jar Modrinth doesn't know.
     fn profile_with_mods(dir: &TestDir, fake: &Fake) -> (AppState, Profile) {
         let state = AppState::for_tests(dir.0.clone());
@@ -1528,7 +1528,7 @@ mod tests {
         all.extend([forge, unsafe_name, unhashed]);
         let ids = |vs: &[Value]| vs.iter().map(|v| v["id"].as_str().unwrap().to_owned()).collect::<Vec<_>>();
 
-        // A release install: the newest release for 26.2 (not the 26.3 one, the Forge one or files Flint can't
+        // A release install: the newest release for 26.2 (not the 26.3 one, the Forge one or files TGGClient can't
         // install); the beta and the older release are there to pick instead, newest first.
         let (proposed, alternatives) = update_options(&list[0], &all, "mod", GAME).unwrap();
         assert_eq!(proposed["id"], "S3");
@@ -1637,7 +1637,7 @@ mod tests {
             versions: vec![
                 cf_file(5000, "01-01", 1, needs_api.clone(), Some("https://edge.forgecdn.net/files/5/0/a.jar")),
                 cf_file(5001, "02-01", 1, needs_api.clone(), Some("https://edge.forgecdn.net/files/5/1/a.jar")),
-                // Newer, but its author keeps it on CurseForge: never offered (Flint can't download it).
+                // Newer, but its author keeps it on CurseForge: never offered (TGGClient can't download it).
                 cf_file(5002, "03-01", 1, needs_api, None),
                 version("FABRICAP", "F1", "0.140.0", "fabric", GAME, "release", "01-15", json!([])),
             ],
@@ -1693,7 +1693,7 @@ mod tests {
         assert_eq!(std::fs::read(backups.join(file_of(&fake, "L1"))).unwrap(), b"L1");
         // The dependency went in with it.
         assert!(mods.join(file_of(&fake, "F1")).is_file());
-        // The mod Flint couldn't match is untouched.
+        // The mod TGGClient couldn't match is untouched.
         assert_eq!(std::fs::read(mods.join("mystery.jar")).unwrap(), b"who knows");
 
         let manifest = load(&state, PROFILE);
@@ -1978,7 +1978,7 @@ mod tests {
         assert!(pin(&state, PROFILE, &[target("gone.jar".into())], true).unwrap_err().contains("no longer"));
         assert!(pin(&state, PROFILE, &[target("../escape.jar".into())], true).is_err());
 
-        // An unknown file Flint only keeps a pin for may go missing without stopping a launch.
+        // An unknown file TGGClient only keeps a pin for may go missing without stopping a launch.
         pin(&state, PROFILE, &[target("mystery.jar".into())], true).unwrap();
         std::fs::remove_file(state.paths.profile_dir(PROFILE).join("mods").join("mystery.jar")).unwrap();
         assert!(launch_preflight(&state, PROFILE).is_ok());

@@ -12,9 +12,9 @@ use tauri_plugin_opener::OpenerExt;
 pub const SUPPORTED_VERSIONS: [&str; 11] =
     ["26.3", "26.2", "26.1.2", "26.1.1", "26.1", "1.21.11", "1.21.10", "1.21.1", "1.19.2", "1.19", "1.8.9"];
 pub const DISCORD_INVITE: &str = "https://discord.gg/flintclient";
-/// Built-in address of Flint's AI gateway, the production Cloudflare Worker (Mojang-verified players
+/// Built-in address of TGGClient's AI gateway, the production Cloudflare Worker (Mojang-verified players
 /// only; no key or secret in the app). FLINT_AI_GATEWAY_URL (at run or build time) can point a build
-/// elsewhere, e.g. at staging for tests; it is no longer a setting, so an address saved by an older Flint
+/// elsewhere, e.g. at staging for tests; it is no longer a setting, so an address saved by an older TGGClient
 /// is ignored.
 const DEFAULT_AI_GATEWAY: Option<&str> = None;
 const MANIFEST_URL: &str = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
@@ -258,7 +258,7 @@ pub struct Profile {
     pub installed: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub modpack: Option<Value>,
-    /// Flint's performance mods for this profile: "pending" for new Fabric profiles until they
+    /// TGGClient's performance mods for this profile: "pending" for new Fabric profiles until they
     /// have been installed, then "applied". Absent for profiles created before this existed, which
     /// are never changed automatically.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -273,7 +273,7 @@ pub struct Profile {
     /// When the profile was pinned to the sidebar (seconds since 1970); None when it isn't.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pinned_at: Option<u64>,
-    /// Time played in this profile through Flint, in seconds (the sidebar's "most played").
+    /// Time played in this profile through TGGClient, in seconds (the sidebar's "most played").
     #[serde(default, skip_serializing_if = "is_zero")]
     pub play_seconds: u64,
     /// Its folder's name under `profiles/` ("Daemon-26.2", profilefolder.rs). None: a folder named by its id.
@@ -281,7 +281,7 @@ pub struct Profile {
     pub folder: Option<String>,
     /// The other launcher's profile it was imported from (import/), so a later scan shows that one as already here.
     /// Never copied by Duplicate or carried in a `.flintpack`: a copy isn't the import. Read leniently: a value this
-    /// Flint can't read is dropped instead of making profiles.json unreadable.
+    /// TGGClient can't read is dropped instead of making profiles.json unreadable.
     #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_origin")]
     pub origin: Option<crate::import::ImportOrigin>,
 }
@@ -302,17 +302,17 @@ pub fn launch_memory_mb(profile: &Profile, global: Option<u64>, default_mb: u64,
     profile.memory_mb.or(global).unwrap_or(default_mb).clamp(1024, max.max(1024))
 }
 
-/// The heap Flint used before the default scaled with the modlist: 4 GB, the official launcher's size.
+/// The heap TGGClient used before the default scaled with the modlist: 4 GB, the official launcher's size.
 pub const DEFAULT_HEAP_MB: u64 = 4096;
 
-/// The default launch heap when the player never chose one: Flint's RAM-aware recommendation
+/// The default launch heap when the player never chose one: TGGClient's RAM-aware recommendation
 /// ([`memory_limits`]), raised for large modlists. Every extra jar past a small baseline adds heap pressure, so a
 /// heavy modpack on a flat 4 GB thrashes the garbage collector and the frame rate drops or stutters — the owner's
 /// "bugs out / FPS drops with lots of mods". This lifts the default the way modpack launchers do, in 512 MB steps,
 /// never above a sane ceiling, the computer's own limit (`limits.max_mb`, three quarters of usable RAM) or 1 GB floor.
 /// It is only a default: a profile or global memory the player set is still honoured exactly.
 pub fn recommended_default_mb(mod_count: usize, limits: &MemoryLimits) -> u64 {
-    const BASELINE_MODS: usize = 20; // Flint's own performance set plus a handful; nothing extra below this.
+    const BASELINE_MODS: usize = 20; // TGGClient's own performance set plus a handful; nothing extra below this.
     const MODS_PER_STEP: usize = 25; // +512 MB of heap for each this-many mods beyond the baseline.
     const STEP_MB: u64 = 512;
     const CEILING_MB: u64 = 8192; // plenty for very large packs; `max_mb` caps it further so the OS is never starved.
@@ -379,7 +379,7 @@ pub fn clean_name(name: &str) -> CmdResult<String> {
 
 pub(crate) fn validate_version(version: &str, loader: &str) -> CmdResult<()> {
     if !SUPPORTED_VERSIONS.contains(&version) {
-        return Err("That Minecraft version isn't offered in Flint yet.".into());
+        return Err("That Minecraft version isn't offered in TGGClient yet.".into());
     }
     match loader {
         "vanilla" => Ok(()),
@@ -556,7 +556,7 @@ pub async fn profiles_duplicate(state: State<'_, AppState>, id: String, name: St
     Ok(profile)
 }
 
-/// Removes a profile from Flint. Its folder (worlds, mods, settings) is only deleted when
+/// Removes a profile from TGGClient. Its folder (worlds, mods, settings) is only deleted when
 /// `delete_files` is set, which the interface asks for separately and explicitly.
 #[tauri::command]
 pub async fn profiles_delete(state: State<'_, AppState>, id: String, delete_files: bool) -> CmdResult<Value> {
@@ -575,7 +575,7 @@ pub async fn profiles_delete(state: State<'_, AppState>, id: String, delete_file
     let _guard = state.file_lock.lock().await;
     let dir = state.paths.profile_dir(&id);
     let mut file = load_profiles(&state);
-    // Its own picture goes with it (the folder may be kept; the picture is Flint's, not the game's).
+    // Its own picture goes with it (the folder may be kept; the picture is TGGClient's, not the game's).
     if let Some(gone) = file.profiles.iter().find(|p| p.id == id) {
         crate::profileicon::remove_picture(&state, gone.icon.as_ref());
     }
@@ -603,7 +603,7 @@ pub struct Memory {
     pub usable_mb: u64,
 }
 
-/// What this computer's memory allows Minecraft, in MB: the size Settings shows, the largest heap Flint
+/// What this computer's memory allows Minecraft, in MB: the size Settings shows, the largest heap TGGClient
 /// hands the game (three quarters of the usable memory, so the system keeps room to breathe), the heap
 /// suggested for modded play, and the point past which Settings warns.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
@@ -615,7 +615,7 @@ pub struct MemoryLimits {
     pub warn_mb: Option<u64>,
 }
 
-/// The ceiling when the memory size can't be read: safe on the smallest computers Flint runs on.
+/// The ceiling when the memory size can't be read: safe on the smallest computers TGGClient runs on.
 const UNKNOWN_MAX_MB: u64 = 4096;
 
 pub fn memory_limits(memory: Option<Memory>) -> MemoryLimits {
@@ -635,7 +635,7 @@ pub fn memory_limits(memory: Option<Memory>) -> MemoryLimits {
     MemoryLimits { total_mb: Some(installed_mb), max_mb, recommended_mb, warn_mb: Some(steps(usable_mb * 3 / 5).max(1024)) }
 }
 
-/// Largest heap Flint will hand Minecraft on this computer (see [`memory_limits`]).
+/// Largest heap TGGClient will hand Minecraft on this computer (see [`memory_limits`]).
 pub fn max_memory_mb() -> u64 {
     memory_limits(memory()).max_mb
 }
@@ -657,7 +657,7 @@ fn system_summary() -> Value {
     })
 }
 
-/// Settings → Troubleshooting → "Copy troubleshooting details": what support needs to know about this Flint and
+/// Settings → Troubleshooting → "Copy troubleshooting details": what support needs to know about this TGGClient and
 /// computer, as plain text, redacted (no account name, token, path with the user's name in it, or profile name).
 #[tauri::command]
 pub async fn diagnostics_text(app: AppHandle, state: State<'_, AppState>) -> CmdResult<String> {
@@ -670,7 +670,7 @@ pub async fn diagnostics_summary(app: &AppHandle, state: &AppState) -> String {
     let mb = |v: u64| format!("{:.1} GB", v as f64 / 1024.0);
     let mut lines = vec![
         format!(
-            "Flint Client {}{}{}",
+            "TGGClient {}{}{}",
             app.package_info().version,
             option_env!("FLINT_BUILD").filter(|b| !b.is_empty()).map(|b| format!(" build {b}")).unwrap_or_default(),
             option_env!("FLINT_COMMIT").filter(|c| !c.is_empty()).map(|c| format!(" ({c})")).unwrap_or_default()
@@ -690,7 +690,7 @@ pub async fn diagnostics_summary(app: &AppHandle, state: &AppState) -> String {
             Ok(java) => format!("Java: custom, {}", java.summary),
             Err(e) => format!("Java: custom, can't be used ({e})"),
         },
-        None => "Java: managed by Flint".to_owned(),
+        None => "Java: managed by TGGClient".to_owned(),
     });
     let runtimes: Vec<String> = std::fs::read_dir(state.paths.runtimes())
         .map(|entries| entries.flatten().filter(|e| e.path().is_dir()).filter_map(|e| e.file_name().into_string().ok()).collect())
@@ -843,7 +843,7 @@ pub async fn version_catalog(state: State<'_, AppState>) -> CmdResult<Value> {
                 let entry = manifest["versions"]
                     .as_array()
                     .and_then(|v| v.iter().find(|x| x["id"].as_str() == Some(id)));
-                // Official Fabric's meta doesn't list 1.8.9; Flint gets its Fabric from Ornithe's (see game.rs).
+                // Official Fabric's meta doesn't list 1.8.9; TGGClient gets its Fabric from Ornithe's (see game.rs).
                 let fabric = *id == "1.8.9"
                     || fabric_games.as_array().is_some_and(|g| g.iter().any(|x| x["version"].as_str() == Some(id)));
                 json!({
@@ -1056,9 +1056,9 @@ pub fn forget_skin(state: &AppState, uuid: &str) {
 
 // ---------- news ----------
 
-/// Flint's public release feed (schema 1, newest first, plain text only): app/scripts/release-notes-feed.mjs writes it at
+/// TGGClient's public release feed (schema 1, newest first, plain text only): app/scripts/release-notes-feed.mjs writes it at
 /// release time, promote-update.yml copies it to the fixed `site-data` release, and flintclient.com builds its changelog
-/// from the same file. Home's news reads it so a new Flint release shows before this copy of Flint has updated; the notes
+/// from the same file. Home's news reads it so a new TGGClient release shows before this copy of TGGClient has updated; the notes
 /// bundled with this build stay the fallback. Minecraft's own patch notes are not shown (owner, 1.0.1).
 const RELEASE_FEED: &str = "https://github.com/IconicDemon/Flint-Client/releases/download/site-data/release-notes.json";
 
@@ -1119,7 +1119,7 @@ fn feed_image(value: &Value, version: &str) -> Value {
     }
 }
 
-/// The releases Home may show from Flint's feed: schema 1 only; each entry checked field by field and left out, never
+/// The releases Home may show from TGGClient's feed: schema 1 only; each entry checked field by field and left out, never
 /// repaired, when any check fails; newest first, one per version, at most FEED_RELEASES. `page_url` is passed on only when
 /// it is exactly that version's page on flintclient.com (the one address the site serves a version at).
 pub fn feed_releases(feed: &Value) -> Vec<Value> {
@@ -1156,7 +1156,7 @@ pub fn feed_releases(feed: &Value) -> Vec<Value> {
 
 #[tauri::command]
 pub async fn news_feed(state: State<'_, AppState>) -> CmdResult<Value> {
-    // Earlier builds kept Minecraft's patch notes in this file: a cache that isn't Flint's own feed is never shown.
+    // Earlier builds kept Minecraft's patch notes in this file: a cache that isn't TGGClient's own feed is never shown.
     let cache_path = state.paths.cache().join("news.json");
     let cached = || read_json_opt::<Value>(&cache_path).filter(|c| c["source"] == "flint");
     let offline = |error: String| match cached() {
@@ -1166,12 +1166,12 @@ pub async fn news_feed(state: State<'_, AppState>) -> CmdResult<Value> {
         }
         None => Err(error),
     };
-    match get_json(&state.http, RELEASE_FEED, "Flint news").await {
+    match get_json(&state.http, RELEASE_FEED, "TGGClient news").await {
         Ok(feed) => {
             let entries = feed_releases(&feed);
             if entries.is_empty() {
                 // A feed with nothing usable never replaces a good saved one.
-                return offline("Flint news: the release feed had no usable releases".to_string());
+                return offline("TGGClient news: the release feed had no usable releases".to_string());
             }
             let out = json!({ "source": "flint", "entries": entries, "offline": false });
             let _ = write_json(&cache_path, &out);
@@ -1205,7 +1205,7 @@ pub fn app_data_root(app: &AppHandle) -> std::path::PathBuf {
 mod tests {
     use super::*;
 
-    /// Live (network): Flint's own skin lookup against Mojang, timed. `cargo test -- --ignored skin_lookup_live`;
+    /// Live (network): TGGClient's own skin lookup against Mojang, timed. `cargo test -- --ignored skin_lookup_live`;
     /// FLINT_SKIN_TEST_UUID picks the player (default: Notch).
     #[tokio::test]
     #[ignore]
@@ -1259,7 +1259,7 @@ mod tests {
             r["image"] = image;
             feed_releases(&feed(json!([r])))[0]["image"].clone()
         };
-        let good = json!({ "url": "https://flintclient.com/releases/covers/1.0.3.webp", "width": 1920, "height": 1080, "alt": "Flint Client 1.0.3 update." });
+        let good = json!({ "url": "https://flintclient.com/releases/covers/1.0.3.webp", "width": 1920, "height": 1080, "alt": "TGGClient 1.0.3 update." });
         assert_eq!(with(good.clone()), good);
         assert_eq!(with(json!({ "url": "https://flintclient.com/releases/covers/1.0.3.png", "width": 1920, "height": 1080 }))["alt"], "", "no description is fine");
         for url in [
@@ -1354,7 +1354,7 @@ mod tests {
         assert!(validate_version("1.8.9", "vanilla").is_ok());
         assert!(validate_version("1.8.9", "fabric").is_ok(), "Fabric from Ornithe");
         assert!(validate_version("1.19.2", "fabric").is_ok() && validate_version("1.19", "vanilla").is_ok());
-        assert!(validate_version("1.19.1", "fabric").is_err(), "only the 1.19 releases Flint offers");
+        assert!(validate_version("1.19.1", "fabric").is_err(), "only the 1.19 releases TGGClient offers");
         assert!(validate_version("1.12.2", "vanilla").is_err());
         assert!(validate_version("26.3", "forge").is_err());
     }

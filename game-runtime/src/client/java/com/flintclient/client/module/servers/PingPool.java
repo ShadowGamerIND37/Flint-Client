@@ -17,7 +17,7 @@ final class PingPool {
 	static ThreadPoolExecutor create(int threads, long idleMillis) {
 		AtomicInteger created = new AtomicInteger();
 		ThreadPoolExecutor pool = new ThreadPoolExecutor(threads, threads, idleMillis, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>(), runnable -> {
-			Thread thread = new Thread(runnable, "Flint server status #" + created.incrementAndGet());
+			Thread thread = new Thread(runnable, "TGGClient server status #" + created.incrementAndGet());
 			thread.setDaemon(true);
 			return thread;
 		});

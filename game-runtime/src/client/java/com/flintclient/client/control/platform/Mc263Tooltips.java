@@ -18,7 +18,7 @@ import org.joml.Vector2ic;
 public final class Mc263Tooltips {
 	private static final int MODULE = Mods.index(ScrollableTooltips.ID);
 	private static final HookGuard GUARD = new HookGuard("scrollable tooltips",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	public static final TooltipScroll SCROLL = new TooltipScroll();
 
 	/** Set for the tooltip being drawn now: where its scaled box starts, and its scale (1: no transform). */

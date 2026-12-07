@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Mod Menu tab, as Dawn's mods page (design pixels): the filter row (All and the categories, then Coming Soon; search;
- * favourites only; compact view) and the mods as 305 × 210 cards in four columns, 12 apart (or 622 × 64 rows in two). Only mods that work in Flint are listed, unless Coming Soon is chosen. A card's status button turns its Flint
+ * favourites only; compact view) and the mods as 305 × 210 cards in four columns, 12 apart (or 622 × 64 rows in two). Only mods that work in TGGClient are listed, unless Coming Soon is chosen. A card's status button turns its TGGClient
  * module on or off; the card itself and its gear open its settings page in place of the grid, and its star makes it a
  * favourite. The filters, the search and the scroll start afresh each time the menu opens (the whole grid, at the top);
  * favourites and the compact view are saved.
@@ -42,7 +42,7 @@ final class ModsPage extends Node {
 
 	/** The filters, for this opening of the menu only (the next one starts afresh). */
 	private Catalog.@Nullable Category category;
-	/** The Coming Soon chip: mods Flint doesn't have (or can't offer) yet, instead of the ones it does. */
+	/** The Coming Soon chip: mods TGGClient doesn't have (or can't offer) yet, instead of the ones it does. */
 	private boolean comingSoon;
 	private boolean favoritesOnly;
 	private String query = "";
@@ -92,7 +92,7 @@ final class ModsPage extends Node {
 		chips.add(add(new Parts.Chip("All", working, () -> category == null && !comingSoon, () -> select(null, false))));
 		for (Catalog.Category c : Catalog.Category.values()) {
 			int n = count(c);
-			// The reference's "New" chip lists new mods; Flint marks none, so an empty chip isn't shown.
+			// The reference's "New" chip lists new mods; TGGClient marks none, so an empty chip isn't shown.
 			if (n > 0) {
 				chips.add(add(new Parts.Chip(c.label(), n, () -> category == c && !comingSoon, () -> select(c, false))));
 			}
@@ -124,7 +124,7 @@ final class ModsPage extends Node {
 		gridAt = Clock.millis();
 	}
 
-	/** Whether a mod works in Flint: it runs on a Flint module that can be switched on. */
+	/** Whether a mod works in TGGClient: it runs on a TGGClient module that can be switched on. */
 	static boolean works(Catalog.Mod mod) {
 		return mod.module() != null && mod.module().status().usable() && mod.unavailable() == null;
 	}
@@ -282,12 +282,12 @@ final class ModsPage extends Node {
 				? com.flintclient.client.control.fx.ShaderPacks.motionBlurNote() : null;
 		}
 		if (mod.unavailable() != null) {
-			return "Unavailable in Flint: " + mod.unavailable() + ". These are the settings it would have.";
+			return "Unavailable in TGGClient: " + mod.unavailable() + ". These are the settings it would have.";
 		}
 		if (mod.module() != null && mod.module().statusNote() != null) {
 			return mod.module().statusNote();
 		}
-		return "Coming to Flint. These are the settings it will have; they don't do anything yet.";
+		return "Coming to TGGClient. These are the settings it will have; they don't do anything yet.";
 	}
 
 	/**
@@ -644,7 +644,7 @@ final class ModsPage extends Node {
 
 	}
 
-	/** The Nametags card's picture: the owner's Flint tag, lit while the mod is on (full colour, pixel art). */
+	/** The Nametags card's picture: the owner's TGGClient tag, lit while the mod is on (full colour, pixel art). */
 	private static final String NAMETAGS = "nametags";
 	/** The Playtime card's picture: a time, in the font setting's font like every other word in the menu. */
 	private static final String PLAYTIME = "playtime";
@@ -671,7 +671,7 @@ final class ModsPage extends Node {
 
 	/**
 	 * Playtime's sample time in the font setting's font: Minecraft's at the largest whole pixel size that fits {@code maxW} and
-	 * half of {@code maxH}, Flint's own at the size that fits them.
+	 * half of {@code maxH}, TGGClient's own at the size that fits them.
 	 */
 	private static void drawPixelWords(Canvas c, float centerX, float centerY, float maxW, float maxH, int ink) {
 		int base = MenuStyle.pixelScale();
@@ -682,7 +682,7 @@ final class ModsPage extends Node {
 		TextLine line = playtimeLine;
 		if (line == null || key != playtimeKey) {
 			if (!pixels) {
-				// Flint's own typeface (the font setting): the size whose capitals fill seven eighths of the half and whose
+				// TGGClient's own typeface (the font setting): the size whose capitals fill seven eighths of the half and whose
 				// width fits, measured once at a reference size.
 				float ref = 10;
 				int refW = Math.max(1, c.width(new TextLine(com.flintclient.client.render.ScaledFont.of(com.flintclient.client.render.FlintFonts.UI_HEAVY, ref), PLAYTIME_SAMPLE, 0)));
@@ -732,7 +732,7 @@ final class ModsPage extends Node {
 
 	/**
 	 * The card's status, as Dawn's: Enabled (the green at 40%, green text) or Disabled (the text at 5%, grey text) switches
-	 * its Flint module; Coming soon and Unavailable are shown, not pressed. Where the server you play on doesn't allow the mod
+	 * its TGGClient module; Coming soon and Unavailable are shown, not pressed. Where the server you play on doesn't allow the mod
 	 * ({@link ServerRules#reason}), it shows why instead, greyed ("Off on Hypixel", the whole reason as its tooltip), and
 	 * isn't pressed there: the mod's own setting stays as it was for every other server. Also on the mod's settings page.
 	 */
@@ -760,7 +760,7 @@ final class ModsPage extends Node {
 			if (switchable) {
 				setAction(() -> access.set(!on()));
 			} else {
-				setDisabled(mod.unavailable() != null ? mod.unavailable() : mod.module() == null ? "Flint doesn't have this mod yet" : mod.module().statusNote());
+				setDisabled(mod.unavailable() != null ? mod.unavailable() : mod.module() == null ? "TGGClient doesn't have this mod yet" : mod.module().statusNote());
 			}
 		}
 

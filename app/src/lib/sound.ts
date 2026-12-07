@@ -116,7 +116,7 @@ export class UiSound {
   attach(target: Window) {
     target.addEventListener("blur", () => {
       this.focused = false;
-      // Release the audio device while Flint is in the background.
+      // Release the audio device while TGGClient is in the background.
       void this.ctx?.suspend();
     });
     target.addEventListener("focus", () => {

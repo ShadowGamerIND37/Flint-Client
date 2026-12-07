@@ -1,8 +1,8 @@
 package com.flintclient.client.graphics;
 
 /**
- * Flint's own GPU textures, by kind: how many are alive and how many bytes they hold. The code that creates
- * and frees them reports here, so a texture that outlives its screen shows up (Flint Graphics Core warns
+ * TGGClient's own GPU textures, by kind: how many are alive and how many bytes they hold. The code that creates
+ * and frees them reports here, so a texture that outlives its screen shows up (TGGClient Graphics Core warns
  * when menu textures are still alive in a world). Bytes are the texture's own size (one RGBA8 level);
  * Minecraft's DynamicTexture also keeps a CPU copy of the same size. Reporting is a couple of array writes
  * and never allocates. Render thread only.

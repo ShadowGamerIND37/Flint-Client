@@ -1,10 +1,10 @@
-// Run with `npm test`. Home's news: Flint's own releases, and where each one leads (src/lib/newsLinks.ts).
+// Run with `npm test`. Home's news: TGGClient's own releases, and where each one leads (src/lib/newsLinks.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import notes from "../data/releaseNotes.json" with { type: "json" };
 import { coverThumbnail, NEWS_SINCE, newsReleases, releasePage } from "./newsLinks.ts";
 
-test("every Flint release opens exactly its own page on flintclient.com", () => {
+test("every TGGClient release opens exactly its own page on flintclient.com", () => {
   for (const note of notes) assert.equal(releasePage(note), "https://flintclient.com/changelog/", note.version);
   assert.equal(releasePage({ version: "1.0.0", page_url: "https://flintclient.com/releases/0.9.1/" }), null, "never another version's page");
   assert.equal(releasePage({ version: "1.0.0", page_url: "https://flintclient.com/releases/1.0.0" }), null, "the exact form only");

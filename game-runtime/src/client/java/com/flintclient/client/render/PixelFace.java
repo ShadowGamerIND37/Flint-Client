@@ -5,14 +5,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Minecraft's own font standing in for one of Flint's sizes (the menu's "Minecraft" font). It is a bitmap, so it is drawn
- * at a whole number of screen pixels per font pixel: the one whose capitals come closest to the Flint size's, never under
+ * Minecraft's own font standing in for one of TGGClient's sizes (the menu's "Minecraft" font). It is a bitmap, so it is drawn
+ * at a whole number of screen pixels per font pixel: the one whose capitals come closest to the TGGClient size's, never under
  * one, or a scale fixed for a whole screen ({@link #fixed}). It has every character Minecraft can show. Render thread.
  */
 public final class PixelFace implements FontFace {
 	/** Minecraft's capitals are 7 font pixels tall. */
 	private static final float CAP_PIXELS = 7.0F;
-	/** The cap height (fraction of the em) of the Flint face it stands in for. */
+	/** The cap height (fraction of the em) of the TGGClient face it stands in for. */
 	private static final float FLINT_CAP = 0.705F;
 	private static final Map<Integer, PixelFace> FACES = new HashMap<>();
 	private static final Map<Integer, PixelFace> FIXED = new HashMap<>();
@@ -56,7 +56,7 @@ public final class PixelFace implements FontFace {
 
 	/**
 	 * The face to draw {@code face} with now: itself, or Minecraft's font while {@link #everywhere()} is on. Outside a scope
-	 * a face that is Minecraft's font already (the HUD's) stays as it is: the setting only changes Flint's own faces.
+	 * a face that is Minecraft's font already (the HUD's) stays as it is: the setting only changes TGGClient's own faces.
 	 */
 	public static FontFace shown(FontFace face) {
 		int mode = everywhere();
@@ -66,7 +66,7 @@ public final class PixelFace implements FontFace {
 		return mode == BY_SIZE ? of(face.size()) : fixed(mode);
 	}
 
-	/** Minecraft's font where Flint's would be {@code size} units (shared per size). */
+	/** Minecraft's font where TGGClient's would be {@code size} units (shared per size). */
 	public static PixelFace of(float size) {
 		return FACES.computeIfAbsent(Math.round(size * 20), s -> new PixelFace(s / 20.0F, 0));
 	}
@@ -102,7 +102,7 @@ public final class PixelFace implements FontFace {
 		if (fixedScale > 0) {
 			return fixedScale;
 		}
-		// Rounded up from a little past a half: Minecraft's letters are wider, but at 1x they read as too small beside Flint's.
+		// Rounded up from a little past a half: Minecraft's letters are wider, but at 1x they read as too small beside TGGClient's.
 		return Math.max(1, Math.round(size * FLINT_CAP * scale / CAP_PIXELS + 0.35F));
 	}
 

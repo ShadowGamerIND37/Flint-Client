@@ -1,4 +1,4 @@
-//! Flint's one cache of verified cosmetic files (cape textures, animation strips, 3D cosmetic files), shared by the launcher
+//! TGGClient's one cache of verified cosmetic files (cape textures, animation strips, 3D cosmetic files), shared by the launcher
 //! and every game it starts (`game-runtime` `control/store/AssetCache.java`: the same layout and rules):
 //! `<data>/cache/assets/<first 2 hex>/<sha256>`, content-addressed, so a file is downloaded once per computer whatever
 //! account, profile or session wants it. Games learn the folder from the Store handoff (`assetCacheDir`, [`super::handoff`]).
@@ -9,7 +9,7 @@
 //!   never sees half a file; two writers of one file write the same bytes.
 //! - At most [`MAX_BYTES`] (and [`MAX_FILES`] files): [`prune`] deletes the least recently used first; a read marks a file used
 //!   (its modification time, at most every [`TOUCH`]: access times aren't kept on Windows).
-//! - Downloads go to Flint's CDN first when the Store names one (`cdn_url`, the same file) and to the Store's `url` when that
+//! - Downloads go to TGGClient's CDN first when the Store names one (`cdn_url`, the same file) and to the Store's `url` when that
 //!   fails in any way; both are checked the same. Each download is logged with this session's totals.
 use super::*;
 use std::path::Path;
@@ -60,7 +60,7 @@ pub fn read(dir: &Path, sha256: &str, max: u64) -> Option<Vec<u8>> {
     }
     let bytes = std::fs::read(&path).ok()?;
     if sha256_hex(&bytes) != sha256 {
-        // Changed on disk (or cut short outside Flint): never used; downloaded again.
+        // Changed on disk (or cut short outside TGGClient): never used; downloaded again.
         let _ = std::fs::remove_file(&path);
         return None;
     }
@@ -183,10 +183,10 @@ fn tidy(state: &AppState) {
     prune(&dir, MAX_BYTES, MAX_FILES);
 }
 
-/// One download from `raw` (an address Flint downloads from), at most `max` bytes. `noun`: "texture", "animation"… for
+/// One download from `raw` (an address TGGClient downloads from), at most `max` bytes. `noun`: "texture", "animation"… for
 /// the messages.
 async fn download(state: &AppState, raw: &str, max: usize, noun: &str) -> Result<Vec<u8>, String> {
-    let url = asset_url(&state.store.endpoints, raw).ok_or_else(|| format!("The Flint Store listed this {noun} at an address Flint doesn't download from."))?;
+    let url = asset_url(&state.store.endpoints, raw).ok_or_else(|| format!("The TGGClient Store listed this {noun} at an address TGGClient doesn't download from."))?;
     let response = state.http.get(url).timeout(REQUEST_TIMEOUT).send().await.map_err(|_| OFFLINE.to_owned())?;
     if !response.status().is_success() {
         return Err(format!("The {noun} couldn't be downloaded (HTTP {}).", response.status().as_u16()));
@@ -195,7 +195,7 @@ async fn download(state: &AppState, raw: &str, max: usize, noun: &str) -> Result
 }
 
 /// The file of hash `sha256` that passes `check` (which must compare the SHA-256, and may check more): from the shared cache,
-/// else downloaded from `cdn` (Flint's CDN, when the Store names it) and, when that fails in any way, from `url`; kept in the
+/// else downloaded from `cdn` (TGGClient's CDN, when the Store names it) and, when that fails in any way, from `url`; kept in the
 /// cache once checked. A failure is the `url`'s (or the check's) message. For any cosmetic file.
 pub(crate) async fn fetch(
     state: &AppState,

@@ -1,11 +1,11 @@
-//! Auto Sync: keeps Flint profiles' compatible game settings, key bindings, resource packs, shaders, mod
+//! Auto Sync: keeps TGGClient profiles' compatible game settings, key bindings, resource packs, shaders, mod
 //! settings and, when turned on, server lists, saved hotbars and command history consistent, automatically and
 //! safely, between the profiles on this computer. Settings → Syncing has its switch, one switch per kind of
 //! thing it shares (`switches`), and the profiles left out of it. Nothing is ever uploaded.
 //!
 //! It is event-driven, with no polling, watchers or background service:
 //! - `before_launch` (while the profile is held, before the game starts) first records what the player
-//!   changed in that profile since Flint last looked, then brings in what changed elsewhere, if it fits that
+//!   changed in that profile since TGGClient last looked, then brings in what changed elsewhere, if it fits that
 //!   profile's Minecraft version and mods. It never stops a launch: anything that goes wrong is logged and
 //!   the game starts with the profile's own files.
 //! - `after_exit` records what the player changed in the game that just ended (after a crash, only files
@@ -22,7 +22,7 @@
 //! Across versions, Minecraft's own settings are matched key by key: a value goes only where that version
 //! has the key and accepts the value (`plan`), each profile keeps its own `version:` line, and 1.8.9's
 //! different options.txt is translated both ways (`legacy189`). Resource packs are selected only where they
-//! fit the version and never cross into or out of 1.8.9; Flint's own files follow between 26.x profiles only.
+//! fit the version and never cross into or out of 1.8.9; TGGClient's own files follow between 26.x profiles only.
 //! Servers go to every version (hidden ones never to 1.8.9), hotbars only to the same or a newer version
 //! from 1.20.5 on, command history between 1.21 and newer, never to 1.19 or 1.19.2, which keep none (`gamefiles`).
 //!
@@ -66,7 +66,7 @@ use store::{Entry, LastSync, Loaded, Mark, ProfileSync, State, SwitchStart};
 use switches::{Choices, Switch};
 use tauri::AppHandle;
 
-/// One Auto Sync operation at a time in this Flint (captures, applies, turning it on or off): revisions
+/// One Auto Sync operation at a time in this TGGClient (captures, applies, turning it on or off): revisions
 /// are handed out in a fixed order and no two operations interleave.
 static SYNC: Mutex<()> = Mutex::new(());
 
@@ -158,7 +158,7 @@ impl Report {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Exit {
     Clean,
-    /// A crash, a forced stop, or an exit Flint couldn't read: only files that read back whole count.
+    /// A crash, a forced stop, or an exit TGGClient couldn't read: only files that read back whole count.
     Unclean,
 }
 
@@ -173,7 +173,7 @@ struct View {
     family: Option<&'static FamilyData>,
     resource_format: Option<(u32, u32)>,
     mods: BTreeMap<String, String>,
-    /// Flint's in-game runtime is there (or has run there), so Flint's own files and keys are used.
+    /// TGGClient's in-game runtime is there (or has run there), so TGGClient's own files and keys are used.
     runtime: bool,
     /// Minecraft 1.8.9: its options.txt is translated (`legacy189`), and resource packs don't cross over.
     legacy: bool,
@@ -197,7 +197,7 @@ impl View {
         }
     }
 
-    /// A version Flint has checked, so values are brought in: a verified family, or 1.8.9.
+    /// A version TGGClient has checked, so values are brought in: a verified family, or 1.8.9.
     fn eligible(&self) -> bool {
         self.family.is_some() || self.legacy
     }
@@ -211,9 +211,9 @@ impl View {
         }
     }
 
-    /// Flint's own files (HUD layouts, Control Center preferences, server shortcuts) are brought into 26.x
+    /// TGGClient's own files (HUD layouts, Control Center preferences, server shortcuts) are brought into 26.x
     /// profiles, as they always were; Auto Sync carries Minecraft's own settings to 1.21.x and 1.8.9, not the
-    /// Flint menu's.
+    /// TGGClient menu's.
     fn takes_flint_files(&self) -> bool {
         self.family.is_some_and(|f| !f.id.starts_with("1."))
     }
@@ -307,7 +307,7 @@ fn read_lists(view: &View, strict: bool, items: &mut BTreeMap<String, Item>) -> 
         // No list yet is an empty one, so the first list made here joins the shared order.
         items.insert(SERVER_ORDER.into(), Item::plain("[]".into(), "[]".into()));
     }
-    // A list Flint can't make sense of counts as unreadable, so it is never written over.
+    // A list TGGClient can't make sense of counts as unreadable, so it is never written over.
     if hotbar.as_deref().is_some_and(|b| gamefiles::hotbar_version(b).is_none()) {
         lists.shas.insert(HOTBAR_FILE, None);
     }
@@ -341,7 +341,7 @@ fn read_capped(path: &Path, limit: u64) -> Option<Vec<u8>> {
 }
 
 /// The comparison form of an options.txt value: its meaning (so `0.5` and `0.50` are the same), or the
-/// text itself for keys Flint doesn't know.
+/// text itself for keys TGGClient doesn't know.
 fn option_fp(setting: Option<&Setting>, raw: &str) -> String {
     match setting.and_then(|s| s.decode(raw)) {
         Some(value) => format!("{value:?}"),
@@ -363,7 +363,7 @@ fn named_somewhere(name: &str) -> bool {
 }
 
 /// The portable options.txt values of a profile: every registry setting its version has (not the ones
-/// Flint only shows), Flint's keys, and other mods' key bindings, each only when Minecraft would read it.
+/// TGGClient only shows), TGGClient's keys, and other mods' key bindings, each only when Minecraft would read it.
 /// Machine- and session-specific keys aren't in the registry, so they are never taken.
 fn option_items(doc: &OptionsDoc, family: Option<&'static FamilyData>, out: &mut BTreeMap<String, Item>) {
     let catalogue = registry::catalogue(family);
@@ -371,7 +371,7 @@ fn option_items(doc: &OptionsDoc, family: Option<&'static FamilyData>, out: &mut
         let Some(value) = setting.decode(raw) else { return };
         let fits = match (&setting.repr, &value, family) {
             (Repr::Key, registry_value, Some(f)) => matches!(registry_value, super::options_txt::Val::Text(name) if check_key(f, name) != KeyCheck::Invalid),
-            // A version Flint hasn't verified: only key names some verified version knows by name.
+            // A version TGGClient hasn't verified: only key names some verified version knows by name.
             (Repr::Key, registry_value, None) => matches!(registry_value, super::options_txt::Val::Text(name) if named_somewhere(name)),
             (_, value, Some(f)) => setting.accepts(f, value),
             (_, value, None) => FAMILIES.iter().any(|f| setting.accepts(f, value)),
@@ -409,7 +409,7 @@ fn option_items(doc: &OptionsDoc, family: Option<&'static FamilyData>, out: &mut
     }
 }
 
-/// A Flint JSON value's comparison form.
+/// A TGGClient JSON value's comparison form.
 fn json_fp(value: &Json) -> String {
     sha(value.to_string().as_bytes())
 }
@@ -645,7 +645,7 @@ struct Ctx<'a> {
     hooks: &'a Hooks<'a>,
 }
 
-/// Records what changed in a profile since Flint last looked: each changed entry becomes a new revision
+/// Records what changed in a profile since TGGClient last looked: each changed entry becomes a new revision
 /// with this profile as its origin. Returns the captured keys.
 #[cfg(test)]
 fn capture(ctx: &Ctx, st: &mut State, library: &mut Library, view: &View, snap: &Snap, sync: &ProfileSync) -> Vec<String> {
@@ -861,12 +861,12 @@ fn pack_target_name(entry_name: &str, sha: &str, dir: bool) -> String {
     }
 }
 
-/// `<stem> (Flint <short hash>)<ext>`, for a pack whose name is taken by different content.
+/// `<stem> (TGGClient <short hash>)<ext>`, for a pack whose name is taken by different content.
 fn variant_name(name: &str, sha: &str, dir: bool) -> String {
     let short: String = sha.strip_prefix('d').filter(|_| dir).unwrap_or(sha).chars().take(8).collect();
     match name.rsplit_once('.') {
-        Some((stem, ext)) if !dir && !stem.is_empty() => format!("{stem} (Flint {short}).{ext}"),
-        _ => format!("{name} (Flint {short})"),
+        Some((stem, ext)) if !dir && !stem.is_empty() => format!("{stem} (TGGClient {short}).{ext}"),
+        _ => format!("{name} (TGGClient {short})"),
     }
 }
 
@@ -879,7 +879,7 @@ fn apply_pack_files(ctx: &Ctx, st: &State, library: &Library, snap: &Snap, sync:
         // "pack.zip" are one file there and must count as a collision.
         let fold = |name: &str| name.to_lowercase();
         let mut by_name: BTreeMap<String, String> = here.iter().map(|p| (fold(&p.name), p.sha.clone())).collect();
-        // What this profile's packs were when Flint last saw them, by name.
+        // What this profile's packs were when TGGClient last saw them, by name.
         let seen_names: BTreeMap<String, &str> = sync.seen_with(&prefix).filter(|(k, _)| !k.ends_with(SELECTION)).map(|(k, name)| (fold(name), &k[prefix.len()..])).collect();
         for (key, entry) in entries.iter().filter(|(k, _)| k.starts_with(&prefix) && !k.ends_with(SELECTION)) {
             let hash = &key[prefix.len()..];
@@ -1015,12 +1015,12 @@ fn apply_shader_selection(st: &State, view: &View, snap: &Snap, work: &mut Work,
     work.applied.insert(key.to_owned());
 }
 
-/// Brings Flint's own settings in with `flintfiles`' rules (never over a newer or damaged file; Control
-/// Center keys Flint doesn't sync are kept; the active layout only when that layout is there).
+/// Brings TGGClient's own settings in with `flintfiles`' rules (never over a newer or damaged file; Control
+/// Center keys TGGClient doesn't sync are kept; the active layout only when that layout is there).
 fn apply_flint(view: &View, entries: &[(&String, &Entry)], work: &mut Work) {
     if !view.runtime {
         for (key, _) in entries {
-            work.deferred.insert((*key).clone(), "Flint's in-game menu isn't in this profile".into());
+            work.deferred.insert((*key).clone(), "TGGClient's in-game menu isn't in this profile".into());
         }
         return;
     }
@@ -1042,7 +1042,7 @@ fn apply_flint(view: &View, entries: &[(&String, &Entry)], work: &mut Work) {
             let Ok(parsed) = serde_json::from_str::<Json>(&entry.value) else { continue };
             let schema = parsed["schema"].as_i64().unwrap_or(1);
             if *cc_schema.get_or_insert(schema) != schema {
-                work.deferred.insert((*key).clone(), "Control Center settings from another Flint version".into());
+                work.deferred.insert((*key).clone(), "Control Center settings from another TGGClient version".into());
                 continue;
             }
             let value = parsed["value"].clone();
@@ -1106,7 +1106,7 @@ fn apply_flint(view: &View, entries: &[(&String, &Entry)], work: &mut Work) {
         if fits {
             work.applied.insert((*key).clone());
         } else {
-            work.deferred.insert((*key).clone(), "this profile's Flint file is newer or damaged".into());
+            work.deferred.insert((*key).clone(), "this profile's TGGClient file is newer or damaged".into());
         }
     }
 }
@@ -1170,7 +1170,7 @@ fn candidates<'a>(st: &'a State, sync: &ProfileSync, snap: &Snap, captured: &BTr
             first_contact
                 || entry.rev > sync.applied_rev
                 || sync.deferred.contains(*key)
-                // Appeared here since Flint last looked (a mod installed, a key line added): the store's
+                // Appeared here since TGGClient last looked (a mod installed, a key line added): the store's
                 // value comes in.
                 || (!sync.seen.contains_key(*key) && snap.items.contains_key(*key))
         })
@@ -1435,7 +1435,7 @@ fn readable_source(ctx: &Ctx, scan: &ProcessScan, choices: &Choices, profile: &P
     if choices.excludes(&profile.id) {
         return Err("it's left out of Auto Sync".into());
     }
-    // A game running in it (here or elsewhere) may be saving its files; a profile Flint is preparing to launch is
+    // A game running in it (here or elsewhere) may be saving its files; a profile TGGClient is preparing to launch is
     // held and safe to read.
     if ctx.state.running.lock().unwrap().contains_key(&profile.id) || started_elsewhere(ctx.state, &profile.id, scan).is_some() {
         return Err("its game is running".into());
@@ -1598,7 +1598,7 @@ fn mirror_off(ctx: &Ctx) {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Start {
     /// A profile Auto Sync hasn't met that was created after it was turned on, or one that couldn't take
-    /// values when it was last met and now can (a version Flint has since checked, a version installed since):
+    /// values when it was last met and now can (a version TGGClient has since checked, a version installed since):
     /// it gets the whole store. Its own changes until then were already taken at its launches and exits.
     FirstContact,
     /// Taken as it is (turned on while it existed, or its record can't be trusted).
@@ -1682,7 +1682,7 @@ pub(crate) fn before_launch_with(state: &AppState, profile: &Profile, scan: &Pro
             return Report::skip("store");
         }
     };
-    // Another copy of this profile's game (started before Flint opened, or by another launcher) would
+    // Another copy of this profile's game (started before TGGClient opened, or by another launcher) would
     // overwrite whatever is written now.
     if started_elsewhere(state, &profile.id, scan).is_some() {
         log("before launch: this profile's game is already running, so nothing was synced");
@@ -1759,7 +1759,7 @@ pub(crate) fn before_launch_with(state: &AppState, profile: &Profile, scan: &Pro
             let after = if work.writes.is_empty() { snap } else { snapshot(&view, &mut sync.packs, false) };
             let mut seen = seen_of(&after);
             if after.lists.servers_problem {
-                // A server list that can't be read now keeps what Flint last saw in it.
+                // A server list that can't be read now keeps what TGGClient last saw in it.
                 seen.extend(sync.seen_with(SERVERS).map(|(k, v)| (k.clone(), v.clone())));
             }
             sync.seen = seen;
@@ -2092,7 +2092,7 @@ pub struct Overview {
 }
 
 /// Why Auto Sync doesn't bring values into a profile, if it doesn't: its version isn't installed yet (it joins at
-/// its first launch) or isn't one Flint has checked (its changes are still taken).
+/// its first launch) or isn't one TGGClient has checked (its changes are still taken).
 fn profile_note(game_version: &str, support: &VersionSupport) -> Option<String> {
     if support.family().is_some() || support.legacy() {
         return None;
@@ -2100,7 +2100,7 @@ fn profile_note(game_version: &str, support: &VersionSupport) -> Option<String> 
     Some(if crate::data::SUPPORTED_VERSIONS.contains(&game_version) && support.level == SupportLevel::Unknown {
         "Joins at its first launch".into()
     } else {
-        format!("Shares its changes; Flint doesn't change Minecraft {game_version} files")
+        format!("Shares its changes; TGGClient doesn't change Minecraft {game_version} files")
     })
 }
 

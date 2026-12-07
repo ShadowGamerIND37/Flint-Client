@@ -11,7 +11,7 @@ export type JavaRow = { versions: string[]; withMenu: JavaUse; withoutMenu: Java
 
 const same = (a: JavaUse, b: JavaUse) => a.major === b.major && a.minimum === b.minimum && a.fallback === b.fallback;
 
-/** Versions that run the same way, side by side, in the order Flint lists them (newest first). */
+/** Versions that run the same way, side by side, in the order TGGClient lists them (newest first). */
 export function groupVersions(versions: Version[]): JavaRow[] {
   const rows: JavaRow[] = [];
   for (const v of versions) {
@@ -27,7 +27,7 @@ export function andList(items: string[]): string {
   return list(items);
 }
 
-/** What a row runs on, in words: "Java 25", or "Java 25 with Flint's in-game menu (Fabric), otherwise Java 21". */
+/** What a row runs on, in words: "Java 25", or "Java 25 with TGGClient's in-game menu (Fabric), otherwise Java 21". */
 export function rowJava(row: JavaRow, inGameMenu: boolean): string {
   if (row.withMenu.major === row.withoutMenu.major) return `Java ${row.withMenu.major}`;
   if (!inGameMenu) return `Java ${row.withoutMenu.major}`;
@@ -43,7 +43,7 @@ export function rowDetail(row: JavaRow, inGameMenu: boolean): string | null {
   return parts.length ? parts.join(" ") : null;
 }
 
-/** "Java 25" for a runtime component Flint keeps, from its release file or its name. */
+/** "Java 25" for a runtime component TGGClient keeps, from its release file or its name. */
 export function runtimeLabel(r: JavaOverview["runtimes"][number]): string {
   if (r.major) return `Java ${r.major}`;
   const known: Record<string, string> = { "java-runtime-epsilon": "Java 25", "java-runtime-delta": "Java 21", "java-runtime-gamma": "Java 17", "jre-legacy": "Java 8" };
@@ -52,7 +52,7 @@ export function runtimeLabel(r: JavaOverview["runtimes"][number]): string {
 
 /**
  * Where a custom Java (it runs every launch) won't work, one sentence each: versions that need a newer Java, and
- * 1.8.9 without Flint's menu, which is made for Java 8. Nothing when its version isn't known.
+ * 1.8.9 without TGGClient's menu, which is made for Java 8. Nothing when its version isn't known.
  */
 export function customJavaWarnings(major: number | null | undefined, versions: Version[], inGameMenu: boolean): string[] {
   if (!major) return [];

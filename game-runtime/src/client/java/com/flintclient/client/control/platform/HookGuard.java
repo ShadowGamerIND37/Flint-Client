@@ -7,7 +7,7 @@ import java.util.Objects;
 /**
  * Fault isolation for one Control Center hook path (the HUD, the key bindings, the click counter...). The
  * first exception a path throws is reported once and turns that path off for the rest of the session, so a
- * bug in Flint costs a feature instead of the game, and a path failing every frame can't flood the log.
+ * bug in TGGClient costs a feature instead of the game, and a path failing every frame can't flood the log.
  * The other paths keep working. Checking {@link #on()} is a field read, so it's free on per-frame paths. Each failure is
  * also told to {@code feature.Faults}, which shows the player a short toast and keeps the record the QA crash sweep reads.
  * Render thread only.
@@ -46,7 +46,7 @@ public final class HookGuard {
 	}
 
 	/**
-	 * Turns the path off; only the first failure is reported. A linkage error counts too: on a Minecraft version Flint
+	 * Turns the path off; only the first failure is reported. A linkage error counts too: on a Minecraft version TGGClient
 	 * wasn't built for, a method or field the path uses may have changed, and that should cost the feature, not the game.
 	 */
 	public void fail(Throwable error) {
@@ -57,7 +57,7 @@ public final class HookGuard {
 		try {
 			reporter.failed(path, error);
 		} finally {
-			// The safety net's record and the player's notice ("Flint turned off chat heads after an error").
+			// The safety net's record and the player's notice ("TGGClient turned off chat heads after an error").
 			com.flintclient.client.control.feature.Faults.pathFailed(path, error);
 		}
 	}

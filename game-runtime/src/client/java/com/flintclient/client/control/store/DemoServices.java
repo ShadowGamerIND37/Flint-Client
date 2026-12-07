@@ -9,7 +9,7 @@ import java.util.concurrent.CompletableFuture;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint's servers as they answer the game, in memory, for QA only: with {@code -Dflintqa.services=demo} the presence and
+ * TGGClient's servers as they answer the game, in memory, for QA only: with {@code -Dflintqa.services=demo} the presence and
  * rewards clients talk to this instead of the network, so the Daily Rewards screens can be tried and photographed before the
  * Backend is deployed. It follows the Backend's rewards rules (migration 20261104006700: 5, 5, 10, 15, 20, 25, 40, repeating
  * every 7 days; a missed day starts again at day 1; 24 hours between claims). {@code -Dflintqa.rewards.day=N} starts the streak at day N with today's reward waiting ({@code claimed}
@@ -40,7 +40,7 @@ public final class DemoServices {
 		return "demo".equals(System.getProperty("flintqa.services"));
 	}
 
-	/** The transport that answers as Flint's servers and Mojang would. */
+	/** The transport that answers as TGGClient's servers and Mojang would. */
 	public static ProfileShareClient.Transport transport() {
 		DemoServices demo = new DemoServices();
 		return (uri, headers, body) -> switch (STATE) {

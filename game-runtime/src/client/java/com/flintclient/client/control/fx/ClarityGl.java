@@ -85,7 +85,7 @@ public final class ClarityGl {
 				if (read != GL30.GL_FRAMEBUFFER_COMPLETE || draw != GL30.GL_FRAMEBUFFER_COMPLETE) {
 					if (!warnedIncomplete) {
 						warnedIncomplete = true;
-						com.flintclient.client.FlintLog.LOGGER.warn("Flint Visual Polish: Clarity skipped (framebuffers 0x{} / 0x{})", Integer.toHexString(read),
+						com.flintclient.client.FlintLog.LOGGER.warn("TGGClient Visual Polish: Clarity skipped (framebuffers 0x{} / 0x{})", Integer.toHexString(read),
 							Integer.toHexString(draw));
 					}
 					return false;
@@ -131,7 +131,7 @@ public final class ClarityGl {
 			}
 		} catch (RuntimeException | LinkageError e) {
 			failed = true;
-			com.flintclient.client.FlintLog.LOGGER.warn("Flint Visual Polish: Clarity is off for this session", e);
+			com.flintclient.client.FlintLog.LOGGER.warn("TGGClient Visual Polish: Clarity is off for this session", e);
 			return false;
 		}
 	}
@@ -179,7 +179,7 @@ public final class ClarityGl {
 			readFbo = GL30.glGenFramebuffers();
 			copyFbo = GL30.glGenFramebuffers();
 			copyTex = GL11.glGenTextures();
-			com.flintclient.client.FlintLog.LOGGER.info("Flint Visual Polish: Clarity ready");
+			com.flintclient.client.FlintLog.LOGGER.info("TGGClient Visual Polish: Clarity ready");
 		}
 		if (copyW != w || copyH != h) {
 			GL11.glBindTexture(GL11.GL_TEXTURE_2D, copyTex);

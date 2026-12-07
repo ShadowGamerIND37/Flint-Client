@@ -17,7 +17,7 @@ export type InstallTarget = {
   iconUrl?: string | null;
   versionId?: string | null;
   versionNumber?: string | null;
-  /** The symbol shown in place of a Modrinth icon, for Flint's own sets (which have none). */
+  /** The symbol shown in place of a Modrinth icon, for TGGClient's own sets (which have none). */
   icon?: IconName;
   /** A curated set of projects; ones without a build for the profile are left out instead of blocking. `reason` shows on each row. */
   preset?: { project: string; reason: MessageKey }[];
@@ -57,7 +57,7 @@ export const PERFORMANCE_PRESET_189: InstallTarget = {
   ],
 };
 
-/** Flint's performance set for a Minecraft version. */
+/** TGGClient's performance set for a Minecraft version. */
 export const performancePreset = (gameVersion: string): InstallTarget => (gameVersion === "1.8.9" ? PERFORMANCE_PRESET_189 : PERFORMANCE_PRESET);
 
 /** Each kind's name, in the interface language when read (`KIND_LABEL[kind]` while rendering). */
@@ -84,7 +84,7 @@ const KIND_ICON: Record<string, IconName> = { mod: "puzzle", resourcepack: "imag
 
 /**
  * A project's Modrinth icon. Without one (or when it fails to load) it shows a symbol for what the
- * project is (`kind`), or `icon` for Flint's own sets, which get the accent tint.
+ * project is (`kind`), or `icon` for TGGClient's own sets, which get the accent tint.
  */
 /** `fallback`: a second picture to try if `src` doesn't load (a mod's own logo when Modrinth's can't be reached). */
 export function ProjectIcon({ src, fallback, title, size = 44, kind, icon }: { src?: string | null; fallback?: string | null; title: string; size?: number; kind?: string; icon?: IconName }) {
@@ -125,7 +125,7 @@ function rowNote(item: PlanItem): string | null {
 }
 
 /** One checked plan row. `locked` shows the checkbox state without letting it change (e.g. a required dependency). */
-/** `summary`: also show the project's own Modrinth summary (used where Flint suggested the pick). */
+/** `summary`: also show the project's own Modrinth summary (used where TGGClient suggested the pick). */
 export function PlanRow({ item, checked, onToggle, locked, summary }: { item: PlanItem; checked: boolean; onToggle?: (v: boolean) => void; locked?: boolean; summary?: boolean }) {
   const t = useT();
   const blocked = item.status === "unavailable" || item.status === "conflict";
@@ -143,7 +143,7 @@ export function PlanRow({ item, checked, onToggle, locked, summary }: { item: Pl
       {item.status === "installed" ? (
         <Badge tone="success">{t("library.card.installed")}</Badge>
       ) : item.externalUrl ? (
-        // Its author lets players download it on CurseForge only: never fetched by Flint, opened there instead.
+        // Its author lets players download it on CurseForge only: never fetched by TGGClient, opened there instead.
         <Button size="sm" variant="secondary" iconRight="external" onClick={() => void api.openExternal(item.externalUrl!)}>
           {t("library.curseforge.download")}
         </Button>
@@ -275,7 +275,7 @@ export function InstallDialog({ target, profile, onClose }: { target: InstallTar
   const nothing = !!plan && chosen.length === 0;
   const canInstall = isPack ? true : !!plan && !blocked && !nothing && (target?.kind !== "datapack" || !!world);
   // The game is running and this goes into it now: the note says so instead of where to turn it on in Minecraft. A game
-  // without Flint's runtime (vanilla, or the in-game menu switched off) lists it but turns nothing on by itself.
+  // without TGGClient's runtime (vanilla, or the in-game menu switched off) lists it but turns nothing on by itself.
   const showLive = livePackTarget;
   // Mods in this install while the game runs: they go into the profile now and apply the next time it starts.
   const nextStart = inGame.state === "live" ? inGame.nextStart : null;

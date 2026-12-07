@@ -1,2 +1,2 @@
-/** Boundaries between Flint Client and optional external systems. */
+/** Boundaries between TGGClient and optional external systems. */
 package com.flintclient.client.integration;

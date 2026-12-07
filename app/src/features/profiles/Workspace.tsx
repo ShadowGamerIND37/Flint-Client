@@ -271,7 +271,7 @@ const WorldsTabView = memo(WorldsTab);
 const LogsTabView = memo(LogsTab);
 
 /**
- * Minecraft 1.8.9's opt-in Argentum renderer (content.rs ENHANCED_RENDERING_189), beside Flint's performance mods: a button
+ * Minecraft 1.8.9's opt-in Argentum renderer (content.rs ENHANCED_RENDERING_189), beside TGGClient's performance mods: a button
  * saying On or Off, opening a small panel that says what it is and switches it. On installs Argentum and Pylon from Modrinth (a
  * visible install job); off takes them out, and the profile plays exactly as before. Not while the game runs (mods change at
  * its next start).
@@ -565,7 +565,7 @@ function ContentTab({ profile, navigate }: { profile: Profile; navigate: Navigat
 
   const all = useMemo(() => (data ? [...data.mods, ...data.resourcepacks, ...data.shaders, ...data.datapacks] : []), [data]);
 
-  // Files Flint didn't install (a modpack's, or ones put in the folder by hand) are matched to Modrinth by their hash as soon
+  // Files TGGClient didn't install (a modpack's, or ones put in the folder by hand) are matched to Modrinth by their hash as soon
   // as the tab shows them, so they get their name and icon without waiting for "Check for updates". Once per set of such
   // files: what Modrinth doesn't know stays as it is, and the backend remembers every file it already looked up. An update
   // check identifies them as well, so this waits while one runs.

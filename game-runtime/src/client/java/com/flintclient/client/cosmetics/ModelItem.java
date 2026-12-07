@@ -31,7 +31,7 @@ public record ModelItem(String id, CosmeticKind kind, @Nullable FileRef geometry
 
 	/**
 	 * One file: where it is (a Store address, or a local file for dev items), its SHA-256 and size; {@code cdn}: the same file on
-	 * Flint's CDN ({@code cdn_url}), tried first when the endpoint allows its host, else null.
+	 * TGGClient's CDN ({@code cdn_url}), tried first when the endpoint allows its host, else null.
 	 */
 	public record FileRef(URI url, String sha256, int bytes, @Nullable URI cdn) {
 		public FileRef(URI url, String sha256, int bytes) {
@@ -83,11 +83,11 @@ public record ModelItem(String id, CosmeticKind kind, @Nullable FileRef geometry
 		if (addressed(model)) {
 			return model(id, kind, model, endpoint);
 		}
-		// As the Flint app describes its items: no addresses; the files come through it.
+		// As the TGGClient app describes its items: no addresses; the files come through it.
 		return linked(id, kind, model);
 	}
 
-	/** Whether a model names its files' addresses (the Store's own answer) rather than leaving them to the Flint app. */
+	/** Whether a model names its files' addresses (the Store's own answer) rather than leaving them to the TGGClient app. */
 	private static boolean addressed(JsonObject model) {
 		for (String part : new String[] {"geometry", "texture", "animation"}) {
 			JsonObject f = Json.object(model, part);
@@ -98,11 +98,11 @@ public record ModelItem(String id, CosmeticKind kind, @Nullable FileRef geometry
 		return false;
 	}
 
-	/** The address of a file the Flint app hands over ({@code modelFile}): {@code flint-link:/<id>/<part>}. */
+	/** The address of a file the TGGClient app hands over ({@code modelFile}): {@code flint-link:/<id>/<part>}. */
 	public static final String LINK = "flint-link";
 
 	/**
-	 * An item as the Flint app describes it to the game (its "model": sizes, frames, anchor; no addresses or hashes): its
+	 * An item as the TGGClient app describes it to the game (its "model": sizes, frames, anchor; no addresses or hashes): its
 	 * files come through the app ({@code SocialLink.modelFile}), which checked them against the Store's SHA-256 and size; the
 	 * game checks the size again. Null when it isn't one the game may draw.
 	 */

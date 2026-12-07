@@ -41,11 +41,11 @@ impl Adapter for Lunar {
         }
         let copy = match DbCopy::open(&db, &env.temp) {
             Ok(copy) => copy,
-            Err(e) => return Found::Unreadable(format!("Flint couldn't read Lunar Client's profile list. {e}")),
+            Err(e) => return Found::Unreadable(format!("TGGClient couldn't read Lunar Client's profile list. {e}")),
         };
         let rows = match rows(copy.conn()) {
             Ok(rows) => rows,
-            Err(_) => return Found::Unreadable("Lunar Client's profile list is in a form Flint can't read, so its profiles can't be listed.".into()),
+            Err(_) => return Found::Unreadable("Lunar Client's profile list is in a form TGGClient can't read, so its profiles can't be listed.".into()),
         };
         let default_game = default_game(root, env);
         Found::Profiles(rows.into_iter().take(super::MAX_INSTANCES).map(|row| source(root, row, default_game.as_deref())).collect())

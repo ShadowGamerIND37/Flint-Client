@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { api, subscribe, type Account, type AppInfo, type Job, type Profile, type ProfileState } from "./api";
 
-/** A skin Flint couldn't get yet (Mojang slow or unreachable) is asked for again after these waits; the last repeats. */
+/** A skin TGGClient couldn't get yet (Mojang slow or unreachable) is asked for again after these waits; the last repeats. */
 const SKIN_RETRY_MS = [3_000, 10_000, 30_000, 120_000, 600_000];
 
 export type Skin = { dataUrl: string | null; capeUrl?: string | null; model: "classic" | "slim" };
@@ -67,7 +67,7 @@ export function StoreProvider({ info, children }: { info: AppInfo; children: Rea
     setStates((prev) => Object.fromEntries(Object.entries(live).map(([id, fetched]) => [id, prev[id] && seqOf(prev[id]) > seqOf(fetched) ? prev[id] : fetched])));
   }, []);
 
-  // The profiles' states only, asked again: a game's last event can be missed while Flint sits minimized behind it, and
+  // The profiles' states only, asked again: a game's last event can be missed while TGGClient sits minimized behind it, and
   // "Running" must never outlast the game. Merged by sequence number as above.
   const refreshStates = useCallback(async () => {
     const live = await api.profileStates();
@@ -80,7 +80,7 @@ export function StoreProvider({ info, children }: { info: AppInfo; children: Rea
     });
   }, []);
 
-  // When Flint comes back to the front.
+  // When TGGClient comes back to the front.
   useEffect(() => {
     const onBack = () => {
       if (document.visibilityState === "visible") void refreshStates().catch(() => {});
@@ -93,7 +93,7 @@ export function StoreProvider({ info, children }: { info: AppInfo; children: Rea
     };
   }, [refreshStates]);
 
-  // And every few seconds while a game runs (a read of Flint's own state, nothing more).
+  // And every few seconds while a game runs (a read of TGGClient's own state, nothing more).
   const gameRunning = Object.values(states).some((s) => s.state === "running");
   useEffect(() => {
     if (!gameRunning) return;
@@ -124,7 +124,7 @@ export function StoreProvider({ info, children }: { info: AppInfo; children: Rea
         if (job.kind === "modpack" || job.kind === "import") void reloadProfiles();
       }
     });
-    // A running game switched to another account, or added one, through Flint (its main menu's account card).
+    // A running game switched to another account, or added one, through TGGClient (its main menu's account card).
     const offAccounts = subscribe<{ added: string | null }>("accounts-changed", () => void reloadAccounts());
     return () => {
       offState();
@@ -133,7 +133,7 @@ export function StoreProvider({ info, children }: { info: AppInfo; children: Rea
     };
   }, [reloadAccounts, reloadProfiles, touchContent]);
 
-  // Each account's skin, for its head, the Home character and the Skins page. Flint answers from its cache at once; a
+  // Each account's skin, for its head, the Home character and the Skins page. TGGClient answers from its cache at once; a
   // player it has no skin for yet (Mojang slow or unreachable) is asked for again, sooner first, until one arrives.
   // The retries live outside the effect (it runs again whenever a skin arrives) and stop only when the app closes.
   const skinTimers = useRef(new Set<number>());
@@ -163,7 +163,7 @@ export function StoreProvider({ info, children }: { info: AppInfo; children: Rea
     }
   }, [accounts, skins]);
 
-  // A skin Flint refreshed in the background changed (a new skin, arm model or cape): show the new one.
+  // A skin TGGClient refreshed in the background changed (a new skin, arm model or cape): show the new one.
   useEffect(
     () =>
       subscribe<{ uuid: string }>("skin-updated", ({ uuid }) => {

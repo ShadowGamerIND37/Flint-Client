@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Adds Flint's key bindings to Minecraft's list before options.txt is read, so they show in Controls and a
+ * Adds TGGClient's key bindings to Minecraft's list before options.txt is read, so they show in Controls and a
  * player's saved keys apply to them. The list is a final array built by Options' field initialisers;
  * {@code load} runs at the end of the constructor, after them. Fabric API's key binding module replaces the
  * same array at the same point; each side keeps the other's entries (see {@code MappingList}), so the two

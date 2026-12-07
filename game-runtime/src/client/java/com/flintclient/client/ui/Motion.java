@@ -4,7 +4,7 @@ import com.flintclient.client.platform.Clock;
 import com.flintclient.client.platform.Services;
 
 /**
- * Frame-time-aware easing for Flint's UI. Values approach their target exponentially using the real
+ * Frame-time-aware easing for TGGClient's UI. Values approach their target exponentially using the real
  * time since the last frame, so a transition takes the same time at 30 or 240 FPS and picks up from
  * wherever it is when the target changes (no restarts or snapping).
  */
@@ -20,7 +20,7 @@ public final class Motion {
 	private Motion() {
 	}
 
-	/** Called once at the start of each Flint frame (by {@link FlintFrame#begin}). */
+	/** Called once at the start of each TGGClient frame (by {@link FlintFrame#begin}). */
 	public static void tickFrame() {
 		long now = Clock.nanos();
 		frameSeconds = lastFrameNanos == 0 ? 0 : Math.min((now - lastFrameNanos) / 1.0E9F, 0.1F);
@@ -51,7 +51,7 @@ public final class Motion {
 
 	/**
 	 * The game's reduced-motion signal ({@link Services#reducedMotion}): on 26.x a panorama speed of 0 (Minecraft has no "reduce
-	 * motion" setting), so Flint then switches transitions off and shows everything immediately.
+	 * motion" setting), so TGGClient then switches transitions off and shows everything immediately.
 	 */
 	public static boolean reduced() {
 		return Services.reducedMotion();

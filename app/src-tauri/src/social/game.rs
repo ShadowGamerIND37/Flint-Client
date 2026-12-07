@@ -1,8 +1,8 @@
-//! Friends in the game: what the game link (`gamelink.rs`) gives a game Flint started, so its Friends screen shows the same
-//! friends, requests and chats as the app's Friends page. Everything stays the launcher's: the game asks, Flint answers from
+//! Friends in the game: what the game link (`gamelink.rs`) gives a game TGGClient started, so its Friends screen shows the same
+//! friends, requests and chats as the app's Friends page. Everything stays the launcher's: the game asks, TGGClient answers from
 //! its own state ([`Social`]) and runs the same actions the app's page runs. The game never sees a Friends session token.
 //!
-//! - **Only for the account the game plays as**, and only when that is Flint's active account ([`gate`]): a game playing as
+//! - **Only for the account the game plays as**, and only when that is TGGClient's active account ([`gate`]): a game playing as
 //!   another account gets `account`; a launcher signed out, or on its test identity, answers "signed out".
 //! - **Trimmed for the game** ([`view`]): no conversations except the one the game has open (its latest
 //!   [`GAME_MESSAGES`]), lists capped, nothing the app keeps for itself (`focus`, `account`). A game's open chat counts as an
@@ -47,9 +47,9 @@ pub struct GameChat {
     pub with: String,
     /// Oldest first.
     pub messages: Vec<Message>,
-    /// Flint fetched the latest page of this chat's history (otherwise the game asks for it once).
+    /// TGGClient fetched the latest page of this chat's history (otherwise the game asks for it once).
     pub loaded: bool,
-    /// Flint holds older messages than these (the game asks for them with `history`).
+    /// TGGClient holds older messages than these (the game asks for them with `history`).
     pub more: bool,
 }
 
@@ -59,7 +59,7 @@ pub struct GameChat {
 pub struct GameFriends {
     pub configured: bool,
     pub phase: Phase,
-    /// Signed out because Flint's active account is its test identity (no Minecraft account to prove).
+    /// Signed out because TGGClient's active account is its test identity (no Minecraft account to prove).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub test_identity: bool,
     pub me: Option<Me>,
@@ -96,21 +96,21 @@ impl GameFriends {
         }
     }
 
-    /// Flint has no Microsoft account active (none, or its test identity).
+    /// TGGClient has no Microsoft account active (none, or its test identity).
     pub fn signed_out(configured: bool, test_identity: bool) -> Self {
         Self { test_identity, ..Self::empty(configured, if configured { Phase::SignedOut } else { Phase::Unavailable }) }
     }
 }
 
-/// Whether a game playing as `playing` (32 lowercase hex) may have Friends now, given Flint's active account (its UUID in
+/// Whether a game playing as `playing` (32 lowercase hex) may have Friends now, given TGGClient's active account (its UUID in
 /// any spelling, and whether it is the test identity).
 #[derive(Debug, PartialEq)]
 pub enum Gate {
-    /// The game plays as Flint's active Microsoft account.
+    /// The game plays as TGGClient's active Microsoft account.
     Ready,
-    /// Flint has no account active, or its test identity: Friends is signed out.
+    /// TGGClient has no account active, or its test identity: Friends is signed out.
     SignedOut { test_identity: bool },
-    /// Flint's active account is another one.
+    /// TGGClient's active account is another one.
     OtherAccount,
 }
 
@@ -129,7 +129,7 @@ pub fn gate(active: Option<(&str, bool)>, playing: &str) -> Gate {
 }
 
 /// The snapshot as a game playing as `playing` sees it, with the chat `chat` if it has one open. A snapshot still for
-/// another account (Flint switched a moment ago and hasn't synced yet) shows as connecting, never that account's friends.
+/// another account (TGGClient switched a moment ago and hasn't synced yet) shows as connecting, never that account's friends.
 pub fn view(snapshot: &Snapshot, playing: &str, chat: Option<&str>) -> GameFriends {
     if snapshot.account.as_deref() != Some(playing) {
         let phase = if !snapshot.configured { Phase::Unavailable } else { Phase::Connecting };

@@ -67,7 +67,7 @@ function fixLine(t: Translate, f: RepairFix): string {
 
 /**
  * What Repair did, compactly: each change with its reason and Undo, what is still wrong, and, when the rules found nothing,
- * what the log says with View logs and Ask Flint AI (which suggests; the player confirms anything it would install).
+ * what the log says with View logs and Ask TGGClient AI (which suggests; the player confirms anything it would install).
  */
 export function RepairCard({ run, profileId, navigate, onClose }: { run: RepairRun; profileId: string; navigate: Navigate; onClose: () => void }) {
   const t = useT();

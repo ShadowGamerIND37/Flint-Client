@@ -21,7 +21,7 @@ public interface ControlPlatform {
 
 	/**
 	 * The name of the key that opens the Control Center as Minecraft shows it, for example "Right Shift", or
-	 * Minecraft's "Not Bound" when it has none (or Flint's key bindings couldn't be created).
+	 * Minecraft's "Not Bound" when it has none (or TGGClient's key bindings couldn't be created).
 	 */
 	String controlCenterKeyName();
 

@@ -14,8 +14,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 
 /**
- * The choice of main menu, in the top-left corner of Flint's menu and of Minecraft's title screen alike: a glass pill with
- * both menus side by side (Flint's mark and "Flint", the grass block and "Vanilla") and a knob under the one shown. Picking
+ * The choice of main menu, in the top-left corner of TGGClient's menu and of Minecraft's title screen alike: a glass pill with
+ * both menus side by side (TGGClient's mark and "TGGClient", the grass block and "Vanilla") and a knob under the one shown. Picking
  * the other slides the knob across (stretching a little on the way, its glow turning from ember to grass) while the menus
  * blend into each other. The knob's travel is kept here, not per switch, so the switch on the menu that takes over carries
  * on exactly where the one on the menu that left was.
@@ -33,11 +33,11 @@ public final class MenuToggle extends FlintButton {
 	private static final long SLIDE_MILLIS = 420;
 
 	private static final Identifier GRASS = Identifier.withDefaultNamespace("textures/block/grass_block_side.png");
-	/** The knob's glow and edge: Flint's ember on Flint's side, a grass green on Minecraft's. */
+	/** The knob's glow and edge: TGGClient's ember on TGGClient's side, a grass green on Minecraft's. */
 	private static final int EMBER = 0xFFE07A1F;
 	private static final int GRASS_GREEN = 0xFF6FB443;
 
-	/** The knob's travel, 0 (Flint) to 1 (Vanilla): from where to where, since when. Shared by every switch. */
+	/** The knob's travel, 0 (TGGClient) to 1 (Vanilla): from where to where, since when. Shared by every switch. */
 	private static float from;
 	private static float to;
 	private static long slideAt;
@@ -51,7 +51,7 @@ public final class MenuToggle extends FlintButton {
 	private float hoverVanilla;
 
 	/**
-	 * A switch on the menu showing Flint's ({@code vanillaShown} false) or Minecraft's; {@code choose} gets the menu picked
+	 * A switch on the menu showing TGGClient's ({@code vanillaShown} false) or Minecraft's; {@code choose} gets the menu picked
 	 * (true: Vanilla) when the other half is clicked, or either is chosen from the keyboard.
 	 */
 	public MenuToggle(Component message, Component flintLabel, Component vanillaLabel, boolean vanillaShown, Consumer<Boolean> choose) {
@@ -77,7 +77,7 @@ public final class MenuToggle extends FlintButton {
 		return slideAt != 0 && now - slideAt < SLIDE_MILLIS;
 	}
 
-	/** Where the knob is (0 Flint .. 1 Vanilla), eased in and out along its way. */
+	/** Where the knob is (0 TGGClient .. 1 Vanilla), eased in and out along its way. */
 	private static float knob(long now) {
 		if (!sliding(now)) {
 			return to;
@@ -114,12 +114,12 @@ public final class MenuToggle extends FlintButton {
 		}
 	}
 
-	/** Where Flint's half ends, in units (as the halves were last drawn). */
+	/** Where TGGClient's half ends, in units (as the halves were last drawn). */
 	private float split() {
 		return Float.isNaN(splitShare) ? getX() + getWidth() / 2.0F : getX() + splitShare * getWidth();
 	}
 
-	/** Where Flint's half ends, as a share of the width as last drawn: the same at any size the switch is drawn at. */
+	/** Where TGGClient's half ends, as a share of the width as last drawn: the same at any size the switch is drawn at. */
 	private float splitShare = Float.NaN;
 
 	@Override
@@ -147,7 +147,7 @@ public final class MenuToggle extends FlintButton {
 			c.pushZoom(1.0F - 0.035F * press, x + w / 2.0F, y + h / 2.0F);
 		}
 		int r = h / 2;
-		// A soft shadow under the pill (it sits on Minecraft's bright panorama as well as on Flint's dark artwork).
+		// A soft shadow under the pill (it sits on Minecraft's bright panorama as well as on TGGClient's dark artwork).
 		for (int i = 3; i >= 1; i--) {
 			int spread = c.px(0.9F * i);
 			c.roundRect(x - spread, y - spread + c.px(1.2F), w + 2 * spread, h + 2 * spread, r + spread, 0x16000000);
@@ -194,7 +194,7 @@ public final class MenuToggle extends FlintButton {
 		float vanillaOn = k;
 		int flintInk = Palette.lerp(Palette.lerp(Palette.MUTED, Palette.TEXT_DIM, hoverFlint), Palette.TEXT, flintOn);
 		int vanillaInk = Palette.lerp(Palette.lerp(Palette.MUTED, Palette.TEXT_DIM, hoverVanilla), Palette.TEXT, vanillaOn);
-		// Flint's mark, centred in its icon's room.
+		// TGGClient's mark, centred in its icon's room.
 		int fx = x + inset + c.px(SIDE);
 		int markH = Math.round(icon * 1.12F);
 		c.mark(fx + (icon - MaskAtlas.markWidth(markH)) / 2, cy - markH / 2, markH, 0.55F + 0.45F * Math.max(flintOn, hoverFlint));

@@ -1,5 +1,5 @@
-// Settings → Storage: what Flint's folder holds (src-tauri/src/storage.rs), the cleanups that free space, and how much
-// Flint downloads at once. Settings → Troubleshooting shares the overview (for its backups) and Clear cache.
+// Settings → Storage: what TGGClient's folder holds (src-tauri/src/storage.rs), the cleanups that free space, and how much
+// TGGClient downloads at once. Settings → Troubleshooting shares the overview (for its backups) and Clear cache.
 import { useEffect, useState, type CSSProperties } from "react";
 import { api, errorText, type CleanupKind, type CleanupPlan, type StorageOverview, type StorageProfile } from "../../lib/api";
 import { bytes } from "../../lib/format";
@@ -18,7 +18,7 @@ const publish = (next: Partial<OverviewState>) => {
   listeners.forEach((l) => l(shared));
 };
 
-/** Measures Flint's folder again (`force` skips the launcher's few-second reuse, after a cleanup). */
+/** Measures TGGClient's folder again (`force` skips the launcher's few-second reuse, after a cleanup). */
 export function refreshStorage(force = false) {
   if (shared.loading) return;
   publish({ loading: true, error: null });

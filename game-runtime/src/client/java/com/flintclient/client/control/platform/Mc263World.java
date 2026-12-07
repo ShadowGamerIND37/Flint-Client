@@ -44,7 +44,7 @@ public final class Mc263World {
 	private static boolean chunksHidden;
 	private static boolean chunksKeyWas;
 	private static final HookGuard GUARD = new HookGuard("world overlays",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	/** The most markers kept (a 32-block range in a flat cave would reach this). */
 	static final int MAX_MARKERS = 4096;
 	private static final int VERTICAL = 8;
@@ -359,7 +359,7 @@ public final class Mc263World {
 	/**
 	 * Each frame: this dimension's shown waypoints' blocks, as wWaypoints highlights them (an outline in the waypoint's colour
 	 * and a light fill of it, fitted to the block's shape with Use block model, hidden behind other blocks unless Block through
-	 * walls), within your render distance; and their beams (Flint's), a bright core in a soft glow from the bottom of the world
+	 * walls), within your render distance; and their beams (TGGClient's), a bright core in a soft glow from the bottom of the world
 	 * to its top.
 	 */
 	private static void frameWaypoints() {

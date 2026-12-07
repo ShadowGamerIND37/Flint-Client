@@ -154,7 +154,7 @@ function SkinsPageRevamped({ navigate }: { navigate: Navigate }) {
   /** The account the page shows now, for answers that come back after a switch (they belong to the account they began on). */
   const shownAccount = useRef(accountUuid);
   shownAccount.current = accountUuid;
-  // The Flint Store cape the account wears, else its Minecraft cape (fresher here once its capes list loaded: the cached skin
+  // The TGGClient Store cape the account wears, else its Minecraft cape (fresher here once its capes list loaded: the cached skin
   // can lag a cape change), else none. Right after an account switch the list is still the previous account's: not used.
   const ownProfile = profile && account && profile.name.toLowerCase() === account.username.toLowerCase() ? profile : null;
   const activeCapeUrl = ownProfile ? (ownProfile.capes.find((c) => c.active)?.dataUrl ?? null) : undefined;

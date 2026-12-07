@@ -3,8 +3,8 @@ package com.flintclient.client.perf;
 import net.minecraft.client.Minecraft;
 
 /**
- * Dynamic FPS (in Flint's performance set) while the game is visible but not focused, for streamers and recordings: a state
- * set to "no limit" with VSync off (what Flint's launcher writes for hovered and unfocused, app perfcore.rs
+ * Dynamic FPS (in TGGClient's performance set) while the game is visible but not focused, for streamers and recordings: a state
+ * set to "no limit" with VSync off (what TGGClient's launcher writes for hovered and unfocused, app perfcore.rs
  * {@code dynamic_fps_defaults}) draws exactly as the focused game does, at the player's own Max Framerate and VSync, instead of
  * Dynamic FPS's literal reading of it (uncapped, VSync forced off, the window's surface rebuilt on every focus change). A state
  * the player gave a real limit or VSync on is Dynamic FPS's as set. Minimised stays Dynamic FPS's own (nothing drawn). Read on

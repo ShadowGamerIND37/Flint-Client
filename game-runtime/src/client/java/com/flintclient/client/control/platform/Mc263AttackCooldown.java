@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Attack Indicator's Accurate cooldown, Accurate Attack Indicator's behaviour (MC-118740), in Flint's own code: every time
+ * Attack Indicator's Accurate cooldown, Accurate Attack Indicator's behaviour (MC-118740), in TGGClient's own code: every time
  * your own player swings (the client's {@code LivingEntity.swing}, whether the swing animation starts or not), the attack
  * cooldown restarts, as the server restarts it on every punch, item use, block use and drop. Minecraft's client only
  * restarts it when you attack, so its indicator showed "ready" while the server's cooldown ran. The hand's lowering

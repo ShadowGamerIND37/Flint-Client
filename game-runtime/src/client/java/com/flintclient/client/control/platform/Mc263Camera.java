@@ -28,7 +28,7 @@ public final class Mc263Camera {
 	private static final int CAMERA = Mods.index(CameraMods.Camera.ID);
 	private static final CameraType[] VIEWS = CameraType.values();
 	private static final HookGuard GUARD = new HookGuard("camera views",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final ThirdPerson THIRD = new ThirdPerson();
 	private static boolean upWas;
 	private static boolean downWas;

@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The wardrobe's outfits: named sets of what to wear in each slot (and, optionally, the emote wheel), kept on this computer per
- * account in {@code config/flintclient/outfits.json}. Wearing one asks the Flint Store for each slot that differs, as picks in
+ * account in {@code config/flintclient/outfits.json}. Wearing one asks the TGGClient Store for each slot that differs, as picks in
  * the wardrobe do; an item the account no longer owns is skipped. Render thread; platform-free.
  */
 public final class Outfits {

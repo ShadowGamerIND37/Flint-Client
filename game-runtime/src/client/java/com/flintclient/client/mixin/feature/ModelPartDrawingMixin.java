@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * 3D Skins and Wavy Capes: a model part with a drawing of Flint's draws it in place of its boxes. Drawn here, at the
+ * 3D Skins and Wavy Capes: a model part with a drawing of TGGClient's draws it in place of its boxes. Drawn here, at the
  * part, rather than as boxes: Sodium replaces how boxes are drawn (from their sizes alone), not how parts are.
  */
 @Mixin(ModelPart.class)

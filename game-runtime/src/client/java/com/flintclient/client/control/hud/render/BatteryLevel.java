@@ -45,7 +45,7 @@ final class BatteryLevel {
 			return;
 		}
 		running = true;
-		Thread reader = new Thread(BatteryLevel::loop, "Flint battery");
+		Thread reader = new Thread(BatteryLevel::loop, "TGGClient battery");
 		reader.setDaemon(true);
 		reader.setPriority(Thread.MIN_PRIORITY);
 		reader.start();

@@ -13,7 +13,7 @@ const conflict = (profileName: string, mods: string[], profileId = profileName.t
 test("one profile: one sentence naming the mod and the profile, and what to do", () => {
   const notice = capeNotice([conflict("Survival 1.21.11", ["Capes"])]);
   assert.equal(text(notice.title), "A cape mod is on");
-  assert.equal(text(notice.body), "The Capes mod is on in your Survival 1.21.11 profile and can hide your Flint cape there. Turn that mod off to see your cape.");
+  assert.equal(text(notice.body), "The Capes mod is on in your Survival 1.21.11 profile and can hide your TGGClient cape there. Turn that mod off to see your cape.");
   assert.deepEqual(notice.body.strong, ["mods", "profile"], "the mod and the profile are in bold");
   assert.deepEqual(notice.rows, []);
   assert.equal(notice.more, null);
@@ -21,13 +21,13 @@ test("one profile: one sentence naming the mod and the profile, and what to do",
 
   const two = capeNotice([conflict("Survival", ["Capes", "MoreCosmetics"])]);
   assert.equal(text(two.title), "Cape mods are on");
-  assert.equal(text(two.body), "The Capes and MoreCosmetics mods are on in your Survival profile and can hide your Flint cape there. Turn those mods off to see your cape.");
+  assert.equal(text(two.body), "The Capes and MoreCosmetics mods are on in your Survival profile and can hide your TGGClient cape there. Turn those mods off to see your cape.");
 });
 
 test("several profiles: a list of each with its mods, then what to do", () => {
   const notice = capeNotice([conflict("Survival", ["Capes"]), conflict("PvP", ["Capes", "MinecraftCapes"])]);
   assert.equal(text(notice.title), "Cape mods are on", "two different mods across the profiles");
-  assert.equal(text(notice.body), "Mods that show their own capes are on in these profiles and can hide your Flint cape there:");
+  assert.equal(text(notice.body), "Mods that show their own capes are on in these profiles and can hide your TGGClient cape there:");
   assert.deepEqual(notice.rows.map((r) => [r.profile, r.mods]), [["Survival", "Capes"], ["PvP", "Capes and MinecraftCapes"]]);
   assert.equal(notice.more, null);
   assert.equal(text(notice.outro), "Turn those mods off to see your cape.");

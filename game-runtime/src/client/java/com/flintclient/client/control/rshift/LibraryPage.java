@@ -42,13 +42,13 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The in-game Library ({@link FlintLibraryScreen}): Mods, Resource Packs and Shaders from Modrinth or CurseForge that fit this
- * game's profile, and Your mods, what the profile has. Everything goes through the Flint app (the launcher's own search,
+ * game's profile, and Your mods, what the profile has. Everything goes through the TGGClient app (the launcher's own search,
  * installs and removals, {@link LibraryLink}); the page only draws and asks, off the render thread. Each result has its
  * picture, name, author, downloads and short description, and Install, or Installed with Uninstall. A resource pack or
   * shader pack is installed without being turned on (its button opens Minecraft's or Iris' screen to turn it on); a mod added
   * or taken out works after a restart: the first time in a game session a pop-up says so, with Close and Restart now
   * ({@code InstantSwap#restart}); after that the card says "Applies after restart" and the header keeps a Restart now button
-  * while changes wait. Where Flint has the same thing built in, the result also offers it, on at
+  * while changes wait. Where TGGClient has the same thing built in, the result also offers it, on at
  * once. Pictures come small through the app and are kept a little while ({@link MenuArt}); only the cards on screen draw.
  * Sizes in design pixels ({@link MenuStyle#d}).
  */
@@ -79,7 +79,7 @@ final class LibraryPage extends Node {
 	}
 
 	/**
-	 * The same thing built into Flint, by the project's slug (letters and digits only): offered on the result as Flint's own
+	 * The same thing built into TGGClient, by the project's slug (letters and digits only): offered on the result as TGGClient's own
 	 * mod, on at once.
 	 */
 	private static final Map<String, String> BUILT_IN = new HashMap<>();
@@ -168,7 +168,7 @@ final class LibraryPage extends Node {
 
 	private static ExecutorService worker() {
 		ThreadPoolExecutor pool = new ThreadPoolExecutor(2, 2, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<>(), task -> {
-			Thread thread = new Thread(task, "Flint library");
+			Thread thread = new Thread(task, "TGGClient library");
 			thread.setDaemon(true);
 			thread.setPriority(Thread.MIN_PRIORITY);
 			return thread;
@@ -206,9 +206,9 @@ final class LibraryPage extends Node {
 				try {
 					result = call.run(l);
 				} catch (LinkException e) {
-					error = e.unreachable() ? "unreachable" : e.getMessage() == null ? "Flint couldn't do that" : e.getMessage();
+					error = e.unreachable() ? "unreachable" : e.getMessage() == null ? "TGGClient couldn't do that" : e.getMessage();
 				} catch (RuntimeException e) {
-					error = "Flint sent an answer this game can't read";
+					error = "TGGClient sent an answer this game can't read";
 				}
 				T got = result;
 				String why = error;
@@ -227,8 +227,8 @@ final class LibraryPage extends Node {
 
 	private static String words(String why) {
 		return switch (why) {
-			case "unreachable" -> "Flint isn't running. Open the Flint app, then try again.";
-			case "bad request" -> "This Flint app doesn't have the in-game Library yet. Update Flint.";
+			case "unreachable" -> "TGGClient isn't running. Open the TGGClient app, then try again.";
+			case "bad request" -> "This TGGClient app doesn't have the in-game Library yet. Update TGGClient.";
 			case "timeout" -> "That took too long. Try again.";
 			default -> why;
 		};
@@ -440,7 +440,7 @@ final class LibraryPage extends Node {
 		restartOffered = true;
 		if (screen instanceof com.flintclient.client.ui.kit.KitScreen kit) {
 			kit.showModal(com.flintclient.client.module.social.InstantSwap.available() ? LibraryConfirm.restart(title, body, () -> {
-			}, this::restartNow) : LibraryConfirm.notice(title, body + " Close Minecraft and play again from Flint."));
+			}, this::restartNow) : LibraryConfirm.notice(title, body + " Close Minecraft and play again from TGGClient."));
 		}
 	}
 
@@ -546,7 +546,7 @@ final class LibraryPage extends Node {
 		if (!Boolean.TRUE.equals(access.get())) {
 			access.set(true);
 		}
-		say("Flint's " + module.name() + " is on · change it in the Right Shift menu", false);
+		say("TGGClient's " + module.name() + " is on · change it in the Right Shift menu", false);
 	}
 
 	private static boolean on(ModuleDescriptor module) {
@@ -751,7 +751,7 @@ final class LibraryPage extends Node {
 		Card() {
 			main = add(new Button("Install", Glyph.DOWNLOAD, PageControls.Look.ACCENT, this::mainPressed));
 			second = add(new Button("Turn on", Glyph.LAYERS, PageControls.Look.PLAIN, this::secondPressed));
-			extra = add(new Button("Use Flint's", Glyph.GRID, PageControls.Look.PLAIN, this::extraPressed));
+			extra = add(new Button("Use TGGClient's", Glyph.GRID, PageControls.Look.PLAIN, this::extraPressed));
 		}
 
 		void show(Hit h, String k) {
@@ -831,7 +831,7 @@ final class LibraryPage extends Node {
 			boolean offer = builtIn != null && doing == null;
 			extra.setVisible(offer);
 			if (offer) {
-				extra.setText(on(builtIn) ? "Flint's " + builtIn.name() + " is on" : "Use Flint's " + builtIn.name());
+				extra.setText(on(builtIn) ? "TGGClient's " + builtIn.name() + " is on" : "Use TGGClient's " + builtIn.name());
 				if (on(builtIn)) {
 					extra.setDisabled("Already on in the Right Shift menu");
 				} else {
@@ -1232,7 +1232,7 @@ final class LibraryPage extends Node {
 			boolean waiting = searching;
 			String[] words;
 			if (link == null) {
-				words = new String[] {"Open Flint to use the Library", "The Library comes from the Flint app. Start Minecraft from Flint to add mods, resource packs and shaders."};
+				words = new String[] {"Open TGGClient to use the Library", "The Library comes from the TGGClient app. Start Minecraft from TGGClient to add mods, resource packs and shaders."};
 			} else if (searching) {
 				words = new String[] {"Searching…", tab == Tab.YOURS ? "" : "Only what fits Minecraft " + (counts.gameVersion().isEmpty() ? "this version" : counts.gameVersion()) + " shows here."};
 			} else if (problem != null) {

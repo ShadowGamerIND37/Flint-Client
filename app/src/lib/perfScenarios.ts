@@ -231,7 +231,7 @@ export async function runSuite(run: string) {
   general?.click();
   await sleep(500);
   for (const state of ["off", "on"]) {
-    await step(`settings-switch-${state}`, () => click('[role="switch"][aria-label="Flint Assist"]'), { observe: 600 });
+    await step(`settings-switch-${state}`, () => click('[role="switch"][aria-label="TGGClient Assist"]'), { observe: 600 });
   }
   await save(run);
 

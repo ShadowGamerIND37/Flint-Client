@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Custom F3 (BetterF3): while the debug screen is open Minecraft gathers none of its own lines and no help lines, the
- * columns are drawn by Flint (scaled, sliding in and out), the screen can open itself with the game, and the charts are
+ * columns are drawn by TGGClient (scaled, sliding in and out), the screen can open itself with the game, and the charts are
  * reachable for the module's "always enable" switches.
  */
 @Mixin(DebugScreenOverlay.class)

@@ -5,14 +5,14 @@ import com.flintclient.client.platform.MenuHost;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The one way in to Flint's Store and Cosmetics screens, for the pause screen, the Right Shift menu, the title screen and the
+ * The one way in to TGGClient's Store and Cosmetics screens, for the pause screen, the Right Shift menu, the title screen and the
  * screens themselves: each opens over {@code parent} (the screen it goes back to; none: back to the game). Render thread.
  */
 public final class FlintScreens {
 	private FlintScreens() {
 	}
 
-	/** The Flint Store: Home, Partners, the kinds, an item's page, buying with Merit. */
+	/** The TGGClient Store: Home, Partners, the kinds, an item's page, buying with Merit. */
 	public static void openStore(@Nullable Object parent) {
 		MenuHost.show(FlintCosmeticsScreen.store(parent));
 	}
@@ -22,7 +22,7 @@ public final class FlintScreens {
 		MenuHost.show(new FlintCosmeticsScreen(parent));
 	}
 
-	/** The Flint Store over the game (back to the game when it closes). */
+	/** The TGGClient Store over the game (back to the game when it closes). */
 	public static void openStore() {
 		openStore(null);
 	}

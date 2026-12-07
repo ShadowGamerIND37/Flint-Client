@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
  * The Friends window's content ({@link FlintFriendsScreen}), laid out as the app's Friends page: FRIENDS and the player's
  * status across the top; on the left, adding a friend by name and the list (pinned, online, offline) or the requests (received
  * and sent); on the right, the chat with the friend picked ({@link FriendsChat}) or Friends' settings. When there is nothing
- * to show yet (no Flint, Flint closed, another account, signed out, offline at first…) the whole page says why, plainly, and
+ * to show yet (no TGGClient, TGGClient closed, another account, signed out, offline at first…) the whole page says why, plainly, and
  * what to do. Sizes in design pixels ({@link MenuStyle#d}).
  */
 final class FriendsPage extends Node {
@@ -57,7 +57,7 @@ final class FriendsPage extends Node {
 	private final Label offline = new Label(Type.CAPTION, "OFFLINE · RETRYING");
 	private final StatusChip[] statuses = new StatusChip[SocialLink.MY_STATUSES.size()];
 	private final Parts.Square gear;
-	/** Minecraft's own friends list (26.2 and later), named so it isn't mistaken for Flint Friends. */
+	/** Minecraft's own friends list (26.2 and later), named so it isn't mistaken for TGGClient Friends. */
 	private final Parts.@Nullable Square minecraftFriends;
 	private final Field add;
 	private final Tab friendsTab;
@@ -75,7 +75,7 @@ final class FriendsPage extends Node {
 	private @Nullable Boolean pendingAllow;
 	private @Nullable String pendingLastSeen;
 	private @Nullable String pendingGifts;
-	/** The linked Discord account and its rewards, from the Flint app (the settings' Linked accounts). */
+	/** The linked Discord account and its rewards, from the TGGClient app (the settings' Linked accounts). */
 	final MenuFeeds feeds = MenuFeeds.get();
 	private boolean linking;
 	private int shownRevision = -1;
@@ -151,7 +151,7 @@ final class FriendsPage extends Node {
 
 	// ---------- actions ----------
 
-	/** Runs an action through Flint; a failure says why at the window's foot. */
+	/** Runs an action through TGGClient; a failure says why at the window's foot. */
 	<T> void run(FriendsClient.Work<T> work, Consumer<T> done) {
 		client.run(work, done, code -> say(SocialParts.errorText(code), true));
 	}
@@ -276,7 +276,7 @@ final class FriendsPage extends Node {
 	}
 
 	/**
-	 * Link: the Flint app starts linking Discord to this Minecraft account (its Store session), and this game opens Discord's own
+	 * Link: the TGGClient app starts linking Discord to this Minecraft account (its Store session), and this game opens Discord's own
 	 * page in the browser (the game is in front); the settings then watch for the link to show.
 	 */
 	private void linkDiscord() {
@@ -404,7 +404,7 @@ final class FriendsPage extends Node {
 		online.sort(Comparator.comparing((Friend friend) -> !friend.inGame()).thenComparing(byStatus).thenComparing(byName));
 		away.sort(Comparator.comparingLong((Friend friend) -> -friend.lastSeen()).thenComparing(byName));
 		if (f.friends().isEmpty()) {
-			list.add(new NoteRow("No friends yet. Add one by their Minecraft name above: they need to have opened Flint once."));
+			list.add(new NoteRow("No friends yet. Add one by their Minecraft name above: they need to have opened TGGClient once."));
 			return;
 		}
 		section("PINNED", pinned);
@@ -440,7 +440,7 @@ final class FriendsPage extends Node {
 	}
 
 	private void buildResults(Friends f) {
-		list.add(new SectionRow("PLAYERS ON FLINT"));
+		list.add(new SectionRow("PLAYERS ON TGGCLIENT"));
 		if (!query.matches("[A-Za-z0-9_]{1,16}")) {
 			list.add(new NoteRow("Minecraft names have up to 16 letters, numbers and underscores."));
 			return;
@@ -450,7 +450,7 @@ final class FriendsPage extends Node {
 			return;
 		}
 		if (results.isEmpty()) {
-			list.add(new NoteRow("Nobody on Flint goes by \"" + query + "\". Press Enter to send them a request anyway: they need to have opened Flint once."));
+			list.add(new NoteRow("Nobody on TGGClient goes by \"" + query + "\". Press Enter to send them a request anyway: they need to have opened TGGClient once."));
 			return;
 		}
 		for (Player player : results) {
@@ -793,7 +793,7 @@ final class FriendsPage extends Node {
 				case "outgoing" -> "Pending";
 				case "incoming" -> "Wants to be friends";
 				case "self" -> "You";
-				default -> player.accepts() ? "On Flint" : "Not accepting requests";
+				default -> player.accepts() ? "On TGGClient" : "Not accepting requests";
 			};
 			this.line = new Label(Type.ROW_NOTE, relation);
 			if ("none".equals(player.relation()) && player.accepts()) {
@@ -945,12 +945,12 @@ final class FriendsPage extends Node {
 	/**
 	 * Friends' settings: taking requests, who sees when you were last on and who may send you gifts (the Friends service's own,
 	 * the last two only once the service has them), the notices in game (this game's), and the Discord account linked to this
-	 * Minecraft account (the Flint Store's; Link starts linking in the Flint app and opens Discord's page here).
+	 * Minecraft account (the TGGClient Store's; Link starts linking in the TGGClient app and opens Discord's page here).
 	 */
 	private final class SettingsPanel extends Node {
 		private final Label heading = new Label(Type.SECTION_TITLE, "FRIENDS SETTINGS");
 		private final Label allowLabel = new Label(Type.ROW_LABEL, "Allow friend requests");
-		private final Lines allowNote = new Lines(Type.ROW_NOTE, "Anyone on Flint can ask to be your friend.");
+		private final Lines allowNote = new Lines(Type.ROW_NOTE, "Anyone on TGGClient can ask to be your friend.");
 		private final Label lastSeenLabel = new Label(Type.ROW_LABEL, "Last seen");
 		private final Lines lastSeenNote = new Lines(Type.ROW_NOTE, "Who can see when you were last on.");
 		private final Label giftsLabel = new Label(Type.ROW_LABEL, "Gifts");
@@ -1033,7 +1033,7 @@ final class FriendsPage extends Node {
 			ControlState.saveAll();
 		}
 
-		/** The Discord row, when the Flint Store has Discord linking for this account (an older app or Store: no row). */
+		/** The Discord row, when the TGGClient Store has Discord linking for this account (an older app or Store: no row). */
 		private MenuLink.@Nullable Community community() {
 			MenuLink.Community c = feeds.community(playing());
 			return c != null && !"off".equals(c.state()) && (c.canLink() || c.linked()) ? c : null;
@@ -1049,8 +1049,8 @@ final class FriendsPage extends Node {
 				if (c != null) {
 					MenuLink.Discord d = c.discord();
 					discordNote.set(c.linked() && d != null
-						? "Linked as " + d.shownName() + (c.member() ? " · in Flint's Discord server" : c.pending() ? " · finishing joining Flint's server" : " · not in Flint's server yet")
-						: linking ? "Waiting for Discord… finish in your browser." : "Link it to unlock the rewards for members of Flint's server.");
+						? "Linked as " + d.shownName() + (c.member() ? " · in TGGClient's Discord server" : c.pending() ? " · finishing joining TGGClient's server" : " · not in TGGClient's server yet")
+						: linking ? "Waiting for Discord… finish in your browser." : "Link it to unlock the rewards for members of TGGClient's server.");
 				}
 				invalidate();
 			}
@@ -1185,23 +1185,23 @@ final class FriendsPage extends Node {
 
 		private void describe(Reach reach) {
 			String[] words = switch (reach) {
-				case NO_APP -> new String[] {"Open Flint to use Friends in game",
-					"Friends in game come from the Flint app. Start Minecraft from Flint to see your friends, requests and chats here."};
-				case UNREACHABLE -> new String[] {"Open Flint to use Friends in game",
-					"Flint isn't running any more, so this game can't reach Friends. Open the Flint app; this page reconnects by itself."};
-				case OLD_APP -> new String[] {"Update Flint to use Friends here",
-					"This copy of the Flint app doesn't offer Friends in game yet. Update Flint, then start Minecraft from it again."};
-				case ACCOUNT -> new String[] {"Flint is using another account",
-					"Friends here shows the account the Flint app uses, and this game plays as another one. Switch accounts (the account card in the main menu, or the Flint app) so both match."};
+				case NO_APP -> new String[] {"Open TGGClient to use Friends in game",
+					"Friends in game come from the TGGClient app. Start Minecraft from TGGClient to see your friends, requests and chats here."};
+				case UNREACHABLE -> new String[] {"Open TGGClient to use Friends in game",
+					"TGGClient isn't running any more, so this game can't reach Friends. Open the TGGClient app; this page reconnects by itself."};
+				case OLD_APP -> new String[] {"Update TGGClient to use Friends here",
+					"This copy of the TGGClient app doesn't offer Friends in game yet. Update TGGClient, then start Minecraft from it again."};
+				case ACCOUNT -> new String[] {"TGGClient is using another account",
+					"Friends here shows the account the TGGClient app uses, and this game plays as another one. Switch accounts (the account card in the main menu, or the TGGClient app) so both match."};
 				case SIGNED_OUT -> new String[] {"Sign in to add friends", client.testIdentity()
-					? "The test identity has no Minecraft account. Sign in with Microsoft in the Flint app to use Friends."
-					: "Sign in with Microsoft in the Flint app to add friends, see when they're online and chat with them."};
+					? "The test identity has no Minecraft account. Sign in with Microsoft in the TGGClient app to use Friends."
+					: "Sign in with Microsoft in the TGGClient app to add friends, see when they're online and chat with them."};
 				case NOT_CONFIGURED -> new String[] {"Friends isn't in this build",
-					"This copy of Flint was built without Flint's online services, so Friends isn't available in it."};
+					"This copy of TGGClient was built without TGGClient's online services, so Friends isn't available in it."};
 				case UNAVAILABLE -> new String[] {"Friends isn't available right now",
-					"Flint can't reach its Friends service at the moment. This page reconnects by itself."};
+					"TGGClient can't reach its Friends service at the moment. This page reconnects by itself."};
 				case ERROR -> new String[] {"Friends didn't load", SocialParts.errorText(client.error())};
-				default -> new String[] {"Connecting to Friends…", "Your friends, requests and chats come from the Flint app."};
+				default -> new String[] {"Connecting to Friends…", "Your friends, requests and chats come from the TGGClient app."};
 			};
 			heading.set(words[0]);
 			body.set(words[1]);

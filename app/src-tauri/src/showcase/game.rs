@@ -1,4 +1,4 @@
-//! The showcase: the slideshow Flint's team runs from the Store's admin panel for the in-game main menu, from the Store's
+//! The showcase: the slideshow TGGClient's team runs from the Store's admin panel for the in-game main menu, from the Store's
 //! `GET <Store>/api/v1/showcase/?placement=game_menu` (`{"slides": [{id, image_url, width, height, title, link_url, alt,
 //! starts_at, ends_at, weight}], "rotate_ms"}`), handed to the game through the game link (`gamelink.rs`: `showcase`,
 //! `showcaseArt`). The launcher does all of it, so the game never fetches a picture from the internet and never has to
@@ -11,9 +11,9 @@
 //! - **Off is not an error**: a Store without the route (404, 405, 410, 501), a placement it doesn't know (400), the
 //!   showcase switched off for now (503), or an answer that isn't the contract's shape, means no slides; the game then shows
 //!   nothing at all.
-//! - **Untrusted**: a slide is shown only with a picture from Flint's own `showcase-media` bucket (https, a Supabase project
-//!   of Flint's, no query, port or credentials; the Store's local demo on this computer in development builds only), at a
-//!   16:9 size, and a schedule Flint can read. Its title and alt text are plain text; its link must be an https link to a
+//! - **Untrusted**: a slide is shown only with a picture from TGGClient's own `showcase-media` bucket (https, a Supabase project
+//!   of TGGClient's, no query, port or credentials; the Store's local demo on this computer in development builds only), at a
+//!   16:9 size, and a schedule TGGClient can read. Its title and alt text are plain text; its link must be an https link to a
 //!   public name, or the slide shows without one.
 //! - **Pictures** (`showcaseArt`): only a slide in the last good list; downloaded without following redirects, at most
 //!   2 MB, a PNG, JPEG or WebP by its first bytes (a WebP becomes a PNG fitting 960 × 540), kept in memory for the slides
@@ -44,7 +44,7 @@ pub const DEFAULT_ROTATE_MS: u64 = 6000;
 const BUCKET: &str = "/storage/v1/object/public/showcase-media/";
 /// The Store's local demo (Supabase on this computer), development builds only (`rules::allow_loopback`).
 const DEMO: &str = "http://127.0.0.1:54321/";
-const COULDNT: &str = "Flint couldn't get this picture.";
+const COULDNT: &str = "TGGClient couldn't get this picture.";
 
 /// One slide, checked. Its picture's address stays here (the game asks for the picture by id).
 #[derive(Clone, Debug, PartialEq)]
@@ -113,8 +113,8 @@ fn safe_path(raw: &str) -> bool {
         && raw.split('/').skip(1).all(|segment| !segment.is_empty() && segment != "." && segment != "..")
 }
 
-/// A slide's picture address, when it is one Flint fetches: https from Flint's own `showcase-media` bucket in a Supabase
-/// project of Flint's (`projects`), or the Store's local demo `demo` (development). No credentials, port, query or
+/// A slide's picture address, when it is one TGGClient fetches: https from TGGClient's own `showcase-media` bucket in a Supabase
+/// project of TGGClient's (`projects`), or the Store's local demo `demo` (development). No credentials, port, query or
 /// fragment, and no `.`, `..` or empty path segment. None otherwise.
 pub fn image_url(raw: &str, projects: &[String], demo: Option<&Url>) -> Option<Url> {
     if raw.len() > 1024 || raw.chars().any(|c| c.is_whitespace() || c.is_control()) {
@@ -165,13 +165,13 @@ fn slide(raw: &Value, projects: &[String], demo: Option<&Url>) -> Option<Slide> 
     if !(1.6..=1.9).contains(&(width as f64 / height as f64)) {
         return None;
     }
-    // A schedule Flint can't read could show a slide outside its time: it isn't shown.
+    // A schedule TGGClient can't read could show a slide outside its time: it isn't shown.
     let (starts_at, ends_at) = (time_ms(&raw["starts_at"])?, time_ms(&raw["ends_at"])?);
     let title = clipped(&raw["title"], 80);
     Some(Slide {
         id,
         title: title.clone(),
-        // The Store falls back to the title; so does Flint.
+        // The Store falls back to the title; so does TGGClient.
         alt: Some(clipped(&raw["alt"], 200)).filter(|a| !a.is_empty()).unwrap_or(title),
         link: raw["link_url"].as_str().and_then(|u| safe_link(u, LinkKind::Url)),
         width,

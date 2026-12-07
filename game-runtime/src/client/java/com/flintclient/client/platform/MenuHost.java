@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * What the Right Shift menu's screens ask of the game around them: the open key (pressed, released, held, its name), the
  * open and close sounds, the menu blur, the gameplay motion blur, and reporting a screen that failed. On 26.x and 1.21.x
- * these are Flint's Control Center ({@code control.ControlCenter}) and Minecraft's key mappings. Platform class (see {@link Clock}). Render thread.
+ * these are TGGClient's Control Center ({@code control.ControlCenter}) and Minecraft's key mappings. Platform class (see {@link Clock}). Render thread.
  */
 public final class MenuHost {
 	private MenuHost() {
@@ -204,12 +204,12 @@ public final class MenuHost {
 		return com.flintclient.client.compat.McCompat.optionsScreen((net.minecraft.client.gui.screens.Screen) parent, Minecraft.getInstance().options);
 	}
 
-	/** Flint's screenshots screen returning to {@code parent}, or null where there is none (the folder opens instead). */
+	/** TGGClient's screenshots screen returning to {@code parent}, or null where there is none (the folder opens instead). */
 	public static @Nullable Object screenshotsScreen(Object parent) {
 		return new com.flintclient.client.ui.screen.ScreenshotsScreen((net.minecraft.client.gui.screens.Screen) parent);
 	}
 
-	/** Whether this line has Flint's pack organizer (the HUD page's Resource Packs tile opens it). */
+	/** Whether this line has TGGClient's pack organizer (the HUD page's Resource Packs tile opens it). */
 	public static boolean packOrganizer() {
 		return true;
 	}
@@ -281,9 +281,9 @@ public final class MenuHost {
 	// ---------- the in-game Library ----------
 
 	/**
-	 * Whether this game offers the in-game Library (the Right Shift tile, the Utilities row): whenever the Flint app started it
+	 * Whether this game offers the in-game Library (the Right Shift tile, the Utilities row): whenever the TGGClient app started it
 	 * (the Library is the app's), on every line. A mod added works after a restart; Restart now itself needs the line's restart
-	 * engine ({@code InstantSwap.available}), and without it the Library says to restart from Flint.
+	 * engine ({@code InstantSwap.available}), and without it the Library says to restart from TGGClient.
 	 */
 	public static boolean libraryOffered() {
 		return com.flintclient.client.module.social.LibraryLink.get() != null;
@@ -310,7 +310,7 @@ public final class MenuHost {
 		}
 	}
 
-	/** Opens Flint's own Discord sign-in page (the launcher checked it, and the game checked it again) in the browser. */
+	/** Opens TGGClient's own Discord sign-in page (the launcher checked it, and the game checked it again) in the browser. */
 	public static void openTrusted(String url) {
 		com.flintclient.client.compat.McCompat.openUri(url);
 	}

@@ -3,7 +3,7 @@ package com.flintclient.client.platform;
 import com.mojang.blaze3d.platform.InputConstants;
 
 /**
- * The keys and mouse buttons Flint's screens name, in this engine's numbering (Minecraft's {@link InputConstants}), and the
+ * The keys and mouse buttons TGGClient's screens name, in this engine's numbering (Minecraft's {@link InputConstants}), and the
  * names of keys as players see them. {@link KeyInput#key()} and the mouse buttons screens receive are compared with these.
  * Platform class (see {@link Clock}).
  */
@@ -34,7 +34,7 @@ public final class Keys {
 	private Keys() {
 	}
 
-	/** A mouse button's stored name ({@code key.mouse.left}), as Flint's key settings keep it. */
+	/** A mouse button's stored name ({@code key.mouse.left}), as TGGClient's key settings keep it. */
 	public static String mouseName(int button) {
 		return InputConstants.Type.MOUSE.getOrCreate(button).getName();
 	}

@@ -20,13 +20,13 @@ import org.lwjgl.input.Mouse;
 
 /**
  * Flint on 1.8.9: its mods (the 1.8.9 backends of Flint's shared modules), Flint's shared settings ({@link Shared}) and its two
- * keys (the Flint menu, Right Shift; Zoom, C), both in Minecraft's own Controls under "Flint Client" and kept in step with the
+ * keys (the Flint menu, Right Shift; Zoom, C), both in Minecraft's own Controls under "TGGClient" and kept in step with the
  * shared settings. The mixins call in here; a mod that throws is switched off for the session (and logged once) instead of
  * taking the game down.
  */
 public final class Flint {
 	public static final Logger LOG = LogManager.getLogger("Flint");
-	public static final String KEY_CATEGORY = "Flint Client";
+	public static final String KEY_CATEGORY = "TGGClient";
 	private static Modules modules;
 	private static KeyBinding menuKey;
 	private static KeyBinding zoomKey;
@@ -51,7 +51,7 @@ public final class Flint {
 		for (Module m : modules.array()) {
 			m.sync();
 		}
-		LOG.info("Flint Client for Minecraft 1.8.9: {} mods", modules.all().size());
+		LOG.info("TGGClient for Minecraft 1.8.9: {} mods", modules.all().size());
 	}
 
 	public static boolean ready() {

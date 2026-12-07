@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Adds Flint's built-in resource pack next to Minecraft's own built-in packs when Fabric API isn't there
+ * Adds TGGClient's built-in resource pack next to Minecraft's own built-in packs when Fabric API isn't there
  * to provide it ({@link BuiltInResources}). Runs on each resource pack scan (start-up and reloads).
  */
 @Mixin(ClientPackSource.class)

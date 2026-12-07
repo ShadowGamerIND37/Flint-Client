@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * No Chat Reports in Social Interactions: the report button hidden (Always hide report button), or inactive with a note on a
- * server that's safe. Flint changes the button itself rather than putting another in its place, so a click can't reach the
+ * server that's safe. TGGClient changes the button itself rather than putting another in its place, so a click can't reach the
  * report screen through the old one.
  *
  * <p>Adapted from No Chat Reports (Aizistral, WTFPL; META-INF/licenses/WTFPL-NoChatReports.txt).

@@ -1,11 +1,11 @@
 {
-  "productName": "Flint Client Staging",
+  "productName": "TGGClient Staging",
   "identifier": "com.flintclient.desktop.staging",
   "app": {
     "windows": [
       {
         "label": "main",
-        "title": "Flint Client Staging",
+        "title": "TGGClient Staging",
         "width": 1440,
         "height": 900,
         "minWidth": 1080,
@@ -21,14 +21,14 @@
     ]
   },
   "bundle": {
-    "shortDescription": "Flint Client staging test build.",
+    "shortDescription": "TGGClient staging test build.",
     "fileAssociations": null,
     "createUpdaterArtifacts": false
   },
   "plugins": {
     "updater": {
       "endpoints": [
-        "https://github.com/IconicDemon/Flint-Client/releases/download/updater-staging/latest.json"
+        "https://updates.tggclient.invalid/staging/latest.json"
       ]
     }
   }

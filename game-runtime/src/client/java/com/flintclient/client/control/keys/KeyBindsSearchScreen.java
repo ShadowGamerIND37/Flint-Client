@@ -21,7 +21,7 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Keybind Search's list (Flint's own implementation of the behaviour of the Keybind Search mod): every key mapping, grouped
+ * Keybind Search's list (TGGClient's own implementation of the behaviour of the Keybind Search mod): every key mapping, grouped
  * under the mod that added it (the second word of its name, "minecraft" for Minecraft's own) and sorted by mod then name,
  * filtered as you type by name or category, by the key it's bound to, or by mod. Each row shows the action, "[mod] category",
  * a Rebind button and the key; while rebinding, the next key pressed is bound (Escape or Backspace unbinds it) and the

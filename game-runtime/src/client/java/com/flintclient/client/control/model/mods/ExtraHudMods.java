@@ -173,7 +173,7 @@ public final class ExtraHudMods {
 			.keywords("lyrics", "song", "music", "karaoke").icon(IconId.GAUGE).category(Category.UTILITY)
 			.section("General", NEXT, NEXT_COLOR).section(STYLE.section("Style")).section(STYLE.detailSection()).style(STYLE)
 			.hud(HudPlacement.of(Anchor.BOTTOM, 0, 80))
-			.note("For the song Music Player shows (from the Flint app). The song's title, artist, album and length are sent to LRCLIB "
+			.note("For the song Music Player shows (from the TGGClient app). The song's title, artist, album and length are sent to LRCLIB "
 				+ "(lrclib.net, free, no account) to find its timed lyrics; songs it doesn't have show nothing.").build();
 	}
 

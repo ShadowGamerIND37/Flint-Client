@@ -19,7 +19,7 @@ const SCHEMA: u32 = 1;
 pub enum Switch {
     /// Minecraft's options.txt: video, sound, accessibility, chat, skin and language.
     GameOptions,
-    /// Key bindings (Minecraft's, mods' and Flint's) and the mouse settings of Minecraft's Controls screen.
+    /// Key bindings (Minecraft's, mods' and TGGClient's) and the mouse settings of Minecraft's Controls screen.
     Keybinds,
     /// The multiplayer server list (servers.dat).
     Servers,
@@ -31,7 +31,7 @@ pub enum Switch {
     Hotbars,
     /// Commands typed in chat (command_history.txt).
     CommandHistory,
-    /// Supported mods' settings and Flint's own in-game files (HUD layouts, Control Center, shortcuts).
+    /// Supported mods' settings and TGGClient's own in-game files (HUD layouts, Control Center, shortcuts).
     ModSettings,
 }
 
@@ -80,7 +80,7 @@ impl Switch {
             "servers" => Switch::Servers,
             "hotbars" => Switch::Hotbars,
             "commands" => Switch::CommandHistory,
-            // "mods/" and Flint's own "flint/".
+            // "mods/" and TGGClient's own "flint/".
             _ => Switch::ModSettings,
         }
     }

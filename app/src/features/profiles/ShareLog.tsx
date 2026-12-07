@@ -6,7 +6,7 @@ import { Button, IconButton } from "../../ui/controls";
 import { Modal, useToast } from "../../ui/overlays";
 
 /**
- * The Logs tab's "Share a link" button: after a confirm that says the log becomes public and what Flint takes out first,
+ * The Logs tab's "Share a link" button: after a confirm that says the log becomes public and what TGGClient takes out first,
  * uploads the open log to mclo.gs (logshare.rs) and copies its link, for asking for help on Discord or a forum. Nothing is
  * uploaded without that confirm.
  */

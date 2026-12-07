@@ -44,7 +44,7 @@ test("a finished job's live result picks its toast", () => {
   assert.equal(liveOutcome({ installed: ["A"], live: { enable: false, datapack: false } }), "listed");
   assert.equal(liveOutcome({ installed: ["A"], live: { enable: false, datapack: true } }), "datapack");
   assert.equal(liveOutcome({ installed: ["A", "B"], live: { enable: true, datapack: true } }), "on");
-  // A game without Flint's runtime lists the pack but doesn't turn it on by itself.
+  // A game without TGGClient's runtime lists the pack but doesn't turn it on by itself.
   assert.equal(liveOutcome({ installed: ["A"], live: { enable: true, datapack: false, applies: false } }), "listed");
   assert.equal(liveOutcome({ installed: ["A"], live: { enable: true, datapack: false, applies: true } }), "on");
 });

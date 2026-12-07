@@ -15,7 +15,7 @@ import com.flintclient.client.control.model.RgbSetting;
 import com.flintclient.client.control.model.TextSetting;
 
 /**
- * Flint's own maps: the Minimap on the HUD and the full-screen World Map. Both draw from one map of what you have explored,
+ * TGGClient's own maps: the Minimap on the HUD and the full-screen World Map. Both draw from one map of what you have explored,
  * built from the chunks Minecraft has loaded, kept per world or server and per dimension under the game folder
  * ({@code flint/maps/}). The map's look (block colours, shading, water) is the World Map's; the minimap uses it too.
  */
@@ -39,7 +39,7 @@ public final class MapMods {
 		public static final BoolSetting SLIME_CHUNKS = new BoolSetting("slimeChunks", "Slime chunks", "Singleplayer only: the seed is needed",
 			false);
 		// Frame
-		public static final OptionSetting FRAME = new OptionSetting("frame", "Frame", "Classic: Xaero's thin double line", 3, "flint", "Flint",
+		public static final OptionSetting FRAME = new OptionSetting("frame", "Frame", "Classic: Xaero's thin double line", 3, "flint", "TGGClient",
 			"thick", "Thick", "none", "None", "classic", "Classic");
 		public static final RgbSetting FRAME_COLOR = new RgbSetting("frameColor", "Frame color", null, 0x101010);
 		public static final OptionSetting COMPASS = new OptionSetting("compass", "Compass", "N, E, S and W around the map", 1, "off", "Off",
@@ -182,7 +182,7 @@ public final class MapMods {
 			.section("Waypoints", TELEPORT, TELEPORT_COMMAND)
 			.needs(Requirement.WORLD)
 			.note("Press the key to open it: drag to move, scroll to zoom, right-click a place to make a waypoint there or teleport, and "
-				+ "right-click a waypoint to edit, share or delete it. It shows what you've explored with Flint on, per world or server "
+				+ "right-click a waypoint to edit, share or delete it. It shows what you've explored with TGGClient on, per world or server "
 				+ "and per dimension, kept on this computer only. On a server it shows the surface and no players or mobs (fair play); off "
 				+ "on Hypixel and Hoplite.").build();
 	}

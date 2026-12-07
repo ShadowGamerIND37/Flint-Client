@@ -1,15 +1,15 @@
-//! What happens to the windows when Minecraft starts: Flint steps aside (minimized, hidden to the tray, or
+//! What happens to the windows when Minecraft starts: TGGClient steps aside (minimized, hidden to the tray, or
 //! left open, as Settings → General asks) and the game opens the way it was when it last closed: fullscreen,
 //! maximized, or windowed at the same size and place (kept on a monitor that is still there, never larger than it).
 //! A profile that has never been played opens maximized (windowed, filling the work area; never exclusive
-//! fullscreen) unless the player set Minecraft's own fullscreen option. While the game runs Flint notes where its
+//! fullscreen) unless the player set Minecraft's own fullscreen option. While the game runs TGGClient notes where its
 //! window is (a moment after each change, and as it closes) in `flint-window.json` in the profile's game folder,
 //! so a crash keeps the last state too.
 //!
 //! The game's window is found from outside, by its process, so it works the same on every Minecraft
 //! version (GLFW on 1.21.x and 26.1/26.2, SDL3 on 26.3, LWJGL 2 on 1.8.9) without anything in the game.
-//! On Windows Flint waits for the game's window to appear and then acts, so the player never looks at an
-//! empty desktop while Minecraft loads; elsewhere Flint steps aside as soon as the game starts.
+//! On Windows TGGClient waits for the game's window to appear and then acts, so the player never looks at an
+//! empty desktop while Minecraft loads; elsewhere TGGClient steps aside as soon as the game starts.
 
 use crate::core::*;
 use crate::data::load_settings;
@@ -17,8 +17,8 @@ use serde_json::Value;
 use std::path::Path;
 use tauri::{AppHandle, Manager};
 
-/// How long Flint waits for the game's window before leaving the windows as they are (Windows waits for it; elsewhere
-/// Flint steps aside at once).
+/// How long TGGClient waits for the game's window before leaving the windows as they are (Windows waits for it; elsewhere
+/// TGGClient steps aside at once).
 #[cfg(windows)]
 pub const WINDOW_WAIT: std::time::Duration = std::time::Duration::from_secs(60);
 const TRAY_ID: &str = "flint-game";
@@ -42,7 +42,7 @@ impl OnStart {
     }
 }
 
-/// The tray (Windows' notification area, the menu bar, a Linux status area) is where a hidden Flint waits.
+/// The tray (Windows' notification area, the menu bar, a Linux status area) is where a hidden TGGClient waits.
 pub fn tray_supported() -> bool {
     cfg!(any(windows, target_os = "macos", target_os = "linux"))
 }
@@ -65,7 +65,7 @@ pub struct SteppedAside {
     pub hidden: bool,
 }
 
-/// Steps Flint aside as the game starts: on Windows once the game's window shows (placing it first as `place` says),
+/// Steps TGGClient aside as the game starts: on Windows once the game's window shows (placing it first as `place` says),
 /// elsewhere right away. Returns at once; the work happens on its own thread, which then keeps noting where the game's
 /// window is in `game_dir` until the game ends.
 pub fn on_game_started(app: &AppHandle, pid: Option<u32>, on_start: OnStart, place: Place, game_dir: &Path, done: impl FnOnce(SteppedAside) + Send + 'static) {
@@ -78,9 +78,9 @@ pub fn on_game_started(app: &AppHandle, pid: Option<u32>, on_start: OnStart, pla
             if let Some(hwnd) = found {
                 windows::place(hwnd, place);
             }
-            // A game that never showed a window (it failed while loading) leaves Flint where it is; so does one whose window
+            // A game that never showed a window (it failed while loading) leaves TGGClient where it is; so does one whose window
             // closed again during the placement checks: its exit was already handled with nothing stepped aside,
-            // so minimizing or hiding Flint now would hide the crash message.
+            // so minimizing or hiding TGGClient now would hide the crash message.
             let open = found.is_some() && (matches!(place, Place::Leave | Place::Fullscreen { .. }) || windows::game_window(pid).is_some());
             done(if open { step_aside(&app, on_start) } else { SteppedAside::default() });
             if found.is_some() {
@@ -93,7 +93,7 @@ pub fn on_game_started(app: &AppHandle, pid: Option<u32>, on_start: OnStart, pla
     done(step_aside(&app, on_start));
 }
 
-/// After an Instant Swap or Restart now, the new game is the profile's: Flint notes where its window is from then on (the
+/// After an Instant Swap or Restart now, the new game is the profile's: TGGClient notes where its window is from then on (the
 /// game put its window back where the old one was itself, so nothing is placed).
 pub fn follow_game(pid: Option<u32>, game_dir: &Path) {
     #[cfg(windows)]
@@ -124,7 +124,7 @@ fn step_aside(app: &AppHandle, on_start: OnStart) -> SteppedAside {
     }
 }
 
-/// Flint's icon in the tray while it is hidden; a click brings Flint back.
+/// TGGClient's icon in the tray while it is hidden; a click brings TGGClient back.
 fn show_tray(app: &AppHandle) -> bool {
     use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
     if app.tray_by_id(TRAY_ID).is_some() {
@@ -133,7 +133,7 @@ fn show_tray(app: &AppHandle) -> bool {
     let Some(icon) = app.default_window_icon().cloned() else { return false };
     TrayIconBuilder::with_id(TRAY_ID)
         .icon(icon)
-        .tooltip("Flint Client: Minecraft is running. Click to open Flint.")
+        .tooltip("TGGClient: Minecraft is running. Click to open TGGClient.")
         .on_tray_icon_event(|tray, event| {
             if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
                 bring_back(tray.app_handle());
@@ -143,7 +143,7 @@ fn show_tray(app: &AppHandle) -> bool {
         .is_ok()
 }
 
-/// Brings Flint back to the front (and takes its tray icon away).
+/// Brings TGGClient back to the front (and takes its tray icon away).
 pub fn bring_back(app: &AppHandle) {
     let _ = app.remove_tray_by_id(TRAY_ID);
     if let Some(window) = app.get_webview_window("main") {
@@ -153,7 +153,7 @@ pub fn bring_back(app: &AppHandle) {
     }
 }
 
-/// Whether Flint is hidden in the tray right now (a hidden Flint must come back when its game ends).
+/// Whether TGGClient is hidden in the tray right now (a hidden TGGClient must come back when its game ends).
 pub fn hidden_in_tray(app: &AppHandle) -> bool {
     app.tray_by_id(TRAY_ID).is_some() && app.get_webview_window("main").is_some_and(|w| !w.is_visible().unwrap_or(true))
 }
@@ -186,7 +186,7 @@ pub fn opening_size(_place: Place) -> Option<(i32, i32)> {
 /// The file in a profile's game folder that keeps how its game window was when the game last closed.
 pub const STATE_FILE: &str = "flint-window.json";
 
-/// How the game's window was: windowed, maximized, or fullscreen (Minecraft's own: exclusive or Flint's borderless).
+/// How the game's window was: windowed, maximized, or fullscreen (Minecraft's own: exclusive or TGGClient's borderless).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Mode {
@@ -195,7 +195,7 @@ pub enum Mode {
     Fullscreen,
 }
 
-/// The game's window as Flint last saw it: its mode, and its windowed (restored) rectangle in screen pixels, which a
+/// The game's window as TGGClient last saw it: its mode, and its windowed (restored) rectangle in screen pixels, which a
 /// maximized or fullscreen window goes back to when restored.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Saved {
@@ -206,7 +206,7 @@ pub struct Saved {
     pub h: i32,
 }
 
-/// The smallest window Flint restores (anything smaller is a broken record: the window is maximized instead).
+/// The smallest window TGGClient restores (anything smaller is a broken record: the window is maximized instead).
 const MIN_W: i32 = 320;
 const MIN_H: i32 = 240;
 
@@ -307,7 +307,7 @@ fn set_fullscreen_option(game_dir: &Path, on: bool) {
     }
 }
 
-/// For the self-test: the Minecraft windows on screen (class, maximized) and whether Flint is minimized or
+/// For the self-test: the Minecraft windows on screen (class, maximized) and whether TGGClient is minimized or
 /// hidden, as the launch left them.
 pub fn report(app: &AppHandle) -> Value {
     #[cfg(windows)]
@@ -555,7 +555,7 @@ mod windows {
             });
             Saved { mode, x, y, w, h }
         };
-        // Fullscreen (exclusive, or Flint's borderless window, which can be a pixel wider): no title bar, covering its whole
+        // Fullscreen (exclusive, or TGGClient's borderless window, which can be a pixel wider): no title bar, covering its whole
         // monitor. Before maximized: a window maximized when it went fullscreen still says it is.
         // SAFETY: as above.
         let captioned = unsafe { GetWindowLongW(hwnd, GWL_STYLE) } as u32 & WS_CAPTION == WS_CAPTION;

@@ -2,7 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    // A Rich Presence keeper (started when Flint quits during a game) never opens a window.
+    // A Rich Presence keeper (started when TGGClient quits during a game) never opens a window.
     if flint_app_lib::run_discord_keeper() {
         return;
     }

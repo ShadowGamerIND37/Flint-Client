@@ -3,8 +3,8 @@
 //! Each launch the launcher writes a handful of small companion files into the game folder's `support/` directory, puts them
 //! on the game's class path, and — when a signing key is available — signs a message that binds this launch to those exact
 //! companions. The game rebuilds the message from the companions (every one must be present and unchanged) and checks the
-//! signature with the public half of the key, which is embedded in Flint's game runtime. A copy of Flint's jar run from
-//! another launcher has neither a valid signature nor the companions, so its check fails; a genuine Flint launch always
+//! signature with the public half of the key, which is embedded in TGGClient's game runtime. A copy of TGGClient's jar run from
+//! another launcher has neither a valid signature nor the companions, so its check fails; a genuine TGGClient launch always
 //! passes.
 //!
 //! The private signing key is never in the source: it comes from the build environment ([`ENV_SK`], base64 PKCS#8 DER). An
@@ -232,7 +232,7 @@ mod tests {
     use rsa::pkcs8::DecodePublicKey;
     use rsa::RsaPublicKey;
 
-    // The public key embedded in Flint's game runtime, read from Integrity.java itself (never a copy that could drift), to
+    // The public key embedded in TGGClient's game runtime, read from Integrity.java itself (never a copy that could drift), to
     // prove the launcher signs what the game verifies.
     const INTEGRITY_JAVA: &str =
         include_str!("../../../game-runtime/src/client/java/com/flintclient/client/integrity/Integrity.java");
@@ -244,7 +244,7 @@ mod tests {
     }
 
     /// Release safety: the key this launcher signs with is the one the game verifies with. If they differ, every launch from
-    /// this launcher is rejected and Flint is off for every player (build.rs stops such a build too; this proves it again
+    /// this launcher is rejected and TGGClient is off for every player (build.rs stops such a build too; this proves it again
     /// on the key actually baked into this binary).
     #[test]
     fn the_baked_key_is_the_runtime_public_keys_pair() {
@@ -309,7 +309,7 @@ mod tests {
     ///   FLINT_EMIT_DIR=<gamedir> FLINT_EMIT_PROFILE=p FLINT_EMIT_VERSION=26.3 FLINT_EMIT_OUT=<file> \
     ///     cargo test --no-default-features integrity::tests::emit_attestation_for_qa -- --ignored --nocapture
     /// It writes the companions into <dir>/support and the `-D` launch properties into <file>, which the QA boot passes as
-    /// FLINTQA_JVM so the game sees a genuine Flint launch.
+    /// FLINTQA_JVM so the game sees a genuine TGGClient launch.
     #[test]
     #[ignore]
     fn emit_attestation_for_qa() {

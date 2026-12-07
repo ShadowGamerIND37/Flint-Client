@@ -14,7 +14,7 @@ import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Quick Play on the main menu's left rail: the servers the player pinned (see {@link QuickPlay}), read from Flint's
+ * Quick Play on the main menu's left rail: the servers the player pinned (see {@link QuickPlay}), read from TGGClient's
  * settings and kept in step with Minecraft's own server list (a renamed server shows its new name; a deleted one is
  * unpinned). Nothing is pinned for a new player, and nothing is ever pinned automatically.
  *

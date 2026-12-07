@@ -4,8 +4,8 @@ import { LEFTOVER_LABEL, discoverLookup, goalLabel, groupPlan, groupReasons, loo
 import { t, type MessageKey } from "./i18n";
 
 /**
- * Request chips. `text` is what a chip adds to the request, and stays English: Flint's smart search
- * (the answer whenever Flint AI isn't available) only understands English requests.
+ * Request chips. `text` is what a chip adds to the request, and stays English: TGGClient's smart search
+ * (the answer whenever TGGClient AI isn't available) only understands English requests.
  */
 const CHIPS: { label: MessageKey; text: string }[] = [
   { label: "ai.examples.performance", text: "better performance and smoother FPS" },
@@ -32,7 +32,7 @@ export function fallbackRequests(prompt: string): ResolveRequest[] {
   return planRequests(prompt, null).requests.map(({ project, query, source, reason, kind }) => ({ project, query, source, reason, kind }));
 }
 
-/** The player has used their Flint AI searches; `quota.resetInMs` is the server's own countdown. */
+/** The player has used their TGGClient AI searches; `quota.resetInMs` is the server's own countdown. */
 export class QuotaExhausted extends Error {
   quota: AiQuota;
   constructor(quota: AiQuota) {
@@ -47,10 +47,10 @@ export type AssistItem = PlanItem & { goal?: string | null; match?: string | nul
 export type AssistResult = {
   plan: ModPlan & { items: AssistItem[] };
   groups: DisplayGroup<AssistItem>[];
-  /** "ai": Flint AI understood the request; "fallback": Flint's smart search (no AI) did. */
+  /** "ai": TGGClient AI understood the request; "fallback": TGGClient's smart search (no AI) did. */
   mode: "ai" | "fallback";
   note?: string | null;
-  /** Why the smart search answered instead of Flint AI. */
+  /** Why the smart search answered instead of TGGClient AI. */
   reason?: string;
   /** The goals that were recognised, as player-facing labels (in the interface language). */
   goals: string[];
@@ -78,8 +78,8 @@ const REASONS: Record<string, MessageKey> = {
 };
 
 /**
- * Turns a request into a checked mod plan. Flint AI (when set up) interprets the request into
- * goals; Flint then searches, verifies and ranks real Modrinth projects for the target. Any AI
+ * Turns a request into a checked mod plan. TGGClient AI (when set up) interprets the request into
+ * goals; TGGClient then searches, verifies and ranks real Modrinth projects for the target. Any AI
  * error falls back to the smart search with a reason. Never installs anything.
  */
 export async function suggestMods(
@@ -127,7 +127,7 @@ export async function suggestMods(
   const { goals, requests: planned, needsFabric, lookup } = planRequests(prompt, intents, opts.loader ?? "fabric");
   const mode = intents ? "ai" : "fallback";
   const gameVersion = "gameVersion" in target ? target.gameVersion : (opts.gameVersion ?? "");
-  // "More from your request" is a search for leftover words, not something Flint understood.
+  // "More from your request" is a search for leftover words, not something TGGClient understood.
   const labels = [...new Set(goals.filter((g) => g.label !== LEFTOVER_LABEL).map((g) => g.label))].map(goalLabel);
   const wishes = needsFabric.map(goalLabel);
   const searchKind: Kind = lookup?.kind ?? goals.find((g) => g.role !== "leftover")?.kind ?? "mod";
@@ -170,7 +170,7 @@ function findForgotten(lookup: LookupPlan, gameVersion: string, loader: string) 
   );
 }
 
-/** A request for Flint AI handed over from elsewhere (Repair's "Ask Flint AI"): the Library's Flint AI starts with it typed in. */
+/** A request for TGGClient AI handed over from elsewhere (Repair's "Ask TGGClient AI"): the Library's TGGClient AI starts with it typed in. */
 let draft: string | null = null;
 export function setAiDraft(text: string) {
   draft = text;

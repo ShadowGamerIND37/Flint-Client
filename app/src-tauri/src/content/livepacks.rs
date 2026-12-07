@@ -17,7 +17,7 @@
 //! `revision` is the time of the newest change (ms since the epoch, always above the last one), so a game applies each change
 //! newer than what it applied before and newer than its own start: a file left from an earlier session is never replayed.
 //! The newest few changes stay in the file, so two installs a moment apart both reach a game that polls once a second. The
-//! file holds names only (a plain file name in the kind's own folder, as the game checks again), nothing private. Like Flint's
+//! file holds names only (a plain file name in the kind's own folder, as the game checks again), nothing private. Like TGGClient's
 //! other dot files at the top of a profile, it is never exported, synced or duplicated, and it is removed at every launch.
 
 use crate::core::*;
@@ -40,17 +40,17 @@ pub fn blocked_while_running(kind: &str) -> Option<&'static str> {
     match kind {
         "resourcepack" | "shader" | "datapack" => None,
         "mod" => Some("Mods need a restart: close Minecraft first."),
-        _ => Some("Close Minecraft first. Flint doesn't change this while the game is running."),
+        _ => Some("Close Minecraft first. TGGClient doesn't change this while the game is running."),
     }
 }
 
-/// Whether the game Flint started for this profile is running.
+/// Whether the game TGGClient started for this profile is running.
 pub fn running(state: &AppState, profile_id: &str) -> bool {
     state.running.lock().unwrap().contains_key(profile_id)
 }
 
-/// Whether the profile's game reads the handoff: Flint's in-game runtime is in its mods folder (put there at launch for a
-/// Fabric profile on a supported version while Settings → "Flint main menu in Minecraft" is on). Without it the game still
+/// Whether the profile's game reads the handoff: TGGClient's in-game runtime is in its mods folder (put there at launch for a
+/// Fabric profile on a supported version while Settings → "TGGClient main menu in Minecraft" is on). Without it the game still
 /// lists a new pack when its pack screen opens, but nothing turns on by itself.
 pub fn game_applies(state: &AppState, profile_id: &str) -> bool {
     state.paths.profile_dir(profile_id).join("mods").join(crate::runtime::FILE_NAME).is_file()
@@ -70,7 +70,7 @@ pub fn check_kinds<'a>(state: &AppState, profile_id: &str, kinds: impl IntoItera
     Ok(true)
 }
 
-/// The handoff's name for a content kind (Flint's "shader" is a shader pack).
+/// The handoff's name for a content kind (TGGClient's "shader" is a shader pack).
 fn handoff_kind(kind: &str) -> Option<&'static str> {
     match kind {
         "resourcepack" => Some("resourcepack"),
@@ -302,7 +302,7 @@ mod tests {
         // Only the profile whose own game runs is live; another one is as before.
         assert_eq!(check_kinds(&state, "p2", ["mod"]), Ok(false));
 
-        // The game turns packs on by itself only with Flint's runtime in it (vanilla, or the in-game menu switched off: no).
+        // The game turns packs on by itself only with TGGClient's runtime in it (vanilla, or the in-game menu switched off: no).
         assert!(!game_applies(&state, "p1"));
         let mods = state.paths.profile_dir("p1").join("mods");
         std::fs::create_dir_all(&mods).unwrap();
@@ -321,7 +321,7 @@ mod tests {
         assert_eq!(file["schema"], 1);
         assert_eq!(file["revision"], 1_000);
         assert_eq!(file["changes"][0], serde_json::json!({ "revision": 1000, "kind": "resourcepack", "file": "Dirt Tint.zip", "title": "Dirt Tint", "action": "added", "enable": true }));
-        assert_eq!(file["changes"][1]["kind"], "shaderpack", "Flint's shader kind is a shader pack to the game");
+        assert_eq!(file["changes"][1]["kind"], "shaderpack", "TGGClient's shader kind is a shader pack to the game");
         assert_eq!(file["changes"][1]["enable"], false);
         // No temporary file is left beside it.
         let names: Vec<String> = std::fs::read_dir(&dir.0).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();

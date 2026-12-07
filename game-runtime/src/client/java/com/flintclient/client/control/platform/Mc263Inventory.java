@@ -47,7 +47,7 @@ import org.jspecify.annotations.Nullable;
 public final class Mc263Inventory {
 	private static final int MODULE = Mods.index(Inventory.ID);
 	private static final HookGuard GUARD = new HookGuard("inventory",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int DIM = 0xC0101010;
 	private static final int MATCH = 0xFFFF8139;
 

@@ -36,7 +36,7 @@ const SECTIONS: { id: SectionId; label: MessageKey; icon: IconName }[] = [
   { id: "advanced", label: "settings.sections.advanced", icon: "lock" },
 ];
 
-/** "Installs at once" as Flint started with it: a change applies from the next start. */
+/** "Installs at once" as TGGClient started with it: a change applies from the next start. */
 let installsAtStart: number | null = null;
 
 /**
@@ -120,7 +120,7 @@ export default function SettingsPage({ initialSection }: { initialSection?: stri
   );
 }
 
-/** A quiet sentence after the Rich Presence description; it only changes when Flint's connection does. */
+/** A quiet sentence after the Rich Presence description; it only changes when TGGClient's connection does. */
 const DISCORD_NOTE: Record<DiscordStatus, MessageKey | null> = {
   off: null,
   idle: "settings.general.discord.noteIdle",
@@ -716,7 +716,7 @@ function ResetControl() {
   );
 }
 
-/** About Flint's control: the version, a manual "Check for updates" and what it found. */
+/** About TGGClient's control: the version, a manual "Check for updates" and what it found. */
 function AboutVersion({ version }: { version: string }) {
   const t = useT();
   const update = useUpdates();

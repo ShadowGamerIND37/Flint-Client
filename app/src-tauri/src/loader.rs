@@ -2,7 +2,7 @@
 //! Repair, which uses the same switch).
 //!
 //! A version is allowed when Fabric's (or, for 1.8.9, Ornithe's) meta lists it for the profile's Minecraft version and
-//! it satisfies what Flint's own runtime (its fabric.mod.json, read from the jar Flint ships) and every mod in the
+//! it satisfies what TGGClient's own runtime (its fabric.mod.json, read from the jar TGGClient ships) and every mod in the
 //! profile ask of `fabricloader` (`depends`, and not `breaks`). The recommended one is the newest stable allowed one.
 
 use crate::core::*;
@@ -12,7 +12,7 @@ use serde::Serialize;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager, State};
 
-/// Something a loader version must satisfy: who asks (a mod's name, or Flint Client), and its predicate.
+/// Something a loader version must satisfy: who asks (a mod's name, or TGGClient), and its predicate.
 #[derive(Serialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Requirement {
@@ -23,10 +23,10 @@ pub struct Requirement {
     pub breaks: bool,
 }
 
-/// The name Flint's runtime has in Fabric's messages.
-pub const FLINT: &str = "Flint Client";
+/// The name TGGClient's runtime has in Fabric's messages.
+pub const FLINT: &str = "TGGClient";
 
-/// What Flint's runtime and the profile's mods ask of the loader.
+/// What TGGClient's runtime and the profile's mods ask of the loader.
 pub fn requirements(state: &AppState, profile: &Profile) -> Vec<Requirement> {
     let flint = crate::runtime::requirement(state, profile, "fabricloader");
     let mods = crate::perfcore::scan_mods(&state.paths.profile_dir(&profile.id).join("mods"));
@@ -174,7 +174,7 @@ mod tests {
         }
     }
 
-    /// Fabric's meta for 1.21.11 (newest first), as it answered on 2026-11-14, cut to the versions around Flint's minimum.
+    /// Fabric's meta for 1.21.11 (newest first), as it answered on 2026-11-14, cut to the versions around TGGClient's minimum.
     fn meta() -> Vec<(String, bool)> {
         [("0.19.6-beta.1", false), ("0.19.5", true), ("0.19.4", true), ("0.19.3", true), ("0.19.2", true), ("0.18.4", true), ("0.16.14", true)]
             .iter()
@@ -188,7 +188,7 @@ mod tests {
         let list = choices(&meta(), &reqs, Some("0.19.2"));
         let c = |v: &str| list.iter().find(|c| c.version == v).unwrap().clone();
         assert!(!c("0.19.2").allowed && c("0.19.2").current);
-        assert_eq!(c("0.19.2").reason.as_deref(), Some("Flint Client needs 0.19.5 or newer"));
+        assert_eq!(c("0.19.2").reason.as_deref(), Some("TGGClient needs 0.19.5 or newer"));
         assert!(c("0.19.5").allowed && c("0.19.5").recommended, "the newest stable allowed one");
         assert!(c("0.19.6-beta.1").allowed && !c("0.19.6-beta.1").recommended, "a beta is never recommended over a stable");
         assert_eq!(recommended(&meta(), &reqs).as_deref(), Some("0.19.5"));

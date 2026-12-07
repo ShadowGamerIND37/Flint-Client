@@ -52,7 +52,7 @@ test("failures are explained without showing technical text up front", () => {
   assert.doesNotMatch(timeout.body, /BootTimeout|Onboarding state/);
 
   const failure = describeBootFailure("Simulated start-up failure");
-  assert.equal(failure.title, "Flint couldn't start");
+  assert.equal(failure.title, "TGGClient couldn't start");
   assert.equal(failure.detail, "Simulated start-up failure");
   assert.doesNotMatch(failure.body, /Simulated/);
 });

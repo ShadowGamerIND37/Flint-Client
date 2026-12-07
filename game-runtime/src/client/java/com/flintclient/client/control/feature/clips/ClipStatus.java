@@ -26,7 +26,7 @@ public record ClipStatus(State state, String encoderName, int width, int height,
 		RECORDING,
 		/** Saving a clip right now (still buffering). */
 		SAVING,
-		/** No usable encoder on this computer (or it's still being provisioned by the Flint app). */
+		/** No usable encoder on this computer (or it's still being provisioned by the TGGClient app). */
 		NO_ENCODER,
 		/** This graphics backend can't be captured (e.g. not OpenGL). */
 		UNSUPPORTED,

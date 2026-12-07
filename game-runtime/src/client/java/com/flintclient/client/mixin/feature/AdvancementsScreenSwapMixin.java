@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-/** Custom Advancements Screen: opening Minecraft's advancements screen opens Flint's list instead while the mod is on. */
+/** Custom Advancements Screen: opening Minecraft's advancements screen opens TGGClient's list instead while the mod is on. */
 @Mixin(targets = McCompat.SCREENS_CLASS)
 abstract class AdvancementsScreenSwapMixin {
 	@ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)

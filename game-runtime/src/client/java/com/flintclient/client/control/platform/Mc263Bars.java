@@ -38,7 +38,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
  */
 public final class Mc263Bars {
 	private static final HookGuard GUARD = new HookGuard("armor and hearts",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int ARMOR = Mods.index(ArmorBar.ID);
 	private static final int HEARTS = Mods.index(Hearts.ID);
 	private static final Identifier ARMOR_FULL = Identifier.withDefaultNamespace("hud/armor_full");
@@ -383,7 +383,7 @@ public final class Mc263Bars {
 				return true;
 			}
 		} catch (Exception e) {
-			FlintClient.LOGGER.warn("Flint: couldn't make the heart pictures from {}", path, e);
+			FlintClient.LOGGER.warn("TGGClient: couldn't make the heart pictures from {}", path, e);
 			return false;
 		}
 	}

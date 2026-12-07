@@ -3,9 +3,9 @@
 //! copy read with the rules the launcher's page applies (src/lib/partners.ts `parsePartnerFeed` and `directoryPartners`),
 //! so a listing the Library doesn't show never shows in the game either:
 //!
-//! - Only listings in the directory (`in_library`) whose schedule runs now; a schedule Flint can't read hides the listing.
+//! - Only listings in the directory (`in_library`) whose schedule runs now; a schedule TGGClient can't read hides the listing.
 //! - Required parts (id, slug, name, kind, label, summary, sort, update time, primary action, a 16:9 featured picture from
-//!   Flint's partner-media bucket, a public server for a Minecraft server, an invite for a Discord listing) checked, or the
+//!   TGGClient's partner-media bucket, a public server for a Minecraft server, an invite for a Discord listing) checked, or the
 //!   listing is left out; optional parts (the wide picture, the logo, links, statistics) dropped on their own.
 //! - Text is plain: control, invisible and reordering characters and Minecraft's formatting sign removed, spaces collapsed.
 //! - Statistics only when the Store checked them in the last ten minutes (and not from the future beyond clock skew).
@@ -316,7 +316,7 @@ fn listing(raw: &Value, featured_id: Option<&str>, now_ms: i64, version: Option<
             v => time_ms(v).map(Some),
         }
     };
-    // A schedule Flint can't read could show a promotion outside its time: the listing isn't shown.
+    // A schedule TGGClient can't read could show a promotion outside its time: the listing isn't shown.
     let (starts, ends) = (when("starts_at")?, when("ends_at")?);
     let listed = in_library && starts.is_none_or(|s| s <= now_ms) && ends.is_none_or(|e| now_ms < e);
 
@@ -439,7 +439,7 @@ pub fn reply(answer: &super::FeedAnswer, now_ms: i64, version: Option<&str>) -> 
 pub async fn art(state: &crate::core::AppState, sha: &str) -> crate::core::CmdResult<Value> {
     use base64::Engine;
     let url = super::current_index(state).get(sha).cloned().ok_or("not found")?;
-    let (bytes, kind) = super::media::fetch(&state.http, &super::media::dir(state), sha, &url).await.ok_or("Flint couldn't get this picture.")?;
+    let (bytes, kind) = super::media::fetch(&state.http, &super::media::dir(state), sha, &url).await.ok_or("TGGClient couldn't get this picture.")?;
     let (kind, bytes) = match kind {
         "image/png" => ("png", bytes),
         "image/jpeg" => ("jpeg", bytes),
@@ -468,7 +468,7 @@ pub async fn join(state: &crate::core::AppState, id: &str, version: &str) -> cra
 // ---------- pictures for the game ----------
 
 /// A WebP picture as a PNG fitting `max_w × max_h` (shape kept; never enlarged), for a game that reads only PNG and JPEG.
-/// None when it isn't a WebP Flint can read (an animation shows its first frame).
+/// None when it isn't a WebP TGGClient can read (an animation shows its first frame).
 pub fn webp_to_png(bytes: &[u8], max_w: u32, max_h: u32) -> Option<Vec<u8>> {
     let mut decoder = image_webp::WebPDecoder::new(std::io::Cursor::new(bytes)).ok()?;
     let (w, h) = decoder.dimensions();
@@ -679,10 +679,10 @@ mod tests {
     #[test]
     fn the_websites_example_reads_whole() {
         let list = shown("example", None);
-        assert_eq!(names(&list), ["Ember SMP", "Flint Builders", "Blaze Hosting"]);
+        assert_eq!(names(&list), ["Ember SMP", "TGGClient Builders", "Blaze Hosting"]);
         assert!(by_name(&list, "Ember SMP").featured);
         assert!(by_name(&list, "Ember SMP").logo.is_none());
-        assert_eq!(by_name(&list, "Flint Builders").links.discord.as_deref(), Some("https://discord.gg/flintbuild"));
+        assert_eq!(by_name(&list, "TGGClient Builders").links.discord.as_deref(), Some("https://discord.gg/flintbuild"));
     }
 
     #[test]

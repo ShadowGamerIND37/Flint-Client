@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Flint's utility and world mods added with the menu's full set: key macros, log and world backups clean-up, dropped
+ * TGGClient's utility and world mods added with the menu's full set: key macros, log and world backups clean-up, dropped
  * item flashing and sizes, elytra and totem extras, coloured subtitles, Hypixel helpers and Discord details. Their ids
  * follow the reference menu's where the meaning is the same, so its rows name them. Version-neutral.
  */
@@ -432,7 +432,7 @@ public final class MoreMods {
 		public static final BoolSetting SCREEN_PRESENCE = new BoolSetting("enableUpdateScreenPresence", "Screen presence",
 			"Says you are on the main menu when one of the screens below opens", true);
 		public static final TextSetting SCREENS = new TextSetting("screens", "Screens",
-			"Screen classes, comma separated (Flint's own main menu counts as the title screen)",
+			"Screen classes, comma separated (TGGClient's own main menu counts as the title screen)",
 			"net.minecraft.client.gui.screens.TitleScreen, net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen, "
 				+ "net.minecraft.client.gui.screens.worldselection.SelectWorldScreen", 1000);
 		public static final TextSetting SCREEN_MESSAGE = new TextSetting("screenMessage", "Screen message", null, "Main Menu", 128);
@@ -441,7 +441,7 @@ public final class MoreMods {
 			.section("General", VERSION, WORLD, DIMENSION, BIOME, RIDING, SERVER, HYPIXEL_MODE)
 			.section("Simple Discord Rich Presence", DIMENSION_PRESENCE, DIMENSION_MESSAGE, DIMENSION_PREFIX, SCREEN_PRESENCE, SCREENS, SCREEN_MESSAGE,
 				BUTTON1_LABEL, BUTTON1_URL, BUTTON2_LABEL, BUTTON2_URL, LOG_STATE)
-			.note("Flint's app shows it on your Discord profile (Settings > Discord in the app must be on, with Discord open), under Flint's own "
+			.note("TGGClient's app shows it on your Discord profile (Settings > Discord in the app must be on, with Discord open), under TGGClient's own "
 				+ "Discord application.").build();
 	}
 

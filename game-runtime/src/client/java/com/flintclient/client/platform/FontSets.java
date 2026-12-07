@@ -12,7 +12,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The font sets behind Flint's bundled faces ({@link FontRef#bundled}). Minecraft draws TrueType glyphs with nearest
+ * The font sets behind TGGClient's bundled faces ({@link FontRef#bundled}). Minecraft draws TrueType glyphs with nearest
  * filtering, so text is only crisp when a font is rasterised at exactly the scale it is drawn at (its "oversample"): each
  * face therefore gets a font per scale, and the font set is created the first time it is drawn ({@code FontManagerMixin}),
  * so only the scale in use costs anything. With the {@code fontPreload} module its file and glyphs are read ahead on a worker
@@ -84,7 +84,7 @@ public final class FontSets {
 	private FontSets() {
 	}
 
-	/** The font set to create for a Flint font name, or null if it isn't one. */
+	/** The font set to create for a TGGClient font name, or null if it isn't one. */
 	public static @Nullable Spec spec(Identifier name) {
 		synchronized (SPECS) {
 			return SPECS.get(name);

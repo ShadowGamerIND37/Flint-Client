@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
 public final class Mc263ViewModel {
 	private static final int VIEW_MODEL = Mods.index(ViewModel.ID);
 	private static final HookGuard GUARD = new HookGuard("item customizer",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	/** Where Minecraft rests a held item and the empty arm (right hand; X mirrored for the left), in view space. */
 	private static final float ITEM_X = 0.56F;
 	private static final float ITEM_Y = -0.52F;

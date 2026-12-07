@@ -1,16 +1,16 @@
 //! CurseForge as the Library's second source, next to Modrinth.
 //!
-//! The app never holds a CurseForge API key: every call goes to Flint's Store proxy (`{base}/v1/...` mirrors
+//! The app never holds a CurseForge API key: every call goes to TGGClient's Store proxy (`{base}/v1/...` mirrors
 //! `api.curseforge.com/v1/...`; the Store adds the key), and files download straight from CurseForge's CDN, which needs
 //! none. Development and isolated QA builds may point at another proxy with `FLINT_CURSEFORGE_URL` (an https address, or
 //! http on this computer), such as `app/scripts/mock-curseforge.mjs`.
 //!
-//! CurseForge's answers are turned into the shapes Flint already uses for Modrinth (a project, a version with `files`,
+//! CurseForge's answers are turned into the shapes TGGClient already uses for Modrinth (a project, a version with `files`,
 //! `dependencies` and `loaders`), with ids `cf:<modId>` and `cf:<fileId>`, so planning, installing, updating, pinning and
 //! removing work the same for both. Files are verified against CurseForge's SHA-1.
 //!
 //! Only Fabric mods and modpacks are offered (modLoaderType 4). Resource packs, shader packs and data packs take no loader.
-//! A file whose author doesn't allow other apps to download it (`downloadUrl` null) is never fetched: Flint links to its
+//! A file whose author doesn't allow other apps to download it (`downloadUrl` null) is never fetched: TGGClient links to its
 //! page on CurseForge instead.
 
 use crate::core::*;
@@ -31,12 +31,12 @@ pub const GAME_ID: u32 = 432;
 pub const CDN: &[&str] = &["edge.forgecdn.net", "mediafilez.forgecdn.net"];
 /// The CDN plus this computer, for a development proxy on loopback that serves its own files.
 const CDN_AND_LOOPBACK: &[&str] = &["edge.forgecdn.net", "mediafilez.forgecdn.net", "127.0.0.1", "localhost"];
-/// How Flint's ids name a CurseForge mod or file.
+/// How TGGClient's ids name a CurseForge mod or file.
 pub const PREFIX: &str = "cf:";
 /// The proxy's caps for one POST.
 pub const MAX_IDS: usize = 100;
 const CACHE_LIMIT: usize = 300;
-/// A failed request this long after CurseForge asked Flint to slow down fails at once, without asking again.
+/// A failed request this long after CurseForge asked TGGClient to slow down fails at once, without asking again.
 const RETRY_INLINE: u64 = 2;
 
 /// Short, per-run caches: content is live, so a new upload shows on the next search.
@@ -56,7 +56,7 @@ pub const FABRIC: u32 = 4;
 
 // ---------- ids ----------
 
-/// The CurseForge number in a Flint id (`cf:238222`), or None for anything else (a Modrinth id).
+/// The CurseForge number in a TGGClient id (`cf:238222`), or None for anything else (a Modrinth id).
 pub fn parse_ref(id: &str) -> Option<u64> {
     let digits = id.strip_prefix(PREFIX)?;
     if digits.is_empty() || digits.len() > 12 || !digits.bytes().all(|b| b.is_ascii_digit()) {
@@ -118,7 +118,7 @@ pub enum Failure {
     Unavailable,
     /// This computer couldn't reach the proxy.
     Offline,
-    /// CurseForge asked Flint to wait this many seconds (429).
+    /// CurseForge asked TGGClient to wait this many seconds (429).
     Busy(u64),
     /// The mod or file isn't on CurseForge (or isn't Minecraft content).
     NotFound,
@@ -138,7 +138,7 @@ impl Failure {
         match self {
             Failure::Unavailable => format!("{context}: CurseForge isn't available right now. Modrinth still works."),
             Failure::Offline => format!("{context}: could not connect (check your internet connection)"),
-            Failure::Busy(wait) => format!("{context}: CurseForge asked Flint to slow down. Try again in {wait} seconds."),
+            Failure::Busy(wait) => format!("{context}: CurseForge asked TGGClient to slow down. Try again in {wait} seconds."),
             Failure::NotFound => format!("{context}: not found on CurseForge"),
         }
     }
@@ -163,7 +163,7 @@ pub struct CurseForge {
     /// The proxy runs on this computer (development): its own files may download over http from it too.
     loopback: bool,
     cache: Mutex<HashMap<String, (Instant, Value)>>,
-    /// Until when CurseForge asked Flint to wait (429 Retry-After).
+    /// Until when CurseForge asked TGGClient to wait (429 Retry-After).
     wait_until: Mutex<Option<Instant>>,
 }
 
@@ -172,7 +172,7 @@ impl CurseForge {
         Self::at(PRODUCTION.to_owned())
     }
 
-    /// Release builds always use Flint's proxy; development and isolated builds may name another (`FLINT_CURSEFORGE_URL`).
+    /// Release builds always use TGGClient's proxy; development and isolated builds may name another (`FLINT_CURSEFORGE_URL`).
     pub fn from_env(development: bool) -> Self {
         let custom = development.then(|| std::env::var("FLINT_CURSEFORGE_URL").ok()).flatten().and_then(|a| proxy_base(&a));
         custom.map(Self::at).unwrap_or_else(Self::production)
@@ -286,7 +286,7 @@ impl CurseForge {
     }
 }
 
-// ---------- CurseForge's answers in Flint's shapes ----------
+// ---------- CurseForge's answers in TGGClient's shapes ----------
 
 pub fn class_of(kind: &str) -> Option<u64> {
     match kind {
@@ -412,7 +412,7 @@ pub fn version_of(file: &Value) -> Value {
     })
 }
 
-/// Whether Flint may download a normalized version's file itself.
+/// Whether TGGClient may download a normalized version's file itself.
 pub fn downloadable(version: &Value) -> bool {
     version["files"][0]["url"].is_string()
 }
@@ -643,7 +643,7 @@ pub async fn curseforge_search(state: State<'_, AppState>, params: LibrarySearch
 }
 
 /// Why CurseForge lists no mods for Minecraft 1.8.9 (the `unavailable` code `ornithe`, which the Library shows).
-pub const NO_ORNITHE_MODS: &str = "CurseForge doesn't mark which 1.8.9 mods are Ornithe builds, and Flint's 1.8.9 can't load Legacy Fabric ones. Find 1.8.9 mods on Modrinth.";
+pub const NO_ORNITHE_MODS: &str = "CurseForge doesn't mark which 1.8.9 mods are Ornithe builds, and TGGClient's 1.8.9 can't load Legacy Fabric ones. Find 1.8.9 mods on Modrinth.";
 
 /// CurseForge's answer for a mod search on 1.8.9, without asking it: nothing. Its loaders are Forge, Cauldron, LiteLoader,
 /// Fabric, Quilt and NeoForge, and every 1.8.9 Fabric file is just "Fabric", Legacy Fabric's and Ornithe's alike, so its
@@ -768,7 +768,7 @@ pub async fn library_project(state: &AppState, mod_id: u64) -> CmdResult<Value> 
     }))
 }
 
-/// The drawer's versions: each file Flint can install, or one to get on CurseForge (`downloadable` false).
+/// The drawer's versions: each file TGGClient can install, or one to get on CurseForge (`downloadable` false).
 pub async fn library_versions(state: &AppState, mod_id: u64, kind: &str, game_version: Option<&str>) -> CmdResult<Value> {
     let list = versions(state, mod_id, kind, game_version).await?;
     let versions: Vec<Value> = list

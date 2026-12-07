@@ -5,12 +5,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Flint's text roles. Minecraft draws TrueType glyphs with nearest filtering, so text is only crisp when
+ * TGGClient's text roles. Minecraft draws TrueType glyphs with nearest filtering, so text is only crisp when
  * a font is rasterised at exactly the GUI scale (its "oversample"). Each role therefore gets a font per
  * GUI scale, named {@code flintclient:<role>_<scale>} ({@link FontRef#bundled}): only the scale in use costs anything.
  */
 public enum FlintFonts implements FontFace {
-	/** Button labels and body text (Nunito Sans Bold, the main face of all of Flint's text but the wordmark; cap height 705 of 1000). */
+	/** Button labels and body text (Nunito Sans Bold, the main face of all of TGGClient's text but the wordmark; cap height 705 of 1000). */
 	LABEL("label", "nunitosans-bold.ttf", 4.6F, 0.705F, Coverage.INTER),
 	/** Emphasised labels: the username, card titles, STORE and QUIT GAME. */
 	STRONG("strong", "nunitosans-extrabold.ttf", 4.6F, 0.705F, Coverage.INTER),
@@ -40,7 +40,7 @@ public enum FlintFonts implements FontFace {
 	/** Minecraft places a glyph's baseline this many GUI units below the text position. */
 	public static final float BASELINE = 7.0F;
 
-	/** The gothic face (Grenze Gotisch), one bundled file for every role; its weight hierarchy is the roles' own sizes. The path matches the Flint app's game-side bundle (R7-APP: assets/flintclient/font/grenzegotisch.ttf). */
+	/** The gothic face (Grenze Gotisch), one bundled file for every role; its weight hierarchy is the roles' own sizes. The path matches the TGGClient app's game-side bundle (R7-APP: assets/flintclient/font/grenzegotisch.ttf). */
 	public static final String GOTHIC_FILE = "grenzegotisch.ttf";
 	/** Grenze Gotisch's cap height as a fraction of its em (measured ~0.63 across weights): the roles' em is scaled by {@code capHeight/this} so its capitals land at the same height as Nunito's, which keeps every layout's measurements valid. */
 	public static final float GOTHIC_CAP = 0.631F;

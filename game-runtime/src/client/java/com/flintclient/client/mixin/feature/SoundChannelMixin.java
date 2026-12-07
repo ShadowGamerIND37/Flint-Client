@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * A sound channel as Flint's sound mods see it: its place and whether it's relative to you, which sound it plays (tagged
+ * A sound channel as TGGClient's sound mods see it: its place and whether it's relative to you, which sound it plays (tagged
  * by {@code SoundEngineTagMixin}), and, just before it plays, Sound Physics' echo and muffling (or Sound Filters', while
  * Sound Physics is off) and Ambient Sounds' random start. Sound Physics also stretches its fade-out distance.
  */
