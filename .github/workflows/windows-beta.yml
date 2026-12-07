@@ -108,6 +108,17 @@ jobs:
           $result = $LASTEXITCODE
           if ($result -ne 0) {
             Write-Output "::error title=Release build exit code::$result"
+            Get-ChildItem "game-runtime/build/test-results/test/TEST-*.xml" -ErrorAction SilentlyContinue | ForEach-Object {
+              [xml]$report = Get-Content $_.FullName -Raw
+              foreach ($case in $report.testsuite.testcase) {
+                foreach ($failure in @($case.failure) + @($case.error)) {
+                  if ($null -ne $failure) {
+                    $detail = (($failure.message, $failure.InnerText) -join " ") -replace "[\r\n]+", " "
+                    Write-Output "::error title=Release JUnit failure::$($case.classname) :: $($case.name) -- $detail"
+                  }
+                }
+              }
+            }
             Select-String -Path "$env:RUNNER_TEMP\tggclient-release.log" -Pattern "(?i)error|failed|could not|not found|panic|exception|mixinAudit|MISS|ALLOWED|SUMMARY" | Select-Object -Last 50 | ForEach-Object { Write-Output "::error::$($_.Line)" }
             Get-Content "$env:RUNNER_TEMP\tggclient-release.log" -Tail 120 | ForEach-Object { Write-Output "::error::$($_)" }
             exit $result
