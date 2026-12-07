@@ -50,7 +50,15 @@ jobs:
 
       - name: Game runtime tests
         working-directory: game-runtime
-        run: .\gradlew.bat test
+        shell: pwsh
+        run: |
+          & .\gradlew.bat test --console=plain *> "$env:RUNNER_TEMP\game-runtime-test.log"
+          $result = $LASTEXITCODE
+          if ($result -ne 0) {
+            Get-Content "$env:RUNNER_TEMP\game-runtime-test.log" -Tail 100 | ForEach-Object { Write-Output "::error::$($_)" }
+            exit $result
+          }
+          Get-Content "$env:RUNNER_TEMP\game-runtime-test.log" -Tail 20
 
       - name: Launcher tests
         working-directory: app
