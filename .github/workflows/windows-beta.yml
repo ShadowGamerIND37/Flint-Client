@@ -55,7 +55,18 @@ jobs:
           & .\gradlew.bat test --console=plain *> "$env:RUNNER_TEMP\game-runtime-test.log"
           $result = $LASTEXITCODE
           if ($result -ne 0) {
-            Get-Content "$env:RUNNER_TEMP\game-runtime-test.log" -Tail 100 | ForEach-Object { Write-Output "::error::$($_)" }
+            Get-ChildItem "build/test-results/test/TEST-*.xml" -ErrorAction SilentlyContinue | ForEach-Object {
+              [xml]$report = Get-Content $_.FullName -Raw
+              foreach ($case in $report.testsuite.testcase) {
+                foreach ($failure in @($case.failure) + @($case.error)) {
+                  if ($null -ne $failure) {
+                    $detail = (($failure.message, $failure.InnerText) -join " ") -replace "[\r\n]+", " "
+                    Write-Output "::error title=JUnit failure::$($case.classname) :: $($case.name) -- $detail"
+                  }
+                }
+              }
+            }
+            Get-Content "$env:RUNNER_TEMP\game-runtime-test.log" -Tail 30 | ForEach-Object { Write-Output "::error::$($_)" }
             exit $result
           }
           Get-Content "$env:RUNNER_TEMP\game-runtime-test.log" -Tail 20
