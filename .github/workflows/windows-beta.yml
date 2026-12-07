@@ -111,7 +111,10 @@ jobs:
           $release = Start-Process -FilePath $npm -ArgumentList @("run", "release") -WorkingDirectory "$env:GITHUB_WORKSPACE\app" -Wait -NoNewWindow -PassThru -RedirectStandardOutput $releaseStdout -RedirectStandardError $releaseStderr
           Get-Content $releaseStdout, $releaseStderr -ErrorAction SilentlyContinue | Set-Content $releaseLog
           $result = $release.ExitCode
+          $stdoutBytes = (Get-Item $releaseStdout -ErrorAction SilentlyContinue).Length
+          $stderrBytes = (Get-Item $releaseStderr -ErrorAction SilentlyContinue).Length
           if ($result -ne 0) {
+            Write-Output "::error title=Release build diagnostics::exit=$result stdoutBytes=$stdoutBytes stderrBytes=$stderrBytes"
             Write-Output "::error title=Release build exit code::$result"
             Get-ChildItem "../game-runtime" -Recurse -File -Filter "TEST-*.xml" -ErrorAction SilentlyContinue | ForEach-Object {
               [xml]$report = Get-Content $_.FullName -Raw
