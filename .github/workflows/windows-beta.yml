@@ -102,7 +102,17 @@ jobs:
           # without a key, game-runtime enforcement disables Flint-only in-game features in that artifact.
           FLINT_ATTEST_SK: ${{ secrets.FLINT_ATTEST_SK }}
           FLINT_ATTEST_ALLOW_UNSIGNED: "1"
-        run: npm run release
+        shell: pwsh
+        run: |
+          npm run release *> "$env:RUNNER_TEMP\tggclient-release.log"
+          $result = $LASTEXITCODE
+          if ($result -ne 0) {
+            Write-Output "::error title=Release build exit code::$result"
+            Select-String -Path "$env:RUNNER_TEMP\tggclient-release.log" -Pattern "(?i)error|failed|could not|not found|panic|exception" | Select-Object -Last 50 | ForEach-Object { Write-Output "::error::$($_.Line)" }
+            Get-Content "$env:RUNNER_TEMP\tggclient-release.log" -Tail 40 | ForEach-Object { Write-Output "::error::$($_)" }
+            exit $result
+          }
+          Get-Content "$env:RUNNER_TEMP\tggclient-release.log" -Tail 30
 
       - name: Keep the installer
         uses: actions/upload-artifact@v4
