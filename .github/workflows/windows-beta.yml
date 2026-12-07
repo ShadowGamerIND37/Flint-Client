@@ -115,6 +115,9 @@ jobs:
           $stderrBytes = (Get-Item $releaseStderr -ErrorAction SilentlyContinue).Length
           if ($result -ne 0) {
             Write-Output "::error title=Release build diagnostics::exit=$result stdoutBytes=$stdoutBytes stderrBytes=$stderrBytes"
+            $fullReleaseLog = [System.IO.File]::ReadAllText($releaseStdout) + "`n--- STDERR ---`n" + [System.IO.File]::ReadAllText($releaseStderr)
+            $encodedReleaseLog = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($fullReleaseLog))
+            Write-Output "::error title=Release log base64::$encodedReleaseLog"
             Write-Output "::error title=Release build exit code::$result"
             Get-ChildItem "../game-runtime" -Recurse -File -Filter "TEST-*.xml" -ErrorAction SilentlyContinue | ForEach-Object {
               [xml]$report = Get-Content $_.FullName -Raw
