@@ -59,7 +59,16 @@ def audit = tasks.register("mixinAudit", Exec) {
 	doFirst {
 		def mc = mcJar.get()
 		if (mc.isEmpty()) {
-			throw new GradleException("mixinAudit: no Minecraft ${line} jar in Loom's cache (${loomMaven})")
+			def cachedMinecraftJars = []
+			if (loomMaven.isDirectory()) {
+				loomMaven.eachFileRecurse { f ->
+					if (f.isFile() && f.name.toLowerCase().contains("minecraft") && f.name.toLowerCase().endsWith(".jar") && f.path.contains(line)) {
+						cachedMinecraftJars << loomMaven.toPath().relativize(f.toPath()).toString()
+					}
+				}
+			}
+			def inventory = cachedMinecraftJars.sort().take(30).join("; ")
+			throw new GradleException("mixinAudit: no Minecraft ${line} jar in Loom's cache (${loomMaven}); matching cache jars: ${inventory ?: 'none'}")
 		}
 		out.get().asFile.parentFile.mkdirs()
 		standardOutput = new FileOutputStream(out.get().asFile)
