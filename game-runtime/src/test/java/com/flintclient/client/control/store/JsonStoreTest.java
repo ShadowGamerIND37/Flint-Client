@@ -233,7 +233,7 @@ class JsonStoreTest {
 			assertEquals(json, Files.readString(file()), "never written: " + json);
 		}
 		write("{\"schema\": 0}");
-		assertEquals("test.json has a version number Flint doesn't recognise; changes won't be saved.", store().notice());
+		assertEquals("test.json has a version number TGGClient doesn't recognise; changes won't be saved.", store().notice());
 	}
 
 	@Test

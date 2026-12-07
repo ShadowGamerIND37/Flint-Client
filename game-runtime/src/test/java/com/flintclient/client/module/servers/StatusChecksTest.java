@@ -98,7 +98,7 @@ class StatusChecksTest {
 		assertTrue(ran.await(5, SECONDS));
 		Thread thread = worker.get();
 		assertTrue(thread.isDaemon(), "never keeps the game from exiting");
-		assertTrue(thread.getName().startsWith("Flint server status"));
+		assertTrue(thread.getName().startsWith("TGGClient server status"));
 		thread.join(5_000);
 		assertFalse(thread.isAlive(), "no thread stays once the pings are done");
 		assertEquals(0, pool.getPoolSize());
