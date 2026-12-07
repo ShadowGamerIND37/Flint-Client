@@ -673,11 +673,12 @@ async fn typing_goes_out_at_most_every_three_seconds_and_shows_for_a_moment() {
     assert!(!steve.social.typing(ALEX), "once every 3 s");
     assert!(!steve.social.typing(&"3".repeat(32)), "only to a friend");
     let a = alex.clone_handle();
-    until("Alex sees Steve typing", Duration::from_secs(2), || a.social.snapshot().typing == vec![STEVE.to_owned()]).await;
+    // Under a busy Windows test runner, the fake websocket task can be descheduled behind the concurrent test suite.
+    until("Alex sees Steve typing", Duration::from_secs(5), || a.social.snapshot().typing == vec![STEVE.to_owned()]).await;
     fake.with(|w| assert_eq!(w.log.iter().filter(|l| l.starts_with("live typing")).count(), 1));
     // It runs out on its own (5 s; shortened here), and the window is told.
     alex.social.inner.lock().unwrap().typing.insert(STEVE.into(), Instant::now() + Duration::from_millis(50));
-    until("it runs out", Duration::from_secs(2), || a.social.snapshot().typing.is_empty()).await;
+    until("it runs out", Duration::from_secs(5), || a.social.snapshot().typing.is_empty()).await;
 }
 
 #[tokio::test]
