@@ -73,11 +73,25 @@ jobs:
 
       - name: Launcher tests
         working-directory: app
+        shell: pwsh
         run: |
           npm ci
-          npm test
-          cd src-tauri
-          cargo test --no-default-features
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm test *> "$env:RUNNER_TEMP\launcher-node-test.log"
+          $result = $LASTEXITCODE
+          if ($result -ne 0) {
+            Get-Content "$env:RUNNER_TEMP\launcher-node-test.log" -Tail 80 | ForEach-Object { Write-Output "::error::$($_)" }
+            exit $result
+          }
+          Push-Location src-tauri
+          cargo test --no-default-features -- --format terse *> "$env:RUNNER_TEMP\launcher-rust-test.log"
+          $result = $LASTEXITCODE
+          Pop-Location
+          if ($result -ne 0) {
+            Get-Content "$env:RUNNER_TEMP\launcher-rust-test.log" -Tail 100 | ForEach-Object { Write-Output "::error::$($_)" }
+            exit $result
+          }
+          Get-Content "$env:RUNNER_TEMP\launcher-rust-test.log" -Tail 20
 
       - name: Release build (runtime jar + NSIS installer)
         working-directory: app
