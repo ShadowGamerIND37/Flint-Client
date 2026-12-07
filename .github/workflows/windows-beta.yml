@@ -104,8 +104,13 @@ jobs:
           FLINT_ATTEST_ALLOW_UNSIGNED: "1"
         shell: pwsh
         run: |
-          npm run release *> "$env:RUNNER_TEMP\tggclient-release.log"
-          $result = $LASTEXITCODE
+          $releaseStdout = "$env:RUNNER_TEMP\tggclient-release.stdout.log"
+          $releaseStderr = "$env:RUNNER_TEMP\tggclient-release.stderr.log"
+          $releaseLog = "$env:RUNNER_TEMP\tggclient-release.log"
+          $npm = (Get-Command npm.cmd).Source
+          $release = Start-Process -FilePath $npm -ArgumentList @("run", "release") -WorkingDirectory "$env:GITHUB_WORKSPACE\app" -Wait -NoNewWindow -PassThru -RedirectStandardOutput $releaseStdout -RedirectStandardError $releaseStderr
+          Get-Content $releaseStdout, $releaseStderr -ErrorAction SilentlyContinue | Set-Content $releaseLog
+          $result = $release.ExitCode
           if ($result -ne 0) {
             Write-Output "::error title=Release build exit code::$result"
             Get-ChildItem "../game-runtime" -Recurse -File -Filter "TEST-*.xml" -ErrorAction SilentlyContinue | ForEach-Object {
