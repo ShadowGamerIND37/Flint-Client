@@ -17,9 +17,12 @@ audit() { # LINE MODJAR MCJAR
   echo "$out" | grep -q "^MISS" && status=1
 }
 v=$(grep -o '"version": *"[^"]*"' ../app/package.json | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
-audit 26.3 build/libs/flint-game-runtime-$v.jar $LM/minecraft-merged-deobf/26.3/minecraft-merged-deobf-26.3.jar
-audit 26.2 build/mc-26.2/libs/flint-game-runtime-$v+26.2.jar $LM/minecraft-merged-deobf/26.2/minecraft-merged-deobf-26.2.jar
-audit 26.1 build/mc-26.1/libs/flint-game-runtime-$v+26.1.jar $LM/minecraft-merged-deobf/26.1.2/minecraft-merged-deobf-26.1.2.jar
+merged_deobf() { # cache version (Minecraft line)
+  find "$LM/minecraft-merged-deobf/$1" -maxdepth 1 -type f -name "minecraft-merged-deobf-$1*.jar" -print 2>/dev/null | sort -V | head -1
+}
+audit 26.3 build/libs/flint-game-runtime-$v.jar "$(merged_deobf 26.3)"
+audit 26.2 build/mc-26.2/libs/flint-game-runtime-$v+26.2.jar "$(merged_deobf 26.2)"
+audit 26.1 build/mc-26.1/libs/flint-game-runtime-$v+26.1.jar "$(merged_deobf 26.1.2)"
 for mc in 1.21.11 1.21.10 1.21.1 1.19.2 1.19; do
   audit $mc build/mc-$mc/libs/flint-game-runtime-$v+$mc.jar "$(ls $LM/minecraft-merged-intermediary/$mc-loom.*/minecraft-merged-intermediary-$mc-*.jar 2>/dev/null | head -1)"
 done

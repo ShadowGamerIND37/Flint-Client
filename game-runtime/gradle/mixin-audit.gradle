@@ -27,7 +27,9 @@ def mcJar = providers.provider {
 		}
 	}
 	if (auditLine.startsWith("26.")) {
-		pick("minecraft-merged-deobf/" + auditLine, "minecraft-merged-deobf-" + auditLine + ".jar")
+		// Loom 1.18 adds a build/mapping suffix to some merged Minecraft jars. Match the version prefix, not an exact
+		// filename, while staying inside this line's cache directory.
+		pick("minecraft-merged-deobf/" + auditLine, "minecraft-merged-deobf-" + auditLine)
 	} else if (auditLine == "1.8.9") {
 		pick("minecraft-merged-calamus-gen2-intermediary-v2-intermediary", "minecraft-merged-calamus-gen2-intermediary-v2-intermediary-1.8.9-")
 	} else {
