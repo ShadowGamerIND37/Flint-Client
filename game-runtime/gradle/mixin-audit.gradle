@@ -19,17 +19,20 @@ def mcJar = providers.provider {
 	def pick = { String dir, String prefix ->
 		def base = new File(loomMaven, dir)
 		if (base.isDirectory()) {
+			def candidates = []
 			base.eachFileRecurse { f ->
-				if (found == null && f.name.endsWith(".jar") && f.name.startsWith(prefix) && !f.name.contains("sources")) {
-					found = f
+				if (f.isFile() && f.name.endsWith(".jar") && !f.name.contains("sources") &&
+						(f.name == "${prefix}.jar" || f.name.startsWith("${prefix}-"))) {
+					candidates << f
 				}
 			}
+			found = candidates.sort { a, b -> a.absolutePath <=> b.absolutePath }.find()
 		}
 	}
 	if (auditLine.startsWith("26.")) {
-		// Loom 1.18 adds a build/mapping suffix to some merged Minecraft jars. Match the version prefix, not an exact
-		// filename, while staying inside this line's cache directory.
-		pick("minecraft-merged-deobf/" + auditLine, "minecraft-merged-deobf-" + auditLine)
+		// Loom adds a loom/mapping suffix to both the cache directory and merged jar filename. Search the whole
+		// merged-deobf cache, but constrain the artifact name to this exact Minecraft line.
+		pick("minecraft-merged-deobf", "minecraft-merged-deobf-" + auditLine)
 	} else if (auditLine == "1.8.9") {
 		pick("minecraft-merged-calamus-gen2-intermediary-v2-intermediary", "minecraft-merged-calamus-gen2-intermediary-v2-intermediary-1.8.9-")
 	} else {

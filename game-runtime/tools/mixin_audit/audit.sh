@@ -17,8 +17,8 @@ audit() { # LINE MODJAR MCJAR
   echo "$out" | grep -q "^MISS" && status=1
 }
 v=$(grep -o '"version": *"[^"]*"' ../app/package.json | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
-merged_deobf() { # cache version (Minecraft line)
-  find "$LM/minecraft-merged-deobf/$1" -maxdepth 1 -type f -name "minecraft-merged-deobf-$1*.jar" -print 2>/dev/null | sort -V | head -1
+merged_deobf() { # Minecraft line; Loom adds a suffix to cache directories and jar names
+  find "$LM/minecraft-merged-deobf" -type f \( -name "minecraft-merged-deobf-$1.jar" -o -name "minecraft-merged-deobf-$1-*.jar" \) -print 2>/dev/null | sort -V | head -1
 }
 audit 26.3 build/libs/flint-game-runtime-$v.jar "$(merged_deobf 26.3)"
 audit 26.2 build/mc-26.2/libs/flint-game-runtime-$v+26.2.jar "$(merged_deobf 26.2)"
