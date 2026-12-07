@@ -88,7 +88,9 @@ jobs:
           $result = $LASTEXITCODE
           Pop-Location
           if ($result -ne 0) {
-            Get-Content "$env:RUNNER_TEMP\launcher-rust-test.log" -Tail 100 | ForEach-Object { Write-Output "::error::$($_)" }
+            Write-Output "::error title=Cargo test exit code::$result"
+            Select-String -Path "$env:RUNNER_TEMP\launcher-rust-test.log" -Pattern "error:|error\[|FAILED|panicked|test result:|could not compile" | ForEach-Object { Write-Output "::error::$($_.Line)" }
+            Get-Content "$env:RUNNER_TEMP\launcher-rust-test.log" -Tail 30 | ForEach-Object { Write-Output "::error::$($_)" }
             exit $result
           }
           Get-Content "$env:RUNNER_TEMP\launcher-rust-test.log" -Tail 20
