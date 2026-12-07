@@ -174,7 +174,7 @@ pub fn clean_path_within(path: &str, max_depth: usize, max_len: usize) -> Option
 
 pub(crate) fn is_runtime_jar(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
-    lower == crate::runtime::FILE_NAME || lower.starts_with("flint-runtime") || lower.starts_with("flint-game-runtime")
+    lower == crate::runtime::FILE_NAME || lower.starts_with("flint-runtime") || lower.starts_with("flint-game-runtime") || lower.starts_with("tggclient-runtime")
 }
 
 /// Which section a profile file belongs to, or None when it is never put in a pack: TGGClient's runtime,
