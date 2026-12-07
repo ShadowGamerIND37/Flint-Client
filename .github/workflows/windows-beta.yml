@@ -117,7 +117,11 @@ jobs:
             Write-Output "::error title=Release build diagnostics::exit=$result stdoutBytes=$stdoutBytes stderrBytes=$stderrBytes"
             $fullReleaseLog = [System.IO.File]::ReadAllText($releaseStdout) + "`n--- STDERR ---`n" + [System.IO.File]::ReadAllText($releaseStderr)
             $encodedReleaseLog = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($fullReleaseLog))
-            Write-Output "::error title=Release log base64::$encodedReleaseLog"
+            for ($offset = 0; $offset -lt $encodedReleaseLog.Length; $offset += 3000) {
+              $length = [Math]::Min(3000, $encodedReleaseLog.Length - $offset)
+              $chunk = $encodedReleaseLog.Substring($offset, $length)
+              Write-Output "::error title=Release log base64 chunk $([int]($offset / 3000))::$chunk"
+            }
             Write-Output "::error title=Release build exit code::$result"
             Get-ChildItem "../game-runtime" -Recurse -File -Filter "TEST-*.xml" -ErrorAction SilentlyContinue | ForEach-Object {
               [xml]$report = Get-Content $_.FullName -Raw
