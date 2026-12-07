@@ -44,7 +44,7 @@ class FaultsTest {
 		// What Mods.on, the HUD and the mod card read: the module is off, whatever the player set.
 		assertTrue(ServerRules.blocked(zoom));
 		assertNotEquals(before, ServerRules.revision(), "the HUD rebinds without the module");
-		assertEquals("Off after an error: Flint turned it off for this session", ServerRules.reason(ZOOM));
+		assertEquals("Off after an error: TGGClient turned it off for this session", ServerRules.reason(ZOOM));
 		// The others keep running.
 		assertFalse(Faults.off(fps));
 		assertFalse(ServerRules.blocked(fps));
