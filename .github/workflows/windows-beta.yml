@@ -109,10 +109,19 @@ jobs:
           if ($result -ne 0) {
             Write-Output "::error title=Release build exit code::$result"
             Select-String -Path "$env:RUNNER_TEMP\tggclient-release.log" -Pattern "(?i)error|failed|could not|not found|panic|exception|mixinAudit|MISS|ALLOWED|SUMMARY" | Select-Object -Last 50 | ForEach-Object { Write-Output "::error::$($_.Line)" }
-            Get-Content "$env:RUNNER_TEMP\tggclient-release.log" -Tail 40 | ForEach-Object { Write-Output "::error::$($_)" }
+            Get-Content "$env:RUNNER_TEMP\tggclient-release.log" -Tail 120 | ForEach-Object { Write-Output "::error::$($_)" }
             exit $result
           }
           Get-Content "$env:RUNNER_TEMP\tggclient-release.log" -Tail 30
+
+      - name: Keep release build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tggclient-release-log-${{ github.run_id }}
+          path: ${{ runner.temp }}/tggclient-release.log
+          retention-days: 3
+          if-no-files-found: ignore
 
       - name: Keep the installer
         uses: actions/upload-artifact@v4
