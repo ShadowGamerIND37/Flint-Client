@@ -405,7 +405,7 @@ class ModuleRegistryTest {
 		for (String id : List.of(ModuleId.FPS, ModuleId.CPS, ModuleId.KEYSTROKES)) {
 			assertEquals(Availability.AVAILABLE, ModuleRegistry.get(id).availability(new ControlContext(false, false, false, false)), id);
 		}
-		assertEquals("Flint Network Core is off", Availability.NETWORK_CORE_OFF.reason());
+		assertEquals("TGGClient Network Core is off", Availability.NETWORK_CORE_OFF.reason());
 		assertEquals("Shows on multiplayer servers", Availability.SERVERS_ONLY.reason());
 		assertEquals("Shows in a world", Availability.NEEDS_WORLD.reason());
 		assertEquals("SERVERS ONLY", Availability.SERVERS_ONLY.status());

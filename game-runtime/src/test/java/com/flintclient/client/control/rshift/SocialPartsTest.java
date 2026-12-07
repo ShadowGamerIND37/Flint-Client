@@ -23,7 +23,7 @@ class SocialPartsTest {
 
 	@Test
 	void flintsCodesAreTheAppsWordsAndAnythingElseIsCalm() {
-		assertEquals("That player isn't on Flint yet. They need to open Flint once before you can add them.", SocialParts.errorText("not_on_flint"));
+		assertEquals("That player isn't on TGGClient yet. They need to open TGGClient once before you can add them.", SocialParts.errorText("not_on_flint"));
 		assertEquals("That didn't work. Try again.", SocialParts.errorText("weird_new_code"));
 		assertEquals("That didn't work. Try again.", SocialParts.errorText(null));
 	}

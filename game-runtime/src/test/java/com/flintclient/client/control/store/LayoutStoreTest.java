@@ -313,7 +313,7 @@ class LayoutStoreTest {
 		LayoutInfo row = store.list().get(0);
 		assertEquals("cafe", row.id());
 		assertTrue(row.damaged());
-		assertEquals("cafe.json couldn't be read. Flint saved a copy as cafe.damaged-20261015-101500.json; this layout can only be "
+		assertEquals("cafe.json couldn't be read. TGGClient saved a copy as cafe.damaged-20261015-101500.json; this layout can only be "
 			+ "deleted.", row.notice());
 		assertTrue(store.delete("cafe").succeeded());
 		assertEquals(List.of("cafe.damaged-20261015-101500.json", "other.json"), files());
@@ -385,7 +385,7 @@ class LayoutStoreTest {
 		assertEquals("broken", row.id());
 		assertEquals("broken", row.name(), "no readable name: the id");
 		assertTrue(row.damaged());
-		assertEquals("broken.json couldn't be read. Flint saved a copy as broken.damaged-20261015-101500.json; this layout can only be "
+		assertEquals("broken.json couldn't be read. TGGClient saved a copy as broken.damaged-20261015-101500.json; this layout can only be "
 			+ "deleted.", row.notice());
 		assertEquals("fine", store.activeId());
 		assertFalse(store.switchTo("broken").succeeded());
@@ -420,7 +420,7 @@ class LayoutStoreTest {
 		LayoutInfo row = store.list().get(0);
 		assertTrue(row.readOnly());
 		assertFalse(row.damaged());
-		assertEquals("Saved by a newer Flint version; changes won't be saved.", row.notice());
+		assertEquals("Saved by a newer TGGClient version; changes won't be saved.", row.notice());
 		store.active().module(ModuleId.FPS).set(ModuleSettings.Fps.SHOW_LOW, true);
 		assertFalse(store.save());
 		assertFalse(store.rename("future", "Past").succeeded());

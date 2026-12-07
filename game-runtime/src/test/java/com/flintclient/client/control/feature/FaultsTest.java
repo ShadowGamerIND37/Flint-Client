@@ -99,9 +99,9 @@ class FaultsTest {
 
 	@Test
 	void aScreenThatClosesIsRecorded() {
-		Faults.screenFailed("Flint menu", "drawing", new IllegalStateException("boom"));
+		Faults.screenFailed("TGGClient menu", "drawing", new IllegalStateException("boom"));
 		assertEquals("screen", Faults.records().get(0).kind());
-		assertEquals("Flint menu closed · error", Faults.takeNotice());
+		assertEquals("TGGClient menu closed · error", Faults.takeNotice());
 	}
 
 	@Test

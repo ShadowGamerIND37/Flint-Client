@@ -101,7 +101,7 @@ class JsonStoreTest {
 		JsonStore store = store();
 		assertEquals(JsonStore.State.DAMAGED, store.state());
 		assertEquals(1, store.root().size(), "defaults: only the schema");
-		assertEquals("test.json couldn't be read. Flint saved a copy as test.damaged-20261015-101500.json and is using defaults.",
+		assertEquals("test.json couldn't be read. TGGClient saved a copy as test.damaged-20261015-101500.json and is using defaults.",
 			store.notice());
 		Path copy = file().resolveSibling("test.damaged-20261015-101500.json");
 		assertEquals(copy, store.damagedCopy());
@@ -128,7 +128,7 @@ class JsonStoreTest {
 		JsonStore store = store();
 		assertEquals(JsonStore.State.DAMAGED, store.state());
 		assertFalse(store.readOnly(), "a later save may replace it");
-		assertEquals("test.json couldn't be read. Flint saved a copy as test.damaged-20261015-101500.json and is using defaults.",
+		assertEquals("test.json couldn't be read. TGGClient saved a copy as test.damaged-20261015-101500.json and is using defaults.",
 			store.notice());
 		assertArrayEquals(latin1, Files.readAllBytes(store.damagedCopy()), "the exact bytes");
 		assertArrayEquals(latin1, Files.readAllBytes(file()), "the original is untouched");
@@ -189,7 +189,7 @@ class JsonStoreTest {
 		assertTrue(store.readOnly());
 		assertEquals(2, store.fileSchema());
 		assertEquals(5, store.root().get("value").getAsInt(), "what is understood is still read");
-		assertEquals("Saved by a newer Flint version; changes won't be saved.", store.notice());
+		assertEquals("Saved by a newer TGGClient version; changes won't be saved.", store.notice());
 		store.root().addProperty("value", 6);
 		store.markDirty();
 		assertFalse(store.save());

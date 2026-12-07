@@ -198,8 +198,8 @@ class WardrobeModelTest {
 		Item booster = new Item("00000000-0000-4000-8000-000000000902", "Overcharged", "cape", false, null, false, 1, null, false, -1, 0, null, "discord_booster");
 		WardrobeModel.Unlock m = WardrobeModel.unlock(member);
 		WardrobeModel.Unlock b = WardrobeModel.unlock(booster);
-		assertTrue(m != null && m.body().startsWith("Join the Flint Discord to unlock") && "Join the Flint Discord".equals(m.button()));
-		assertTrue(b != null && b.body().startsWith("Boost the Flint Discord to unlock") && "Boost the Flint Discord".equals(b.button()));
+		assertTrue(m != null && m.body().startsWith("Join the TGGClient Discord to unlock") && "Join the TGGClient Discord".equals(m.button()));
+		assertTrue(b != null && b.body().startsWith("Boost the TGGClient Discord to unlock") && "Boost the TGGClient Discord".equals(b.button()));
 		assertNull(WardrobeModel.unlock(new Item("00000000-0000-4000-8000-000000000903", "Frost", "cape", false, null, false, 1, null, false, 400, 0, null)),
 			"an item for sale is the Store's");
 		assertNull(WardrobeModel.unlock(new Item("00000000-0000-4000-8000-000000000904", "Mine", "cape", false, null, false, 1, null, true, -1, 0, null, "discord_member")),
