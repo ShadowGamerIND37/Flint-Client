@@ -29,6 +29,7 @@ const head = git("rev-parse", "--short=8", "HEAD");
 const commit = head ? `${head}${git("status", "--porcelain") ? "-dirty" : ""}` : "unknown";
 
 console.log(`TGGClient release build ${build} (${commit})`);
+console.log("Building the supported in-game runtimes before packaging.");
 
 const windows = process.platform === "win32";
 
@@ -58,6 +59,7 @@ for (const [line, minecraft] of [["26.3", "26.3"], ["26.2", "26.2"], ["26.1", "2
     process.exit(1);
   }
 }
+console.log("All supported game runtimes built; starting the Tauri bundle build.");
 
 // Signed update archives (the files installed copies update from) need the updater signing key
 // (docs/UPDATE_SYSTEM.md). Without it, for example on a contributor's machine or in CI checks, the build
@@ -87,10 +89,12 @@ if (!signing) {
 }
 const result = spawnSync(
   windows ? "npx.cmd" : "npx",
-  ["tauri", "build", ...bundles, ...config, ...extra],
+  ["tauri", "build", "--verbose", ...bundles, ...config, ...extra],
   {
     shell: windows,
-    stdio: "inherit",
+    stdio: windows ? ["inherit", "pipe", "pipe"] : "inherit",
+    encoding: windows ? "utf8" : undefined,
+    maxBuffer: windows ? 128 * 1024 * 1024 : undefined,
     env: {
       ...process.env,
       FLINT_BUILD: build,
@@ -101,6 +105,12 @@ const result = spawnSync(
     },
   },
 );
+if (windows) {
+  if (result.stdout) process.stdout.write(result.stdout);
+  if (result.stderr) process.stderr.write(result.stderr);
+  if (result.error) console.error(`Could not run the Tauri bundler: ${result.error.message}`);
+  if (result.status !== 0) console.error(`Tauri bundler failed (status ${result.status ?? "unknown"}, signal ${result.signal ?? "none"}).`);
+}
 if (result.status === 0 && process.platform === "darwin" && !extra.includes("--target")) reportSigning();
 process.exit(result.status ?? 1);
 
