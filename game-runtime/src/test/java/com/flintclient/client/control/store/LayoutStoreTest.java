@@ -334,7 +334,7 @@ class LayoutStoreTest {
 			assertEquals("locked", row.id());
 			assertTrue(row.damaged());
 			assertTrue(row.readOnly());
-			assertEquals("Flint couldn't keep a copy of this file, so it wasn't deleted.", store.delete("locked").error());
+			assertEquals("TGGClient couldn't keep a copy of this file, so it wasn't deleted.", store.delete("locked").error());
 			assertTrue(Files.exists(locked), "still there");
 			Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("rw-r--r--"));
 			assertTrue(store.delete("locked").succeeded(), "readable again: copied, then deleted");
