@@ -5,7 +5,7 @@ import { useStoreSelect } from "../../lib/store";
 import { canInstallNow, downloadUpdate, installAndRestart, megabytes, progressLabel, releaseName, retryUpdate, useUpdates } from "../../lib/updater";
 import { Button, Progress, Spinner } from "../../ui/controls";
 import { Icon } from "../../ui/Icon";
-import { FlintMark } from "../../ui/Logo";
+import { TGGMark } from "../../ui/Logo";
 import { Popover } from "../../ui/overlays";
 
 /** The release's full notes, tucked below the button as a collapsed "See what's new": the update is one click; the
@@ -103,7 +103,7 @@ export function UpdateButton() {
             </Button>
             <div className="update-meta">
               <span className="update-mark is-sm" aria-hidden="true">
-                <FlintMark size={16} />
+                <TGGMark size={16} />
               </span>
               <span className="update-meta-text">
                 <strong>TGGClient {update.version}</strong>
@@ -116,7 +116,7 @@ export function UpdateButton() {
           <>
             <div className="update-card">
               <span className="update-mark" aria-hidden="true">
-                <FlintMark size={22} />
+                <TGGMark size={22} />
               </span>
               <span className="update-title">
                 <strong>TGGClient {version}</strong>

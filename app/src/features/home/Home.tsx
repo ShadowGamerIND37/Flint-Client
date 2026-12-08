@@ -1,14 +1,13 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
-import flintMark from "../../assets/brand/flint-icon.svg";
+import tggclientMark from "../../assets/brand/tggclient-mark.svg";
 // TGGClient's news picture: sparks off a campfire (Wes Hicks, Unsplash License), cropped to the news thumbnail.
-import flintSparks from "../../assets/news/flint-sparks.jpg";
-// The 1.0.1 release banner: the owner's original 1920×1080 PNG, byte for byte (SHA-256 e294ee29…a5910b3e9). The website
-// uses the same file as the release's cover.
-import cover101 from "../../assets/news/flint-1.0.1-cover.png";
-import cover102 from "../../assets/news/flint-1.0.2-cover.png";
-import cover103 from "../../assets/news/flint-1.0.3-cover.png";
-import cover104 from "../../assets/news/flint-1.0.4-cover.png";
-import cover105 from "../../assets/news/flint-1.0.5-cover.png";
+import tggclientCampfire from "../../assets/news/tggclient-campfire.jpg";
+// The 1.0.1 release banner: the owner's original 1920×1080 PNG, byte for byte (SHA-256 e294ee29…a5910b3e9). The original release art is preserved; its filename is neutral and the launcher labels it as a TGGClient release.
+import cover101 from "../../assets/news/tggclient-1.0.1-cover.png";
+import cover102 from "../../assets/news/tggclient-1.0.2-cover.png";
+import cover103 from "../../assets/news/tggclient-1.0.3-cover.png";
+import cover104 from "../../assets/news/tggclient-1.0.4-cover.png";
+import cover105 from "../../assets/news/tggclient-1.0.5-cover.png";
 import { RELEASE_NOTES } from "../../data/releaseNotes";
 import { api, errorText, type FeedRelease, type Profile, type ProfileState } from "../../lib/api";
 import { useDisplayedCape } from "../../lib/displayedCape";
@@ -412,7 +411,7 @@ function LaunchPanel({ profile, navigate }: { profile: Profile | null; navigate:
 
 /**
  * The owner's release covers this build carries (DownloadsVersion Changelogs, 480×270 copies, for the releases it ships notes
- * for): a row's picture without the network. A newer release from the feed shows its cover from flintclient.com
+ * for): a row's picture without the network. A newer release from the feed shows its cover from the TGGClient release feed
  * (`NewsRelease.cover`); a release with neither, or one whose picture fails to load, has the sparks picture.
  */
 const RELEASE_COVERS: Record<string, string | undefined> = { "1.0.1": cover101, "1.0.2": cover102, "1.0.3": cover103, "1.0.4": cover104, "1.0.5": cover105 };
@@ -431,8 +430,8 @@ function NewsArt({ cover }: { cover: string | null | undefined }) {
   }
   return (
     <span className="news-art" aria-hidden="true">
-      <img src={flintSparks} alt="" decoding="async" />
-      <img className="news-art-mark" src={flintMark} alt="" />
+      <img src={tggclientCampfire} alt="" decoding="async" />
+      <img className="news-art-mark" src={tggclientMark} alt="" />
     </span>
   );
 }
@@ -466,9 +465,9 @@ function NewsSection() {
         return (
           <NewsItem
             key={note.version}
-            flint
+            branded
             href={releasePage(note)}
-            label={t("home.news.openFlint", { version: note.version })}
+            label={t("home.news.openTGGClient", { version: note.version })}
             art={<NewsArt cover={RELEASE_COVERS[note.version] ?? note.cover} />}
             title={`TGGClient ${note.version} · ${note.title}`}
             // A date without a time is that day where the player is, not midnight UTC (the day before in the Americas).
@@ -485,8 +484,8 @@ function NewsSection() {
  * One news item: picture, title (two lines at most), source and date, and a line of its description. With a page to
  * open it is a button (pointer, hover and press feedback, keyboard focus, Enter or Space) that opens it in the browser.
  */
-function NewsItem({ href, label, art, title, meta, description, flint = false }: { href: string | null; label: string; art: ReactNode; title: string; meta: string; description: string; flint?: boolean }) {
-  const kind = flint ? "is-flint" : "";
+function NewsItem({ href, label, art, title, meta, description, branded = false }: { href: string | null; label: string; art: ReactNode; title: string; meta: string; description: string; branded?: boolean }) {
+  const kind = branded ? "is-tggclient" : "";
   const body = (
     <>
       {art}

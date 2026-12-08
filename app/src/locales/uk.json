@@ -437,7 +437,7 @@
   "home.launch.progress": "Хід встановлення",
   "home.launch.switchProfile": "Змінити профіль",
   "home.launch.viewLogs": "Переглянути журнали",
-  "home.news.openFlint": "Відкрити сторінку випуску TGGClient {version} на flintclient.com",
+  "home.news.openTGGClient": "Відкрити сторінку випуску TGGClient {version} на flintclient.com",
   "home.news.title": "Новини",
   "home.play.blocked": "Не підтримується",
   "home.play.buttonLabel": "{action} {name}",

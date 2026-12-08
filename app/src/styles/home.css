@@ -747,12 +747,12 @@
   color: var(--text-2);
 }
 
-.news-item.is-flint .news-badge {
+.news-item.is-tggclient .news-badge {
   background: var(--accent-soft);
   color: var(--accent-text);
 }
 
-/* TGGClient's own news: sparks off a fire with the TGGClient flame over its dark side, the size of Mojang's pictures. */
+/* TGGClient news: warm campfire sparks with the TGGClient shard over its dark side, the size of Mojang's pictures. */
 .news-item > .news-art {
   position: relative;
   display: block;
@@ -795,7 +795,7 @@
 
 /* Every TGGClient release is one compact row: a 16:9 picture beside its text, the same width for every row so the text lines
    up and the panel stays small. */
-.news-item.is-flint > .news-art {
+.news-item.is-tggclient > .news-art {
   width: calc(46px * 16 / 9);
   height: 46px;
 }
@@ -1164,7 +1164,7 @@
     width: 40px;
     height: 40px;
   }
-  .news-item.is-flint > .news-art {
+  .news-item.is-tggclient > .news-art {
     width: calc(40px * 16 / 9);
     height: 40px;
   }

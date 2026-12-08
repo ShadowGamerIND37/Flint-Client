@@ -417,7 +417,7 @@
   "home.launch.progress": "इंस्टॉल की प्रगति",
   "home.launch.switchProfile": "प्रोफ़ाइल बदलें",
   "home.launch.viewLogs": "लॉग देखें",
-  "home.news.openFlint": "flintclient.com पर TGGClient {version} का रिलीज़ पेज खोलें",
+  "home.news.openTGGClient": "flintclient.com पर TGGClient {version} का रिलीज़ पेज खोलें",
   "home.news.title": "ख़बरें",
   "home.play.blocked": "सपोर्टेड नहीं",
   "home.play.buttonLabel": "{action} {name}",

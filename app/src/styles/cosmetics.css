@@ -333,8 +333,8 @@
   background: var(--fg);
   opacity: 0.045;
   transform: rotate(-14deg);
-  -webkit-mask: url("../assets/brand/flint-icon.svg") center / contain no-repeat;
-  mask: url("../assets/brand/flint-icon.svg") center / contain no-repeat;
+  -webkit-mask: url("../assets/brand/tggclient-mark.svg") center / contain no-repeat;
+  mask: url("../assets/brand/tggclient-mark.svg") center / contain no-repeat;
 }
 
 .fc-chip {

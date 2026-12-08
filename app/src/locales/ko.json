@@ -407,7 +407,7 @@
   "home.launch.progress": "설치 진행률",
   "home.launch.switchProfile": "프로필 전환",
   "home.launch.viewLogs": "로그 보기",
-  "home.news.openFlint": "flintclient.com에서 TGGClient {version} 릴리스 페이지 열기",
+  "home.news.openTGGClient": "flintclient.com에서 TGGClient {version} 릴리스 페이지 열기",
   "home.news.title": "소식",
   "home.play.blocked": "지원 안 함",
   "home.play.buttonLabel": "{action} {name}",

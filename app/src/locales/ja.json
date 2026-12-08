@@ -407,7 +407,7 @@
   "home.launch.progress": "インストールの進行状況",
   "home.launch.switchProfile": "プロフィールを切り替え",
   "home.launch.viewLogs": "ログを表示",
-  "home.news.openFlint": "flintclient.comでTGGClient {version}のリリースページを開く",
+  "home.news.openTGGClient": "flintclient.comでTGGClient {version}のリリースページを開く",
   "home.news.title": "ニュース",
   "home.play.blocked": "非対応",
   "home.play.buttonLabel": "{action} {name}",

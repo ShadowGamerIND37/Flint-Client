@@ -12,7 +12,7 @@ import { useSettings } from "../../lib/settings";
 import { useStoreSelect } from "../../lib/store";
 import { loaderLabel, versionMeta } from "../../lib/versions";
 import { Button, EmptyState, IconButton, Segmented } from "../../ui/controls";
-import { FlintMark } from "../../ui/FlintMark";
+import { AssistMark } from "../../ui/AssistMark";
 import { Icon, type IconName } from "../../ui/Icon";
 import { Dropdown, Menu, Modal, Popover, useToast } from "../../ui/overlays";
 import type { Navigate } from "../shell/Shell";
@@ -20,7 +20,7 @@ import { PartnersDirectory } from "../partners/PartnersDirectory";
 import { InstallDialog, ProjectIcon, type InstallTarget } from "./InstallDialog";
 import { ProjectDrawer, UninstallButton, type UninstallAction } from "./ProjectDrawer";
 
-const FlintAI = lazy(() => import("./FlintAI"));
+const TGGClientAI = lazy(() => import("./TGGClientAI"));
 
 type Tab = LibraryKind | "partners";
 
@@ -390,7 +390,7 @@ export default function LibraryPage({ navigate, target }: { navigate: Navigate; 
                 title={t(aiProfile ? "library.ai.hint" : "library.ai.needsProfile")}
                 onClick={() => setAssisting((a) => !a)}
               >
-                <FlintMark size={20} />
+                <AssistMark size={20} />
                 {t("library.ai.button")}
               </button>
             )}
@@ -437,7 +437,7 @@ export default function LibraryPage({ navigate, target }: { navigate: Navigate; 
           <div className="lib-results" ref={listRef}>
             {flintAssist && assisting && aiProfile && (
               <Suspense fallback={null}>
-                <FlintAI
+                <TGGClientAI
                   key={aiProfile.id}
                   profile={aiProfile}
                   onClose={() => setAssisting(false)}

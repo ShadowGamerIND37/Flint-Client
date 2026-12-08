@@ -28,7 +28,7 @@ import {
 } from "../../lib/storeSync";
 import { Button, Callout, EmptyState, Spinner } from "../../ui/controls";
 import { Icon, type IconName } from "../../ui/Icon";
-import { FlintMark } from "../../ui/Logo";
+import { TGGMark } from "../../ui/Logo";
 import { Menu, Popover, Tooltip, useToast, type MenuItem } from "../../ui/overlays";
 import type { Navigate } from "../shell/Shell";
 import { CapeConflictDialog } from "../store/CapeConflictDialog";
@@ -145,7 +145,7 @@ function StoreHero({
     <section className={`store-hero ${icon === "alert" || icon === "wifiOff" || icon === "lock" ? "is-problem" : ""}`} aria-labelledby="store-hero-title">
       <div className="store-hero-content">
         <span className="store-hero-mark" aria-hidden>
-          {icon ? <Icon name={icon} size={22} /> : <FlintMark size={26} />}
+          {icon ? <Icon name={icon} size={22} /> : <TGGMark size={26} />}
         </span>
         <h2 id="store-hero-title">{title}</h2>
         {body && <p className="store-hero-body">{body}</p>}

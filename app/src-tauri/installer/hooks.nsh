@@ -1,4 +1,4 @@
-; Flint's additions to Tauri's NSIS installer (tauri.conf.json bundle > windows > nsis > installerHooks).
+; TGGClient's additions to Tauri's NSIS installer (tauri.conf.json bundle > windows > nsis > installerHooks).
 
 ; Tauri's template includes this file after `SetCompressor /SOLID lzma` and before any file goes in, so the LZMA window
 ; can still be set: 64 MB instead of NSIS's 8 MB holds the whole app at once, about 58 KB off the installer. Unpacking is

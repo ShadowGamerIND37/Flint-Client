@@ -28,7 +28,7 @@ import { loaderLabel, versionMeta } from "../../lib/versions";
 import { ProfileIcon } from "./ProfileIcon";
 import { AddedPanel, DropArea, useAddModFiles } from "./AddModFiles";
 import { Badge, Button, Checkbox, EmptyState, IconButton, Segmented, Spinner, Switch, Tabs } from "../../ui/controls";
-import { FlintMark } from "../../ui/FlintMark";
+import { AssistMark } from "../../ui/AssistMark";
 import { Icon } from "../../ui/Icon";
 import { MemorySlider } from "../../ui/MemorySlider";
 import { Dropdown, Menu, Modal, Popover, Tooltip, useToast } from "../../ui/overlays";
@@ -41,7 +41,7 @@ import { ShareLog } from "./ShareLog";
 import { UpdateDialog } from "./UpdateDialog";
 import { usePinToggle } from "./usePinToggle";
 
-const FlintAI = lazy(() => import("../library/FlintAI"));
+const TGGClientAI = lazy(() => import("../library/TGGClientAI"));
 
 export type WorkspaceTab = "content" | "files" | "worlds" | "screenshots" | "logs";
 type Filter = "all" | "mod" | "resourcepack" | "shader" | "datapack";
@@ -771,7 +771,7 @@ function ContentTab({ profile, navigate }: { profile: Profile; navigate: Navigat
           {profile.loader === "fabric" && profile.gameVersion !== "1.8.9" && <PackFeatures key={`pf-${profile.id}`} profile={profile} running={running} />}
           {flintAssist && (
             <button type="button" className="lib-ai" aria-expanded={assisting} onClick={() => setAssisting((a) => !a)}>
-              <FlintMark size={20} />
+              <AssistMark size={20} />
               {t("workspace.content.findWithAi")}
             </button>
           )}
@@ -791,7 +791,7 @@ function ContentTab({ profile, navigate }: { profile: Profile; navigate: Navigat
 
       {flintAssist && assisting && (
         <Suspense fallback={null}>
-          <FlintAI
+          <TGGClientAI
             profile={profile}
             onClose={() => setAssisting(false)}
             onInspect={(hit, kind) => void api.openExternal(`https://modrinth.com/${kind}/${hit.slug}`)}

@@ -11,7 +11,7 @@ import { useStoreSelect } from "../../lib/store";
 import { loaderLabel } from "../../lib/versions";
 import { onWindowFocus } from "../../lib/windowFocus";
 import { Badge, Button, Checkbox, IconButton } from "../../ui/controls";
-import { FlintMark } from "../../ui/FlintMark";
+import { AssistMark } from "../../ui/AssistMark";
 import { Icon } from "../../ui/Icon";
 import { useToast } from "../../ui/overlays";
 import { ProjectIcon } from "./InstallDialog";
@@ -54,7 +54,7 @@ const kindLabel = (t: Translate, item: PlanItem) => (item.role === "shaderLoader
  * dependencies and installs only what the player ticks. The same panel (and the same server-side
  * search allowance) serves the Library and each profile's Content tab.
  */
-export default function FlintAI({
+export default function TGGClientAI({
   profile,
   onClose,
   onInspect,
@@ -276,9 +276,9 @@ export default function FlintAI({
   let index = 0;
 
   return (
-    <section ref={rootRef} className={`flint-ai ${active ? "" : "is-inactive"}`} aria-label="TGGClient AI" onKeyDown={onKeyDown}>
+    <section ref={rootRef} className={`tggclient-ai ${active ? "" : "is-inactive"}`} aria-label="TGGClient AI" onKeyDown={onKeyDown}>
       <header className="fa-head">
-        <FlintMark working={busy} size={30} />
+        <AssistMark working={busy} size={30} />
         <div className="fa-title">
           <h2>TGGClient AI</h2>
           <p className="faint">{t("ai.panel.intro", { profile: profile.name })}</p>
@@ -289,7 +289,7 @@ export default function FlintAI({
 
       {exhausted && quota ? (
         <div className="fa-exhausted" role="status">
-          <FlintMark size={40} />
+          <AssistMark size={40} />
           <h3>{t("ai.exhausted.title", { count: quota.limit })}</h3>
           <p className="muted">
             {msLeft

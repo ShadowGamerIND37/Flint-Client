@@ -1,4 +1,4 @@
-export function FlintMark({ size = 28, className }: { size?: number; className?: string }) {
+export function TGGMark({ size = 28, className }: { size?: number; className?: string }) {
   return (
     <svg
       className={className}
@@ -19,9 +19,9 @@ export function FlintMark({ size = 28, className }: { size?: number; className?:
 export function Wordmark({ size = 22 }: { size?: number }) {
   return (
     <span className="wordmark" style={{ fontSize: size }}>
-      <FlintMark size={size * 1.25} />
+      <TGGMark size={size * 1.25} />
       <span>
-        TGGClient <span className="wordmark-dim">Client</span>
+        TGG<span className="wordmark-dim">Client</span>
       </span>
     </span>
   );

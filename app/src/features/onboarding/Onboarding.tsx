@@ -9,7 +9,7 @@ import { VERSIONS, defaultProfileName, loaderLabel, platformBlock, versionMeta }
 import { EFFECT_TEXT, FONT_TEXT, THEME_NAMES } from "../../ui/AppearancePickers";
 import { Badge, Button, Progress, Spinner } from "../../ui/controls";
 import { Icon } from "../../ui/Icon";
-import { FlintMark } from "../../ui/Logo";
+import { TGGMark } from "../../ui/Logo";
 import { WindowChrome } from "../shell/WindowChrome";
 import {
   AccountStep,
@@ -776,7 +776,7 @@ function Done({ answers, installed, onDone }: { answers: Answers; installed: Ins
   const ready = { profile: answers.profileName, version: answers.version };
   return (
     <div className={`ob-step ob-done ${auto ? "ob-narrow" : "ob-mid"}`}>
-      <FlintMark size={44} />
+      <TGGMark size={44} />
       <h1>{account ? t("onboarding.done.titleNamed", { name: account.username }) : t("onboarding.done.title")}</h1>
       <p className="ob-sub">{auto ? t("onboarding.done.readyAuto", ready) : t("onboarding.done.ready", ready)}</p>
       {installed && installed.total > 0 && (

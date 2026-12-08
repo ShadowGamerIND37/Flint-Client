@@ -2,7 +2,7 @@
 /* Compositor-only motion (transform/opacity). Animations run only while TGGClient AI works, and pause
    with the window in the background; reduced motion turns them off globally (tokens.css). */
 
-.flint-ai {
+.tggclient-ai {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -69,50 +69,50 @@
 }
 
 /* The emblem. */
-.flint-mark {
+.assist-mark {
   display: inline-grid;
   flex: none;
   place-items: center;
 }
 
-.flint-mark svg {
+.assist-mark svg {
   overflow: visible;
 }
 
-.fm-dark {
+.assist-dark {
   fill: rgb(var(--accent-rgb));
   opacity: 0.78;
 }
 
-.fm-light {
+.assist-light {
   fill: rgb(var(--accent-rgb));
 }
 
-.fm-core {
+.assist-core {
   fill: var(--logo-core);
 }
 
-.fm-spark {
+.assist-spark {
   fill: var(--accent-text);
   opacity: 0.55;
   transform-box: fill-box;
   transform-origin: center;
 }
 
-.fm-shard {
+.assist-shard {
   transform-box: fill-box;
   transform-origin: 50% 60%;
 }
 
-.flint-mark.is-working .fm-spark {
-  animation: fm-glint 1.6s var(--ease) infinite;
+.assist-mark.is-working .assist-spark {
+  animation: assist-glint 1.6s var(--ease) infinite;
 }
 
-.flint-mark.is-working .fm-shard {
-  animation: fm-breathe 1.6s ease-in-out infinite;
+.assist-mark.is-working .assist-shard {
+  animation: assist-breathe 1.6s ease-in-out infinite;
 }
 
-@keyframes fm-glint {
+@keyframes assist-glint {
   0%,
   100% {
     opacity: 0.35;
@@ -124,14 +124,14 @@
   }
 }
 
-@keyframes fm-breathe {
+@keyframes assist-breathe {
   50% {
     transform: scale(1.045);
   }
 }
 
-.flint-ai.is-inactive *,
-.flint-ai.is-inactive *::before {
+.tggclient-ai.is-inactive *,
+.tggclient-ai.is-inactive *::before {
   animation-play-state: paused !important;
 }
 
@@ -652,6 +652,6 @@
   box-shadow: inset 0 0 0 1px var(--accent-line);
 }
 
-.lib-ai:hover .fm-spark {
+.lib-ai:hover .assist-spark {
   opacity: 0.95;
 }

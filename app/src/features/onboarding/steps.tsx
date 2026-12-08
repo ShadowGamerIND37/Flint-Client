@@ -13,7 +13,7 @@ import { VERSIONS, defaultProfileName, platformBlock, versionMeta } from "../../
 import { EFFECT_TEXT, FontPicker, ThemePicker } from "../../ui/AppearancePickers";
 import { Badge, Button, Checkbox, RadioCards, Segmented, Slider, Spinner, Switch, TextArea, TextField } from "../../ui/controls";
 import { Icon } from "../../ui/Icon";
-import { FlintMark } from "../../ui/Logo";
+import { TGGMark } from "../../ui/Logo";
 import { Modal } from "../../ui/overlays";
 import { PERFORMANCE_SET, compatibility, joinResolved, mergePlan, pickRequests, planSelection, rebasePlan, withoutPick, type PlanEntry } from "./plan";
 
@@ -95,7 +95,7 @@ export function WelcomeStep({ setCanContinue, onStart }: StepProps & { onStart: 
       <div className="ob-welcome-emblem" aria-hidden>
         <span className="ob-welcome-grid" />
         <span className="ob-welcome-tile">
-          <FlintMark size={68} />
+          <TGGMark size={68} />
         </span>
         <span className="ob-welcome-floor" />
       </div>

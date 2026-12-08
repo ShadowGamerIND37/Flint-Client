@@ -12,7 +12,7 @@ import { useSettings } from "../../lib/settings";
 import { jobActive, useStoreSelect } from "../../lib/store";
 import { Button, IconButton, Progress, Spinner } from "../../ui/controls";
 import { Icon, type IconName } from "../../ui/Icon";
-import { FlintMark } from "../../ui/Logo";
+import { TGGMark } from "../../ui/Logo";
 import { PerfArea } from "../../lib/perf";
 import { Menu, Popover, Tooltip, useToast } from "../../ui/overlays";
 import { Avatar } from "../onboarding/steps";
@@ -171,7 +171,7 @@ export function Shell() {
       <div className={`shell page-${page} platform-${info.platform}`}>
         <nav className="rail" aria-label={t("shell.nav.label")}>
           <span className="rail-logo" title="TGGClient">
-            <FlintMark size={30} />
+            <TGGMark size={30} />
           </span>
           <ul>
             {(showImport ? [...nav.slice(0, -1), IMPORT_ITEM, nav[nav.length - 1]] : nav).map((item) => {

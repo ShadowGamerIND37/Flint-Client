@@ -30,7 +30,7 @@ const ALLOWED: Record<string, { values: string[]; why: string }[]> = {
       why: "storage chart: one fixed colour per kind of data",
     },
   ],
-  "styles/flintai.css": [{ values: ["#d9a651"], why: "fallback of --warning (a meaning)" }],
+  "styles/tggclientai.css": [{ values: ["#d9a651"], why: "fallback of --warning (a meaning)" }],
   "styles/friends.css": [{ values: ["#3fbf7f", "#e0625a", "#e2a640"], why: "online, busy and away statuses" }],
   "styles/home.css": [{ values: ["rgba(255,140,60,0.35)"], why: "TGGClient news artwork: the flame's glow on its fire picture" }],
   "styles/library.css": [{ values: ["#1bd96a", "#f16436"], why: "Modrinth green and CurseForge orange (brands)" }],
