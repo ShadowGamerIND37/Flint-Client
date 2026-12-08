@@ -70,8 +70,29 @@ jobs:
           workspaces: app/src-tauri -> target.noindex
 
       - name: Game runtime (tests and jar)
+        id: game-runtime
         working-directory: game-runtime
-        run: ./gradlew build --no-daemon
+        run: |
+          set +e
+          ./gradlew build --no-daemon --console=plain > "$RUNNER_TEMP/game-runtime-ci.log" 2>&1
+          result=$?
+          set -e
+          if [ "$result" -ne 0 ]; then
+            grep -E '(^FAILURE:|^\* What went wrong:|Execution failed|mixinAudit|Could not resolve|Could not find|error:|\* Try:|BUILD FAILED|tests? failed)' "$RUNNER_TEMP/game-runtime-ci.log" | tail -n 20 | while IFS= read -r line; do
+              printf '::error::%s\n' "$line"
+            done
+            tail -n 40 "$RUNNER_TEMP/game-runtime-ci.log"
+          fi
+          exit "$result"
+
+      - name: Keep macOS runtime build log
+        if: always() && steps.game-runtime.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-runtime-build-log-${{ github.run_id }}
+          path: ${{ runner.temp }}/game-runtime-ci.log
+          retention-days: 3
+          if-no-files-found: ignore
 
       - name: Launcher interface (versions, types, tests, bundle)
         working-directory: app
