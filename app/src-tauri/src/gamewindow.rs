@@ -246,11 +246,13 @@ pub fn clamp(x: i32, y: i32, w: i32, h: i32, work: (i32, i32, i32, i32)) -> (i32
     (x.clamp(left, (right - w).max(left)), y.clamp(top, (bottom - h).max(top)), w, h)
 }
 
+#[cfg_attr(not(windows), allow(dead_code))]
 pub fn read_saved(game_dir: &Path) -> Option<Saved> {
     serde_json::from_slice(&std::fs::read(game_dir.join(STATE_FILE)).ok()?).ok()
 }
 
 /// Writes the state through a temporary file, so a crash mid-write never leaves half a file.
+#[cfg_attr(not(windows), allow(dead_code))]
 pub fn write_saved(game_dir: &Path, saved: &Saved) {
     if let Ok(text) = serde_json::to_vec(saved) {
         let path = game_dir.join(STATE_FILE);

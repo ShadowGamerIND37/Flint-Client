@@ -54,18 +54,17 @@ const SAME_NAME: &str = "Another file here has the same name in different letter
 /// Whether directory entry metadata (never followed) is a link: a symbolic link, or on Windows any reparse point
 /// (junctions and mount points included, which Rust doesn't always call links).
 pub fn is_link(meta: &std::fs::Metadata) -> bool {
-    if meta.file_type().is_symlink() {
-        return true;
-    }
+    let symlink = meta.file_type().is_symlink();
     #[cfg(windows)]
     {
         use std::os::windows::fs::MetadataExt;
         const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
-        if meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
-            return true;
-        }
+        symlink || meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
     }
-    false
+    #[cfg(not(windows))]
+    {
+        symlink
+    }
 }
 
 /// `path` as a real folder, not a link to one.

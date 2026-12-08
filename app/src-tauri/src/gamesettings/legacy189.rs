@@ -33,17 +33,16 @@ pub const TEST_JAR: &[u8] = b"TGGClient's test stand-in for the Minecraft 1.8.9 
 
 /// Whether a jar with this SHA-1 is Mojang's 1.8.9 client (or, in tests, `TEST_JAR`).
 pub fn known_jar(sha1: &str) -> bool {
-    if sha1.eq_ignore_ascii_case(MOJANG_JAR_SHA1) {
-        return true;
-    }
+    let mojang_jar = sha1.eq_ignore_ascii_case(MOJANG_JAR_SHA1);
     #[cfg(test)]
     {
         use sha1::{Digest, Sha1};
-        if sha1 == hex::encode(Sha1::digest(TEST_JAR)) {
-            return true;
-        }
+        mojang_jar || sha1 == hex::encode(Sha1::digest(TEST_JAR))
     }
-    false
+    #[cfg(not(test))]
+    {
+        mojang_jar
+    }
 }
 
 /// The family whose spelling translated values take: the newest one that reads key names with GLFW, as

@@ -134,13 +134,13 @@ jobs:
           lines = text.splitlines()
           index = 0
           while index < len(lines):
-              if lines[index].startswith(("warning:", "error:")):
+              if lines[index].startswith("error:"):
                   block = [lines[index].strip()]
                   index += 1
                   while index < len(lines) and lines[index].strip():
                       block.append(lines[index].strip())
                       index += 1
-                  message = " | ".join(" ".join(block).split())[:1500]
+                  message = " | ".join(part.strip() for part in block if part.strip())[:1500]
                   print(f"::error title=Clippy diagnostic::{message}")
               else:
                   index += 1
