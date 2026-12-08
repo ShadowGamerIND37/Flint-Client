@@ -50,8 +50,8 @@ const REPORT_POLL: Duration = Duration::from_secs(5);
 /// Discord cuts an activity's details and state at this many characters.
 const LINE_MAX: usize = 128;
 /// The button every TGGClient activity carries, so anyone looking at the profile can find TGGClient.
-const WEBSITE_LABEL: &str = "Website";
-const WEBSITE_URL: &str = "https://flintclient.com/";
+const WEBSITE_LABEL: &str = "GitHub";
+const WEBSITE_URL: &str = "https://github.com/ShadowGamerIND37/Flint-Client";
 
 /// One running game, as Discord shows it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -130,7 +130,7 @@ pub fn idle_activity(opened_at: u64, details: bool) -> Value {
 }
 
 /// The activity's buttons: the player's own from the Discord mod (the first one; Discord shows two at most), then TGGClient's
-/// Website button, which is always there. A player button that already opens the website isn't shown twice.
+/// GitHub button, which is always there. A player button that already opens the repo isn't shown twice.
 fn with_website(own: Option<Value>) -> Value {
     let same = |url: &str| url.trim_end_matches('/') == WEBSITE_URL.trim_end_matches('/');
     let mut list: Vec<Value> = own
@@ -824,18 +824,18 @@ mod tests {
 
     #[test]
     fn every_activity_carries_the_website_button() {
-        let website = json!({"label":"Website","url":"https://flintclient.com/"});
+        let website = json!({"label":"GitHub","url":"https://github.com/ShadowGamerIND37/Flint-Client"});
         // Launcher idling, details on and off.
         assert_eq!(idle_activity(1, true)["buttons"], json!([website.clone()]));
         assert_eq!(idle_activity(1, false)["buttons"], json!([website.clone()]));
         // A game with no report, details on and off (the private activity keeps the button: it names nothing about the player).
         assert_eq!(activity(&session("p", "26.3", "fabric", 1), true)["buttons"], json!([website.clone()]));
         assert_eq!(activity(&session("p", "26.3", "fabric", 1), false)["buttons"], json!([website.clone()]));
-        // The player's own buttons from the Discord mod: the first stays, before Website; Discord shows two at most.
+        // The player's own buttons from the Discord mod: the first stays, before GitHub; Discord shows two at most.
         let own = json!([{"label":"Join us","url":"https://example.com"},{"label":"Shop","url":"https://shop.example.com"}]);
         assert_eq!(with_website(Some(own)), json!([{"label":"Join us","url":"https://example.com"}, website.clone()]));
         // A player button that already opens the website isn't shown twice.
-        let dup = json!([{"label":"TGGClient","url":"https://flintclient.com"},{"label":"Join us","url":"https://example.com"}]);
+        let dup = json!([{"label":"TGGClient","url":"https://github.com/ShadowGamerIND37/Flint-Client"},{"label":"Join us","url":"https://example.com"}]);
         assert_eq!(with_website(Some(dup)), json!([{"label":"Join us","url":"https://example.com"}, website.clone()]));
         assert_eq!(with_website(None).as_array().unwrap().len(), 1);
     }
@@ -848,9 +848,9 @@ mod tests {
         s.game_dir = Some(dir.clone());
         std::fs::write(dir.join(REPORT_FILE), r#"{"state":"Singleplayer","buttons":[{"label":"Join us","url":"https://example.com"}]}"#).unwrap();
         let a = activity(&s, true);
-        assert_eq!(a["buttons"], json!([{"label":"Join us","url":"https://example.com"},{"label":"Website","url":"https://flintclient.com/"}]));
-        // Details off: the report (and the player's own buttons) stay private; Website still shows.
-        assert_eq!(activity(&s, false)["buttons"], json!([{"label":"Website","url":"https://flintclient.com/"}]));
+        assert_eq!(a["buttons"], json!([{"label":"Join us","url":"https://example.com"},{"label":"GitHub","url":"https://github.com/ShadowGamerIND37/Flint-Client"}]));
+        // Details off: the report (and the player's own buttons) stay private; GitHub still shows.
+        assert_eq!(activity(&s, false)["buttons"], json!([{"label":"GitHub","url":"https://github.com/ShadowGamerIND37/Flint-Client"}]));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
