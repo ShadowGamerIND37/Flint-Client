@@ -239,6 +239,7 @@ pub fn plan(saved: Option<Saved>, maximize_by_default: bool) -> Place {
 
 /// A saved window kept on `work` (a monitor's work area: left, top, right, bottom): never larger than it, and moved
 /// inside it when any part would be off it.
+#[cfg_attr(not(windows), allow(dead_code))]
 pub fn clamp(x: i32, y: i32, w: i32, h: i32, work: (i32, i32, i32, i32)) -> (i32, i32, i32, i32) {
     let (left, top, right, bottom) = work;
     let w = w.min(right - left).max(1);
