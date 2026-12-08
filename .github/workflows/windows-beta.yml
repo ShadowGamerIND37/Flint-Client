@@ -37,17 +37,6 @@ jobs:
       - name: Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Check launch-signing mode
-        shell: pwsh
-        env:
-          FLINT_ATTEST_SK: ${{ secrets.FLINT_ATTEST_SK }}
-        run: |
-          if ([string]::IsNullOrWhiteSpace($env:FLINT_ATTEST_SK)) {
-            Write-Output "::warning::FLINT_ATTEST_SK is unset. This unofficial TGGClient build will be unsigned; TGGClient-specific in-game features are disabled."
-          } else {
-            Write-Output "Launch-signing key is present; the release build will validate it against the runtime public key."
-          }
-
       - name: Game runtime tests
         working-directory: game-runtime
         shell: pwsh
@@ -98,9 +87,8 @@ jobs:
       - name: Release build (runtime jar + NSIS installer)
         working-directory: app
         env:
-          # Use the owner's matching launch-signing key when configured. TGGClient fork builds may be unsigned;
-          # without a key, game-runtime enforcement disables Flint-only in-game features in that artifact.
-          FLINT_ATTEST_SK: ${{ secrets.FLINT_ATTEST_SK }}
+          # Never embed Flint's private launch key in this public TGGClient build. The resulting unsigned launcher
+          # intentionally runs without Flint-only in-game features; see app/src-tauri/build.rs.
           FLINT_ATTEST_ALLOW_UNSIGNED: "1"
         shell: pwsh
         run: |
