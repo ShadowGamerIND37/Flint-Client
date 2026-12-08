@@ -11,8 +11,8 @@ const PROFILE: &str = "https://api.minecraftservices.com/minecraft/profile";
 fn check_account(state: &AppState, uuid: &str) -> CmdResult<()> {
     let accounts = load_accounts(state);
     let account = accounts.accounts.iter().find(|a| a.uuid == uuid).ok_or("That account isn't signed in.")?;
-    if account.qa {
-        return Err("The local QA identity has no Minecraft profile to change.".into());
+    if account.qa || account.offline {
+        return Err("This offline identity has no authenticated Minecraft profile to change.".into());
     }
     Ok(())
 }

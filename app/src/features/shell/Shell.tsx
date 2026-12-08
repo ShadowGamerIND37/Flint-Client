@@ -129,7 +129,7 @@ export function Shell() {
 
   // The Store page's data and first pictures, once start-up has settled (lib/storePrefetch.ts): the page then opens
   // with its capes already there. Once per account per run; never for the QA identity (it has no Store).
-  const storeAccount = useStoreSelect((s) => (s.activeAccount && !s.activeAccount.qa ? s.activeAccount.uuid : null));
+  const storeAccount = useStoreSelect((s) => (s.activeAccount && !s.activeAccount.qa && !s.activeAccount.offline ? s.activeAccount.uuid : null));
   const prefetched = useRef(new Set<string>());
   useEffect(() => {
     if (!storeAccount || prefetched.current.has(storeAccount)) return;
@@ -564,7 +564,7 @@ function AccountMenu({ onManage }: { onManage: () => void }) {
                 <span className="account-row">
                   <Avatar account={a} size={22} />
                   {a.username}
-                  {a.qa && <span className="faint"> · QA</span>}
+                  {a.offline ? <span className="faint"> · {t("settings.accounts.offline")}</span> : a.qa && <span className="faint"> · QA</span>}
                 </span>
               ),
               active: a.uuid === account?.uuid,

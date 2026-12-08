@@ -72,6 +72,11 @@ export default function StorePage({ navigate }: { navigate: Navigate }) {
             </Button>
           </StoreHero>
         </>
+      ) : account.offline ? (
+        <>
+          <StoreHeader test={test} />
+          <StoreHero icon="lock" title={t("store.offline.title")} body={t("store.offline.body")} />
+        </>
       ) : account.qa ? (
         <>
           <StoreHeader test={test} />

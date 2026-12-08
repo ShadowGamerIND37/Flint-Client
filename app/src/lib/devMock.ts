@@ -130,7 +130,7 @@ const socialMock = createSocialMock(
   params,
   () => {
     const account = db.accounts.find((a) => a.uuid === db.active);
-    return account && !account.qa ? { uuid: account.uuid, name: account.username } : null;
+    return account && !account.qa && !account.offline ? { uuid: account.uuid, name: account.username } : null;
   },
   emit,
 );

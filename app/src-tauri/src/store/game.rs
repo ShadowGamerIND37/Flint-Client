@@ -250,8 +250,8 @@ pub async fn art(state: &AppState, uuid: &str, id: &str) -> CmdResult<String> {
 /// The TGGClient account a game plays as, if it may use the Store: a Microsoft account of TGGClient's.
 pub fn game_account(state: &AppState, playing: &str) -> CmdResult<String> {
     let (uuid, account) = flint_account(state, playing).map_err(|_| "TGGClient doesn't have the account this game plays as.".to_owned())?;
-    if account.qa {
-        return Err("The test identity has no Minecraft account, so it can't use the TGGClient Store.".into());
+    if account.qa || account.offline {
+        return Err("This offline identity has no authenticated Minecraft account, so it can't use the TGGClient Store.".into());
     }
     Ok(uuid)
 }

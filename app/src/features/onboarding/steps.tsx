@@ -143,10 +143,12 @@ function AccountReveal({ account, fresh }: { account: Account; fresh: boolean })
       {/* The figure's frame stays empty until the skin is drawn, then the character fades in. */}
       <div className="ob-reveal-figure">{body && <img src={body} alt="" />}</div>
       <div className="ob-reveal-text">
-        <span className="ob-reveal-kicker">{t("onboarding.account.signedInAs")}</span>
+        <span className="ob-reveal-kicker">{t(account.offline ? "onboarding.account.offlineIdentity" : "onboarding.account.signedInAs")}</span>
         <strong>{account.username}</strong>
         <span className="mono faint">{dashedUuid(account.uuid)}</span>
-        {import.meta.env.DEV && account.qa ? (
+        {account.offline ? (
+          <Badge tone="warning"><Icon name="alert" size={12} /> {t("onboarding.account.offlineBadge")}</Badge>
+        ) : import.meta.env.DEV && account.qa ? (
           // Development builds only; stays English.
           <Badge tone="warning">
             <Icon name="alert" size={12} /> Development test identity
@@ -169,6 +171,9 @@ export function AccountStep({ answers, set, setCanContinue }: StepProps) {
   const [stage, setStage] = useState("browser");
   const [error, setError] = useState("");
   const [fresh, setFresh] = useState(false);
+  const [offlineName, setOfflineName] = useState("");
+  const [offlineError, setOfflineError] = useState("");
+  const [offlineBusy, setOfflineBusy] = useState(false);
   const stageIndex = Math.max(0, AUTH_STAGES.findIndex((s) => s.key === stage));
 
   useEffect(() => setCanContinue(!!account && phase !== "working"), [account, phase, setCanContinue]);
@@ -203,12 +208,30 @@ export function AccountStep({ answers, set, setCanContinue }: StepProps) {
     set({ accountUuid: result.uuid });
   };
 
+  const useOfflineAccount = async () => {
+    if (offlineBusy) return;
+    setOfflineBusy(true);
+    setOfflineError("");
+    try {
+      const result = await api.offlineAccount(offlineName);
+      await store.reloadAccounts();
+      set({ accountUuid: result.uuid });
+      setFresh(true);
+      sound.play("success");
+    } catch (e) {
+      setOfflineError(errorText(e));
+      sound.play("error");
+    } finally {
+      setOfflineBusy(false);
+    }
+  };
+
   return (
     <div className="ob-step ob-narrow ob-account-step">
       <StepHead
         eyebrow={t("onboarding.account.eyebrow")}
         title={account && phase !== "working" ? t("onboarding.account.titleReady", { name: account.username }) : t("onboarding.account.title")}
-        body={account && phase !== "working" ? t("onboarding.account.bodyReady") : t("onboarding.account.body")}
+        body={account && phase !== "working" ? t(account.offline ? "onboarding.account.offlineReady" : "onboarding.account.bodyReady") : t("onboarding.account.body")}
       />
       <section className="ob-signin card">
         {phase === "working" ? (
@@ -268,17 +291,49 @@ export function AccountStep({ answers, set, setCanContinue }: StepProps) {
             )}
           </div>
         )}
-        <ul className="ob-access">
-          <li>
-            <Icon name="check" size={13} /> {t("onboarding.account.access.receives")}
-          </li>
-          <li>
-            <Icon name="lock" size={13} /> {t("onboarding.account.access.tokens")}
-          </li>
-          <li>
-            <Icon name="x" size={13} /> {t("onboarding.account.access.never")}
-          </li>
-        </ul>
+        {phase !== "working" && !account && (
+          <div className="ob-offline-option">
+            <div className="ob-offline-heading">
+              <strong>{t("onboarding.account.offlineTitle")}</strong>
+              <p className="muted">{t("onboarding.account.offlineBody")}</p>
+            </div>
+            <div className="ob-offline-form">
+              <TextField
+                label={t("onboarding.account.offlineNameLabel")}
+                value={offlineName}
+                onChange={(e) => setOfflineName(e.target.value)}
+                placeholder={t("onboarding.account.offlineNamePlaceholder")}
+                maxLength={16}
+                autoComplete="off"
+                hint={t("onboarding.account.offlineNameHint")}
+                error={offlineError}
+                onKeyDown={(e) => { if (e.key === "Enter") void useOfflineAccount(); }}
+              />
+              <Button variant="secondary" icon="user" loading={offlineBusy} disabled={offlineName.trim().length < 3} onClick={() => void useOfflineAccount()}>
+                {t("onboarding.account.offlineUse")}
+              </Button>
+            </div>
+          </div>
+        )}
+        {account?.offline ? (
+          <ul className="ob-access">
+            <li><Icon name="user" size={13} /> {t("onboarding.account.offlineLocalOnly")}</li>
+            <li><Icon name="x" size={13} /> {t("onboarding.account.offlineNoToken")}</li>
+            <li><Icon name="alert" size={13} /> {t("onboarding.account.offlineLimitations")}</li>
+          </ul>
+        ) : (
+          <ul className="ob-access">
+            <li>
+              <Icon name="check" size={13} /> {t("onboarding.account.access.receives")}
+            </li>
+            <li>
+              <Icon name="lock" size={13} /> {t("onboarding.account.access.tokens")}
+            </li>
+            <li>
+              <Icon name="x" size={13} /> {t("onboarding.account.access.never")}
+            </li>
+          </ul>
+        )}
       </section>
       {account && phase !== "working" && (
         <button className="ob-link" type="button" onClick={() => void connect()}>

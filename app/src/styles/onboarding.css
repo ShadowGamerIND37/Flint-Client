@@ -770,6 +770,49 @@
   }
 }
 
+.ob-offline-option {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+}
+
+.ob-offline-heading strong {
+  color: var(--fg);
+  font-size: 14px;
+}
+
+.ob-offline-heading p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ob-offline-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.ob-offline-form .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.ob-offline-form .button {
+  flex: none;
+}
+
+@media (max-width: 520px) {
+  .ob-offline-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
 .ob-access {
   display: flex;
   flex-direction: column;

@@ -271,6 +271,7 @@ pub fn run() {
             auth::auth_sign_in,
             auth::auth_cancel,
             auth::auth_qa_account,
+            auth::auth_offline_account,
             auth::accounts_list,
             auth::accounts_set_active,
             auth::accounts_refresh,

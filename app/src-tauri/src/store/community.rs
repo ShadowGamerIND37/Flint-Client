@@ -771,8 +771,8 @@ pub async fn store_connections(state: State<'_, AppState>, uuid: String) -> CmdR
 #[tauri::command]
 pub async fn store_discord_link_start(app: AppHandle, state: State<'_, AppState>, uuid: String) -> CmdResult<LinkStart> {
     let (uuid, account) = flint_account(&state, &uuid)?;
-    if account.qa {
-        return Err("The test identity has no Minecraft account, so it can't connect Discord.".into());
+    if account.qa || account.offline {
+        return Err("This offline identity has no authenticated Minecraft account, so it can't connect Discord.".into());
     }
     match start_link(&state, &uuid).await? {
         (LinkStart::Started { attempt_id, expires_at, .. }, Some(url)) => Ok(LinkStart::Started { attempt_id, expires_at, opened: open_in_browser(&app, &url) }),

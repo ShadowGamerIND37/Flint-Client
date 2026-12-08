@@ -620,7 +620,7 @@ function AccountsControl() {
           <Avatar account={a} size={36} />
           <span className="account-item-text">
             <strong>
-              {a.username} {a.qa && <Badge tone="warning">QA</Badge>}
+              {a.username} {a.offline ? <Badge tone="warning">{t("settings.accounts.offline")}</Badge> : a.qa && <Badge tone="warning">QA</Badge>}
             </strong>
             <span className="faint mono">{dashedUuid(a.uuid)}</span>
           </span>
@@ -631,7 +631,7 @@ function AccountsControl() {
               {t("settings.accounts.use")}
             </Button>
           )}
-          <IconButton icon="refresh" label={t("settings.accounts.refresh", { name: a.username })} size="sm" onClick={() => void refresh(a)} />
+          {!a.offline && !a.qa && <IconButton icon="refresh" label={t("settings.accounts.refresh", { name: a.username })} size="sm" onClick={() => void refresh(a)} />}
           <IconButton icon="logout" label={t("settings.accounts.signOut", { name: a.username })} size="sm" onClick={() => setRemoving(a)} />
         </div>
       ))}

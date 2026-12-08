@@ -72,7 +72,7 @@ export function useDisplayedCape(uuid: string | null | undefined, options: { min
     const account = id ? s.accounts.find((a) => canonicalUuid(a.uuid) === id) : undefined;
     const skin = account ? s.skins[account.uuid] : undefined;
     return {
-      qa: !!account?.qa,
+      qa: !!(account?.qa || account?.offline),
       // Until its skin has loaded, the Minecraft cape isn't known (undefined) rather than "none".
       minecraft: skin?.dataUrl ? (skin.capeUrl ?? null) : undefined,
       accounts: s.accounts.map((a) => a.uuid).join(","),

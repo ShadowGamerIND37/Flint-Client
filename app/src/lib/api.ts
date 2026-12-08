@@ -21,6 +21,8 @@ export type Account = {
   skinModel?: "classic" | "slim" | null;
   addedAt: number;
   qa?: boolean;
+  /** A local Java offline-mode identity; not authenticated with Microsoft or Minecraft. */
+  offline?: boolean;
 };
 
 export type Profile = {
@@ -988,6 +990,7 @@ export const api = {
   signIn: () => call<Account>("auth_sign_in"),
   cancelSignIn: () => call<void>("auth_cancel"),
   qaAccount: () => call<Account>("auth_qa_account"),
+  offlineAccount: (username: string) => call<Account>("auth_offline_account", { username }),
   accounts: () => call<{ active: string | null; accounts: Account[] }>("accounts_list"),
   setActiveAccount: (uuid: string) => call<void>("accounts_set_active", { uuid }),
   refreshAccount: (uuid: string) => call<Account>("accounts_refresh", { uuid }),

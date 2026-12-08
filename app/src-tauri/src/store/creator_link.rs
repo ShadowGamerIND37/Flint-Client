@@ -93,8 +93,8 @@ pub async fn link(state: &AppState, uuid: &str, code: &str) -> CmdResult<Creator
 #[tauri::command]
 pub async fn store_creator_link(state: State<'_, AppState>, uuid: String, code: String) -> CmdResult<CreatorLink> {
     let (uuid, account) = flint_account(&state, &uuid)?;
-    if account.qa {
-        return Err("The test identity has no Minecraft account, so it can't link a creator code.".into());
+    if account.qa || account.offline {
+        return Err("This offline identity has no authenticated Minecraft account, so it can't link a creator code.".into());
     }
     link(&state, &uuid, &code).await
 }

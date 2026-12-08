@@ -985,7 +985,7 @@ pub async fn skin_texture(app: AppHandle, state: State<'_, AppState>, uuid: Stri
 
     let accounts = crate::auth::load_accounts(&state);
     let stored = accounts.accounts.iter().find(|a| a.uuid == uuid).cloned();
-    if stored.as_ref().is_some_and(|a| a.qa) {
+    if stored.as_ref().is_some_and(|a| a.qa || a.offline) {
         return Ok(json!({ "dataUrl": null, "model": "classic" }));
     }
 

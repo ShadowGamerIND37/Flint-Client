@@ -1157,7 +1157,7 @@ impl Backend for AppBackend {
             accounts: file
                 .accounts
                 .into_iter()
-                .map(|a| LinkAccount { uuid: a.uuid, username: a.username, offline: a.qa })
+                .map(|a| LinkAccount { uuid: a.uuid, username: a.username, offline: a.qa || a.offline })
                 .collect(),
             sign_in,
         }

@@ -2113,6 +2113,8 @@ async fn launch(app: &AppHandle, state: &AppState, id: &str, join: Option<&crate
     let sign_in = async {
         if account.qa {
             Ok(("0".to_owned(), !qa_full_game(state)))
+        } else if account.offline {
+            Ok(("0".to_owned(), false))
         } else {
             crate::auth::minecraft_token_explicit(&app, state, &account.uuid).await.map(|token| (token, false))
         }
@@ -2552,6 +2554,8 @@ pub async fn launch_standby(app: &AppHandle, state: &AppState, id: &str, generat
     let tuning = launch_tuning(state, &profile).await?;
     let (token, demo) = if account.qa {
         ("0".to_owned(), !qa_full_game(state))
+    } else if account.offline {
+        ("0".to_owned(), false)
     } else {
         (crate::auth::minecraft_token_explicit(app, state, &account.uuid).await?, false)
     };

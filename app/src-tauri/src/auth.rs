@@ -30,6 +30,9 @@ pub struct StoredAccount {
     pub added_at: u64,
     #[serde(default)]
     pub qa: bool,
+    /// A local Java offline-mode identity. It has no Microsoft/Minecraft session or online ownership.
+    #[serde(default)]
+    pub offline: bool,
 }
 
 #[derive(Serialize, Deserialize, Default)]
@@ -427,6 +430,7 @@ async fn minecraft_session(
                 .map(|v| if v.eq_ignore_ascii_case("slim") { "slim" } else { "classic" }.to_owned()),
             added_at: now_secs(),
             qa: false,
+            offline: false,
         },
         access_token,
         expires_in,
@@ -686,10 +690,10 @@ pub async fn minecraft_token_quiet(app: &AppHandle, state: &AppState, uuid: &str
 /// Keychain may ask for permission and a locked Linux keyring asks to be unlocked (there, Play stays the first to read it).
 const SILENT_CREDENTIAL_STORE: bool = cfg!(windows);
 
-/// The account `renew_ahead` signs in again: the active one, unless it is the offline QA identity or its saved sign-in
+/// The account `renew_ahead` signs in again: the active one, unless it is a QA/offline identity or its saved sign-in
 /// can't be read without asking the player.
 fn renew_ahead_for(silent_store: bool, active: Option<StoredAccount>) -> Option<String> {
-    active.filter(|account| silent_store && !account.qa).map(|account| account.uuid)
+    active.filter(|account| silent_store && !account.qa && !account.offline).map(|account| account.uuid)
 }
 
 /// Signs the active account in again in the background when TGGClient opens, so the first Play of the session finds a fresh
@@ -724,6 +728,11 @@ fn remember_renewal(state: &AppState, session: &MinecraftSession) -> CmdResult<S
 }
 
 async fn token_for_account(app: &AppHandle, state: &AppState, uuid: &str, explicit: bool) -> CmdResult<String> {
+    if let Some(account) = load_accounts(state).accounts.into_iter().find(|account| account.uuid == uuid) {
+        if account.qa || account.offline {
+            return Err("This offline identity has no Microsoft or Minecraft authentication token.".into());
+        }
+    }
     state
         .token_refresh
         .run(uuid, || cached_token(state, uuid), || async {
@@ -817,9 +826,9 @@ fn linked_account(state: &AppState, uuid: &str) -> CmdResult<StoredAccount> {
         .ok_or_else(|| "That account isn't signed in to TGGClient any more.".into())
 }
 
-/// A test identity's session: offline, with no token (as the QA identity launches).
+/// A local identity's offline game session: no Microsoft token is available.
 fn offline_session(account: &StoredAccount) -> Option<crate::gamelink::GameSession> {
-    account.qa.then(|| crate::gamelink::GameSession {
+    (account.qa || account.offline).then(|| crate::gamelink::GameSession {
         uuid: account.uuid.clone(),
         username: account.username.clone(),
         access_token: "0".into(),
@@ -845,7 +854,7 @@ fn sign_in_trouble(error: &str) -> &'static str {
 /// offline QA identity. No network request is made while a token from this run is still valid.
 #[tauri::command]
 pub async fn auth_status(app: AppHandle, state: State<'_, AppState>) -> CmdResult<Value> {
-    let Some(account) = active_account(&state).filter(|a| !a.qa) else { return Ok(json!({ "state": "none" })) };
+    let Some(account) = active_account(&state).filter(|a| !a.qa && !a.offline) else { return Ok(json!({ "state": "none" })) };
     let health = match minecraft_token_quiet(&app, &state, &account.uuid).await {
         Ok(_) => "ok",
         Err(error) => sign_in_trouble(&error),
@@ -866,8 +875,8 @@ pub async fn accounts_refresh(
         .find(|a| a.uuid == uuid)
         .cloned()
         .ok_or("That account isn't signed in.")?;
-    if existing.qa {
-        return Ok(existing);
+    if existing.qa || existing.offline {
+        return Err("Offline accounts don't have a Microsoft sign-in to refresh.".into());
     }
     // An explicit refresh always renews, but still queues behind any refresh already in flight.
     let account = state
@@ -900,7 +909,7 @@ pub fn remove_account(state: &AppState, uuid: &str) -> CmdResult<bool> {
     let Some(account) = file.accounts.iter().find(|a| a.uuid == uuid).cloned() else {
         return Ok(false);
     };
-    if !account.qa {
+    if !account.qa && !account.offline {
         state
             .credentials
             .delete(&state.keyring_service, &credential_account(&uuid))
@@ -936,6 +945,7 @@ pub fn auth_qa_account(state: State<'_, AppState>) -> CmdResult<StoredAccount> {
         skin_model: Some("classic".into()),
         added_at: now_secs(),
         qa: true,
+        offline: false,
     };
     let mut file = load_accounts(&state);
     file.accounts.retain(|a| a.uuid != account.uuid);
@@ -945,9 +955,54 @@ pub fn auth_qa_account(state: State<'_, AppState>) -> CmdResult<StoredAccount> {
     Ok(account)
 }
 
+fn valid_offline_username(username: &str) -> bool {
+    (3..=16).contains(&username.len()) && username.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+}
+
+/// Adds or selects a Java offline-mode identity. The random UUID prevents this local identity from being confused with an
+/// owned Minecraft profile; Minecraft's offline mode derives its own local UUID from the chosen name at launch.
+#[tauri::command]
+pub fn auth_offline_account(state: State<'_, AppState>, username: String) -> CmdResult<StoredAccount> {
+    let username = username.trim();
+    if !valid_offline_username(username) {
+        return Err("Choose a name of 3–16 letters, numbers, or underscores.".into());
+    }
+    let mut file = load_accounts(&state);
+    if let Some(existing) = file.accounts.iter().find(|a| !a.qa && a.offline && a.username.eq_ignore_ascii_case(username)) {
+        file.active = Some(existing.uuid.clone());
+        let selected = existing.clone();
+        save_accounts(&state, &file)?;
+        return Ok(selected);
+    }
+    let account = StoredAccount {
+        uuid: random_hex(16),
+        username: username.to_owned(),
+        skin_url: None,
+        skin_model: Some("classic".into()),
+        added_at: now_secs(),
+        qa: false,
+        offline: true,
+    };
+    file.accounts.push(account.clone());
+    file.active = Some(account.uuid.clone());
+    save_accounts(&state, &file)?;
+    Ok(account)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn offline_names_follow_java_username_rules() {
+        assert!(valid_offline_username("Steve_123"));
+        assert!(valid_offline_username("abc"));
+        assert!(valid_offline_username("SixteenChars___"));
+        assert!(!valid_offline_username("ab"));
+        assert!(!valid_offline_username("name with spaces"));
+        assert!(!valid_offline_username("Mojang!"));
+        assert!(!valid_offline_username("玩家"));
+    }
 
     #[test]
     fn only_a_rejected_grant_reports_an_expired_sign_in() {
@@ -1241,6 +1296,7 @@ mod tests {
         let mut file = AccountsFile::default();
         file.accounts.push(StoredAccount { uuid: "q".into(), username: "FlintQA".into(), qa: true, ..Default::default() });
         file.accounts.push(StoredAccount { uuid: "m".into(), username: "Steve".into(), ..Default::default() });
+        file.accounts.push(StoredAccount { uuid: "o".into(), username: "OfflinePlayer".into(), offline: true, ..Default::default() });
         save_accounts(&state, &file).unwrap();
         // Outside QA builds a test identity isn't listed at all.
         assert!(linked_account(&state, "q").is_err());
@@ -1249,6 +1305,9 @@ mod tests {
         let session = offline_session(&linked_account(&qa, "q").unwrap()).unwrap();
         assert!(session.offline);
         assert_eq!(session.access_token, "0");
+        let offline = offline_session(&linked_account(&qa, "o").unwrap()).unwrap();
+        assert_eq!(offline.username, "OfflinePlayer");
+        assert_eq!(offline.access_token, "0");
         // A Microsoft account always goes through its real sign-in.
         assert!(offline_session(&linked_account(&qa, "m").unwrap()).is_none());
         assert!(linked_account(&qa, "nobody").is_err());

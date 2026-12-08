@@ -90,7 +90,7 @@ export default function FriendsPage({ navigate, target }: { navigate: Navigate; 
   };
 
   // What the page can show: an account is needed (not the offline test identity), and the backend's first answer.
-  const state = !snapshot.configured ? "notConfigured" : !account || account.qa ? "signedOut" : !loaded || snapshot.phase === "signed_out" ? "connecting" : snapshot.phase;
+  const state = !snapshot.configured ? "notConfigured" : !account || account.qa || account.offline ? "signedOut" : !loaded || snapshot.phase === "signed_out" ? "connecting" : snapshot.phase;
 
   if (state === "notConfigured" || state === "signedOut" || state === "unavailable" || state === "error") {
     const notice = {
