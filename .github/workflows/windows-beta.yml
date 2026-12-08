@@ -150,3 +150,12 @@ jobs:
           path: |
             app/src-tauri/target.noindex/release/bundle/nsis/*.exe
           retention-days: 14
+
+      - name: Keep the game runtime mods
+        uses: actions/upload-artifact@v4
+        with:
+          name: tggclient-game-runtimes
+          path: |
+            game-runtime/build/libs/flint-game-runtime-*.jar
+            game-runtime/build/mc-*/libs/flint-game-runtime-*.jar
+          retention-days: 14
