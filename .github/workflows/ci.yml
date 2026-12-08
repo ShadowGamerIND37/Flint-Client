@@ -118,10 +118,37 @@ jobs:
           npx vite build
 
       - name: Launcher core (lint and tests)
+        id: launcher-core
         working-directory: app/src-tauri
         run: |
-          cargo clippy --no-default-features -- -D warnings
-          cargo test --no-default-features
+          set +e
+          cargo clippy --no-default-features -- -D warnings > "$RUNNER_TEMP/launcher-clippy.log" 2>&1
+          result=$?
+          if [ "$result" -ne 0 ]; then
+            grep -E '(^error|^warning|--> |FAILED|could not compile)' "$RUNNER_TEMP/launcher-clippy.log" | tail -n 30 | while IFS= read -r line; do
+              printf '::error::%s\n' "$line"
+            done
+            tail -n 40 "$RUNNER_TEMP/launcher-clippy.log"
+            exit "$result"
+          fi
+          cargo test --no-default-features > "$RUNNER_TEMP/launcher-rust-test.log" 2>&1
+          result=$?
+          if [ "$result" -ne 0 ]; then
+            grep -E '(^error|^warning|FAILED|panicked|test result:|could not compile)' "$RUNNER_TEMP/launcher-rust-test.log" | tail -n 30 | while IFS= read -r line; do
+              printf '::error::%s\n' "$line"
+            done
+            tail -n 40 "$RUNNER_TEMP/launcher-rust-test.log"
+          fi
+          exit "$result"
+
+      - name: Keep macOS launcher core logs
+        if: always() && steps.launcher-core.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-launcher-core-logs-${{ github.run_id }}
+          path: ${{ runner.temp }}/launcher-*.log
+          retention-days: 3
+          if-no-files-found: ignore
 
       - name: Update manifest never lists an unsigned or plain-HTTP build
         working-directory: app
