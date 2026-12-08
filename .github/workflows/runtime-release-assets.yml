@@ -1,0 +1,32 @@
+name: TGGClient runtime release assets
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  runtimes:
+    if: startsWith(github.event.release.tag_name, 'v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Java 25 (Gradle runtime builds)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Build the release's per-Minecraft runtime jars
+        run: node app/scripts/runtime-release-assets.mjs "${GITHUB_REF_NAME#v}"
+
+      - name: Attach versioned runtimes and their SHA-256 manifest to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" app/src-tauri/target.noindex/runtime-release-assets/* --clobber --repo "$GITHUB_REPOSITORY"

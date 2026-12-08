@@ -417,7 +417,7 @@
   "home.launch.progress": "Installatievoortgang",
   "home.launch.switchProfile": "Profiel wisselen",
   "home.launch.viewLogs": "Logs bekijken",
-  "home.news.openTGGClient": "De releasepagina van TGGClient {version} op flintclient.com openen",
+  "home.news.openTGGClient": "De releasepagina van TGGClient {version} op GitHub openen",
   "home.news.title": "Nieuws",
   "home.play.blocked": "Niet ondersteund",
   "home.play.buttonLabel": "{action} {name}",

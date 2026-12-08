@@ -407,7 +407,7 @@
   "home.launch.progress": "Tiến độ cài đặt",
   "home.launch.switchProfile": "Đổi hồ sơ",
   "home.launch.viewLogs": "Xem nhật ký",
-  "home.news.openTGGClient": "Mở trang phát hành TGGClient {version} trên flintclient.com",
+  "home.news.openTGGClient": "Mở trang phát hành TGGClient {version} trên GitHub",
   "home.news.title": "Tin tức",
   "home.play.blocked": "Không hỗ trợ",
   "home.play.buttonLabel": "{action} {name}",

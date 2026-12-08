@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Profile, ProfileState } from "../../lib/api";
 import { useT } from "../../lib/i18n";
+import minecraftMark from "../../assets/launchers/minecraft.png";
 import { isBusy, stateOf, useStoreSelect } from "../../lib/store";
 import { loaderLabel, platformBlock, versionMeta } from "../../lib/versions";
 import { Badge, Button, IconButton, Spinner } from "../../ui/controls";
@@ -138,6 +139,7 @@ function GridCard({
             {p.name}
           </strong>
           <span className="pg-meta">
+            <img src={minecraftMark} alt="" aria-hidden="true" />
             Minecraft {p.gameVersion} · {loader}
           </span>
           <span className={`state-pill state-${blocked ? "error" : state}`}>

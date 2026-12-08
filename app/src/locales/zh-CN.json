@@ -407,7 +407,7 @@
   "home.launch.progress": "安装进度",
   "home.launch.switchProfile": "切换实例",
   "home.launch.viewLogs": "查看日志",
-  "home.news.openTGGClient": "在 flintclient.com 打开 TGGClient {version} 的发布页面",
+  "home.news.openTGGClient": "在 GitHub 打开 TGGClient {version} 的发布页面",
   "home.news.title": "新闻",
   "home.play.blocked": "不支持",
   "home.play.buttonLabel": "{action} {name}",

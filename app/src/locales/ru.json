@@ -437,7 +437,7 @@
   "home.launch.progress": "Ход установки",
   "home.launch.switchProfile": "Сменить профиль",
   "home.launch.viewLogs": "Открыть логи",
-  "home.news.openTGGClient": "Открыть страницу выпуска TGGClient {version} на flintclient.com",
+  "home.news.openTGGClient": "Открыть страницу выпуска TGGClient {version} на GitHub",
   "home.news.title": "Новости",
   "home.play.blocked": "Не поддерживается",
   "home.play.buttonLabel": "{action}: {name}",

@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSP
 import type { Profile, ProfileState } from "../../lib/api";
 import { CARD_RATIO, computeLayout, dotWindow, HoverIntent, MOVE_MS, RepeatThrottle, swipeSteps, WheelStepper } from "../../lib/carousel";
 import { useT } from "../../lib/i18n";
+import minecraftMark from "../../assets/launchers/minecraft.png";
 import { isBusy, stateOf, useStoreSelect } from "../../lib/store";
 import { loaderLabel, platformBlock, versionMeta } from "../../lib/versions";
 import { Badge, IconButton, Spinner } from "../../ui/controls";
@@ -264,6 +265,7 @@ export function ProfileCarousel({
                       {p.name}
                     </strong>
                     <span className="pc-meta">
+                      <img src={minecraftMark} alt="" aria-hidden="true" />
                       Minecraft {p.gameVersion} · {loader}
                     </span>
                     <span className={`state-pill state-${blocked ? "error" : s.state}`}>

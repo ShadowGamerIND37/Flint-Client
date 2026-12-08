@@ -407,7 +407,7 @@
   "home.launch.progress": "Progres pemasangan",
   "home.launch.switchProfile": "Ganti profil",
   "home.launch.viewLogs": "Lihat log",
-  "home.news.openTGGClient": "Buka halaman rilis TGGClient {version} di flintclient.com",
+  "home.news.openTGGClient": "Buka halaman rilis TGGClient {version} di GitHub",
   "home.news.title": "Berita",
   "home.play.blocked": "Tidak didukung",
   "home.play.buttonLabel": "{action} {name}",

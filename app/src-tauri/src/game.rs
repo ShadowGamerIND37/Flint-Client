@@ -2794,7 +2794,7 @@ pub fn emit_ready(app: &AppHandle, state: &AppState, id: &str) {
 /// other profiles where it fits (its own failures are logged and never stop the launch).
 async fn prepare_folder(app: &AppHandle, state: &AppState, profile: &Profile, steps: &Steps) -> CmdResult<crate::perfcore::LaunchTuning> {
     let tuning = launch_tuning(state, profile).await?;
-    crate::runtime::sync(state, profile, &tuning)?;
+    crate::runtime::sync(state, profile, &tuning).await?;
     steps.step("flint runtime");
     let profile = profile.clone();
     let _ = crate::data::blocking(app, move |state| crate::gamesettings::autosync::before_launch(state, &profile)).await;

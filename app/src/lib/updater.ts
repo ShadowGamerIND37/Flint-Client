@@ -156,7 +156,7 @@ export async function installAndRestart(gameRunning: boolean): Promise<void> {
 /**
  * The release's name for the update panel: the first line of its notes (the release's title), plain text, at most
  * {@link NAME_MAX} characters (cut at a word, with an ellipsis). Null when the notes have none. The panel shows only the
- * version and this name; the full notes live in News and on flintclient.com.
+ * version and this name; the full notes live in News and on the matching GitHub release.
  */
 export function releaseName(notes: string | null | undefined): string | null {
   const first = (notes ?? "")

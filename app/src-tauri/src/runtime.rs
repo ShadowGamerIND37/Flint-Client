@@ -1,8 +1,8 @@
 //! TGGClient's in-game runtime (`game-runtime/`): a small Fabric mod whose first feature is TGGClient's own
-//! main menu. The release build compiles it once per Minecraft line and this app embeds the jars, packed together; at
-//! launch the jar for the profile's version is unpacked and copied into the profile's `mods` folder for supported
-//! profiles (Fabric on a Minecraft version it was built and tested for) and removed everywhere else,
-//! so Fabric never sees a runtime on a version it can't load on.
+//! main menu. Each GitHub release publishes a Gradle-built jar and SHA-256 manifest per supported Minecraft line. At
+//! launch the matching jar is fetched and cached, then copied into the profile's `mods` folder; the copy embedded in the
+//! launcher is a fallback when GitHub is unavailable or a release predates runtime assets. Unsupported profiles have it
+//! removed so Fabric never sees a runtime on a version it can't load on.
 //!
 //! The file is TGGClient's own: it never appears in the profile's content list, and Settings → "TGGClient main
 //! menu in Minecraft" decides whether it is installed. Wherever it is installed, each launch also
@@ -11,8 +11,9 @@
 use crate::core::*;
 use crate::data::Profile;
 use crate::perfcore::LaunchTuning;
+use serde::Deserialize;
 use std::path::Path;
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 
 /// The jars built by `game-runtime/`, one per Minecraft line (build.rs's RUNTIME_LINES), each with its entries stored
 /// uncompressed and packed by build.rs into one "large window" brotli stream, each file the lines share in it once
@@ -58,6 +59,122 @@ fn unpack(index: usize) -> Result<&'static [u8], String> {
 
 /// The runtime's file in a profile's `mods` folder (whichever line's jar it is).
 pub const FILE_NAME: &str = "flint-runtime.jar";
+
+const RUNTIME_RELEASES: &str = "https://github.com/ShadowGamerIND37/Flint-Client/releases/download";
+const RUNTIME_MAX_BYTES: u64 = 64 * 1024 * 1024;
+const RUNTIME_MANIFEST_MAX_BYTES: usize = 64 * 1024;
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RuntimeManifest {
+    schema: u32,
+    version: String,
+    runtimes: std::collections::HashMap<String, RuntimeAsset>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RuntimeAsset {
+    asset: String,
+    size: u64,
+    sha256: String,
+}
+
+/// Downloaded jars for this process; sync and the final pre-launch check must agree on the exact bytes.
+static REMOTE_JARS: OnceLock<Mutex<std::collections::HashMap<String, Vec<u8>>>> = OnceLock::new();
+
+fn runtime_asset_name(line: &str) -> String {
+    format!("tggclient-runtime-{line}.jar")
+}
+
+fn manifest_asset<'a>(manifest: &'a RuntimeManifest, line: &str) -> Result<&'a RuntimeAsset, String> {
+    if manifest.schema != 1 || manifest.version != env!("CARGO_PKG_VERSION") {
+        return Err("runtime manifest schema or app version did not match this launcher".into());
+    }
+    let entry = manifest.runtimes.get(line).ok_or_else(|| format!("runtime manifest has no Minecraft {line} jar"))?;
+    if entry.asset != runtime_asset_name(line)
+        || !(1..=RUNTIME_MAX_BYTES).contains(&entry.size)
+        || entry.sha256.len() != 64
+        || !entry.sha256.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
+        return Err(format!("runtime manifest entry for Minecraft {line} is invalid"));
+    }
+    Ok(entry)
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    use sha2::Digest;
+    format!("{:x}", sha2::Sha256::digest(bytes))
+}
+
+/// Fetch this release's pinned manifest, then the one runtime jar the player's Minecraft line needs. A valid cached jar is
+/// reused; downloads are bounded, hash-checked, and atomically cached before the profile can see them.
+async fn download_runtime(state: &AppState, line: &str) -> Result<Vec<u8>, String> {
+    if let Some(bytes) = REMOTE_JARS.get().and_then(|jars| jars.lock().ok()?.get(line).cloned()) {
+        return Ok(bytes);
+    }
+    let manifest_url = format!("{RUNTIME_RELEASES}/v{}/tggclient-runtimes.json", env!("CARGO_PKG_VERSION"));
+    let manifest_response = state
+        .stream_http
+        .get(&manifest_url)
+        .send()
+        .await
+        .map_err(|e| format!("couldn't fetch the TGGClient runtime manifest: {e}"))?
+        .error_for_status()
+        .map_err(|e| format!("TGGClient runtime manifest request failed: {e}"))?;
+    if manifest_response.content_length().is_some_and(|n| n > RUNTIME_MANIFEST_MAX_BYTES as u64) {
+        return Err("TGGClient runtime manifest was too large".into());
+    }
+    let manifest_bytes = manifest_response.bytes().await.map_err(|e| format!("couldn't read the TGGClient runtime manifest: {e}"))?;
+    if manifest_bytes.len() > RUNTIME_MANIFEST_MAX_BYTES {
+        return Err("TGGClient runtime manifest was too large".into());
+    }
+    let manifest: RuntimeManifest = serde_json::from_slice(&manifest_bytes).map_err(|e| format!("TGGClient runtime manifest was invalid: {e}"))?;
+    let entry = manifest_asset(&manifest, line)?;
+    let cache = state.paths.cache().join("tggclient-runtimes").join(env!("CARGO_PKG_VERSION")).join(&entry.asset);
+    if let Ok(bytes) = std::fs::read(&cache) {
+        if bytes.len() as u64 == entry.size && sha256_hex(&bytes) == entry.sha256 {
+            return Ok(bytes);
+        }
+    }
+
+    let url = format!("{RUNTIME_RELEASES}/v{}/{asset}", env!("CARGO_PKG_VERSION"), asset = entry.asset);
+    let mut response = state
+        .stream_http
+        .get(url)
+        .send()
+        .await
+        .map_err(|e| format!("couldn't download the TGGClient runtime for Minecraft {line}: {e}"))?
+        .error_for_status()
+        .map_err(|e| format!("TGGClient runtime download for Minecraft {line} failed: {e}"))?;
+    if response.content_length().is_some_and(|n| n != entry.size) {
+        return Err(format!("TGGClient runtime for Minecraft {line} had the wrong size"));
+    }
+    let mut bytes = Vec::with_capacity(entry.size as usize);
+    while let Some(chunk) = response.chunk().await.map_err(|e| format!("couldn't read the TGGClient runtime for Minecraft {line}: {e}"))? {
+        if bytes.len() as u64 + chunk.len() as u64 > entry.size {
+            return Err(format!("TGGClient runtime for Minecraft {line} exceeded its declared size"));
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    if bytes.len() as u64 != entry.size || sha256_hex(&bytes) != entry.sha256 {
+        return Err(format!("TGGClient runtime for Minecraft {line} failed its size or SHA-256 check"));
+    }
+    let parent = cache.parent().ok_or("TGGClient runtime cache path was invalid")?;
+    std::fs::create_dir_all(parent).map_err(|e| format!("couldn't prepare the TGGClient runtime cache: {e}"))?;
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
+    let staging = parent.join(format!(".{}.{}.part", entry.asset, stamp));
+    std::fs::write(&staging, &bytes).map_err(|e| format!("couldn't save the TGGClient runtime download: {e}"))?;
+    if let Err(error) = std::fs::rename(&staging, &cache) {
+        let _ = std::fs::remove_file(&staging);
+        // Another launch may have completed the same download at the same time.
+        if std::fs::read(&cache).is_ok_and(|saved| saved.len() as u64 == entry.size && sha256_hex(&saved) == entry.sha256) {
+            return Ok(bytes.to_vec());
+        }
+        return Err(format!("couldn't put the TGGClient runtime in its cache: {error}"));
+    }
+    Ok(bytes.to_vec())
+}
 
 /// Minecraft versions the runtime is built against and tested on, with the line whose jar they get
 /// (that jar's fabric.mod.json requires ~line on 26.x, and exactly the versions listed here on 1.21.x and 1.19.x). One
@@ -197,8 +314,25 @@ pub fn java_for_mods(major: u64, needed: u64) -> Option<JavaChoice> {
 /// Installs, updates or removes the runtime so the profile matches the setting and its version, and
 /// with it this launch's config for the runtime. A profile that should have the runtime never starts without it: a build that lacks the line's jar is an
 /// error rather than a silent launch to Minecraft's own menu.
-pub fn sync(state: &AppState, profile: &Profile, tuning: &LaunchTuning) -> CmdResult<()> {
-    match wanted(enabled(state), profile, embedded) {
+pub async fn sync(state: &AppState, profile: &Profile, tuning: &LaunchTuning) -> CmdResult<()> {
+    let enabled = enabled(state);
+    if enabled && supports(profile) {
+        if let Some(line) = line(&profile.game_version) {
+            match download_runtime(state, line).await {
+                Ok(jar) => {
+                    REMOTE_JARS.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner()).insert(line.to_owned(), jar.clone());
+                    return sync_profile(state, profile, Some(&jar), tuning);
+                }
+                Err(error) => {
+                    eprintln!("[tggclient] couldn't use the GitHub runtime for Minecraft {line}; trying the bundled copy: {error}");
+                    if let Some(jar) = REMOTE_JARS.get().and_then(|jars| jars.lock().ok()?.get(line).cloned()) {
+                        return sync_profile(state, profile, Some(&jar), tuning);
+                    }
+                }
+            }
+        }
+    }
+    match wanted(enabled, profile, embedded) {
         Want::Runtime(jar) => sync_profile(state, profile, Some(jar), tuning),
         Want::Nothing => sync_profile(state, profile, None, tuning),
         Want::NotBuilt(line) => Err(not_built(line)),
@@ -236,7 +370,18 @@ fn jar_requirement(jar: &[u8], key: &str) -> Option<serde_json::Value> {
 /// The last check before the game starts (after everything else that touches the profile's files): the
 /// runtime is in the mods folder, whole and the right line's, exactly when it should be.
 pub fn verify(state: &AppState, profile: &Profile) -> CmdResult<()> {
-    verify_dir(&state.paths.profile_dir(&profile.id).join("mods"), wanted(enabled(state), profile, embedded))
+    let mods = state.paths.profile_dir(&profile.id).join("mods");
+    if enabled(state) && supports(profile) {
+        if let Some(line) = line(&profile.game_version) {
+            if let Some(jars) = REMOTE_JARS.get() {
+                let jars = jars.lock().unwrap_or_else(|e| e.into_inner());
+                if let Some(jar) = jars.get(line) {
+                    return verify_dir(&mods, Want::Runtime(jar));
+                }
+            }
+        }
+    }
+    verify_dir(&mods, wanted(enabled(state), profile, embedded))
 }
 
 fn verify_dir(mods: &Path, want: Want<'_>) -> CmdResult<()> {
@@ -332,6 +477,31 @@ mod tests {
             [one] => one.to_string(),
             many => format!(">={} <={}", many.last().unwrap(), many.first().unwrap()),
         }
+    }
+
+    #[test]
+    fn github_runtime_manifest_is_release_versioned_and_pins_each_known_asset() {
+        let manifest: RuntimeManifest = serde_json::from_value(serde_json::json!({
+            "schema": 1,
+            "version": env!("CARGO_PKG_VERSION"),
+            "runtimes": {
+                "26.3": { "asset": "tggclient-runtime-26.3.jar", "size": 1234, "sha256": "a".repeat(64) }
+            }
+        })).unwrap();
+        assert!(manifest_asset(&manifest, "26.3").is_ok());
+        assert!(manifest_asset(&manifest, "1.8.9").is_err(), "a missing game line is never guessed");
+
+        let wrong_asset: RuntimeManifest = serde_json::from_value(serde_json::json!({
+            "schema": 1, "version": env!("CARGO_PKG_VERSION"),
+            "runtimes": { "26.3": { "asset": "elsewhere.jar", "size": 1234, "sha256": "a".repeat(64) } }
+        })).unwrap();
+        assert!(manifest_asset(&wrong_asset, "26.3").is_err());
+
+        let wrong_version: RuntimeManifest = serde_json::from_value(serde_json::json!({
+            "schema": 1, "version": "99.0.0",
+            "runtimes": { "26.3": { "asset": "tggclient-runtime-26.3.jar", "size": 1234, "sha256": "a".repeat(64) } }
+        })).unwrap();
+        assert!(manifest_asset(&wrong_version, "26.3").is_err());
     }
 
     #[test]

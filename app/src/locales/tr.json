@@ -417,7 +417,7 @@
   "home.launch.progress": "Yükleme ilerlemesi",
   "home.launch.switchProfile": "Profil değiştir",
   "home.launch.viewLogs": "Günlükleri gör",
-  "home.news.openTGGClient": "flintclient.com'da TGGClient {version} sürüm sayfasını aç",
+  "home.news.openTGGClient": "GitHub'da TGGClient {version} sürüm sayfasını aç",
   "home.news.title": "Haberler",
   "home.play.blocked": "Desteklenmiyor",
   "home.play.buttonLabel": "{action} {name}",

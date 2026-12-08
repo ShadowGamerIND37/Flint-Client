@@ -322,7 +322,20 @@
 }
 
 .pc-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   white-space: nowrap;
+}
+
+.pc-meta img,
+.pg-meta img {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  object-fit: cover;
+  image-rendering: pixelated;
 }
 
 /* Long names wrap to a second line, then end in an ellipsis; even one long word breaks rather than overflowing. */
@@ -681,6 +694,9 @@
 }
 
 .pg-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
