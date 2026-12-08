@@ -28,7 +28,7 @@
   "plugins": {
     "updater": {
       "endpoints": [
-        "https://updates.tggclient.invalid/staging/latest.json"
+        "https://github.com/ShadowGamerIND37/Flint-Client/releases/download/v{{current_version}}/latest.json"
       ]
     }
   }

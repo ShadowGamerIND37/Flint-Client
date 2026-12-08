@@ -86,7 +86,7 @@ def generateFlintResources = tasks.register("generateFlintResources") {
 	def notes = file("../app/src/data/releaseNotes.json")
 	inputs.file(notes)
 	def coverDir = file("../app/src/assets/news")
-	inputs.files(fileTree(dir: coverDir, include: "flint-*-cover.png"))
+	inputs.files(fileTree(dir: coverDir, include: "tggclient-*-cover.png"))
 	outputs.dir(generatedResources)
 	doLast {
 		def root = generatedResources.get().asFile
@@ -98,7 +98,7 @@ def generateFlintResources = tasks.register("generateFlintResources") {
 		def covers = new File(root, "assets/flintclient/textures/gui/whats_new")
 		covers.mkdirs()
 		(coverDir.listFiles() ?: new File[0]).sort { it.name }.each { png ->
-			def version = (png.name =~ /^flint-(\d+\.\d+\.\d+)-cover\.png$/)
+			def version = (png.name =~ /^tggclient-(\d+\.\d+\.\d+)-cover\.png$/)
 			if (version.matches()) {
 				def out = new File(covers, version.group(1) + ".png")
 				out.bytes = png.bytes
