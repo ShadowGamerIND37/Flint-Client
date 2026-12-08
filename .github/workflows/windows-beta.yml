@@ -116,11 +116,17 @@ jobs:
           if ($result -ne 0) {
             Write-Output "::error title=Release build diagnostics::exit=$result stdoutBytes=$stdoutBytes stderrBytes=$stderrBytes"
             $fullReleaseLog = [System.IO.File]::ReadAllText($releaseStdout) + "`n--- STDERR ---`n" + [System.IO.File]::ReadAllText($releaseStderr)
-            $encodedReleaseLog = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($fullReleaseLog))
+            $logBytes = [Text.Encoding]::UTF8.GetBytes($fullReleaseLog)
+            $compressedLog = [System.IO.MemoryStream]::new()
+            $gzip = [System.IO.Compression.GzipStream]::new($compressedLog, [System.IO.Compression.CompressionMode]::Compress, $true)
+            $gzip.Write($logBytes, 0, $logBytes.Length)
+            $gzip.Dispose()
+            $encodedReleaseLog = [Convert]::ToBase64String($compressedLog.ToArray())
+            $compressedLog.Dispose()
             for ($offset = 0; $offset -lt $encodedReleaseLog.Length; $offset += 3000) {
               $length = [Math]::Min(3000, $encodedReleaseLog.Length - $offset)
               $chunk = $encodedReleaseLog.Substring($offset, $length)
-              Write-Output "::error title=Release log base64 chunk $([int]($offset / 3000))::$chunk"
+              Write-Output "::error title=Release log gzip base64 chunk $([int]($offset / 3000))::$chunk"
             }
             Write-Output "::error title=Release build exit code::$result"
             Get-ChildItem "../game-runtime" -Recurse -File -Filter "TEST-*.xml" -ErrorAction SilentlyContinue | ForEach-Object {
