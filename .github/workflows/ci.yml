@@ -81,6 +81,21 @@ jobs:
             grep -E '(^FAILURE:|^\* What went wrong:|Execution failed|mixinAudit|Could not resolve|Could not find|error:|\* Try:|BUILD FAILED|tests? failed)' "$RUNNER_TEMP/game-runtime-ci.log" | tail -n 20 | while IFS= read -r line; do
               printf '::error::%s\n' "$line"
             done
+            python3 - <<'PY'
+          import glob
+          import xml.etree.ElementTree as ET
+          for path in glob.glob("build/test-results/test/TEST-*.xml"):
+              try:
+                  root = ET.parse(path).getroot()
+              except ET.ParseError as error:
+                  print(f"::error title=JUnit report parse failure::{path}: {error}")
+                  continue
+              for case in root.iter("testcase"):
+                  for failure in list(case.findall("failure")) + list(case.findall("error")):
+                      detail = " ".join(part for part in (failure.get("message", ""), failure.text or "") if part)
+                      detail = " ".join(detail.split())[:1200]
+                      print(f"::error title=JUnit failure::{case.get('classname', '')}::{case.get('name', '')} -- {detail}")
+          PY
             tail -n 40 "$RUNNER_TEMP/game-runtime-ci.log"
           fi
           exit "$result"
