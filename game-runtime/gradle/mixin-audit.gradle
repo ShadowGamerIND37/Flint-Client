@@ -37,7 +37,7 @@ def mcJars = providers.provider {
 			found?.absolutePath
 		}.findAll { it != null }
 	} else if (auditLine == "1.8.9") {
-		pick("minecraft-merged-calamus-gen2-intermediary-v2-intermediary", "minecraft-merged-calamus-gen2-intermediary-v2-intermediary-1.8.9-")
+		pick("minecraft-merged-calamus-gen2-intermediary-v2-intermediary", "minecraft-merged-calamus-gen2-intermediary-v2-intermediary-1.8.9")
 	} else {
 		// Recent Loom versions also cache intermediary Minecraft as client-only and common jars.
 		def split = ["clientonly", "common"].collect { kind ->
