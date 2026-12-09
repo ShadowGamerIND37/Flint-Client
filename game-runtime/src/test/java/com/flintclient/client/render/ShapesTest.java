@@ -52,8 +52,7 @@ class ShapesTest {
 	}
 
 	@Test
-	void theMarkKeepsTheBrandProportions() {
-		assertEquals(190.0F / 350.0F, MaskAtlas.Logo.ASPECT, 1e-6);
-		assertEquals(54, MaskAtlas.markWidth(100));
+	void theSuppliedCrestKeepsItsSquareProportions() {
+		assertEquals(100, MaskAtlas.markWidth(100));
 	}
 }
