@@ -195,7 +195,7 @@ public final class ScreenshotsScreen extends FlintPageScreen {
 				image.close();
 				return;
 			}
-			minecraft.getTextureManager().register(id, new DynamicTexture(() -> "Flint screenshot", image));
+			minecraft.getTextureManager().register(id, new DynamicTexture(() -> "TGGClient screenshot", image));
 			GpuResourceTracker.get().register(GpuResourceTracker.Kind.SCREENSHOT, GpuResourceTracker.rgba8(image.getWidth(), image.getHeight()));
 		}, minecraft);
 	}

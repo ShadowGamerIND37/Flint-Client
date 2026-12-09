@@ -15,7 +15,7 @@ import "./styles/shell.css";
 import "./styles/home.css";
 import "./styles/pages.css";
 import "./styles/library.css";
-import "./styles/flintai.css";
+import "./styles/tggclientai.css";
 import "./styles/profiles.css";
 import "./styles/onboarding.css";
 import "./styles/import.css";
@@ -112,6 +112,6 @@ function StartupFailure({ error }: { error: unknown }) {
 }
 
 boot().catch((error) => {
-  console.error("Flint start-up failed:", error);
+  console.error("TGGClient start-up failed:", error);
   root.render(<StartupFailure error={error} />);
 });

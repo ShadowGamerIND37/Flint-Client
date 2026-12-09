@@ -16,12 +16,12 @@ import java.util.concurrent.CompletableFuture;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint presence through Flint's servers ({@link FlintServices}; Backend migration 20261031005000_flint_presence): who is on
- * Flint now, so Flint players see each other's Flint mark. {@link #announce} proves the account the way a Minecraft server
- * does: it tells Mojang's session server that the player joins the server id of a challenge Flint's services issued (with the
+ * TGGClient presence through TGGClient's servers ({@link FlintServices}; Backend migration 20261031005000_flint_presence): who is on
+ * TGGClient now, so TGGClient players see each other's TGGClient mark. {@link #announce} proves the account the way a Minecraft server
+ * does: it tells Mojang's session server that the player joins the server id of a challenge TGGClient's services issued (with the
  * game's own access token, sent to Mojang only), and the services ask Mojang which player that was (Backend 6500). It answers
  * a token for {@link #heartbeat} (which also answers the player's own mark now, Backend 7100) and
- * {@link #leave}. {@link #lookup} answers which of up to {@link #MAX_LOOKUP} players are on Flint, with their marks.
+ * {@link #leave}. {@link #lookup} answers which of up to {@link #MAX_LOOKUP} players are on TGGClient, with their marks.
  * Off the game's thread, with {@link ProfileShareClient}'s transport (short timeouts, no redirects, capped answers); answers are
  * untrusted and checked. Never logs a token. Version-neutral.
  */
@@ -33,9 +33,9 @@ public final class PresenceClient {
 	/** How a request ended. */
 	public enum Status {
 		OK,
-		/** This Flint was built without the services. */
+		/** This TGGClient was built without the services. */
 		NOT_CONFIGURED,
-		/** Flint's servers or Mojang's couldn't be reached. */
+		/** TGGClient's servers or Mojang's couldn't be reached. */
 		OFFLINE,
 		/** Mojang didn't confirm the account (an offline account, or a token Mojang refused). */
 		UNVERIFIED,
@@ -43,7 +43,7 @@ public final class PresenceClient {
 		EXPIRED,
 		/** The server is limiting requests for now. */
 		BUSY,
-		/** An answer Flint doesn't understand. */
+		/** An answer TGGClient doesn't understand. */
 		FAILED
 	}
 
@@ -55,7 +55,7 @@ public final class PresenceClient {
 	}
 
 	/**
-	 * A heartbeat: its status and, for {@link Status#OK}, the player's own mark now ("default", "staff"…), so a mark Flint
+	 * A heartbeat: its status and, for {@link Status#OK}, the player's own mark now ("default", "staff"…), so a mark TGGClient
 	 * gives or takes away shows within a heartbeat instead of at the next announce. Null when the server didn't say (an
 	 * older server) or said something that isn't a mark name: the mark then stays as it is.
 	 */
@@ -65,7 +65,7 @@ public final class PresenceClient {
 		}
 	}
 
-	/** A lookup: for {@link Status#OK}, the players on Flint among those asked about, with their marks. */
+	/** A lookup: for {@link Status#OK}, the players on TGGClient among those asked about, with their marks. */
 	public record Found(Status status, Map<UUID, String> players) {
 		static Found of(Status status) {
 			return new Found(status, Map.of());
@@ -98,14 +98,14 @@ public final class PresenceClient {
 	}
 
 	/**
-	 * Whether any player may be asked about: services on this computer (development, QA's offline players). Flint's own
+	 * Whether any player may be asked about: services on this computer (development, QA's offline players). TGGClient's own
 	 * servers only know Mojang accounts, so only version-4 UUIDs are asked about there ({@code PresenceTargets}).
 	 */
 	public boolean asksAnyone() {
 		return services != null && services.loopback();
 	}
 
-	/** A challenge from Flint's services: its id, and the server id to join at Mojang (Backend 20261104006500). */
+	/** A challenge from TGGClient's services: its id, and the server id to join at Mojang (Backend 20261104006500). */
 	record Challenge(String id, String serverId) {
 	}
 
@@ -124,10 +124,10 @@ public final class PresenceClient {
 	}
 
 	/**
-	 * "I am on Flint" as {@code player} ({@code name}), proven with Mojang using {@code accessToken}; {@code visible}: other
-	 * Flint players may see it ("Show I'm on Flint"). The token proves the account either way (daily rewards use it).
+	 * "I am on TGGClient" as {@code player} ({@code name}), proven with Mojang using {@code accessToken}; {@code visible}: other
+	 * TGGClient players may see it ("Show I'm on TGGClient"). The token proves the account either way (daily rewards use it).
 	 *
-	 * <p>The proof is a challenge Flint's services issue (single use, for two minutes): the game joins its server id at Mojang,
+	 * <p>The proof is a challenge TGGClient's services issue (single use, for two minutes): the game joins its server id at Mojang,
 	 * then announces with the challenge, and the services ask Mojang who joined it. A server id the game picked itself was
 	 * no proof (any Minecraft server the player joins learns one); the services refuse that since 20261104006400.
 	 */
@@ -168,7 +168,7 @@ public final class PresenceClient {
 		}).exceptionally(error -> Announced.of(status(error)));
 	}
 
-	/** "Still on Flint", with the token {@link #announce} gave, and whether others may see it now. */
+	/** "Still on TGGClient", with the token {@link #announce} gave, and whether others may see it now. */
 	public CompletableFuture<Beat> heartbeat(UUID player, String token, boolean visible) {
 		if (services == null) {
 			return CompletableFuture.completedFuture(Beat.of(Status.NOT_CONFIGURED));
@@ -181,12 +181,12 @@ public final class PresenceClient {
 			.exceptionally(error -> Beat.of(status(error)));
 	}
 
-	/** "Off Flint now". */
+	/** "Off TGGClient now". */
 	public CompletableFuture<Status> leave(UUID player, String token) {
 		return tokenCall("flint_presence_leave", player, token, new JsonObject());
 	}
 
-	/** Which of {@code players} (the first {@link #MAX_LOOKUP}) are on Flint now. */
+	/** Which of {@code players} (the first {@link #MAX_LOOKUP}) are on TGGClient now. */
 	public CompletableFuture<Found> lookup(Collection<UUID> players) {
 		if (services == null) {
 			return CompletableFuture.completedFuture(Found.of(Status.NOT_CONFIGURED));
@@ -215,7 +215,7 @@ public final class PresenceClient {
 		return call(function, body).thenApply(PresenceClient::readStatus).exceptionally(PresenceClient::status);
 	}
 
-	/** Calls database function {@code function} of Flint's services with {@code body} (null without the services). */
+	/** Calls database function {@code function} of TGGClient's services with {@code body} (null without the services). */
 	CompletableFuture<ProfileShareClient.Reply> call(String function, JsonObject body) {
 		FlintServices s = services;
 		Map<String, String> headers = new LinkedHashMap<>();

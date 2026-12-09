@@ -119,7 +119,7 @@ function Search({ value, onChange, placeholder }: { value: string; onChange: (q:
 }
 
 /**
- * Flint's Cosmetics and Store, in the structure of the owner's reference client, drawn in Flint's own look:
+ * TGGClient's Cosmetics and Store, in the structure of the owner's reference client, drawn in TGGClient's own look:
  * - **COSMETICS** is only what the account owns: a row of kind tabs (the active one accent-filled with its label, the
  *   others icons with tooltips), then Outfits, Skin Changer and Badges; a collection select and search over a grid of
  *   owned tiles; and YOUR PLAYER on the right, a big live 3D preview. Clicking a tile wears it at once (again: takes it off).
@@ -739,7 +739,7 @@ function Loading() {
   );
 }
 
-/** An empty kind in COSMETICS: Flint's wording, and the way to the Store. */
+/** An empty kind in COSMETICS: TGGClient's wording, and the way to the Store. */
 function NoneYet({ icon, onShop }: { icon: IconName; onShop: () => void }) {
   const t = useT();
   return (
@@ -951,7 +951,7 @@ function RewardPanel({ card, community }: { card: RewardCard; community: Communi
   const state = cardState(card);
   const action = cardAction(card);
   const discord = discordUnlock(card.reward);
-  // A Flint Discord reward always offers the server (the Store's invite, else Flint's), and Connect Discord too when the
+  // A TGGClient Discord reward always offers the server (the Store's invite, else TGGClient's), and Connect Discord too when the
   // Store can't see the account's Discord yet.
   const invite = action?.kind === "invite" ? action : discord && card.status === "locked" ? { url: FLINT_DISCORD_INVITE, label: discord.button } : null;
   return (

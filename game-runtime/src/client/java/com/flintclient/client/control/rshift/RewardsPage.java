@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Daily Rewards window's content ({@link DailyRewardsScreen}), in the in-game Store's frame and finish
- * ({@link WardrobePage}): the header row (the page's name on the left, the Flint mark and FLINT CLIENT in the middle, the Merit
+ * ({@link WardrobePage}): the header row (the page's name on the left, the TGGClient mark and TGGCLIENT in the middle, the Merit
  * balance as a chip and the close button on the right), then one content block holding
  * <ul>
  * <li>the streak (a flame tile, "3-DAY STREAK", the best streak under it) and what today holds, on the right;</li>
@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * Without rewards to show, the tiles are ghosts (shimmering while loading) and the row says why.
  *
- * <p>The claim moment (none of it with reduced motion): Flint's chime, today's tile pops and its tick stamps in, "+N" rises
+ * <p>The claim moment (none of it with reduced motion): TGGClient's chime, today's tile pops and its tick stamps in, "+N" rises
  * from the button, a few Merits fly into the balance and the balance counts up (600 ms). The tiles rise in one after another
  * on opening. Every colour comes from the menu's theme (Ice Cream included); sizes scale with the window as the Store's do,
  * so it is whole from 854 × 480 to 4K, in either font.
@@ -73,7 +73,7 @@ final class RewardsPage extends Node {
 
 	private final DailyRewards rewards = DailyRewards.get();
 	private final Label title = new Label(Type.HEADER_TITLE, "DAILY REWARDS");
-	private final Label brand = new Label(Type.HEADER_TITLE, "FLINT CLIENT");
+	private final Label brand = new Label(Type.HEADER_TITLE, "TGGCLIENT");
 	private final Label balance = new Label(Type.PILL, "0");
 	private final Label streak = new Label(Type.HEADER_TITLE, "");
 	private final Label best = new Label(Type.PILL_NOTE, "");
@@ -220,7 +220,7 @@ final class RewardsPage extends Node {
 		return light() ? Palette.lerp(MenuStyle.ACCENT, 0xFF000000, 0.2F) : Palette.lerp(MenuStyle.ACCENT, 0xFFFFFFFF, 0.2F);
 	}
 
-	/** The ink on an accent fill: dark on a light accent (Flint's orange, as the Store's buttons), light on a deep one. */
+	/** The ink on an accent fill: dark on a light accent (TGGClient's orange, as the Store's buttons), light on a deep one. */
 	static int onAccent() {
 		int a = MenuStyle.ACCENT;
 		float lum = 0.2126F * channel(a >> 16) + 0.7152F * channel(a >> 8) + 0.0722F * channel(a);
@@ -296,7 +296,7 @@ final class RewardsPage extends Node {
 		MenuStyle.appearing(c, claim, enter(DAYS + 1), d(10), (canvas, node) -> paintChild(canvas, node));
 	}
 
-	/** The Store's header row: the page's name, the mark and FLINT CLIENT centred, the Merit chip before the close button. */
+	/** The Store's header row: the page's name, the mark and TGGCLIENT centred, the Merit chip before the close button. */
 	private void paintHeader(Canvas c) {
 		float zoom = 1.5F;
 		// The balance chip, as the Store's.
@@ -664,21 +664,21 @@ final class RewardsPage extends Node {
 	private void paintWithout(Canvas c) {
 		DailyRewards.State state = rewards.state();
 		switch (state) {
-			case LOADING -> say("Getting your rewards…", "One moment while Flint checks your account.");
-			case NO_ACCOUNT -> say("Rewards need a Microsoft account", "Sign in with Microsoft in the Flint app, then play with it.");
-			case OFFLINE -> say("Can't reach Flint right now", "Check your connection. Flint tries again by itself.");
+			case LOADING -> say("Getting your rewards…", "One moment while TGGClient checks your account.");
+			case NO_ACCOUNT -> say("Rewards need a Microsoft account", "Sign in with Microsoft in the TGGClient app, then play with it.");
+			case OFFLINE -> say("Can't reach TGGClient right now", "Check your connection. TGGClient tries again by itself.");
 			case PAUSED -> {
 				String why = rewards.closedReason();
 				if ("locked".equals(why)) {
-					say("Rewards are on hold for this account", "Contact Flint support if you think this is a mistake.");
+					say("Rewards are on hold for this account", "Contact TGGClient support if you think this is a mistake.");
 				} else if ("account_too_new".equals(why)) {
 					say("Rewards open a little later for new accounts", "Keep playing and check back in a few days.");
 				} else {
 					say("Daily rewards are paused", "This page updates by itself when they're back.");
 				}
 			}
-			case STORE_ACCOUNT -> say("Sign in to the Flint Store first", "Sign in once on the Store page in the Flint app.");
-			default -> say("Daily rewards aren't in this build", "Update Flint to collect Merits every day.");
+			case STORE_ACCOUNT -> say("Sign in to the TGGClient Store first", "Sign in once on the Store page in the TGGClient app.");
+			default -> say("Daily rewards aren't in this build", "Update TGGClient to collect Merits every day.");
 		}
 		float rad = MenuStyle.radius();
 		float bx = store.visible() ? store.x() + store.width() + u(16) : left;
@@ -715,8 +715,8 @@ final class RewardsPage extends Node {
 			case "ip_daily_limit" -> "This network already collected today's rewards. Come back after the daily reset.";
 			case "daily_cap_reached" -> "Today's rewards are all handed out. Come back after the daily reset.";
 			case "disabled" -> "Daily rewards were just switched off. This page updates by itself.";
-			case "store_account_required" -> "Sign in to the Flint Store once with this account first.";
-			default -> "Flint couldn't give this reward right now. Try again a little later.";
+			case "store_account_required" -> "Sign in to the TGGClient Store once with this account first.";
+			default -> "TGGClient couldn't give this reward right now. Try again a little later.";
 		};
 	}
 
@@ -726,8 +726,8 @@ final class RewardsPage extends Node {
 			case "ip_daily_limit" -> "Already collected on this network today.";
 			case "daily_cap_reached" -> "Today's rewards are all handed out.";
 			case "disabled" -> "Daily rewards were just switched off.";
-			case "store_account_required" -> "Sign in to the Flint Store first.";
-			default -> "Flint couldn't give this reward right now.";
+			case "store_account_required" -> "Sign in to the TGGClient Store first.";
+			default -> "TGGClient couldn't give this reward right now.";
 		};
 	}
 
@@ -1077,15 +1077,15 @@ final class RewardsPage extends Node {
 		}
 	}
 
-	/** The Flint Store, as the Store's own button (a block, the gem in the accent): opens the in-game Store. */
+	/** The TGGClient Store, as the Store's own button (a block, the gem in the accent): opens the in-game Store. */
 	private final class StoreButton extends Pressable {
 		private final Label label = new Label(Type.BUTTON, "SPEND MERITS");
 
 		StoreButton() {
 			super(null);
 			setAction(this::open);
-			name("Flint Store");
-			tooltip("Spend your Merits in the Flint Store");
+			name("TGGClient Store");
+			tooltip("Spend your Merits in the TGGClient Store");
 		}
 
 		float preferredWidth(Canvas m) {
@@ -1100,7 +1100,7 @@ final class RewardsPage extends Node {
 			try {
 				com.flintclient.client.ui.FlintScreens.openStore(screen);
 			} catch (RuntimeException | LinkageError e) {
-				com.flintclient.client.FlintLog.LOGGER.warn("Flint: couldn't open the Flint Store", e);
+				com.flintclient.client.FlintLog.LOGGER.warn("TGGClient: couldn't open the TGGClient Store", e);
 			}
 		}
 

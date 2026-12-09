@@ -18,11 +18,11 @@ import org.jspecify.annotations.Nullable;
 
 
 /**
- * Flint's Right Shift window ({@link ModMenuWindow}), over the game (dimmed, and blurred by Minecraft's menu blur when
- * "Blur Flint menus" is on) or over Flint's artwork on the title screen. It opens from the HUD page's EDIT FLINT MODS (or
+ * TGGClient's Right Shift window ({@link ModMenuWindow}), over the game (dimmed, and blurred by Minecraft's menu blur when
+ * "Blur TGGClient menus" is on) or over TGGClient's artwork on the title screen. It opens from the HUD page's EDIT FLINT MODS (or
  * straight away where there is no world), fades in over 180 ms and out over 120 ms, and closes with Right Shift (a fresh
  * press, never while typing), Escape once no picker or question inside wants it, or the close button. Right Shift and
- * Escape leave Flint's menu altogether (back to the game, or to the title or pause screen it was opened over); Close goes
+ * Escape leave TGGClient's menu altogether (back to the game, or to the title or pause screen it was opened over); Close goes
  * back to where the window was opened from (the HUD page). Each opening starts afresh: the Mod Menu grid, no search, at the
  * top.
  *
@@ -53,9 +53,9 @@ public final class ModMenuScreen extends KitScreen {
 	private long dirtySince = -1;
 
 	public ModMenuScreen(@Nullable Object parent) {
-		super("Flint", 320, 200);
+		super("TGGClient", 320, 200);
 		this.parent = parent;
-		// The player found the menu: the "RShift · Flint menu" hint isn't shown again (not when it is only readied out of sight).
+		// The player found the menu: the "RShift · TGGClient menu" hint isn't shown again (not when it is only readied out of sight).
 		if (!MenuRehearsal.constructing()) {
 			com.flintclient.client.control.store.MenuHint.opened();
 		}
@@ -165,12 +165,12 @@ public final class ModMenuScreen extends KitScreen {
 					"com/flintclient/client/control/GameState", "com/flintclient/client/control/model/ToggleKeyLogic",
 					"com/flintclient/client/control/platform/UiSound", "com/flintclient/client/platform/KeyInput",
 					"com/flintclient/client/platform/GlyphRaster"));
-				FlintLog.LOGGER.info("Flint: Right Shift menu readied ahead ({} classes loaded in {} ms on the warm-up thread)", classes,
+				FlintLog.LOGGER.info("TGGClient: Right Shift menu readied ahead ({} classes loaded in {} ms on the warm-up thread)", classes,
 					(System.nanoTime() - began) / 1_000_000);
 				// The pause screen's too (MenuRehearsal readies it in a world): here, never beside a world's first seconds.
 				MenuRehearsal.loadPauseClasses();
 			} catch (RuntimeException | LinkageError e) {
-				FlintLog.LOGGER.warn("Flint: couldn't ready the Right Shift menu ahead; it loads when first opened", e);
+				FlintLog.LOGGER.warn("TGGClient: couldn't ready the Right Shift menu ahead; it loads when first opened", e);
 			}
 		});
 	}
@@ -259,7 +259,7 @@ public final class ModMenuScreen extends KitScreen {
 			// Minecraft's video options changed on the Graphics tab: textures reloaded if needed, options.txt written.
 			com.flintclient.client.platform.MinecraftOptions.menuClosed();
 		} catch (RuntimeException | LinkageError e) {
-			FlintLog.LOGGER.warn("Flint couldn't apply Minecraft's video options", e);
+			FlintLog.LOGGER.warn("TGGClient couldn't apply Minecraft's video options", e);
 		}
 	}
 
@@ -305,7 +305,7 @@ public final class ModMenuScreen extends KitScreen {
 		}
 	}
 
-	/** Opens another of Flint's windows over this one (Recap's library), saving first; Back there comes back here. */
+	/** Opens another of TGGClient's windows over this one (Recap's library), saving first; Back there comes back here. */
 	void openOver(Object window) {
 		save();
 		hostShow(window);
@@ -315,7 +315,7 @@ public final class ModMenuScreen extends KitScreen {
 		try {
 			ControlState.saveAll();
 		} catch (RuntimeException | LinkageError e) {
-			FlintLog.LOGGER.warn("Flint couldn't save the module settings", e);
+			FlintLog.LOGGER.warn("TGGClient couldn't save the module settings", e);
 		}
 	}
 
@@ -348,7 +348,7 @@ public final class ModMenuScreen extends KitScreen {
 		fade.end();
 		closed = false;
 		if (hostIsShown()) {
-			// Right Shift leaves Flint altogether; Escape and Close go back to where the window was opened from.
+			// Right Shift leaves TGGClient altogether; Escape and Close go back to where the window was opened from.
 			hostShow(closeToGame && parent instanceof MenuParent page ? page.returnTo() : parent);
 		}
 	}
@@ -370,9 +370,9 @@ public final class ModMenuScreen extends KitScreen {
 	private void actionFailed(Throwable error) {
 		actionFailures++;
 		if (actionFailures == 1) {
-			FlintLog.LOGGER.warn("Flint: a Right Shift menu action failed; the menu stays open", error);
+			FlintLog.LOGGER.warn("TGGClient: a Right Shift menu action failed; the menu stays open", error);
 		} else {
-			FlintLog.LOGGER.warn("Flint: a Right Shift menu action failed ({} so far): {}", actionFailures, String.valueOf(error));
+			FlintLog.LOGGER.warn("TGGClient: a Right Shift menu action failed ({} so far): {}", actionFailures, String.valueOf(error));
 		}
 	}
 
@@ -408,7 +408,7 @@ public final class ModMenuScreen extends KitScreen {
 	}
 
 	/**
-	 * The game (or Flint's artwork on the title screen) behind the window: blurred when that's on, and dimmed with the fade. Over
+	 * The game (or TGGClient's artwork on the title screen) behind the window: blurred when that's on, and dimmed with the fade. Over
 	 * a live game ({@link #live}) neither: only the window is frosted, so the HUD mods being switched on show where they really are.
 	 */
 	@Override
@@ -571,7 +571,7 @@ public final class ModMenuScreen extends KitScreen {
 	}
 
 	/**
-	 * Escape: an open picker or a question inside the window first (one press each); then Flint's menu closes, as Right Shift
+	 * Escape: an open picker or a question inside the window first (one press each); then TGGClient's menu closes, as Right Shift
 	 * closes it. A mod's page, a settings tab or search text don't hold it back: the next opening starts afresh anyway.
 	 */
 	@Override

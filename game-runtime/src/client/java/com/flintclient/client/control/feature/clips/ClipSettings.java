@@ -1,7 +1,7 @@
 package com.flintclient.client.control.feature.clips;
 
 /**
- * Flint Clips' settings, as the Right Shift page edits them (immutable; {@link #normalized} clamps every field, so a value read
+ * TGGClient Clips' settings, as the Right Shift page edits them (immutable; {@link #normalized} clamps every field, so a value read
  * from disk or typed by the player is always safe to hand to {@link ClipService#apply}).
  *
  * @param enabled        whether the replay buffer runs at all (the card's toggle)

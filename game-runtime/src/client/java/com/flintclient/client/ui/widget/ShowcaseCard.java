@@ -14,11 +14,11 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The main menu's showcase: a small 16:9 card that turns through the slides Flint's admins put up (partners, events), each
+ * The main menu's showcase: a small 16:9 card that turns through the slides TGGClient's admins put up (partners, events), each
  * {@code rotate_ms} long, with a thin bar per slide under it filling as its time runs. The pointer over it holds the slide; a
  * click opens the slide's link after Minecraft's link confirmation (a slide without a link isn't clickable). Slides change with
  * a short cross-fade. A slide whose picture can't be had is skipped, and the card shows nothing until a picture is there: never
- * an empty frame. Everything comes from the Flint app ({@link MenuFeeds}); with no slides there is no card at all.
+ * an empty frame. Everything comes from the TGGClient app ({@link MenuFeeds}); with no slides there is no card at all.
  */
 public final class ShowcaseCard extends FlintButton {
 	public static final float BARS = 4.0F;
@@ -104,7 +104,7 @@ public final class ShowcaseCard extends FlintButton {
 			broken = true;
 			active = false;
 			visible = false;
-			com.flintclient.client.FlintClient.LOGGER.warn("Flint: the main menu's " + getClass().getSimpleName() + " failed and is hidden", e);
+			com.flintclient.client.FlintClient.LOGGER.warn("TGGClient: the main menu's " + getClass().getSimpleName() + " failed and is hidden", e);
 		}
 	}
 
@@ -134,8 +134,8 @@ public final class ShowcaseCard extends FlintButton {
 		if (!slide.id().equals(tooltipFor)) {
 			tooltipFor = slide.id();
 			String words = slide.title().isEmpty() ? slide.alt() : slide.title();
-			tooltip(Component.literal(words.isEmpty() ? "Flint showcase" : words + (slide.link() == null ? "" : "\n" + host(slide.link()))));
-			setMessage(Component.literal(words.isEmpty() ? "Flint showcase" : words));
+			tooltip(Component.literal(words.isEmpty() ? "TGGClient showcase" : words + (slide.link() == null ? "" : "\n" + host(slide.link()))));
+			setMessage(Component.literal(words.isEmpty() ? "TGGClient showcase" : words));
 		}
 
 		int x = c.px(getX());

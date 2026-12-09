@@ -39,7 +39,7 @@ test("kinds: every slot has one kind, older names read as today's, unknown kinds
   assert.equal(slotOf({ kind: "jetpack", slot: "boots" }), null);
   assert.equal(categoryOf({ kind: "back" }), "wings");
   assert.equal(categoryOf({ kind: "jetpack" }), "more");
-  assert.equal(categoryOf({ kind: "bodywear" }), "more", "Flint has no bodywear");
+  assert.equal(categoryOf({ kind: "bodywear" }), "more", "TGGClient has no bodywear");
   assert.deepEqual(KIND_CATEGORIES, ["capes", "wings", "headwear", "auras", "pets", "shields", "gloves", "emotes"], "Owned cosmetics: a tab per kind");
   assert.equal(categorySlot("pets"), "pet");
   assert.equal(categorySlot("emotes"), null);

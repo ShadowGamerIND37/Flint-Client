@@ -2,8 +2,8 @@
 //! names (its cosmetics v2 contract, `FlintQA/release-104/cosmetics-contract-website.md`); a rename there is a one-line
 //! change here. The interface has the same table in `src/lib/cosmeticTypes.ts`.
 //!
-//! A kind Flint doesn't know yet (a newer Store) is kept, never refused: the launcher shows it under "More", and it isn't
-//! worn from here until Flint knows its slot.
+//! A kind TGGClient doesn't know yet (a newer Store) is kept, never refused: the launcher shows it under "More", and it isn't
+//! worn from here until TGGClient knows its slot.
 
 /// The slots the Store knows (`PUT /api/v1/me/equipped/`): one item worn in each.
 pub const SLOTS: [&str; 7] = ["cape", "back", "head", "aura", "pet", "shield", "hands"];
@@ -28,7 +28,7 @@ pub const EMOTE_SLOTS: usize = 8;
 /// Names an older Store used for today's kinds (the v2 migration renames them).
 const ALIASES: [(&str, &str); 2] = [("back", "wings"), ("head", "headwear")];
 
-/// The kind as Flint names it: an older name read as today's, anything else as it came when it is a plain token
+/// The kind as TGGClient names it: an older name read as today's, anything else as it came when it is a plain token
 /// (`a-z`, `0-9`, `_`, at most 32), else none (the item is left out).
 pub fn normalize(kind: &str) -> Option<String> {
     let kind = kind.trim();
@@ -39,12 +39,12 @@ pub fn normalize(kind: &str) -> Option<String> {
     token.then(|| kind.to_owned())
 }
 
-/// The slot a kind is worn in; none for an emote or a kind Flint doesn't know.
+/// The slot a kind is worn in; none for an emote or a kind TGGClient doesn't know.
 pub fn slot_of(kind: &str) -> Option<&'static str> {
     KINDS.iter().find(|(k, _)| *k == kind).and_then(|(_, slot)| *slot)
 }
 
-/// Whether Flint knows the kind (it may still have no slot: an emote).
+/// Whether TGGClient knows the kind (it may still have no slot: an emote).
 pub fn is_known(kind: &str) -> bool {
     KINDS.iter().any(|(k, _)| *k == kind)
 }

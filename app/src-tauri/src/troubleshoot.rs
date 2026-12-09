@@ -1,11 +1,11 @@
 //! Settings → Troubleshooting: the history of what went wrong, this computer's details, and the diagnostics a player can
 //! save and share with support.
 //!
-//! The error history is what Flint already reports when something fails: a job (an install, update, import, export), a
+//! The error history is what TGGClient already reports when something fails: a job (an install, update, import, export), a
 //! profile that couldn't be readied or started, and a game that stopped with an error. It is kept in
 //! `<data>/error-history.json`, newest first, at most [KEEP] entries, and cleared by the player.
 //!
-//! Diagnostics are a `.zip` the player saves wherever they choose (nothing is uploaded): Flint's version and build, the
+//! Diagnostics are a `.zip` the player saves wherever they choose (nothing is uploaded): TGGClient's version and build, the
 //! system, Java, settings, profiles (name, version, loader, how many mods), storage, recent errors and jobs, and the newest
 //! launch logs and crash reports, each cut to its last part. Everything in it passes through `redact`: no token, e-mail
 //! or IP address, player UUID, or path with the user's name.
@@ -324,7 +324,7 @@ fn report(state: &AppState, summary: &str, redactor: &Redactor) -> Vec<(String, 
         (
             "README.txt".to_owned(),
             format!(
-                "Flint Client diagnostics, saved {} (seconds since 1970: {}).\n\nNothing was uploaded: this file is only where you saved it. Sign-in tokens, e-mail addresses, IP addresses, your Minecraft account's UUID and your user folder's name were taken out (shown as [hidden], [email], [ip], [player uuid] and ~). Look through it before you share it.\n\nsummary.txt     Flint, this computer, memory and Java\nprofiles.json   your profiles: name, version, loader, how many mods, packs and worlds\nsettings.json   Flint's settings\njava.json       the Java runtimes Flint installed\nstorage.json    what Flint's folder holds\nerrors.json     recent failures (Settings → Troubleshooting → Error history)\njobs.json       this session's installs, updates, imports and exports\nlogs/           the newest launch logs, and Java's start-up cache log\ncrash-reports/  the newest crash reports\n",
+                "TGGClient diagnostics, saved {} (seconds since 1970: {}).\n\nNothing was uploaded: this file is only where you saved it. Sign-in tokens, e-mail addresses, IP addresses, your Minecraft account's UUID and your user folder's name were taken out (shown as [hidden], [email], [ip], [player uuid] and ~). Look through it before you share it.\n\nsummary.txt     TGGClient, this computer, memory and Java\nprofiles.json   your profiles: name, version, loader, how many mods, packs and worlds\nsettings.json   TGGClient's settings\njava.json       the Java runtimes TGGClient installed\nstorage.json    what TGGClient's folder holds\nerrors.json     recent failures (Settings → Troubleshooting → Error history)\njobs.json       this session's installs, updates, imports and exports\nlogs/           the newest launch logs, and Java's start-up cache log\ncrash-reports/  the newest crash reports\n",
                 date_text(now_secs()),
                 now_secs()
             ),
@@ -396,7 +396,7 @@ pub async fn diagnostics_export(app: AppHandle, window: tauri::Window) -> CmdRes
     let picked = tokio::task::spawn_blocking(move || {
         let mut dialog = rfd::FileDialog::new()
             .set_title("Save diagnostics")
-            .set_file_name(format!("Flint diagnostics {stamp}.zip"))
+            .set_file_name(format!("TGGClient diagnostics {stamp}.zip"))
             .add_filter("Zip archive", &["zip"])
             .set_parent(&window);
         if let Some(folder) = folder {
@@ -486,17 +486,17 @@ mod tests {
         std::fs::write(game.join("mods/sodium.jar"), b"jar").unwrap();
         std::fs::write(game.join("mods/old.jar.disabled"), b"jar").unwrap();
         let jwt = "eyJhbGciOiJIUzI1NiJ9.eyJ4dWlkIjoiMjUzNTQxMjM0NTY3ODkwMSJ9.c2lnbmF0dXJlLWhlcmU";
-        std::fs::write(game.join("logs/flint-launch.log"), format!("[Flint] Minecraft 26.2 prepared\njava --accessToken {jwt} --gameDir C:\\Users\\jordan\\x\n")).unwrap();
+        std::fs::write(game.join("logs/flint-launch.log"), format!("[TGGClient] Minecraft 26.2 prepared\njava --accessToken {jwt} --gameDir C:\\Users\\jordan\\x\n")).unwrap();
         std::fs::write(game.join("crash-reports/crash-2026-11-02_10.00.00-client.txt"), "Description: Rendering overlay\nplayer@example.com\n").unwrap();
         std::fs::write(dir.0.join("settings.json"), r#"{"theme":"moss","maxDownloads":8}"#).unwrap();
         record(&dir.0, "game", "PvP", "Minecraft crashed: Rendering overlay (exit code 1).", Some("26.2"));
 
         let redactor = Redactor::new(Some(r"C:\Users\jordan"), Some("jordan"));
-        let files = report(&state, "Flint Client 0.5.5\nSystem: windows x86_64", &redactor);
-        let path = dir.0.join("out/Flint diagnostics.zip");
+        let files = report(&state, "TGGClient 0.5.5\nSystem: windows x86_64", &redactor);
+        let path = dir.0.join("out/TGGClient diagnostics.zip");
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         write_zip(&path, &files).unwrap();
-        assert!(!dir.0.join("out/.Flint diagnostics.zip.flint-part").exists());
+        assert!(!dir.0.join("out/.TGGClient diagnostics.zip.flint-part").exists());
 
         let mut zip = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
         let mut read = |name: &str| {
@@ -516,7 +516,7 @@ mod tests {
         assert!(read("settings.json").contains("\"maxDownloads\": 8"));
         assert!(read("storage.json").contains("\"categories\""));
         assert!(read("README.txt").contains("Nothing was uploaded"));
-        assert_eq!(read("summary.txt"), "Flint Client 0.5.5\nSystem: windows x86_64\n");
+        assert_eq!(read("summary.txt"), "TGGClient 0.5.5\nSystem: windows x86_64\n");
     }
 
     #[test]

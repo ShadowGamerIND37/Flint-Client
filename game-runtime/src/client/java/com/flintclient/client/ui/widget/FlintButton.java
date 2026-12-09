@@ -18,8 +18,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 
 /**
- * Base for Flint's controls. It is a real Minecraft button, so Tab and arrow-key focus, Enter/Space,
- * narration, tooltips and click sounds all behave like vanilla; only the drawing is Flint's. Hover,
+ * Base for TGGClient's controls. It is a real Minecraft button, so Tab and arrow-key focus, Enter/Space,
+ * narration, tooltips and click sounds all behave like vanilla; only the drawing is TGGClient's. Hover,
  * focus and press states are eased with real frame time so they never snap or restart.
  */
 public abstract class FlintButton extends AbstractButton {
@@ -52,7 +52,7 @@ public abstract class FlintButton extends AbstractButton {
 	}
 
 	/**
-	 * Sets the tooltip (lines split on newlines; the first is the title). Flint draws it itself; the
+	 * Sets the tooltip (lines split on newlines; the first is the title). TGGClient draws it itself; the
 	 * vanilla tooltip is kept only so the narrator still reads it.
 	 */
 	public FlintButton tooltip(Component text) {

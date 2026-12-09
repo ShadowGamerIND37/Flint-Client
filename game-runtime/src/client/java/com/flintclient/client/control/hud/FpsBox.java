@@ -19,7 +19,7 @@ import com.flintclient.client.control.model.TextAlign;
  * Sizes in settings are units at 1×; {@code u} is pixels per unit (the GUI scale times the size step).
  */
 public final class FpsBox {
-	/** Padding across in Dynamic, in units (a Flint panel's). */
+	/** Padding across in Dynamic, in units (a TGGClient panel's). */
 	public static final float PAD_X = 4;
 	/** The least room kept between the text and a Static box's sides, in units. */
 	public static final float MIN_PAD_X = 1.5F;

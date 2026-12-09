@@ -16,11 +16,11 @@ import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
 
 /**
- * Flint's toasts, in two forms:
+ * TGGClient's toasts, in two forms:
  *
  * <ul>
- * <li>A short notice ("FPS was turned off · error", "Backed up New World") in Flint's one notification style
- * ({@code render.NoticeStyle}): a slim translucent pill, Flint's mark, a thin orange accent, white text and grey after " · ". It
+ * <li>A short notice ("FPS was turned off · error", "Backed up New World") in TGGClient's one notification style
+ * ({@code render.NoticeStyle}): a slim translucent pill, TGGClient's mark, a thin orange accent, white text and grey after " · ". It
  * eases in and fades out, always fits the screen (a long name is cut short), and a new notice while one shows takes its place
  * instead of stacking up. Four seconds.</li>
  * <li>A Friends card ({@link #showCard}, {@code render.NoticeCard}): the friend's face, their name over what happened, the kind's
@@ -45,8 +45,8 @@ public final class Mc263NoticeToast implements Toast {
 	/** When the text last changed, in the toast's own time (-1: at the next update). */
 	private long since;
 	private long shownFor;
-	/** Both of Flint's toasts: one that can't draw on this Minecraft hides, and no more are shown this session. */
-	static final HookGuard GUARD = new HookGuard("toasts", (path, error) -> FlintClient.LOGGER.warn("Flint: toasts can't draw on this Minecraft; they're off for this session", error));
+	/** Both of TGGClient's toasts: one that can't draw on this Minecraft hides, and no more are shown this session. */
+	static final HookGuard GUARD = new HookGuard("toasts", (path, error) -> FlintClient.LOGGER.warn("TGGClient: toasts can't draw on this Minecraft; they're off for this session", error));
 	private Visibility wanted = Visibility.SHOW;
 	private int width = 140;
 
@@ -208,10 +208,10 @@ public final class Mc263NoticeToast implements Toast {
 	}
 
 	private void draw(GuiGraphicsExtractor graphics, Font font, long visibleMillis) {
-		// The Flint app's theme and font, if they changed while no Flint screen was open.
+		// The TGGClient app's theme and font, if they changed while no TGGClient screen was open.
 		com.flintclient.client.control.ThemeSync.tick();
 		Canvas c = Canvas.begin(Frame.of(graphics));
-		// In the font setting's font: Minecraft's at the game's own interface scale (as its toasts), or Flint's own.
+		// In the font setting's font: Minecraft's at the game's own interface scale (as its toasts), or TGGClient's own.
 		int fontMode = com.flintclient.client.render.UiFont.begin(c.guiScale());
 		try {
 			int screen = c.px(Minecraft.getInstance().getWindow().getGuiScaledWidth());

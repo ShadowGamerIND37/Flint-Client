@@ -8,11 +8,11 @@ import net.fabricmc.loader.api.FabricLoader;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Iris's shader pack selection, for a pack the Flint app added while the game runs ({@link Mc263LivePacks}). Iris is optional
- * and Flint is built without it, so everything goes by name: Iris's public API ({@code net.irisshaders.iris.api.v0.IrisApi},
+ * Iris's shader pack selection, for a pack the TGGClient app added while the game runs ({@link Mc263LivePacks}). Iris is optional
+ * and TGGClient is built without it, so everything goes by name: Iris's public API ({@code net.irisshaders.iris.api.v0.IrisApi},
  * whose {@code IrisApiConfig.setShadersEnabledAndApply} turns shaders on, saves and reloads) for applying, and its config
  * ({@code Iris.getIrisConfig().setShaderPackName}) for the pack's name, which the public API has no call for. That is exactly
- * what Iris's own Apply button does. The same names are in every Iris Flint installs (1.8.14 for 1.21.1, 1.9.7 for 1.21.10,
+ * what Iris's own Apply button does. The same names are in every Iris TGGClient installs (1.8.14 for 1.21.1, 1.9.7 for 1.21.10,
  * 1.10.8 for 1.21.11, 1.11.4 for 26.1 and 26.2, 1.11.7 for 26.3); any of them missing, or any failure, is a result, never an
  * exception. Render thread (Iris rebuilds its pipeline there).
  */
@@ -75,7 +75,7 @@ final class IrisPacks {
 			apply(iris, config, true);
 			return name.equals(iris.getMethod("getCurrentPackName").invoke(null)) ? Result.ON : Result.FAILED;
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-			FlintClient.LOGGER.warn("Flint: couldn't turn on shader pack {} through Iris", name, e);
+			FlintClient.LOGGER.warn("TGGClient: couldn't turn on shader pack {} through Iris", name, e);
 			return Result.FAILED;
 		}
 	}
@@ -86,7 +86,7 @@ final class IrisPacks {
 			apply(Class.forName(IRIS), config(), false);
 			return true;
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-			FlintClient.LOGGER.warn("Flint: couldn't turn shaders off through Iris", e);
+			FlintClient.LOGGER.warn("TGGClient: couldn't turn shaders off through Iris", e);
 			return false;
 		}
 	}
@@ -122,7 +122,7 @@ final class IrisPacks {
 		try {
 			owner.getMethod(method).invoke(null);
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-			FlintClient.LOGGER.debug("Flint: Iris has no {} here", method, e);
+			FlintClient.LOGGER.debug("TGGClient: Iris has no {} here", method, e);
 		}
 	}
 }

@@ -65,7 +65,7 @@ final class Mc263MapTiles {
 			this.size = MapRegion.SIZE >> lod;
 			this.id = id;
 			this.pixels = new NativeImage(size, size, true);
-			this.texture = new DynamicTexture(() -> "Flint map " + rx + "," + rz + "@" + lod, pixels);
+			this.texture = new DynamicTexture(() -> "TGGClient map " + rx + "," + rz + "@" + lod, pixels);
 		}
 
 		/** Whether anything of it has been drawn into the texture. */

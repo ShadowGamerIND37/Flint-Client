@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
  * first: Keep · Reset); under it a note when the page needs one, then the sections, 16 apart: each a title that folds it
  * away (a chevron in the accent) and a block of {@link Rows} in two columns, 24 inside it and 64 between the columns (one
  * column when the page is narrow). Only settings that work are listed, except on a page that is
- * a preview of what is coming; Flint's own extra sections ("More in Flint") start folded.
+ * a preview of what is coming; TGGClient's own extra sections ("More in TGGClient") start folded.
  */
 final class SettingsList extends Node {
 	/** The top row's height (24 above its 40-tall buttons, 12 below) and the page's padding. */
@@ -50,7 +50,7 @@ final class SettingsList extends Node {
 	private @Nullable Node overlay;
 	/** Over the name and what it does: says both in full in a tooltip while a narrow window cuts them short. */
 	private final Heading heading;
-	/** Whether anything on the page can go back to a default (a page of rows Flint doesn't have can't). */
+	/** Whether anything on the page can go back to a default (a page of rows TGGClient doesn't have can't). */
 	private final boolean resettable;
 	private boolean asking;
 
@@ -259,7 +259,7 @@ final class SettingsList extends Node {
 		}
 	}
 
-	/** The section titles shown: Flint's own extra sections lose their "More in Flint · " prefix. */
+	/** The section titles shown: TGGClient's own extra sections lose their "More in TGGClient · " prefix. */
 	static String shownTitle(String title) {
 		if (title.equals(Catalog.MORE)) {
 			return "More Settings";

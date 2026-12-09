@@ -1,6 +1,6 @@
 //! One adapter per launcher. Each finds its launcher's data folders, proves there are real profiles, and lists them
 //! (name, Minecraft version, loader, last played, icon, game folder). Adapters only read: databases are copied to a
-//! temporary folder first and the copy is read. Each file's header cites where its format comes from; a launcher Flint
+//! temporary folder first and the copy is read. Each file's header cites where its format comes from; a launcher TGGClient
 //! can't read reliably is reported as unreadable rather than guessed.
 
 use super::{Env, LauncherId, Source};
@@ -42,7 +42,7 @@ mod modrinth;
 mod official;
 mod prism;
 
-/// Every launcher Flint imports from. A folder the player chooses is tried against them in this order (instance
+/// Every launcher TGGClient imports from. A folder the player chooses is tried against them in this order (instance
 /// formats that share a file name, `instance.json`, are told apart by their fields).
 pub fn all() -> Vec<&'static dyn Adapter> {
     vec![
@@ -207,7 +207,7 @@ pub fn read_text(path: &Path) -> Option<Result<String, String>> {
     if meta.len() > MAX_METADATA {
         return Some(Err(format!("{name} is unexpectedly large.")));
     }
-    Some(std::fs::read(path).map_err(|_| format!("Flint couldn't read {name}.")).map(|bytes| {
+    Some(std::fs::read(path).map_err(|_| format!("TGGClient couldn't read {name}.")).map(|bytes| {
         let text = String::from_utf8_lossy(&bytes).into_owned();
         text.strip_prefix('\u{feff}').map(str::to_owned).unwrap_or(text)
     }))
@@ -317,7 +317,7 @@ impl DbCopy {
             let dir = temp.join(format!("flint-import-{}", crate::core::random_hex(6)));
             // Removes its folder when dropped, whichever way this attempt ends.
             let mut copy = DbCopy { conn: None, dir };
-            std::fs::create_dir_all(&copy.dir).map_err(|_| "Flint couldn't prepare a temporary folder to read it.".to_string())?;
+            std::fs::create_dir_all(&copy.dir).map_err(|_| "TGGClient couldn't prepare a temporary folder to read it.".to_string())?;
             for source in &sources {
                 if super::scan::real_file(source).is_none() {
                     continue;
@@ -326,7 +326,7 @@ impl DbCopy {
                 let copied = std::fs::File::open(source).and_then(|mut from| std::fs::File::create(&target).and_then(|mut to| std::io::copy(&mut from, &mut to)));
                 if let Err(e) = copied {
                     let _ = e;
-                    return Err(format!("Flint couldn't read {}.", source.file_name().unwrap_or_default().to_string_lossy()));
+                    return Err(format!("TGGClient couldn't read {}.", source.file_name().unwrap_or_default().to_string_lossy()));
                 }
             }
             if stamp() != before {
@@ -337,7 +337,7 @@ impl DbCopy {
             copy.conn = Some(conn);
             return Ok(copy);
         }
-        Err("Its database kept changing while Flint read it. Close the launcher and try again.".into())
+        Err("Its database kept changing while TGGClient read it. Close the launcher and try again.".into())
     }
 
     pub fn conn(&self) -> &rusqlite::Connection {

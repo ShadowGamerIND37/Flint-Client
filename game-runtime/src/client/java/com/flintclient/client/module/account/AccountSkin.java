@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.PlayerSkin;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The signed-in player's skin, for the account pill, and the skins of Flint's other accounts, for the account card. It uses
+ * The signed-in player's skin, for the account pill, and the skins of TGGClient's other accounts, for the account card. It uses
  * the profile Minecraft already fetched at start-up (or after a switch) and Minecraft's own skin cache: no sign-in, token or
  * keychain access. Another account's profile is looked up as Minecraft looks up any player's. Until a skin has loaded (or
  * offline) Minecraft's default skin for the UUID is shown, as Minecraft does.
@@ -48,7 +48,7 @@ public final class AccountSkin {
 		return own.skin(minecraft);
 	}
 
-	/** The skin of one of Flint's accounts ({@code id} in Flint's form or Minecraft's); the game's own is {@link #current}. */
+	/** The skin of one of TGGClient's accounts ({@code id} in TGGClient's form or Minecraft's); the game's own is {@link #current}. */
 	public static PlayerSkin of(String id) {
 		UUID uuid = SessionSwitch.uuid(id);
 		Minecraft minecraft = Minecraft.getInstance();

@@ -36,10 +36,10 @@ import org.jspecify.annotations.Nullable;
  * them out, the one in use first: its name and how many mods it has on, the names of those mods as small chips, and at the
  * bottom its main action (Use, or the green In use) with Share, Clone, Rename and Delete as one row of icon buttons
  * (Rename edits the name in place: Save · Cancel; Delete asks on the card first; the one in use can't be deleted). The
- * last card makes a new profile. Share copies a new 6-character code ({@code K7QX3M}, kept 30 days by Flint's servers) to the
+ * last card makes a new profile. Share copies a new 6-character code ({@code K7QX3M}, kept 30 days by TGGClient's servers) to the
  * clipboard to send to a friend, and says it; without the servers it copies the long code ({@code FLINT-...}, the profile
- * itself) and says why. Typed or pasted under Import, either makes the same profile on their Flint and switches to it. A
- * profile is Flint's layout, in {@code config/flintclient/layouts/<id>.json}.
+ * itself) and says why. Typed or pasted under Import, either makes the same profile on their TGGClient and switches to it. A
+ * profile is TGGClient's layout, in {@code config/flintclient/layouts/<id>.json}.
  */
 final class ProfilesPage extends Node {
 	private static final float PAD = 40;
@@ -64,7 +64,7 @@ final class ProfilesPage extends Node {
 	private boolean messageIsError;
 	private boolean messageWorking;
 	private long messageAt;
-	/** The latest Share and Import waiting on Flint's servers: an answer for an older one is dropped. */
+	/** The latest Share and Import waiting on TGGClient's servers: an answer for an older one is dropped. */
 	private int shareTicket;
 	private int importTicket;
 
@@ -132,7 +132,7 @@ final class ProfilesPage extends Node {
 	}
 
 	/**
-	 * A new code for {@code info}, on the clipboard; {@code copied} runs once one is. With Flint's servers it is a 6-character
+	 * A new code for {@code info}, on the clipboard; {@code copied} runs once one is. With TGGClient's servers it is a 6-character
 	 * code (asked for off the game's thread; "Making a code..." meanwhile); without them, or when they fail, the long code,
 	 * with a line that says why.
 	 */
@@ -140,7 +140,7 @@ final class ProfilesPage extends Node {
 		ProfileShareClient client = ProfileShareClient.get();
 		String payload = client.configured() ? store().sharePayload(info.id()) : null;
 		if (payload == null) {
-			copyLongCode(info, copied, client.configured() ? null : "This Flint has no short codes, so a long code");
+			copyLongCode(info, copied, client.configured() ? null : "This TGGClient has no short codes, so a long code");
 			return;
 		}
 		int ticket = ++shareTicket;
@@ -158,7 +158,7 @@ final class ProfilesPage extends Node {
 			}
 			ProfileShareClient.Status status = result == null ? ProfileShareClient.Status.FAILED : result.status();
 			copyLongCode(info, copied, switch (status) {
-				case OFFLINE -> "Flint's servers couldn't be reached, so a long code";
+				case OFFLINE -> "TGGClient's servers couldn't be reached, so a long code";
 				case BUSY -> "Short codes are busy right now, so a long code";
 				case REFUSED -> "This profile is too big for a short code, so a long code";
 				default -> "Short codes aren't available right now, so a long code";
@@ -170,7 +170,7 @@ final class ProfilesPage extends Node {
 	private void copyLongCode(LayoutInfo info, Runnable copied, @Nullable String why) {
 		String text = store().shareCode(info.id());
 		if (text == null) {
-			say("Flint couldn't read \"" + info.name() + "\".", true);
+			say("TGGClient couldn't read \"" + info.name() + "\".", true);
 			return;
 		}
 		Services.setClipboard(text);
@@ -181,7 +181,7 @@ final class ProfilesPage extends Node {
 
 	/**
 	 * The typed code (or the clipboard's, when the field is empty) as a new profile, switched to. A 6-character code is
-	 * fetched from Flint's servers first ("Fetching..." meanwhile), then read exactly as a long code's profile.
+	 * fetched from TGGClient's servers first ("Fetching..." meanwhile), then read exactly as a long code's profile.
 	 */
 	private void importCode() {
 		String typed = code.text().strip();
@@ -197,7 +197,7 @@ final class ProfilesPage extends Node {
 	private void fetch(String shortCode) {
 		ProfileShareClient client = ProfileShareClient.get();
 		if (!client.configured()) {
-			say("This Flint can't read short codes (it has no connection to Flint's servers). Ask for a long FLINT- code.", true);
+			say("This TGGClient can't read short codes (it has no connection to TGGClient's servers). Ask for a long FLINT- code.", true);
 			return;
 		}
 		int ticket = ++importTicket;
@@ -214,9 +214,9 @@ final class ProfilesPage extends Node {
 			}
 			say(switch (status) {
 				case NOT_FOUND -> "Code " + shortCode + " not found or expired. Codes work for 30 days.";
-				case OFFLINE -> "Flint's servers couldn't be reached. Check your connection and try again.";
+				case OFFLINE -> "TGGClient's servers couldn't be reached. Check your connection and try again.";
 				case BUSY -> "Too many tries right now. Wait a minute and try again.";
-				default -> "Flint couldn't fetch " + shortCode + " right now. Try again later.";
+				default -> "TGGClient couldn't fetch " + shortCode + " right now. Try again later.";
 			}, true);
 		}));
 	}

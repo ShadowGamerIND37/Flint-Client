@@ -54,7 +54,7 @@ class CatalogTest {
 			music.module());
 		assertTrue(music.in(Catalog.Category.HUD));
 		assertTrue(music.in(Catalog.Category.NEW));
-		assertEquals(List.of("Mod", "Theme", "Show", "On the Card", "Size", "Colors", "Animation", "Keys", "More in Flint · Style"),
+		assertEquals(List.of("Mod", "Theme", "Show", "On the Card", "Size", "Colors", "Animation", "Keys", "More in TGGClient · Style"),
 			music.sections().stream().map(Catalog.Section::title).toList().subList(0, 9));
 		// Whatever a line runs, it stays last there (1.8.9 lists only its mods, Music Player among them).
 		Catalog only = catalog.on(new Catalog.Engine() {

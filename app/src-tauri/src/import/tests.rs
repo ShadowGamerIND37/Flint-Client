@@ -890,7 +890,7 @@ fn a_chosen_plain_folder_is_imported_only_with_a_version_flint_can_tell() {
     let empty = world.root.join("Documents");
     std::fs::create_dir_all(&empty).unwrap();
     let nothing = list(&adapters::all(), LauncherId::Folder, Some(&empty), &world.env, &world.existing());
-    assert_eq!(nothing.err().as_deref(), Some("Flint couldn't find a Minecraft profile in that folder."), "a plain sentence the page shows");
+    assert_eq!(nothing.err().as_deref(), Some("TGGClient couldn't find a Minecraft profile in that folder."), "a plain sentence the page shows");
     // Flint's own folder is never a source.
     assert!(checked_folder(&world.env, Some(&world.state.paths.root.display().to_string())).is_err());
     assert!(checked_folder(&world.env, Some(&world.state.paths.root.join("profiles").display().to_string())).is_err() || !world.state.paths.root.join("profiles").exists());
@@ -948,7 +948,7 @@ fn iso_times_are_read_exactly() {
 #[ignore = "reads the launchers installed on this computer; run by hand"]
 fn import_real_scan() {
     let temp = TestDir::new();
-    let flint = dirs::data_dir().map(|d| d.join("Flint Client")).unwrap_or_else(|| temp.0.join("flint"));
+    let flint = dirs::data_dir().map(|d| d.join("TGGClient")).unwrap_or_else(|| temp.0.join("flint"));
     let env = Env { temp: temp.0.clone(), ..Env::system(&flint) };
     let none = ProfilesFile::default();
     let started = Instant::now();
@@ -1052,7 +1052,7 @@ fn flint_own_profiles_are_never_imported_back() {
     world.profiles(&PRISMISH, serde_json::json!([{ "id": "x", "name": "Mine", "version": "26.3", "loader": "vanilla", "dir": "../../flint/profiles/Mine-26.3" }]));
     let listed = world.list(&[&PRISMISH], &PRISMISH);
     assert_eq!(listed.listing.profiles[0].support, ImportSupport::Unsupported);
-    assert_eq!(listed.listing.profiles[0].support_note.as_deref(), Some("Its game folder is one of Flint's own profiles."));
+    assert_eq!(listed.listing.profiles[0].support_note.as_deref(), Some("Its game folder is one of TGGClient's own profiles."));
     // Flint's folder and anything in it can't be chosen; a folder that merely holds it can (only its own entries are read).
     assert!(checked_folder(&world.env, Some(&world.state.paths.root.join("profiles").display().to_string())).is_err());
     assert!(checked_folder(&world.env, Some(&world.root.display().to_string())).is_ok());

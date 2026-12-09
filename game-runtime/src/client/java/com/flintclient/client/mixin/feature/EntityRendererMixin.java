@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Nametags as Flint shows them: Nick Hider's names, the Nametags mod's additions, Totem Tracker's count, the Flint mark;
+ * Nametags as TGGClient shows them: Nick Hider's names, the Nametags mod's additions, Totem Tracker's count, the TGGClient mark;
  * whose nametag is being drawn (for the hurt tint and player-only borders), players' chat bubbles above it, and lit TNT's timer.
  */
 @Mixin(EntityRenderer.class)

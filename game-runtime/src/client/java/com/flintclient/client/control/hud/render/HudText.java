@@ -26,7 +26,7 @@ class HudText {
 		this(text, text, text);
 	}
 
-	/** Per style, in {@link HudThemeId} order: Flint, Classic, Minimal. */
+	/** Per style, in {@link HudThemeId} order: TGGClient, Classic, Minimal. */
 	HudText(String flint, String classic, String minimal) {
 		this.text = new String[] {flint, classic, minimal};
 	}

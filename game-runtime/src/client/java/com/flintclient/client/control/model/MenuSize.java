@@ -1,7 +1,7 @@
 package com.flintclient.client.control.model;
 
 /**
- * General › Menu size: the Right Shift menu and every Flint window drawn like it (the Library, Cosmetics, Friends...) in three
+ * General › Menu size: the Right Shift menu and every TGGClient window drawn like it (the Library, Cosmetics, Friends...) in three
  * steps. Large is the size before 1.0.4; Medium, a little smaller, is the default; Small the least. Each is a share of the size
  * the window gives the menu, which still never goes below the room Minecraft's 2× font needs (so on small windows the steps
  * meet). Saved by lower-case name ({@code "medium"}). Pure.

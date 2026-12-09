@@ -10,7 +10,7 @@ import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The in-game Library's requests to the Flint app (the launcher's {@code content/ingame.rs}, through the game link): the
+ * The in-game Library's requests to the TGGClient app (the launcher's {@code content/ingame.rs}, through the game link): the
  * profile's counts, a search on Modrinth or CurseForge of what fits this game, what an install would add, installing and
  * removing, and the hits' icons. The launcher works on the profile this game was started for, with its own content code: the
  * game downloads nothing itself. Answers are untrusted and checked as {@link MenuLink} checks its own. Calls block: run them
@@ -31,7 +31,7 @@ public final class LibraryLink {
 		this.link = link;
 	}
 
-	/** This game's link to the Flint app, or null when Flint didn't start it. */
+	/** This game's link to the TGGClient app, or null when TGGClient didn't start it. */
 	public static @Nullable LibraryLink get() {
 		LauncherLink link = LauncherLink.get();
 		return link == null ? null : new LibraryLink(link);

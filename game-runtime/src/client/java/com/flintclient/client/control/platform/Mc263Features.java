@@ -52,7 +52,7 @@ import net.minecraft.world.level.storage.LevelResource;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Minecraft 26.3's side of Flint's feature modules: what the mixins in {@code mixin.feature} call. The decisions live in
+ * Minecraft 26.3's side of TGGClient's feature modules: what the mixins in {@code mixin.feature} call. The decisions live in
  * the version-neutral {@code control.feature} classes and the module settings; this class reads Minecraft's state for
  * them and applies their answers. Every hook path is fault-isolated ({@link HookGuard}): the first exception turns that
  * path off for the session and the game carries on as vanilla. Per-frame paths allocate nothing in steady state.
@@ -81,7 +81,7 @@ public final class Mc263Features {
 	private static final HookGuard TICK = guard("feature tick");
 	/** The camera hooks; if they fail, an active Freelook ends too, so the camera goes back to the view it had (not left in F5). */
 	private static final HookGuard CAMERA = new HookGuard("camera", (path, error) -> {
-		FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error);
+		FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error);
 		try {
 			if (Features.FREELOOK.active()) {
 				stopFreelook();
@@ -115,7 +115,7 @@ public final class Mc263Features {
 	}
 
 	private static HookGuard guard(String name) {
-		return new HookGuard(name, (path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		return new HookGuard(name, (path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	}
 
 	private static Minecraft mc() {
@@ -543,7 +543,7 @@ public final class Mc263Features {
 	/** wWaypoints' waypoint palette without its white and black: new waypoints take the next one. */
 	private static final int[] PALETTE = {0xFF2F20, 0xFF9F1C, 0xFFE530, 0x21D85B, 0x19B7FF, 0x5D38FF, 0xF045B7};
 
-	/** The colour a new waypoint takes: the next of the palette (Random colors), else Flint orange. */
+	/** The colour a new waypoint takes: the next of the palette (Random colors), else TGGClient orange. */
 	public static int nextWaypointColor() {
 		if (!Mods.state(WAYPOINTS).bool(UtilityMods.Waypoints.RANDOM_COLORS)) {
 			return 0xFF8139;
@@ -817,11 +817,11 @@ public final class Mc263Features {
 		if (screen == null || amount <= 0) {
 			return amount;
 		}
-		// Never blur: the menus on the list stay sharp (Flint's own too: its pause menu is "pause").
+		// Never blur: the menus on the list stay sharp (TGGClient's own too: its pause menu is "pause").
 		if (menuBlurExcluded(screen, state)) {
 			return 0;
 		}
-		// Fade-in: Minecraft's menus only; Flint's own screens have their own entrance (and ask whether the blur is on).
+		// Fade-in: Minecraft's menus only; TGGClient's own screens have their own entrance (and ask whether the blur is on).
 		if (flintScreen(screen)) {
 			return amount;
 		}
@@ -852,7 +852,7 @@ public final class Mc263Features {
 	/**
 	 * Menu Blur's Gradient over the blurred backdrop of one of Minecraft's menus ({@code Screen}'s background, just drawn): its top
 	 * and bottom colours, faded in with the blur, or null when there is none (the mod or its gradient off, no blur for this menu,
-	 * a Flint screen, the Right Shift menu showing).
+	 * a TGGClient screen, the Right Shift menu showing).
 	 */
 	public static int @Nullable [] menuBlurGradient(net.minecraft.client.gui.screens.Screen screen) {
 		if (!Mods.on(MENU_BLUR) || com.flintclient.client.control.ControlState.menuBlurOverride() >= 0 || flintScreen(screen)) {

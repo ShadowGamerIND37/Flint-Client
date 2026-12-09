@@ -1,8 +1,8 @@
 /**
- * The Flint Store from the launcher (src-tauri/src/store): the shapes the Store page gets from Rust, and the small rules it
+ * The TGGClient Store from the launcher (src-tauri/src/store): the shapes the Store page gets from Rust, and the small rules it
  * follows to stay current. The Store decides what an account owns; everything here is display only, never changed locally.
  *
- * Merit is Flint's one balance: the Store's wallet, which the game's Rewards page shows too (Backend migration 5100).
+ * Merit is TGGClient's one balance: the Store's wallet, which the game's Rewards page shows too (Backend migration 5100).
  */
 import type { CapeAnimation } from "./capeAnimation.ts";
 import { STORE_SLOTS, slotOf, type StoreSlot } from "./cosmeticTypes.ts";
@@ -56,7 +56,7 @@ export type StoreShopItem = {
   asset?: StoreAsset | null;
 } & ShopExtras;
 
-/** Who made a cosmetic (null: Flint's own). */
+/** Who made a cosmetic (null: TGGClient's own). */
 export type StoreCreatorRef = { handle: string; displayName: string; avatarUrl?: string | null };
 
 /**
@@ -132,7 +132,7 @@ export function shopItem(s: StoreShopItem): StoreItem {
 export type StoreItem = ShopExtras & {
   cosmeticId: string;
   slug: string;
-  /** The Store's kind (lib/cosmeticTypes.ts `CosmeticKind`), or one a newer Store sends that Flint doesn't know yet. */
+  /** The Store's kind (lib/cosmeticTypes.ts `CosmeticKind`), or one a newer Store sends that TGGClient doesn't know yet. */
   kind: string;
   /** The slot it is worn in, as Rust read it; null for an emote or an unknown kind. Use `slotOf(item)`. */
   slot?: StoreSlot | null;
@@ -244,7 +244,7 @@ export const storeFeed = (() => {
   };
 })();
 
-/** The Store asks for 25 s between change checks; offline, Flint backs off to at most 5 minutes. */
+/** The Store asks for 25 s between change checks; offline, TGGClient backs off to at most 5 minutes. */
 export const POLL_DEFAULT_MS = 25_000;
 export const POLL_MIN_MS = 10_000;
 export const POLL_MAX_MS = 300_000;
@@ -278,7 +278,7 @@ export function normalizeStoreCode(input: string): string | null {
   return `${chars.slice(0, 4).join("")}-${chars.slice(4).join("")}`;
 }
 
-/** Flint's form of a Minecraft UUID: 32 lowercase hex digits. */
+/** TGGClient's form of a Minecraft UUID: 32 lowercase hex digits. */
 export const canonicalUuid = (uuid: string) => uuid.replace(/-/g, "").toLowerCase();
 
 /**

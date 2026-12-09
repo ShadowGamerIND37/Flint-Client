@@ -1,4 +1,4 @@
-//! Test only: a fake Flint Store (the launcher API v1 as the Store implements it in `src/lib/server/api.ts`) and a fake
+//! Test only: a fake TGGClient Store (the launcher API v1 as the Store implements it in `src/lib/server/api.ts`) and a fake
 //! Mojang session server (`join` and `hasJoined`) on one loopback port. The end-to-end test against a real local Store
 //! uses only the Mojang half, as the Store's `MOJANG_SESSION_SERVER` in local development.
 //!
@@ -63,7 +63,7 @@ pub struct World {
     /// Browser sign-in codes: code → the account that approved it.
     pub links: HashMap<String, Option<String>>,
     pub poll_after_seconds: u64,
-    /// A Store that answers `verify` for this player whoever joined (to test that Flint checks the answer).
+    /// A Store that answers `verify` for this player whoever joined (to test that TGGClient checks the answer).
     pub verify_as: Option<(String, String)>,
     /// A Store that answers `inventory` for this player (dashed) whoever asks.
     pub inventory_as: Option<String>,
@@ -76,7 +76,7 @@ pub struct World {
     pub community: bool,
     /// The Store has a Discord application (otherwise `discord_unconfigured`).
     pub discord_configured: bool,
-    /// Flint Admin's switches.
+    /// TGGClient Admin's switches.
     pub link_enabled: bool,
     pub rewards_enabled: bool,
     pub discord_rewards_enabled: bool,
@@ -92,7 +92,7 @@ pub struct World {
     pub attempt_script: Vec<String>,
     /// The Discord account the player approves on Discord's page.
     pub link_as: Option<FakeDiscord>,
-    /// A Store that sends this as `authorize_url` (to test that Flint checks it).
+    /// A Store that sends this as `authorize_url` (to test that TGGClient checks it).
     pub authorize_override: Option<String>,
     /// Last "Check again" per account (seconds), and link starts (the Store's limits).
     pub rechecked_at: HashMap<String, i64>,
@@ -399,9 +399,9 @@ impl World {
             .filter_map(|(i, r)| {
                 let c = self.cosmetics.get(&r.cosmetic_id)?;
                 let label = match r.requirement.as_str() {
-                    "discord_member" => "Member of the Flint Discord server",
-                    "discord_booster" => "Boosting the Flint Discord server",
-                    "first_launch" => "Sign in with the Flint launcher",
+                    "discord_member" => "Member of the TGGClient Discord server",
+                    "discord_booster" => "Boosting the TGGClient Discord server",
+                    "first_launch" => "Sign in with the TGGClient launcher",
                     _ => "Community event reward",
                 };
                 Some(json!({
@@ -410,7 +410,7 @@ impl World {
                     "permanence": if r.requirement.starts_with("discord_") { "conditional" } else { "permanent" },
                     "starts_at": null, "ends_at": null, "sort": 100 + i,
                     "asset": self.asset_json(&r.cosmetic_id), "animated": c.animation.is_some(), "hd": false,
-                    "categories": ["static", "flint"], "origin": "flint", "publisher": { "name": "Flint" }
+                    "categories": ["static", "flint"], "origin": "flint", "publisher": { "name": "TGGClient" }
                 }))
             })
             .collect();

@@ -37,7 +37,7 @@ test("entries are counted once, not per stack line", () => {
   assert.deepEqual(countEntries(parseLog(LATEST)), { warn: 1, error: 1 });
 });
 
-test("Flint's rendered launch log is understood too", () => {
+test("TGGClient's rendered launch log is understood too", () => {
   const lines = parseLog("[main/ERROR] FabricLoader: Incompatible mods found!\n[Render thread/INFO] Minecraft: Setting user: Steve\n");
   assert.equal(lines[0].level, "error");
   assert.equal(lines[1].level, "info");

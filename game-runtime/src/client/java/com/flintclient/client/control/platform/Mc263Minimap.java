@@ -99,7 +99,7 @@ public final class Mc263Minimap {
 	 * module's scale. {@code hud}: the HUD itself (textures may be built within its budget), not a preview.
 	 */
 	public static void draw(Canvas c, ModuleState s, int x, int y, int size, float unit, boolean hud) {
-		// Its words (labels, compass letters, information lines) in Minecraft's font, as all of Flint's in-game text.
+		// Its words (labels, compass letters, information lines) in Minecraft's font, as all of TGGClient's in-game text.
 		int font = com.flintclient.client.render.PixelFace.begin(com.flintclient.client.render.PixelFace.BY_SIZE);
 		try {
 			drawMap(c, s, x, y, size, unit, hud);
@@ -537,7 +537,7 @@ public final class Mc263Minimap {
 
 	/** The still sample shown without a world (settings previews): a dark map with a grid, the compass and the arrow. */
 	public static void drawSample(Canvas c, ModuleState s, int x, int y, int size, float unit) {
-		// Its words (labels, compass letters, information lines) in Minecraft's font, as all of Flint's in-game text.
+		// Its words (labels, compass letters, information lines) in Minecraft's font, as all of TGGClient's in-game text.
 		int font = com.flintclient.client.render.PixelFace.begin(com.flintclient.client.render.PixelFace.BY_SIZE);
 		try {
 			drawSampleMap(c, s, x, y, size, unit);

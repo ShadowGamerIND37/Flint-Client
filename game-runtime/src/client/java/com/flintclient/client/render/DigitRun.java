@@ -12,7 +12,7 @@ import com.flintclient.client.platform.TextRun;
  * characters it shows and their cells.
  *
  * <p>Each character is a {@link Component} built once per pixel scale, and drawing takes a
- * {@link CharSequence} or a reused {@code char[]}, so a changing value allocates nothing of Flint's own.
+ * {@link CharSequence} or a reused {@code char[]}, so a changing value allocates nothing of TGGClient's own.
  * One run per face can be shared by everything drawing that face. Render thread.
  */
 public final class DigitRun {

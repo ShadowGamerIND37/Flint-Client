@@ -154,7 +154,7 @@ async fn signing_in_proves_the_account_at_mojang_and_the_first_sync_is_ready_and
     assert_eq!(snapshot.me.as_ref().map(|m| (m.uuid.as_str(), m.name.as_str(), m.status.as_str())), Some((STEVE, "Steve", "online")));
     rig.fake.with(|w| {
         assert_eq!(w.count("join 204"), 1, "Mojang saw one join");
-        assert_eq!(w.count("flint_signin_challenge ok"), 1, "a challenge from Flint's server, never a server id Flint picked");
+        assert_eq!(w.count("flint_signin_challenge ok"), 1, "a challenge from TGGClient's server, never a server id TGGClient picked");
         assert_eq!(w.count("flint_social_signin_v2 ok"), 1);
         assert_eq!(w.calls("flint_social_signin"), 0, "the locked-down sign-in is never called");
         assert_eq!(w.count("flint_social_state ok"), 1);
@@ -287,7 +287,7 @@ async fn messages_arrive_as_events_count_as_unread_and_are_read() {
     // A reply comes back to Steve.
     rig.alex.send(&rig.alex_mc, STEVE, "sure, 5 min", false, None).await.unwrap();
     assert_eq!(kinds(&rig.steve().await), ["message"]);
-    assert_eq!(rig.fake.with(|w| w.calls("flint_message_send")), 4, "empty and too long never left Flint");
+    assert_eq!(rig.fake.with(|w| w.calls("flint_message_send")), 4, "empty and too long never left TGGClient");
 }
 
 #[tokio::test]
@@ -427,7 +427,7 @@ async fn switching_accounts_starts_over_and_signing_out_of_flint_ends_the_sessio
     assert_eq!(snapshot.friends.iter().map(|f| f.uuid.as_str()).collect::<Vec<_>>(), [STEVE]);
     rig.fake.with(|w| assert_eq!(w.count("flint_social_signout ok"), 0, "Steve's session stays for when he comes back"));
 
-    // Signed out of Flint: Friends signs out (Alex's session, the one in use) and stops asking.
+    // Signed out of TGGClient: Friends signs out (Alex's session, the one in use) and stops asking.
     rig.steve_mc.switch(None);
     let step = rig.steve().await;
     assert_eq!(step.wait, SIGNED_OUT_CHECK);
@@ -464,7 +464,7 @@ async fn last_seen_and_gift_privacy_are_offered_only_by_a_server_that_has_them()
     let shown = serde_json::to_value(&me).unwrap();
     assert!(shown.get("lastSeen").is_none() && shown.get("gifts").is_none(), "left out, not null: {shown}");
     assert_eq!(rig.steve.settings(&rig.steve_mc, None, None, Some("nobody"), None).await, Err(Fail::Unavailable));
-    // Values Flint doesn't know never reach the server.
+    // Values TGGClient doesn't know never reach the server.
     let asked = rig.fake.with(|w| w.calls("flint_social_settings"));
     assert_eq!(rig.steve.settings(&rig.steve_mc, None, None, Some("everyone"), None).await, Err(Fail::Refused("invalid_last_seen".into())));
     assert_eq!(rig.steve.settings(&rig.steve_mc, None, None, None, Some("strangers")).await, Err(Fail::Refused("invalid_gifts".into())));
@@ -484,7 +484,7 @@ async fn last_seen_and_gift_privacy_are_offered_only_by_a_server_that_has_them()
     assert_eq!(rig.steve.settings(&rig.steve_mc, None, None, Some("friends"), None).await, Err(Fail::Refused("invalid_last_seen".into())));
     assert_eq!(rig.steve.settings(&rig.steve_mc, None, None, None, Some("nobody")).await, Err(Fail::Refused("invalid_gifts".into())));
     rig.fake.with(|w| w.refuse_privacy = false);
-    // A value the server sends that Flint doesn't know is left out, as if the setting weren't there.
+    // A value the server sends that TGGClient doesn't know is left out, as if the setting weren't there.
     let odd = parse_me(&json!({ "uuid": STEVE, "name": "Steve", "status": "online", "last_seen": "everyone", "gifts": "aliens" })).unwrap();
     assert_eq!((odd.last_seen, odd.gifts), (None, None));
     // From the game: the same action, with the new fields.
@@ -640,7 +640,7 @@ async fn search_puts_the_exact_name_first_and_shows_yourself() {
 async fn a_malformed_call_is_a_calm_failure() {
     let rig = rig().await;
     rig.friends().await;
-    // Flint never sends this; the server's answer is still only a code, never a crash.
+    // TGGClient never sends this; the server's answer is still only a code, never a crash.
     let answer = rig.steve.authed(&rig.steve_mc, "flint_message_send", |token| json!({ "p_token": token, "p_to": ALEX, "p_body": 7 })).await.map(|_| ());
     assert_eq!(answer, Err(Fail::Refused("invalid".into())));
     let sent = rig.steve.send(&rig.steve_mc, ALEX, "hi\u{0007} there", false, None).await.unwrap();
@@ -734,7 +734,7 @@ async fn switching_accounts_keeps_each_accounts_session_and_signing_out_of_flint
     steve_mc.switch(None);
     steve.step(&steve_mc).await;
     assert_eq!(steve.snapshot().phase, Phase::SignedOut);
-    fake.with(|w| assert_eq!(w.calls("flint_social_signout"), 1, "signing out of Flint ends the session in use"));
+    fake.with(|w| assert_eq!(w.calls("flint_social_signout"), 1, "signing out of TGGClient ends the session in use"));
 }
 
 #[tokio::test]
@@ -807,12 +807,12 @@ async fn the_game_sees_the_pages_state_trimmed_with_only_its_open_chat() {
     let chat = open.chat.expect("the open chat");
     assert_eq!(chat.with, ALEX);
     assert_eq!(chat.messages.len(), GAME_MESSAGES);
-    assert!(chat.more, "older ones are Flint's, asked for page by page");
+    assert!(chat.more, "older ones are TGGClient's, asked for page by page");
     assert_eq!(chat.messages.last().unwrap().body, "hi 59", "the newest, oldest first");
     // Only a friend's chat.
     assert!(view(&snapshot, STEVE, Some("0123456789abcdef0123456789abcdef")).chat.is_none());
 
-    // A snapshot still for another account (Flint switched a moment ago): connecting, never that account's friends.
+    // A snapshot still for another account (TGGClient switched a moment ago): connecting, never that account's friends.
     let other = view(&snapshot, ALEX, None);
     assert_eq!(other.phase, Phase::Connecting);
     assert!(other.friends.is_empty() && other.me.is_none());

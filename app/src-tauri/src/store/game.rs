@@ -1,17 +1,17 @@
-//! The Flint Store in the game: what the game link (`gamelink.rs`) gives a game's Cosmetics screen. The Store session
+//! The TGGClient Store in the game: what the game link (`gamelink.rs`) gives a game's Cosmetics screen. The Store session
 //! stays the launcher's; the game gets the account's items as the Store last listed them (no token, no texture address;
 //! an animated cape's manifest, the strips' public addresses and hashes the game's own Store lookup also gets, so its
 //! Cosmetics window plays the cape as the game plays it on players),
-//! wears one by asking Flint (the same `PUT /me/equipped/` the app's Store page sends, after which every running game
+//! wears one by asking TGGClient (the same `PUT /me/equipped/` the app's Store page sends, after which every running game
 //! hears of the change through its handoff file and refreshes its cape), and gets an item's picture as checked bytes
-//! (the texture the Store hashed, from Flint's own cache).
+//! (the texture the Store hashed, from TGGClient's own cache).
 //!
 //! An account that isn't signed in to the Store answers [`SIGN_IN_IN_APP`]: signing in proves the account at Mojang and is
 //! the app's to do.
 use super::*;
 
 /// What a game shows when the account has no Store session.
-pub const SIGN_IN_IN_APP: &str = "Sign in to the Flint Store in the Flint app (its Store page) to wear your cosmetics here.";
+pub const SIGN_IN_IN_APP: &str = "Sign in to the TGGClient Store in the TGGClient app (its Store page) to wear your cosmetics here.";
 /// The most items sent to a game.
 pub const GAME_ITEMS: usize = 500;
 
@@ -22,7 +22,7 @@ pub struct GameItem {
     /// The Store's cosmetic id (a UUID).
     pub id: String,
     pub slug: String,
-    /// The Store's kind ([`super::kinds`]: cape, wings, headwear, aura, pet, shield, gloves, emote). Kinds Flint
+    /// The Store's kind ([`super::kinds`]: cape, wings, headwear, aura, pet, shield, gloves, emote). Kinds TGGClient
     /// doesn't know aren't listed to a game.
     pub kind: String,
     /// The slot it is worn in ([`super::SLOTS`]); none for an emote (it goes on the wheel).
@@ -38,12 +38,12 @@ pub struct GameItem {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub animation: Option<Value>,
     /// A 3D cosmetic's model as the game draws it ([`super::model::Model`]: sizes, frames, anchor; no addresses or hashes):
-    /// the game asks for its files with `modelFile`, which Flint checks. Absent for a cape.
+    /// the game asks for its files with `modelFile`, which TGGClient checks. Absent for a cape.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub model: Option<Value>,
 }
 
-/// A 3D cosmetic's model for a game (no addresses or hashes: those stay in Flint).
+/// A 3D cosmetic's model for a game (no addresses or hashes: those stay in TGGClient).
 pub fn game_model(asset: Option<&Asset>) -> Option<Value> {
     asset.and_then(|a| a.model.as_ref()).and_then(|m| serde_json::to_value(m).ok())
 }
@@ -88,7 +88,7 @@ pub struct GameShopItem {
     pub model: Option<Value>,
     /// `store` (for sale) or `reward` (a community reward).
     pub source: &'static str,
-    /// How a reward unlocks (`discord_member`: in the Flint Discord; `discord_booster`: boosting it; `first_launch`…), so
+    /// How a reward unlocks (`discord_member`: in the TGGClient Discord; `discord_booster`: boosting it; `first_launch`…), so
     /// the game says that instead of "In the Store". None for an item for sale.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub unlock: Option<String>,
@@ -242,22 +242,22 @@ pub async fn art(state: &AppState, uuid: &str, id: &str) -> CmdResult<String> {
     if let Some(png) = url.strip_prefix("data:image/png;base64,") {
         return Ok(png.to_owned());
     }
-    let webp = url.strip_prefix("data:image/webp;base64,").and_then(|b| STANDARD.decode(b).ok()).ok_or("This item has no picture Flint can show.")?;
+    let webp = url.strip_prefix("data:image/webp;base64,").and_then(|b| STANDARD.decode(b).ok()).ok_or("This item has no picture TGGClient can show.")?;
     let png = tokio::task::spawn_blocking(move || shop::as_png(webp)).await.unwrap_or_else(|_| Err("internal error".into()))?;
     Ok(STANDARD.encode(png))
 }
 
-/// The Flint account a game plays as, if it may use the Store: a Microsoft account of Flint's.
+/// The TGGClient account a game plays as, if it may use the Store: a Microsoft account of TGGClient's.
 pub fn game_account(state: &AppState, playing: &str) -> CmdResult<String> {
-    let (uuid, account) = flint_account(state, playing).map_err(|_| "Flint doesn't have the account this game plays as.".to_owned())?;
-    if account.qa {
-        return Err("The test identity has no Minecraft account, so it can't use the Flint Store.".into());
+    let (uuid, account) = flint_account(state, playing).map_err(|_| "TGGClient doesn't have the account this game plays as.".to_owned())?;
+    if account.qa || account.offline {
+        return Err("This offline identity has no authenticated Minecraft account, so it can't use the TGGClient Store.".into());
     }
     Ok(uuid)
 }
 
 /// An emote as a game plays it on another player (the emote room): `{"id", "kind": "emote", "name", "model"}`, from what
-/// the account owns or the Store lists. None when Flint doesn't know it (the game then doesn't play it).
+/// the account owns or the Store lists. None when TGGClient doesn't know it (the game then doesn't play it).
 pub async fn emote_item(state: &AppState, uuid: &str, cosmetic_id: &str) -> Option<Value> {
     let owned = load_cache(state, uuid).and_then(|c| c.inventory.owned.iter().find(|o| o.cosmetic_id == cosmetic_id).map(|o| (o.kind.clone(), o.name.clone(), o.asset.clone())));
     let (kind, name, asset) = match owned {

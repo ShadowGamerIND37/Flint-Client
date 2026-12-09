@@ -54,7 +54,7 @@ public final class JoinRetry {
 			try {
 				join.run();
 				if (attempt > 1) {
-					FlintClient.LOGGER.info("Flint: joined through Mojang's session server on try {} of {}", attempt, ATTEMPTS);
+					FlintClient.LOGGER.info("TGGClient: joined through Mojang's session server on try {} of {}", attempt, ATTEMPTS);
 				}
 				return;
 			} catch (Throwable failure) {
@@ -63,10 +63,10 @@ public final class JoinRetry {
 				}
 				long wait = attempt < ATTEMPTS ? WAITS_MS[attempt - 1] : -1;
 				if (wait < 0 || clock.nowMs() - started + wait > BUDGET_MS) {
-					FlintClient.LOGGER.info("Flint: Mojang's session server {} joining a server (try {} of {}), giving up", describe(failure), attempt, ATTEMPTS);
+					FlintClient.LOGGER.info("TGGClient: Mojang's session server {} joining a server (try {} of {}), giving up", describe(failure), attempt, ATTEMPTS);
 					throw JoinRetry.<RuntimeException>sneaky(finalFailure(failure));
 				}
-				FlintClient.LOGGER.info("Flint: Mojang's session server {} joining a server (try {} of {}), trying again in {} s", describe(failure), attempt, ATTEMPTS, wait / 1000.0);
+				FlintClient.LOGGER.info("TGGClient: Mojang's session server {} joining a server (try {} of {}), trying again in {} s", describe(failure), attempt, ATTEMPTS, wait / 1000.0);
 				try {
 					pause.sleep(wait);
 				} catch (InterruptedException interrupted) {

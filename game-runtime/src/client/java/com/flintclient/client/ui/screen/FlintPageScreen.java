@@ -19,7 +19,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 /**
- * Base for Flint's own pages: the menu's dark background, a back button and title in the top-left,
+ * Base for TGGClient's own pages: the menu's dark background, a back button and title in the top-left,
  * and content laid out by the subclass. Escape or Back returns to the menu exactly as it was.
  */
 public abstract class FlintPageScreen extends Screen {
@@ -53,7 +53,7 @@ public abstract class FlintPageScreen extends Screen {
 	}
 
 	/**
-	 * The safety net for Flint's pages (Screenshots, Utilities, What's new, Credits): a page that throws while drawing or
+	 * The safety net for TGGClient's pages (Screenshots, Utilities, What's new, Credits): a page that throws while drawing or
 	 * handling the mouse goes back to the screen it was opened from instead of taking the game down. Logged once with its
 	 * stack, told to {@code feature.Faults} (the player's toast, the QA sweep's record).
 	 */
@@ -62,7 +62,7 @@ public abstract class FlintPageScreen extends Screen {
 			return;
 		}
 		broken = true;
-		com.flintclient.client.FlintClient.LOGGER.error("Flint: the {} page failed while {}; it goes back instead of crashing the game",
+		com.flintclient.client.FlintClient.LOGGER.error("TGGClient: the {} page failed while {}; it goes back instead of crashing the game",
 			getClass().getSimpleName(), step, error);
 		com.flintclient.client.control.feature.Faults.screenFailed(getTitle().getString(), step, error);
 	}

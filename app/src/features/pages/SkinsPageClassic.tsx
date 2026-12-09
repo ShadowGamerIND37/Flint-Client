@@ -131,18 +131,18 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
   /** undefined = not previewing; null = previewing "no cape". */
   const [capePreview, setCapePreview] = useState<string | null | undefined>(undefined);
   const fileInput = useRef<HTMLInputElement>(null);
-  const previewOnly = !!account?.qa;
+  const previewOnly = !!(account?.qa || account?.offline);
   const accountVariant: Variant = profile?.variant ?? current?.model ?? "classic";
   // Keyed on the account's identity, not the object: every reloadAccounts() (including the one after
   // each skin or cape change below) hands out new account objects, which used to clear the profile
   // and fetch it from Minecraft again.
   const accountUuid = account?.uuid ?? null;
-  const accountQa = !!account?.qa;
+  const accountQa = !!(account?.qa || account?.offline);
   const profileRequest = useRef(0);
   /** The account the page shows now, for answers that come back after a switch (they belong to the account they began on). */
   const shownAccount = useRef(accountUuid);
   shownAccount.current = accountUuid;
-  // The Flint Store cape the account wears, else its Minecraft cape (fresher here once its capes list loaded: the cached skin
+  // The TGGClient Store cape the account wears, else its Minecraft cape (fresher here once its capes list loaded: the cached skin
   // can lag a cape change), else none. Right after an account switch the list is still the previous account's: not used.
   const ownProfile = profile && account && profile.name.toLowerCase() === account.username.toLowerCase() ? profile : null;
   const activeCapeUrl = ownProfile ? (ownProfile.capes.find((c) => c.active)?.dataUrl ?? null) : undefined;
@@ -321,7 +321,7 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
               label={t("skins.account.label")}
               value={account.uuid}
               onChange={(uuid) => void store.switchAccount(uuid)}
-              options={store.accounts.map((a) => ({ value: a.uuid, label: a.username, hint: a.qa ? t("skins.account.testHint") : undefined }))}
+              options={store.accounts.map((a) => ({ value: a.uuid, label: a.username, hint: a.offline ? t("settings.accounts.offline") : a.qa ? t("skins.account.testHint") : undefined }))}
             />
           )
         }
@@ -359,7 +359,7 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
             <span>
               <strong>{account.username}</strong>
               {/* The edition's name, which Mojang doesn't translate. */}
-              <span className="faint">{previewOnly ? t("skins.who.localTest") : "Minecraft: Java Edition"}</span>
+              <span className="faint">{account.offline ? t("onboarding.account.offlineIdentity") : previewOnly ? t("skins.who.localTest") : "Minecraft: Java Edition"}</span>
             </span>
             {previewOnly ? (
               <Badge tone="warning">{t("skins.who.previewOnly")}</Badge>
@@ -420,7 +420,7 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
                     {t("skins.change.apply")}
                   </Button>
                 </div>
-                {previewOnly && <p className="faint skins-note">{t("skins.change.testNote")}</p>}
+                {previewOnly && <p className="faint skins-note">{t(account.offline ? "onboarding.account.offlineLimitations" : "skins.change.testNote")}</p>}
               </>
             ) : (
               <>

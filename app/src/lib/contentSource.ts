@@ -1,5 +1,5 @@
 /*
- * Where Library content comes from: Modrinth (the default) or CurseForge. CurseForge projects and files carry Flint ids
+ * Where Library content comes from: Modrinth (the default) or CurseForge. CurseForge projects and files carry TGGClient ids
  * `cf:<number>` (src-tauri/src/curseforge.rs), so an installed item's source is read from its project id.
  */
 

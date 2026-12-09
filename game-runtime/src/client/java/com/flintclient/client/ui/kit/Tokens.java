@@ -3,7 +3,7 @@ package com.flintclient.client.ui.kit;
 import com.flintclient.client.render.Palette;
 
 /**
- * The kit's visual tokens: warm charcoal surfaces, thin outlines and Flint's ember accent. The main
+ * The kit's visual tokens: warm charcoal surfaces, thin outlines and TGGClient's ember accent. The main
  * menu's {@link Palette} is left as it is; the accent family is shared with it. Colours are ARGB.
  * Methods (rather than constants) are the values that change in high-contrast mode.
  */

@@ -7,11 +7,11 @@ import type { InstalledItem, PlanItem, ResolveRequest } from "../../lib/api.ts";
 import { selectPlan } from "../../lib/assistPlan.ts";
 import { t } from "../../lib/i18n.ts";
 
-/** `goal` is the display group of the goal a pick came from (Flint AI or smart search). */
+/** `goal` is the display group of the goal a pick came from (TGGClient AI or smart search). */
 export type PlanEntry = PlanItem & { selected: boolean; goal?: string | null };
 
 /**
- * Flint's automatic performance set for new Fabric profiles (`PERFORMANCE_SET` in content.rs, by
+ * TGGClient's automatic performance set for new Fabric profiles (`PERFORMANCE_SET` in content.rs, by
  * project title). Each is added only when Modrinth has a build for the profile's version.
  */
 export const PERFORMANCE_SET = ["Sodium", "Lithium", "FerriteCore", "ImmediatelyFast", "Entity Culling", "Dynamic FPS"] as const;

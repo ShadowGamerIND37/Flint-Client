@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Resolution-independent shapes for masks: icons are stroked paths on a 24-unit grid, the Flint mark is
+ * Resolution-independent shapes for masks: icons are stroked paths on a 24-unit grid, the TGGClient mark is
  * filled polygons. Each shape is rasterised once per size with analytic antialiasing (coverage from the
  * signed distance to the outline), so it is sharp at every GUI scale and costs nothing per frame.
  */

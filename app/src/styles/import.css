@@ -216,7 +216,7 @@
   box-shadow: none;
 }
 
-/* Scanning: three quiet placeholders with one sweep of light across them while Flint looks. */
+/* Scanning: three quiet placeholders with one sweep of light across them while TGGClient looks. */
 .imp-card.is-ghost,
 .imp-tab.is-ghost {
   pointer-events: none;

@@ -65,14 +65,14 @@ import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Animations' player animations, after Not Enough Animations (tr7zw): Flint's own code, written from how that mod behaves
+ * Animations' player animations, after Not Enough Animations (tr7zw): TGGClient's own code, written from how that mod behaves
  * (its licence doesn't let its code be reused). Each frame a player's model is set up, every animation that applies bids for
  * the body parts it moves; the highest bid wins each part. Arms and legs then ease towards their new pose, and the body can
  * follow the head. Held maps show their picture, lanterns swing, a bow hides the other hand's item. Fault-isolated.
  */
 public final class Mc263Animations {
 	private static final HookGuard GUARD = new HookGuard("player animations",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int ANIMATIONS = Mods.index(Animations.ID);
 	static final int LEFT_ARM = 0;
 	static final int RIGHT_ARM = 1;
@@ -414,7 +414,7 @@ public final class Mc263Animations {
 
 	/**
 	 * Before a held item is drawn: a sleeping holder holds nothing, a map shows its picture, a lantern swings, a bow hides the
-	 * other hand's item. True when Flint drew it (or nothing should be drawn) instead of Minecraft.
+	 * other hand's item. True when TGGClient drew it (or nothing should be drawn) instead of Minecraft.
 	 */
 	public static boolean heldItem(ArmedEntityRenderState state, EntityModel<?> model, HumanoidArm arm, PoseStack pose, SubmitNodeCollector collector,
 		int light) {

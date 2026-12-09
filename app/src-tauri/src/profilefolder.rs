@@ -2,7 +2,7 @@
 //! says the version, and "Minecraft 26.2" when nothing of the name can go in a folder name. Profiles from before 0.5.5
 //! are in folders named by their id; start-up moves them, and a folder follows its profile when it is renamed.
 //!
-//! A folder only moves while nothing uses it: no game (Flint's, or one that outlived a restart), no install or job
+//! A folder only moves while nothing uses it: no game (TGGClient's, or one that outlived a restart), no install or job
 //! for that profile, no Auto Sync pass. Otherwise it stays where it is and moves at a later start or after the game.
 //! A move is written to a journal first, so a crash between the move and saving profiles.json is undone at start-up.
 
@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::path::PathBuf;
 
-/// The move in progress (in Flint's data folder, next to profiles.json).
+/// The move in progress (in TGGClient's data folder, next to profiles.json).
 const JOURNAL: &str = "profile-folder-move.json";
 /// Folders `jobs::clean_partials` deletes at start-up: a profile's name must never end so.
 const IMPORTING: &str = ".flint-importing";
@@ -35,7 +35,7 @@ pub fn wanted(name: &str, version: &str) -> String {
     } else {
         format!("{name}-{version}")
     };
-    // A name Windows reserves, or one ending like Flint's own temporary names, gets a word that makes it plainly a profile.
+    // A name Windows reserves, or one ending like TGGClient's own temporary names, gets a word that makes it plainly a profile.
     let lower = base.to_ascii_lowercase();
     if reserved(&base) {
         format!("Profile {base}")
@@ -46,7 +46,7 @@ pub fn wanted(name: &str, version: &str) -> String {
     }
 }
 
-/// What of `text` a folder name can hold on every system Flint runs on, and on the Java 8 1.8.9 runs on (its command
+/// What of `text` a folder name can hold on every system TGGClient runs on, and on the Java 8 1.8.9 runs on (its command
 /// line is read in the system's code page, so letters outside it would break `--gameDir`): ASCII letters, digits, spaces
 /// and a few marks; accented Latin letters lose their accents; anything else is a space. No dots or spaces at either end.
 fn clean(text: &str) -> String {

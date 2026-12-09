@@ -6,7 +6,7 @@ import com.flintclient.client.ui.kit.Kit;
 /**
  * Opening and closing: in over 220 ms (a fade and a small rise) on a long ease-out (quintic: most of the way in the first
  * 80 ms, then a soft settle, so it feels instant yet calm), out over 120 ms (a fade and a slight drop) on a cubic ease-out;
- * both start moving at once. With Flint's Animations off (or reduced motion followed) it is instant. A close can be turned round half-way and carries on from how it looks.
+ * both start moving at once. With TGGClient's Animations off (or reduced motion followed) it is instant. A close can be turned round half-way and carries on from how it looks.
  * Pure arithmetic, no allocation.
  */
 final class MenuMotion {

@@ -32,7 +32,7 @@ export type SocialSnapshot = {
   focus: string | null;
   /** The list shown is the last run's, kept on this computer, until the first sync: no status in it is live. */
   stale: boolean;
-  /** The Flint Store's push socket is open: what friends do arrives at once. */
+  /** The TGGClient Store's push socket is open: what friends do arrives at once. */
   live: boolean;
   /** Friends typing to the player now. */
   typing: string[];

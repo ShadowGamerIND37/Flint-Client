@@ -6,7 +6,7 @@ import java.util.Map;
 
 /**
  * Glint's tooltip styles, as the glint mod colours enchanted tooltips: each enchantment (by its id's path) has a border's
- * start and end colours and a background, plus Flint's own 8 by 8 icon; items without a listed enchantment use the generic
+ * start and end colours and a background, plus TGGClient's own 8 by 8 icon; items without a listed enchantment use the generic
  * style, items without enchantments their rarity's. Which enchantment decides is fixed: mending, sharpness, fire aspect,
  * protection, efficiency, fortune, silk touch, unbreaking, then the others in this list's order. Pure Java.
  */
@@ -15,7 +15,7 @@ public final class GlintStyles {
 	public record Style(String name, int borderStart, int borderEnd, int background, Icon icon) {
 	}
 
-	/** Flint's icons: 8 rows of 8, '#' the border's start colour, '+' its end colour, ' ' clear. */
+	/** TGGClient's icons: 8 rows of 8, '#' the border's start colour, '+' its end colour, ' ' clear. */
 	public enum Icon {
 		SWORD("      ##", "     #+#", "    #+# ", " # #+#  ", "  #+#   ", "  +#    ", " #+ #   ", "#   ##  "),
 		PICKAXE(" ####   ", "#++++#  ", "     #+ ", "    #+# ", "   #+ # ", "  #+   #", " #+     ", "#+      "),

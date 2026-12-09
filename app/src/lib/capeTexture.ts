@@ -1,6 +1,6 @@
 /**
- * A skinview3d viewer's cape, as a launcher preview shows it ({@link createCapeDriver}): no cape, a Minecraft cape, a Flint
- * cape, or an animated Flint cape played frame by frame at the Store's own timings, on the wall clock as the game plays it
+ * A skinview3d viewer's cape, as a launcher preview shows it ({@link createCapeDriver}): no cape, a Minecraft cape, a TGGClient
+ * cape, or an animated TGGClient cape played frame by frame at the Store's own timings, on the wall clock as the game plays it
  * (lib/capeAnimation.ts). Browser only.
  *
  * Animated capes: every strip becomes a GPU texture once (uploaded a couple at a time ahead of use, never again), and a frame
@@ -33,7 +33,7 @@ export function drawFrame(canvas: HTMLCanvasElement, anim: PlayableAnimation<Ima
   g.drawImage(source, 0, y * k, manifest.width * k, manifest.height * k, 0, 0, ATLAS.width * s, ATLAS.height * s);
 }
 
-/** Images decoded once per URL (Minecraft capes and Flint posters are data URLs), a few kept. */
+/** Images decoded once per URL (Minecraft capes and TGGClient posters are data URLs), a few kept. */
 const images = new Map<string, Promise<HTMLImageElement>>();
 function decodeImage(url: string): Promise<HTMLImageElement> {
   let image = images.get(url);

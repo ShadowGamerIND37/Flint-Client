@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Daily rewards and the Merit balance, as the main menu's card and the Daily Rewards window
- * show them: read from Flint's servers ({@link RewardsClient}) once the account is proven ({@link FlintPresence}), again
+ * show them: read from TGGClient's servers ({@link RewardsClient}) once the account is proven ({@link FlintPresence}), again
  * every {@link #REFRESH_MILLIS} while something shows them and as soon as the next reward is due; {@link #claim} claims it.
  * Times come from the server and are kept against this computer's clock (the difference is measured at each answer), so a
  * wrong clock can't bring a reward early or late.
@@ -27,17 +27,17 @@ public final class DailyRewards {
 
 	/** What can be shown. */
 	public enum State {
-		/** This Flint was built without Flint's servers. */
+		/** This TGGClient was built without TGGClient's servers. */
 		UNAVAILABLE,
 		/** Proving the account or reading the rewards. */
 		LOADING,
 		/** Mojang won't confirm this account (an offline account): it can't collect rewards. */
 		NO_ACCOUNT,
-		/** Flint's servers can't be reached right now (tried again by itself). */
+		/** TGGClient's servers can't be reached right now (tried again by itself). */
 		OFFLINE,
-		/** Flint's servers have daily rewards switched off (or closed for this account); read again by itself. */
+		/** TGGClient's servers have daily rewards switched off (or closed for this account); read again by itself. */
 		PAUSED,
-		/** The account hasn't signed in to the Flint Store yet, where its Merit is kept. */
+		/** The account hasn't signed in to the TGGClient Store yet, where its Merit is kept. */
 		STORE_ACCOUNT,
 		/** {@link #rewards} is there. */
 		READY

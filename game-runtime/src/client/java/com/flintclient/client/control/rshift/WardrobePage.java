@@ -54,16 +54,16 @@ import java.util.function.IntConsumer;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The wardrobe: Flint's in-game Cosmetics window on 26.3 and newer ({@link FlintCosmeticsScreen} shows it there; the older lines
- * keep the window they had). Three columns in the Right Shift menu's look, calm and in Flint's black, greys and white, the
+ * The wardrobe: TGGClient's in-game Cosmetics window on 26.3 and newer ({@link FlintCosmeticsScreen} shows it there; the older lines
+ * keep the window they had). Three columns in the Right Shift menu's look, calm and in TGGClient's black, greys and white, the
  * orange only for what is selected and the one main action:
  *
  * <ul>
- * <li><b>Categories</b> on the left: the Flint Store's eight kinds (Capes, Wings, Hats, Auras, Pets, Shields, Gloves, Emotes),
+ * <li><b>Categories</b> on the left: the TGGClient Store's eight kinds (Capes, Wings, Hats, Auras, Pets, Shields, Gloves, Emotes),
  * each listing only what the account doesn't own yet (the Store's locked items, with how many); under a rule, <i>Owned
  * cosmetics</i> with how many the account owns and a green dot while one is worn (its view, where the window opens when the
  * account owns anything: the kinds as a row of chips over the cards, each with its owned count; Equip and the emote wheel
- * live there); under another, Outfits, Skin Changer and Badges; then the Flint Store. Nothing is listed twice.</li>
+ * live there); under another, Outfits, Skin Changer and Badges; then the TGGClient Store. Nothing is listed twice.</li>
  * <li><b>The items</b> in the middle: a grid of cards (the picture, or the 3D renderer's mini-render where one draws it
  * ({@link CosmeticPreview}); the Store's others dimmed with a small lock and their price: the money in the player's locale and
  * the Merit, "$5.94 · 1615 Merit"), with a search and compact sort and filter menus.
@@ -84,7 +84,7 @@ import org.jspecify.annotations.Nullable;
  * they show changes, and no control is hidden and shown again within a frame (which would lay the page out every frame).
  *
  * <p>Skin Changer: a skin is added by a Minecraft username or a skin picture's address and only appears in the grid; it goes
- * on the account when the player selects it, chooses Classic or Slim and presses Apply (the Flint app's skin list and
+ * on the account when the player selects it, chooses Classic or Slim and presses Apply (the TGGClient app's skin list and
  * Minecraft's skin upload, through the game link: {@code skinsList}, {@code skinAdd}, {@code skinApply}).
  */
 final class WardrobePage extends Node {
@@ -148,7 +148,7 @@ final class WardrobePage extends Node {
 
 	/** Skin work (Mojang lookups, the upload) runs here, never on the Friends worker, so a slow lookup holds nothing else up. */
 	private static final ExecutorService SKIN_WORKER = Executors.newSingleThreadExecutor(task -> {
-		Thread thread = new Thread(task, "Flint skin changer");
+		Thread thread = new Thread(task, "TGGClient skin changer");
 		thread.setDaemon(true);
 		return thread;
 	});
@@ -213,7 +213,7 @@ final class WardrobePage extends Node {
 	private SocialLink.@Nullable Storefront storefront;
 	private boolean creatorsLoading;
 	private @Nullable String creatorsProblem;
-	/** Store: the catalog (null until the Flint app answers; the cosmetics list's Store items meanwhile), its home, the balance. */
+	/** Store: the catalog (null until the TGGClient app answers; the cosmetics list's Store items meanwhile), its home, the balance. */
 	private SocialLink.@Nullable Catalog catalog;
 	private SocialLink.@Nullable StoreHome home;
 	private boolean storeAsked;
@@ -402,7 +402,7 @@ final class WardrobePage extends Node {
 		view.flatBar(MenuStyle.SCROLL_THUMB, d(8), d(90));
 		loadout = add(new Loadout());
 		retry = add(new Button("Try again", Glyph.RESET, PageControls.Look.PLAIN, this::load));
-		emptyAction = add(new Button("Open the Flint Store", Glyph.GEM, PageControls.Look.PLAIN,
+		emptyAction = add(new Button("Open the TGGClient Store", Glyph.GEM, PageControls.Look.PLAIN,
 			() -> com.flintclient.client.ui.FlintScreens.openStore(screen)));
 		seeOwned = add(new Button("See Owned cosmetics", null, PageControls.Look.PLAIN, () -> show(category, true)));
 		allCreators = add(new Button("All partners", Glyph.CHEVRON_LEFT, PageControls.Look.PLAIN, () -> showCreators(null)));
@@ -481,7 +481,7 @@ final class WardrobePage extends Node {
 	private void load() {
 		String player = client.playing();
 		if (link == null || player == null) {
-			problem = link == null ? "Start Minecraft from the Flint app to see your cosmetics here." : "This game's account couldn't be read.";
+			problem = link == null ? "Start Minecraft from the TGGClient app to see your cosmetics here." : "This game's account couldn't be read.";
 			return;
 		}
 		loading = true;
@@ -496,13 +496,13 @@ final class WardrobePage extends Node {
 		}, code -> {
 			loading = false;
 			problem = switch (code) {
-				case "unreachable" -> "Flint isn't running any more. Open the Flint app, then try again.";
-				case "bad request" -> "This copy of the Flint app can't show cosmetics in game yet. Update Flint.";
-				case "timeout" -> "The Flint Store took too long to answer. Try again.";
+				case "unreachable" -> "TGGClient isn't running any more. Open the TGGClient app, then try again.";
+				case "bad request" -> "This copy of the TGGClient app can't show cosmetics in game yet. Update TGGClient.";
+				case "timeout" -> "The TGGClient Store took too long to answer. Try again.";
 				default -> code;
 			};
 		});
-		// The badges the Flint app has for the account (the website's /me): none, or an older app, keeps the marks worked
+		// The badges the TGGClient app has for the account (the website's /me): none, or an older app, keeps the marks worked
 		// out here. Asked on its own so a Store without badges never holds up the cosmetics.
 		if (!badgeSending) {
 			client.run(() -> link.badges(player), got -> {
@@ -515,11 +515,11 @@ final class WardrobePage extends Node {
 		}
 	}
 
-	/** A badge pick on its way to the Store (through the Flint app). */
+	/** A badge pick on its way to the Store (through the TGGClient app). */
 	private boolean badgeSending;
 
 	/**
-	 * Wears {@code tag}: shown at once on your own nametag; with the Flint app's list, saved by the Store so other players see
+	 * Wears {@code tag}: shown at once on your own nametag; with the TGGClient app's list, saved by the Store so other players see
 	 * it (a refusal puts the previous pick back and says why). Without that list, it stays in this game.
 	 */
 	private void wearBadge(FlintPlayers.Tag tag) {
@@ -548,9 +548,9 @@ final class WardrobePage extends Node {
 				FlintPlayers.restorePick(before);
 				invalidate();
 				say(switch (code) {
-					case "unreachable" -> "Flint isn't running any more. Open the Flint app, then try again.";
-					case "bad request" -> "This copy of the Flint app can't save your badge yet. Update Flint.";
-					case "timeout" -> "The Flint Store took too long to answer. Try again.";
+					case "unreachable" -> "TGGClient isn't running any more. Open the TGGClient app, then try again.";
+					case "bad request" -> "This copy of the TGGClient app can't save your badge yet. Update TGGClient.";
+					case "timeout" -> "The TGGClient Store took too long to answer. Try again.";
 					default -> code;
 				}, MenuStyle.WARN_TEXT);
 			}
@@ -659,10 +659,10 @@ final class WardrobePage extends Node {
 
 	private static String reason(String code) {
 		return switch (code) {
-			case "unreachable" -> "Flint isn't running any more.";
-			case "bad request" -> "this copy of the Flint app can't do that yet. Update Flint.";
-			case "timeout" -> "the Flint Store took too long to answer.";
-			case "account" -> "Flint is using another account than this game.";
+			case "unreachable" -> "TGGClient isn't running any more.";
+			case "bad request" -> "this copy of the TGGClient app can't do that yet. Update TGGClient.";
+			case "timeout" -> "the TGGClient Store took too long to answer.";
+			case "account" -> "TGGClient is using another account than this game.";
 			default -> code;
 		};
 	}
@@ -784,7 +784,7 @@ final class WardrobePage extends Node {
 		List<String> now = wheelNow();
 		Cosmetics c = shown;
 		if (now == null || c == null) {
-			say("This copy of the Flint app can't set your emote wheel yet. Update Flint.", MenuStyle.WARN_TEXT);
+			say("This copy of the TGGClient app can't set your emote wheel yet. Update TGGClient.", MenuStyle.WARN_TEXT);
 			return;
 		}
 		if (c.stale()) {
@@ -858,7 +858,7 @@ final class WardrobePage extends Node {
 		Outfits outfits = Outfits.get();
 		String name = outfits.nextName(player);
 		if (!outfits.save(player, name, worn, System.currentTimeMillis())) {
-			say("You have " + Outfits.MAX + " outfits, the most Flint keeps. Delete one first.", MenuStyle.WARN_TEXT);
+			say("You have " + Outfits.MAX + " outfits, the most TGGClient keeps. Delete one first.", MenuStyle.WARN_TEXT);
 			return;
 		}
 		say("Saved as " + name + ".", MenuStyle.SUCCESS_TEXT);
@@ -897,7 +897,7 @@ final class WardrobePage extends Node {
 		String player = client.playing();
 		skinsAsked = true;
 		if (to == null || player == null) {
-			skinsProblem = "Start Minecraft from the Flint app to change your skin here.";
+			skinsProblem = "Start Minecraft from the TGGClient app to change your skin here.";
 			return;
 		}
 		skinsLoading = true;
@@ -941,9 +941,9 @@ final class WardrobePage extends Node {
 
 	private static String skinReason(String code) {
 		return switch (code) {
-			case "unreachable" -> "Flint isn't running any more. Open the Flint app, then try again.";
-			case "bad request" -> "This copy of the Flint app can't change skins from the game yet. Update Flint.";
-			case "timeout" -> "Flint took too long to answer. Try again.";
+			case "unreachable" -> "TGGClient isn't running any more. Open the TGGClient app, then try again.";
+			case "bad request" -> "This copy of the TGGClient app can't change skins from the game yet. Update TGGClient.";
+			case "timeout" -> "TGGClient took too long to answer. Try again.";
 			case "account" -> SocialParts.errorText("account");
 			case "invalid" -> "That didn't work. Try again.";
 			default -> code;
@@ -1031,7 +1031,7 @@ final class WardrobePage extends Node {
 				try {
 					onNow = MenuHost.wearOwnSkin(texture, appliedSlim);
 				} catch (RuntimeException | LinkageError e) {
-					com.flintclient.client.FlintLog.LOGGER.warn("Flint wardrobe: couldn't show the new skin on you before the next join", e);
+					com.flintclient.client.FlintLog.LOGGER.warn("TGGClient wardrobe: couldn't show the new skin on you before the next join", e);
 				}
 			}
 			String which = skin.name() + " (" + ("slim".equals(model) ? "Slim" : "Classic") + ")";
@@ -1138,7 +1138,7 @@ final class WardrobePage extends Node {
 				}
 			} catch (RuntimeException | LinkageError e) {
 				storeCapesFailed = true;
-				com.flintclient.client.FlintLog.LOGGER.warn("Flint wardrobe: the Store capes' preview failed; the preview shows the cape still", e);
+				com.flintclient.client.FlintLog.LOGGER.warn("TGGClient wardrobe: the Store capes' preview failed; the preview shows the cape still", e);
 			}
 		}
 		Texture t = CAPE_TEXTURES.get(art.sha256());
@@ -1395,7 +1395,7 @@ final class WardrobePage extends Node {
 		SocialLink to = link;
 		Creator c = openCreator;
 		if (to == null) {
-			creatorsProblem = "Start Minecraft from the Flint app to see the Flint Store's partners.";
+			creatorsProblem = "Start Minecraft from the TGGClient app to see the TGGClient Store's partners.";
 			return;
 		}
 		creatorsProblem = null;
@@ -1417,7 +1417,7 @@ final class WardrobePage extends Node {
 			}, code -> {
 				creatorsLoading = false;
 				if (creatorList == null) {
-					creatorsProblem = "unreachable".equals(code) ? "Start the Flint app to see the Flint Store's partners." : "Partners are coming to the Flint Store soon.";
+					creatorsProblem = "unreachable".equals(code) ? "Start the TGGClient app to see the TGGClient Store's partners." : "Partners are coming to the TGGClient Store soon.";
 				}
 			});
 		} else {
@@ -1433,13 +1433,13 @@ final class WardrobePage extends Node {
 				}
 			}, code -> {
 				creatorsLoading = false;
-				creatorsProblem = "not_found".equals(code) || "not found".equals(code) ? "This partner isn't in the Flint Store any more."
-					: "The Flint Store can't show this partner right now.";
+				creatorsProblem = "not_found".equals(code) || "not found".equals(code) ? "This partner isn't in the TGGClient Store any more."
+					: "The TGGClient Store can't show this partner right now.";
 			});
 		}
 	}
 
-	/** The Store's items: the catalog when the Flint app sent it, else the cosmetics list's (what isn't owned, and what is). */
+	/** The Store's items: the catalog when the TGGClient app sent it, else the cosmetics list's (what isn't owned, and what is). */
 	private List<Item> storeItems() {
 		SocialLink.Catalog cat = catalog;
 		if (cat != null) {
@@ -1689,7 +1689,7 @@ final class WardrobePage extends Node {
 		String player = client.playing();
 		if (to == null || player == null) {
 			buy = 4;
-			buyProblem = "Start Minecraft from the Flint app to buy here, or buy on the Flint Store website.";
+			buyProblem = "Start Minecraft from the TGGClient app to buy here, or buy on the TGGClient Store website.";
 			return;
 		}
 		buy = 2;
@@ -1730,13 +1730,13 @@ final class WardrobePage extends Node {
 			case "price_changed" -> "The price just changed. Check it, then try again.";
 			case "already_owned" -> "You already own this.";
 			case "not_for_sale" -> "This isn't for sale right now.";
-			case "unreachable" -> "Start the Flint app to buy here.";
-			case "account" -> "Sign in to the Flint Store in the Flint app with this account to buy.";
-			default -> "The Flint Store couldn't finish that. Nothing was charged. Try again.";
+			case "unreachable" -> "Start the TGGClient app to buy here.";
+			case "account" -> "Sign in to the TGGClient Store in the TGGClient app with this account to buy.";
+			default -> "The TGGClient Store couldn't finish that. Nothing was charged. Try again.";
 		};
 	}
 
-	/** Opens the Store's gift page for {@code item} to {@code name} (the Flint app makes the link; the Store page otherwise). */
+	/** Opens the Store's gift page for {@code item} to {@code name} (the TGGClient app makes the link; the Store page otherwise). */
 	private void sendGift(Item item, String name) {
 		SocialLink to = link;
 		buy = 0;
@@ -1928,7 +1928,7 @@ final class WardrobePage extends Node {
 				entries.add(Entry.of(s));
 			}
 		} else if (category == Category.BADGES) {
-			// Only the marks that are yours: the one Flint gives you (if any) and the Flint mark.
+			// Only the marks that are yours: the one TGGClient gives you (if any) and the TGGClient mark.
 			for (FlintPlayers.Tag t : FlintPlayers.owned()) {
 				if (query.isEmpty() || badgeName(t).toLowerCase(Locale.ROOT).contains(query)) {
 					entries.add(Entry.of(t));
@@ -1985,12 +1985,12 @@ final class WardrobePage extends Node {
 		if (!category.main()) {
 			return all + " " + noun;
 		}
-		return all + " " + noun + " in the Flint Store";
+		return all + " " + noun + " in the TGGClient Store";
 	}
 
 	static String badgeName(FlintPlayers.Tag t) {
 		return switch (t) {
-			case DEFAULT -> "Flint";
+			case DEFAULT -> "TGGClient";
 			case CONTENT_CREATOR -> "Content Creator";
 			case STAFF -> "Staff";
 			case DEVELOPER -> "Developer";
@@ -2302,7 +2302,7 @@ final class WardrobePage extends Node {
 	/** The tab padding and gap the tabs were laid out with (narrower where the row is tight). */
 	private float tabPad;
 	private float tabIcon;
-	/** Whether the tabs are icons only (none named, the Flint Store too): the row didn't fit otherwise. */
+	/** Whether the tabs are icons only (none named, the TGGClient Store too): the row didn't fit otherwise. */
 	private boolean tabsCompact;
 	/** The accent pill under the open tab, sliding to the next one over about 150 ms (eased, then still). */
 	private float pillX = -1;
@@ -2331,8 +2331,8 @@ final class WardrobePage extends Node {
 
 	/**
 	 * The window controls: the tabs from the left (the Store's kinds, then Owned cosmetics and the game's own pages a little
-	 * apart), the Flint Store and the close button on the right. Where they don't all fit, the tabs' padding and gaps narrow,
-	 * then the Flint Store keeps only its icon.
+	 * apart), the TGGClient Store and the close button on the right. Where they don't all fit, the tabs' padding and gaps narrow,
+	 * then the TGGClient Store keeps only its icon.
 	 */
 	private void layoutTabs(Frame f) {
 		Canvas m = measure();
@@ -2489,10 +2489,10 @@ final class WardrobePage extends Node {
 				if (empty) {
 					List<Creator> all = creatorList;
 					emptyText(c, creatorsProblem != null ? creatorsProblem
-						: creatorsLoading ? (openCreator != null ? "Loading " + openCreator.name() + "…" : "Loading the Flint Store's partners…")
+						: creatorsLoading ? (openCreator != null ? "Loading " + openCreator.name() + "…" : "Loading the TGGClient Store's partners…")
 						: !query.isEmpty() ? "Nothing here is called “" + query + "”."
 						: openCreator != null ? (ownsAllHere ? "You own everything here." : "Nothing on sale here yet.")
-						: all == null ? "Loading the Flint Store's partners…" : !creatorsAvailable ? "Partners are coming to the Flint Store soon." : "No partners yet.");
+						: all == null ? "Loading the TGGClient Store's partners…" : !creatorsAvailable ? "Partners are coming to the TGGClient Store soon." : "No partners yet.");
 				}
 				return;
 			}
@@ -2501,13 +2501,13 @@ final class WardrobePage extends Node {
 				view.setVisible(!empty);
 				if (!empty && !revealed && openMillis >= 250) {
 					// A first open still waiting for the Store (a re-open never waits): one quiet line, then the page, whole.
-					emptyText(c, "Loading the Flint Store…");
+					emptyText(c, "Loading the TGGClient Store…");
 				}
 				if (empty) {
-					emptyText(c, now == null && catalog == null ? (problem != null && !loading ? Objects.requireNonNull(problem) : "Loading the Flint Store…")
+					emptyText(c, now == null && catalog == null ? (problem != null && !loading ? Objects.requireNonNull(problem) : "Loading the TGGClient Store…")
 						: !query.isEmpty() ? "Nothing here is called “" + query + "”."
 						: ownsAllHere ? "You own everything here."
-						: homeView ? "Nothing featured right now." : "No " + category.title.toLowerCase(Locale.ROOT) + " in the Flint Store yet.");
+						: homeView ? "Nothing featured right now." : "No " + category.title.toLowerCase(Locale.ROOT) + " in the TGGClient Store yet.");
 				}
 				return;
 			}
@@ -2540,12 +2540,12 @@ final class WardrobePage extends Node {
 	}
 
 	private final Label storeTitle = new Label(Type.HEADER_TITLE, "");
-	private final Label brand = new Label(Type.HEADER_TITLE, "FLINT CLIENT");
+	private final Label brand = new Label(Type.HEADER_TITLE, "TGGCLIENT");
 	private final Label meritLabel = new Label(Type.PILL, "");
 	private long meritShown = Long.MIN_VALUE;
 	private @Nullable String storeTitleFor;
 
-	/** The Store's header: the page's name on the left, the Flint mark and FLINT CLIENT in the middle, the Merit balance on the right. */
+	/** The Store's header: the page's name on the left, the TGGClient mark and TGGCLIENT in the middle, the Merit balance on the right. */
 	private void paintStoreHeader(Canvas c, Frame f) {
 		float rowY = f.y();
 		float rowH = f.u(TITLE_H);
@@ -2683,7 +2683,7 @@ final class WardrobePage extends Node {
 		}
 	}
 
-	/** Store pictures (avatars, banners) by their art id: asked of the Flint app once, decoded off the game's thread. */
+	/** Store pictures (avatars, banners) by their art id: asked of the TGGClient app once, decoded off the game's thread. */
 	/** A Store picture on the GPU and its size. */
 	record Art(Texture texture, int width, int height) {
 	}
@@ -2766,7 +2766,7 @@ final class WardrobePage extends Node {
 	}
 
 	/**
-	 * The title row (feather-client-window-title): the Flint mark, the title (the selected item's name, as Feather's), the
+	 * The title row (feather-client-window-title): the TGGClient mark, the title (the selected item's name, as Feather's), the
 	 * date and time in a block; on the right, how many there are and whether the list is the Store's last.
 	 */
 	private void paintTitleRow(Canvas c, Frame f, @Nullable Cosmetics now) {
@@ -2874,7 +2874,7 @@ final class WardrobePage extends Node {
 		MenuStyle.fitted(c, timeLabel, sx, cy, MenuStyle.SENTENCE_TEXT, Math.max(d(10), bx + bw - inner - sx));
 	}
 
-	/** The empty list's words; which button goes under them: 1 "Open the Flint Store", 2 "See Owned cosmetics", 0 none. */
+	/** The empty list's words; which button goes under them: 1 "Open the TGGClient Store", 2 "See Owned cosmetics", 0 none. */
 	private int paintEmpty(Canvas c) {
 		String many = category.title.toLowerCase(Locale.ROOT);
 		if (!query.isEmpty()) {
@@ -2936,17 +2936,17 @@ final class WardrobePage extends Node {
 		long ms = (System.nanoTime() - madeAt) / 1_000_000;
 		boolean data = dataIn();
 		boolean complete = revealed && data && tilesDrawn == tilesReady && (gridPainted > 0 || grid.childCount() == 0);
-		String what = store ? "Flint Store" : "Cosmetics";
+		String what = store ? "TGGClient Store" : "Cosmetics";
 		if (complete) {
 			com.flintclient.client.FlintLog.LOGGER.info(
-				"Flint wardrobe: {} open, first complete frame is frame {} at {} ms ({} tiles drawn, {} ready; memo {}; grid {})", what, openFrames,
+				"TGGClient wardrobe: {} open, first complete frame is frame {} at {} ms ({} tiles drawn, {} ready; memo {}; grid {})", what, openFrames,
 				ms, tilesDrawn, tilesReady, fromMemo, grid.childCount());
 			openFrames = -1;
 			return;
 		}
 		if (openFrames <= 400) {
 			com.flintclient.client.FlintLog.LOGGER.info(
-				"Flint wardrobe: {} open, frame {} at {} ms: data {} (list {}, catalog {}, home {}, wallet {}), grid shown {}, {} tiles drawn, {} ready",
+				"TGGClient wardrobe: {} open, frame {} at {} ms: data {} (list {}, catalog {}, home {}, wallet {}), grid shown {}, {} tiles drawn, {} ready",
 				what, openFrames, ms, data, shown != null, catalogIn, homeIn, walletIn, revealed, tilesDrawn, tilesReady);
 		}
 	}
@@ -2959,16 +2959,16 @@ final class WardrobePage extends Node {
 		if (grid.childCount() != gridLogged && gridPainted > 0) {
 			gridLogged = grid.childCount();
 			picturesPeak = 0;
-			com.flintclient.client.FlintLog.LOGGER.info("Flint wardrobe: a grid of {} tiles, {} drawn this frame (the visible rows)", gridLogged, gridPainted);
+			com.flintclient.client.FlintLog.LOGGER.info("TGGClient wardrobe: a grid of {} tiles, {} drawn this frame (the visible rows)", gridLogged, gridPainted);
 		}
 		if (picturesDrawn > picturesPeak && picturesDrawn >= 50 && (picturesPeak < 50 || picturesDrawn >= picturesPeak + 10)) {
-			com.flintclient.client.FlintLog.LOGGER.info("Flint wardrobe: {} item pictures on screen in one frame (a grid of {})", picturesDrawn, grid.childCount());
+			com.flintclient.client.FlintLog.LOGGER.info("TGGClient wardrobe: {} item pictures on screen in one frame (a grid of {})", picturesDrawn, grid.childCount());
 		}
 		picturesPeak = Math.max(picturesPeak, picturesDrawn);
 		logOpening();
 		if (!readyLogged && tilesDrawn > 0 && tilesReady == tilesDrawn) {
 			readyLogged = true;
-			com.flintclient.client.FlintLog.LOGGER.info("Flint wardrobe: {} cards on screen all showing {} ms after opening ({})", tilesDrawn,
+			com.flintclient.client.FlintLog.LOGGER.info("TGGClient wardrobe: {} cards on screen all showing {} ms after opening ({})", tilesDrawn,
 				(System.nanoTime() - madeAt) / 1_000_000, shelf.describe());
 		}
 	}
@@ -3060,8 +3060,8 @@ final class WardrobePage extends Node {
 				countShown = n;
 				count.set(String.valueOf(n));
 				String w = words();
-				tooltip(mode == HOME ? "Featured" : mode == PARTNERS ? "Partners: the Flint Store's creators"
-					: category.main() ? w + (store ? " in the Flint Store · " : " you own · ") + n : w);
+				tooltip(mode == HOME ? "Featured" : mode == PARTNERS ? "Partners: the TGGClient Store's creators"
+					: category.main() ? w + (store ? " in the TGGClient Store · " : " you own · ") + n : w);
 				invalidate();
 			}
 		}
@@ -3122,16 +3122,16 @@ final class WardrobePage extends Node {
 		}
 	}
 
-	/** The Flint Store, at the tabs' right: its icon and name while they fit, else its icon (the name in the tooltip). */
+	/** The TGGClient Store, at the tabs' right: its icon and name while they fit, else its icon (the name in the tooltip). */
 	private final class StoreButton extends Pressable {
-		private final Label label = new Label(Type.BUTTON, "FLINT STORE");
+		private final Label label = new Label(Type.BUTTON, "TGGCLIENT STORE");
 		boolean words = true;
 
 		StoreButton() {
 			super(null);
 			setAction(() -> com.flintclient.client.ui.FlintScreens.openStore(screen));
-			name("Flint Store");
-			tooltip("Get more cosmetics in the Flint Store");
+			name("TGGClient Store");
+			tooltip("Get more cosmetics in the TGGClient Store");
 		}
 
 		float width(Canvas m, float pad, float icon, boolean withWords) {
@@ -3740,7 +3740,7 @@ final class WardrobePage extends Node {
 		private final Label chip = new Label(Type.PILL, "");
 		private @Nullable String chipShown;
 
-		/** A Store tile: the Flint mark faint behind, the item in the middle, its Merit price over its name at the bottom right. */
+		/** A Store tile: the TGGClient mark faint behind, the item in the middle, its Merit price over its name at the bottom right. */
 		private void paintStore(Canvas c) {
 			float rad = MenuStyle.radius();
 			MenuStyle.block(c, x, y, w, h, rad, hover, 0);
@@ -3975,7 +3975,7 @@ final class WardrobePage extends Node {
 					live = r.thumbnail(c.frame(), item, c.px(ax), c.px(ay), c.px(ax + artW) - c.px(ax), c.px(ay + artH) - c.px(ay), yaw);
 				} catch (RuntimeException | LinkageError e) {
 					CosmeticPreview.register(null);
-					com.flintclient.client.FlintLog.LOGGER.warn("Flint wardrobe: the 3D cosmetics preview failed; thumbnails show instead", e);
+					com.flintclient.client.FlintLog.LOGGER.warn("TGGClient wardrobe: the 3D cosmetics preview failed; thumbnails show instead", e);
 				}
 			}
 			if (live) {
@@ -4000,7 +4000,7 @@ final class WardrobePage extends Node {
 		}
 	}
 
-	/** How a pet faces in its tile (degrees; 0 faces the viewer): three-quarter, as the Flint app shows it. */
+	/** How a pet faces in its tile (degrees; 0 faces the viewer): three-quarter, as the TGGClient app shows it. */
 	private static final float PET_TILE_YAW = 25;
 
 	/** A pet picture's bob now (layout units, whole window pixels): up to 3% of its box, once every 1.6 s; none with reduced motion. */
@@ -4213,7 +4213,7 @@ final class WardrobePage extends Node {
 					MenuStyle.centered(c, number, px, py, Palette.withAlpha(MenuStyle.NEUTRAL, 0.7F), s);
 				}
 			}
-			String centre = now == null ? "Update Flint to set your wheel here" : wheelSending != null || wheelWant != null ? "Saving…"
+			String centre = now == null ? "Update TGGClient to set your wheel here" : wheelSending != null || wheelWant != null ? "Saving…"
 				: selected != null && selected.item != null && "emote".equals(selected.item.kind()) && selected.item.owned() ? "Now pick a place"
 				: "Pick an emote, then a place";
 			hint.set(centre);
@@ -4313,7 +4313,7 @@ final class WardrobePage extends Node {
 			boolean two = sel != null && (sel.outfit != null || sel.skin != null || buyable(sel));
 			float pitch = Lines.pitch(measure());
 			// Feather's preview (feather-client-cosmetic-preview): the title 40 down, the player taking what is left, the
-			// buttons full width in a column at the bottom, 12 apart; Flint's kind line and two lines of words over them.
+			// buttons full width in a column at the bottom, 12 apart; TGGClient's kind line and two lines of words over them.
 			int buttons = 1 + (two ? 1 : 0) + (skin ? 1 : 0);
 			float controlsH = buttons * bh + (buttons - 1) * gap;
 			float textsH = d(30) + pitch + d(4) + 2 * pitch;
@@ -4544,11 +4544,11 @@ final class WardrobePage extends Node {
 				case 1 -> "Price " + fmt(item.price()) + " Merit. Your balance after: " + (merits >= 0 ? fmt(merits - item.price()) : "–") + " Merit.";
 				case 2 -> "Buying " + item.name() + "…";
 				case 3 -> "Added to your cosmetics.";
-				case 4 -> buyProblem != null ? buyProblem : "The Flint Store couldn't finish that. Try again.";
+				case 4 -> buyProblem != null ? buyProblem : "The TGGClient Store couldn't finish that. Try again.";
 				case 5 -> "Pick a friend, or type one's name: the gift page opens in your browser to pay.";
 				default -> owned ? "You own this. Equip it from here or from Cosmetics."
-					: item.price() < 0 ? "Sold for money on the Flint Store website."
-					: "Buy it with Merit: it's yours at once, in the game and the Flint app.";
+					: item.price() < 0 ? "Sold for money on the TGGClient Store website."
+					: "Buy it with Merit: it's yours at once, in the game and the TGGClient app.";
 			};
 			if (!note.equals(storeNoteFor)) {
 				storeNoteFor = note;
@@ -4635,15 +4635,15 @@ final class WardrobePage extends Node {
 				Item item = e.item;
 				WardrobeModel.Unlock unlock = WardrobeModel.unlock(item);
 				if (unlock != null) {
-					// A community reward: how it unlocks (the Flint Discord), never the Store.
+					// A community reward: how it unlocks (the TGGClient Discord), never the Store.
 					String button = unlock.button();
 					mainShown = button != null;
 					main.setText(button != null ? button : "");
 					main.setLook(PageControls.Look.ACCENT);
 				} else if (!item.owned()) {
-					// Feather's Buy Now and Gift Player: both in the Flint Store, the price on the button.
+					// Feather's Buy Now and Gift Player: both in the TGGClient Store, the price on the button.
 					String price = e.locked != null && !"In the Store".equals(e.locked) ? e.locked : null;
-					main.setText(price != null ? "Buy · " + price : "Buy in the Flint Store");
+					main.setText(price != null ? "Buy · " + price : "Buy in the TGGClient Store");
 					main.setLook(PageControls.Look.ACCENT);
 					second.setText("Gift to a friend");
 					second.setLook(PageControls.Look.PLAIN);
@@ -4653,7 +4653,7 @@ final class WardrobePage extends Node {
 					main.setText(on ? "Take off the wheel" : wheelPlace >= 0 ? "Put in place " + (wheelPlace + 1) : "Put on the wheel");
 					main.setLook(on ? PageControls.Look.PLAIN : PageControls.Look.ACCENT);
 					if (now == null) {
-						disabled = "Update Flint to set your emote wheel from the game";
+						disabled = "Update TGGClient to set your emote wheel from the game";
 					}
 				} else if (item.slot() == null) {
 					mainShown = false;
@@ -4741,7 +4741,7 @@ final class WardrobePage extends Node {
 				body = switch (category) {
 					case SKINS -> "Select a skin to try it on, choose Classic or Slim, then Apply.";
 					case BADGES -> FlintPlayers.owned().size() > 1 ? "Pick the mark to show before your name on nametags, then Equip."
-						: "Your Flint mark shows before your name on nametags.";
+						: "Your TGGClient mark shows before your name on nametags.";
 					case OUTFITS -> "Select an outfit to try it on.";
 					case EMOTES -> "Pick an emote, then a place on the wheel. Play them in game from the wheel.";
 					default -> ownedView ? "Select an item to try it on. Equip, or a second click, wears it."
@@ -4756,10 +4756,10 @@ final class WardrobePage extends Node {
 				String gift = item.gift() ? (item.giftFrom() != null ? "A gift from " + item.giftFrom() + ". " : "A gift. ") : "";
 				// A locked item's price leads its words, whole (the caption above is too narrow for it).
 				String price = e.locked != null && !"In the Store".equals(e.locked) ? e.locked + ". " : "";
-				body = gift + (unlock != null ? unlock.body() : !item.owned() ? price + "Get it in the Flint Store to " + ("emote".equals(item.kind()) ? "play it." : "wear it.")
+				body = gift + (unlock != null ? unlock.body() : !item.owned() ? price + "Get it in the TGGClient Store to " + ("emote".equals(item.kind()) ? "play it." : "wear it.")
 					: "emote".equals(item.kind()) ? "Plays from your emote wheel in game."
-					: CosmeticPreview.renderer() == null && !"cape".equals(item.kind()) ? "It shows on you once Flint draws " + category.title.toLowerCase(Locale.ROOT) + "."
-					: worn(item) ? "You're wearing it. Other Flint players see it on you." : "Equip it to wear it.");
+					: CosmeticPreview.renderer() == null && !"cape".equals(item.kind()) ? "It shows on you once TGGClient draws " + category.title.toLowerCase(Locale.ROOT) + "."
+					: worn(item) ? "You're wearing it. Other TGGClient players see it on you." : "Equip it to wear it.");
 			} else if (e.outfit != null) {
 				heading = e.outfit.name();
 				sub = "OUTFIT";
@@ -4772,9 +4772,9 @@ final class WardrobePage extends Node {
 				FlintPlayers.Tag t = Objects.requireNonNull(e.badge);
 				heading = badgeName(t);
 				sub = "BADGE";
-				body = t == FlintPlayers.worn() ? FlintPlayers.fromLauncher() ? "You're wearing it. Other Flint players see it before your name."
+				body = t == FlintPlayers.worn() ? FlintPlayers.fromLauncher() ? "You're wearing it. Other TGGClient players see it before your name."
 					: "You're wearing it: it shows before your name on nametags."
-					: t == FlintPlayers.Tag.DEFAULT ? "Every Flint player's mark. Equip it to wear it instead." : "Flint gave you this mark. Equip it to wear it.";
+					: t == FlintPlayers.Tag.DEFAULT ? "Every TGGClient player's mark. Equip it to wear it instead." : "TGGClient gave you this mark. Equip it to wear it.";
 			}
 			itemName.set(heading);
 			kind.set(sub);
@@ -4953,7 +4953,7 @@ final class WardrobePage extends Node {
 						CosmeticPreview.drawWearingAsIs(outfit, drawPlayer);
 					} catch (RuntimeException | LinkageError err) {
 						previewFailed = true;
-						com.flintclient.client.FlintLog.LOGGER.warn("Flint wardrobe: the player preview failed; it shows the picture instead", err);
+						com.flintclient.client.FlintLog.LOGGER.warn("TGGClient wardrobe: the player preview failed; it shows the picture instead", err);
 					} finally {
 						drawCanvas = null;
 					}
@@ -5279,7 +5279,7 @@ final class WardrobePage extends Node {
 		}
 	}
 
-	/** A row of two options, one chosen, in Flint's chip look (the chosen one white): Username | Image URL, Classic | Slim. */
+	/** A row of two options, one chosen, in TGGClient's chip look (the chosen one white): Username | Image URL, Classic | Slim. */
 	static final class Choice extends Pressable {
 		private final List<Label> labels = new ArrayList<>();
 		private final IntConsumer onPick;

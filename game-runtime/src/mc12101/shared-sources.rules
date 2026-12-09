@@ -7,7 +7,7 @@
 # bridged (compat/GraphicsBridge, compat/Pose2D, compat/RenderPipelines, compat/input); features 1.21.1 can't have are
 # switched off with the reason on their page (compat/McCompat.unavailable).
 
-# ---------- input events: 1.21.9's records are Flint's own here (compat/input), and the overrides take 1.21.1's raw values ----------
+# ---------- input events: 1.21.9's records are TGGClient's own here (compat/input), and the overrides take 1.21.1's raw values ----------
 replace net.minecraft.client.input. com.flintclient.client.compat.input.
 s-in {platform/HostScreen.java,ui/kit/InlineConfirm.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean keyPressed\(((?:[\w.]+\.)?KeyEvent) (\w+)\) \{ => public boolean keyPressed(int flint\$key, int flint\$scancode, int flint\$modifiers) {\n\t\t$1 $2 = new $1(flint\$key, flint\$scancode, flint\$modifiers);
 s-in {platform/HostScreen.java,ui/screen/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/WorldMapScreen.java} public boolean keyReleased\(KeyEvent (\w+)\) \{ => public boolean keyReleased(int flint\$key, int flint\$scancode, int flint\$modifiers) {\n\t\tKeyEvent $1 = new KeyEvent(flint\$key, flint\$scancode, flint\$modifiers);
@@ -46,7 +46,7 @@ s-in ** InputConstants\.getKey\((event)\) => InputConstants.getKey($1.key(), $1.
 s-in ** (\w+)\.getCategory\(\)\.label\(\)\.getString\(\) => net.minecraft.client.resources.language.I18n.get($1.getCategory())
 replace Minecraft.getInstance().hasShiftDown() net.minecraft.client.gui.screens.Screen.hasShiftDown()
 
-# ---------- render states: 1.21.1 draws entities straight from the game; Flint's hooks fill stand-ins (compat/state) ----------
+# ---------- render states: 1.21.1 draws entities straight from the game; TGGClient's hooks fill stand-ins (compat/state) ----------
 replace net.minecraft.client.renderer.entity.state. com.flintclient.client.compat.state.
 replace net.minecraft.client.renderer.state. com.flintclient.client.compat.state.
 replace net.minecraft.client.renderer.SubmitNodeCollector com.flintclient.client.compat.state.SubmitNodeCollector
@@ -84,7 +84,7 @@ s-in control/platform/Mc263ControlPlatform.java mapping\.getCategory\(\) == KeyM
 # ---------- modules 1.21.1 can't have: their page says why, and they can't be turned on (compat/ModuleAvailability) ----------
 file control/model/ModuleDescriptor.java
 # (after the settings are built, so the page keeps every row the catalog names, shown off with the reason). Module
-# descriptions are built on Flint's settings thread while Minecraft is still starting (ControlState.readAhead), so what
+# descriptions are built on TGGClient's settings thread while Minecraft is still starting (ControlState.readAhead), so what
 # this asks touches nothing of Minecraft's: McCompat would, and the two threads could wait on each other for good.
 s (\t\tthis\.status = Objects\.requireNonNull\(status\);\n) => \t\tString flint\$unavailable = com.flintclient.client.compat.ModuleAvailability.unavailable(id);\n\t\tif (flint\$unavailable != null) {\n\t\t\tstatus = Status.BLOCKED;\n\t\t\tstatusNote = flint\$unavailable;\n\t\t}\n$1
 
@@ -124,7 +124,7 @@ s using\.get\(net\.minecraft\.core\.component\.DataComponents\.CONSUMABLE\) != n
 
 file control/platform/BuiltInResources.java
 # 1.21.1 reads pack metadata through serializers; the pack section is the only one asked for.
-s (?s)\t\t@Override\n\t\tpublic <T> @Nullable T getMetadataSection\(MetadataSectionType<T> type\) \{.*?\n\t\t\}\n => \t\t@Override\n\t\t@SuppressWarnings("unchecked")\n\t\tpublic <T> @Nullable T getMetadataSection(net.minecraft.server.packs.metadata.MetadataSectionSerializer<T> type) {\n\t\t\tif (type != PackMetadataSection.TYPE) {\n\t\t\t\treturn null;\n\t\t\t}\n\t\t\treturn (T) new PackMetadataSection(Component.literal("Flint Client's built-in assets"), SharedConstants.getCurrentVersion().getPackVersion(PackType.CLIENT_RESOURCES), Optional.empty());\n\t\t}\n
+s (?s)\t\t@Override\n\t\tpublic <T> @Nullable T getMetadataSection\(MetadataSectionType<T> type\) \{.*?\n\t\t\}\n => \t\t@Override\n\t\t@SuppressWarnings("unchecked")\n\t\tpublic <T> @Nullable T getMetadataSection(net.minecraft.server.packs.metadata.MetadataSectionSerializer<T> type) {\n\t\t\tif (type != PackMetadataSection.TYPE) {\n\t\t\t\treturn null;\n\t\t\t}\n\t\t\treturn (T) new PackMetadataSection(Component.literal("TGGClient's built-in assets"), SharedConstants.getCurrentVersion().getPackVersion(PackType.CLIENT_RESOURCES), Optional.empty());\n\t\t}\n
 
 file control/platform/Mc263ChatScreen.java
 s search\.mouseClicked\(event, false\) => com.flintclient.client.compat.input.Events.mouseClicked(search, event, false)
@@ -226,7 +226,7 @@ s if \(owner\.showHat\(\)\) \{ => {
 s (\tprivate static boolean offsetEnabled\(\) \{) => \t/** Heads are on and the server allows them (1.21.1 draws them before the line, compat.ChatHeadLines). */\n\tpublic static boolean flint\$active() {\n\t\treturn on() && !serverDisabled;\n\t}\n\n\t/** A head's width with its padding and 3D hat. */\n\tpublic static int flint\$headWidth() {\n\t\treturn headWidth(Mods.state(CHAT));\n\t}\n\n$1
 
 file control/platform/Mc263Chat.java
-s (\tprivate static Kind kind\(GuiMessage message\) \{) => \t/** Who sent {@code message}, as Flint found it (1.21.1's chat heads draw that player's head before the line), or null. */\n\tpublic static @Nullable UUID flint\$sender(GuiMessage message) {\n\t\treturn kind(message).sender;\n\t}\n\n$1
+s (\tprivate static Kind kind\(GuiMessage message\) \{) => \t/** Who sent {@code message}, as TGGClient found it (1.21.1's chat heads draw that player's head before the line), or null. */\n\tpublic static @Nullable UUID flint\$sender(GuiMessage message) {\n\t\treturn kind(message).sender;\n\t}\n\n$1
 
 # ---------- the combat and visual mods (Falling Leaves, Wavy Capes, Crosshair, Hitbox, Fog, Zoom) on 1.21.1 ----------
 file control/platform/FallingLeafParticle.java
@@ -237,7 +237,7 @@ s super\(level, x, y, z, 0, 0, 0, sprite\); => super(level, x, y, z, 0, 0, 0);\n
 s (?s)\t@Override\n\tprotected Layer getLayer\(\) \{\n\t\treturn Layer\.TRANSLUCENT;\n\t\} => \t@Override\n\tpublic ParticleRenderType getRenderType() {\n\t\treturn ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;\n\t}
 
 file control/platform/Mc263FallingLeaves.java
-# 1.21.1's particle atlas is a texture of its own; it has no falling-leaf sprites of Minecraft's (1.21.5 added them), so Flint's are drawn.
+# 1.21.1's particle atlas is a texture of its own; it has no falling-leaf sprites of Minecraft's (1.21.5 added them), so TGGClient's are drawn.
 s Minecraft\.getInstance\(\)\.getAtlasManager\(\)\.getAtlasOrThrow\(PARTICLES_ATLAS\) => (TextureAtlas) Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_PARTICLES)
 s s\.bool\(FallingLeaves\.VANILLA_TEXTURES\) \? null : LEAF_SPRITES => LEAF_SPRITES
 
@@ -326,7 +326,7 @@ skip mixin/fx/ColorGradeMixin.java
 skip mixin/feature/GuiRendererScaleMixin.java
 # Minecraft's own falling leaves (1.21.5): 1.21.1 has none, so Falling Leaves always drops its own.
 skip mixin/feature/FallingLeavesVanillaMixin.java
-# Render states and nametag submits: 1.21.1 has none; compat.state's stand-ins carry Flint's room, and EntityRendererMixin
+# Render states and nametag submits: 1.21.1 has none; compat.state's stand-ins carry TGGClient's room, and EntityRendererMixin
 # (java/) draws the nametag with Nametags' look, size and shadow.
 skip mixin/feature/ItemEntityRenderStateMixin.java
 skip mixin/feature/LivingEntityRenderStateMixin.java
@@ -351,15 +351,15 @@ skip mixin/feature/ChatHeadsSpriteMixin.java
 skip mixin/feature/CustomF3Mixin.java
 
 file control/rshift/Catalog.java
-# A module that can't work here keeps its card, which says Unavailable and why (ModsPage), with its rows shown off: Flint's
+# A module that can't work here keeps its card, which says Unavailable and why (ModsPage), with its rows shown off: TGGClient's
 # own modules too, which 26.x leaves out only when they wait on another company's permission. A HUD look row the catalog
 # names for such a module is off with the reason (the module has no panel look while it can't be on).
 s (\t\t\tModuleDescriptor module = ModuleRegistry\.get\(owner\);\n)(\t\t\tif \(!panelLook\(module\)\) \{) => $1\t\t\tif (!module.status().usable()) {\n\t\t\t\treturn new Row(label, kind, null, null, false, false, module.statusNote());\n\t\t\t}\n$2
-s (\t\t\t// A module Flint keeps switched off \(it needs another company's permission\) gets no card\.\n\t\t\tif \(!module\.status\(\)\.usable\(\))\) \{ => $1 && module.statusNote() != null && !module.statusNote().equals(com.flintclient.client.compat.McCompat.unavailable(module.id()))) {
+s (\t\t\t// A module TGGClient keeps switched off \(it needs another company's permission\) gets no card\.\n\t\t\tif \(!module\.status\(\)\.usable\(\))\) \{ => $1 && module.statusNote() != null && !module.statusNote().equals(com.flintclient.client.compat.McCompat.unavailable(module.id()))) {
 
 # ---------- single lines ----------
 file control/platform/Mc263Features.java
-# 1.21.1 has no fog data or input records: Flint's own carry the same values (compat/FogData, compat/Input).
+# 1.21.1 has no fog data or input records: TGGClient's own carry the same values (compat/FogData, compat/Input).
 s net\.minecraft\.client\.renderer\.fog\.FogData => com.flintclient.client.compat.FogData
 s net\.minecraft\.world\.entity\.player\.Input; => com.flintclient.client.compat.Input;
 s McCompat\.hud\(\)\.clearTitles\(\) => McCompat.hud().clear()
@@ -467,7 +467,7 @@ file mixin/swap/SwapWindowMixin.java
 s data\.isFullscreen\(\) \? data\.withFullscreen\(false\) => data.isFullscreen ? new DisplayData(data.width, data.height, data.fullscreenWidth, data.fullscreenHeight, false)
 
 # ---------- 3D cosmetics on 1.21.1 (the 1.21.11 overlay's, drawn from 1.21.1's player renderer) ----------
-# The render state is Flint's own stand-in (compat/state/AvatarRenderState carries what the player wears); this overlay's own
+# The render state is TGGClient's own stand-in (compat/state/AvatarRenderState carries what the player wears); this overlay's own
 # mixins replace 1.21.11's where 1.21.1 draws differently (the player renderer, the held shield, the first-person hand, the emote
 # pose). The wardrobe's preview player is drawn from the player model itself (McCompat.previewAvatar): no state hook for it.
 skip mixin/cosmetics/AvatarRenderStateCosmeticsMixin.java
@@ -483,7 +483,7 @@ s import net\.minecraft\.world\.entity\.player\.Input;\n =>
 s Input keys = player\.input\.keyPresses;\n(\t+)boolean moving = keys\.forward\(\) \|\| keys\.backward\(\) \|\| keys\.left\(\) \|\| keys\.right\(\) \|\| keys\.jump\(\) \|\| keys\.shift\(\) => net.minecraft.client.player.Input keys = player.input;\n$1boolean moving = keys.up || keys.down || keys.left || keys.right || keys.jumping || keys.shiftKeyDown
 
 file cosmetics/platform/CosmeticsLayer.java
-# A layer of 1.21.1's player renderer: the state is the one Flint filled as the player is drawn (compat/state/RenderStates), and
+# A layer of 1.21.1's player renderer: the state is the one TGGClient filled as the player is drawn (compat/state/RenderStates), and
 # what it submits is drawn at once into the renderer's buffers. 1.21.1's player model has no posed root.
 s extends RenderLayer<AvatarRenderState, PlayerModel> \{ => extends RenderLayer<net.minecraft.client.player.AbstractClientPlayer, PlayerModel<net.minecraft.client.player.AbstractClientPlayer>> {
 s public CosmeticsLayer\(RenderLayerParent<AvatarRenderState, PlayerModel> parent\) => public CosmeticsLayer(RenderLayerParent<net.minecraft.client.player.AbstractClientPlayer, PlayerModel<net.minecraft.client.player.AbstractClientPlayer>> parent)
@@ -509,7 +509,7 @@ file control/platform/Mc263Streamer.java
 # Streamer Mode: 1.21.1 and older work F3's lines out every frame (no list to rebuild).
 s if \(mc\.debugEntries != null\) \{\n\t+mc\.debugEntries\.rebuildCurrentList\(\);\n\t+\} => // F3 reads showOnlyReducedInfo every frame here.
 
-# The Flint watermark: joining a server is ReceivingLevelScreen ("Loading terrain...") before 1.21.9 merged it into LevelLoadingScreen (1.19.x too).
+# The TGGClient watermark: joining a server is ReceivingLevelScreen ("Loading terrain...") before 1.21.9 merged it into LevelLoadingScreen (1.19.x too).
 s-in control/platform/Mc263Watermark.java \|\| screen instanceof LevelLoadingScreen; => || screen instanceof LevelLoadingScreen || screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen;
 
 # Clip POV: 1.21.1 has its own copies of the POV overlay files (mc12101/java: 1.21.1's names and APIs), so 1.21.11's are left out.

@@ -17,7 +17,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What the Friends and Cosmetics windows share: status colours and words, the times friends were last seen, Flint's error
+ * What the Friends and Cosmetics windows share: status colours and words, the times friends were last seen, TGGClient's error
  * codes in words (the app's own, from its English strings), players' faces, wrapped text in the menu's type, and the small
  * controls (a button in the window's look, a text field). Sizes in design pixels ({@link MenuStyle#d}).
  */
@@ -78,31 +78,31 @@ final class SocialParts {
 		MenuStyle.box(c, cx - size / 2, cy - size / 2, size, size, size / 2, argb);
 	}
 
-	// ---------- Flint's codes in words ----------
+	// ---------- TGGClient's codes in words ----------
 
 	private static final Map<String, String> ERRORS = Map.ofEntries(
-		Map.entry("offline", "Flint can't reach Friends right now. Check your connection; Flint keeps trying."),
-		Map.entry("not_on_flint", "That player isn't on Flint yet. They need to open Flint once before you can add them."),
+		Map.entry("offline", "TGGClient can't reach Friends right now. Check your connection; TGGClient keeps trying."),
+		Map.entry("not_on_flint", "That player isn't on TGGClient yet. They need to open TGGClient once before you can add them."),
 		Map.entry("not_accepting", "They aren't accepting friend requests right now."),
 		Map.entry("already_friends", "You're already friends."),
 		Map.entry("already_sent", "You've already sent them a request."),
 		Map.entry("self", "That's you."),
-		Map.entry("too_many", "You have 200 friends, the most Flint allows. Remove someone to make room."),
+		Map.entry("too_many", "You have 200 friends, the most TGGClient allows. Remove someone to make room."),
 		Map.entry("rate_limited", "Slow down a little. Try again in a moment."),
 		Map.entry("not_found", "That request isn't there any more."),
 		Map.entry("not_friends", "You aren't friends any more."),
 		Map.entry("empty", "Write something first."),
 		Map.entry("too_long", "Messages can be up to 1,000 characters."),
-		Map.entry("mojang", "Mojang didn't confirm your Minecraft account. Refresh it in the Flint app (Settings → Accounts), then try again."),
-		Map.entry("unverified", "Mojang didn't confirm your Minecraft account. Refresh it in the Flint app (Settings → Accounts), then try again."),
-		Map.entry("account", "Flint is using another account than this game. Switch accounts so both match."),
-		Map.entry("signed_out", "Sign in with Microsoft in the Flint app to use Friends."),
-		Map.entry("unreachable", "Flint isn't running. Open the Flint app and try again."),
-		Map.entry("timeout", "Flint took too long to answer. Try again."),
-		Map.entry("expired", "Your Friends sign-in ended. Flint signs in again by itself; try again in a moment."),
-		Map.entry("invalid_status", "That status isn't one Flint knows."));
+		Map.entry("mojang", "Mojang didn't confirm your Minecraft account. Refresh it in the TGGClient app (Settings → Accounts), then try again."),
+		Map.entry("unverified", "Mojang didn't confirm your Minecraft account. Refresh it in the TGGClient app (Settings → Accounts), then try again."),
+		Map.entry("account", "TGGClient is using another account than this game. Switch accounts so both match."),
+		Map.entry("signed_out", "Sign in with Microsoft in the TGGClient app to use Friends."),
+		Map.entry("unreachable", "TGGClient isn't running. Open the TGGClient app and try again."),
+		Map.entry("timeout", "TGGClient took too long to answer. Try again."),
+		Map.entry("expired", "Your Friends sign-in ended. TGGClient signs in again by itself; try again in a moment."),
+		Map.entry("invalid_status", "That status isn't one TGGClient knows."));
 
-	/** What a Flint error code says (the app's own words); anything else is the generic "didn't work". */
+	/** What a TGGClient error code says (the app's own words); anything else is the generic "didn't work". */
 	static String errorText(@Nullable String code) {
 		return code == null ? "That didn't work. Try again." : ERRORS.getOrDefault(code, "That didn't work. Try again.");
 	}

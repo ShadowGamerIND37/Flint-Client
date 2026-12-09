@@ -45,7 +45,7 @@ const Check = ({ active }: { active: boolean }) =>
     </span>
   ) : null;
 
-/** Each card is a miniature of Flint itself (rail, title, chips, Play) in that theme's own palette. */
+/** Each card is a miniature of TGGClient itself (rail, title, chips, Play) in that theme's own palette. */
 export function ThemePicker({ value, onChange }: { value: ThemeId; onChange: (v: ThemeId) => void }) {
   const t = useT();
   return (

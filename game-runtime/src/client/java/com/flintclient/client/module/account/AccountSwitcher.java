@@ -8,8 +8,8 @@ import net.minecraft.client.Minecraft;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What the main menu's account card shows and does: Flint's accounts (through {@link LauncherLink}), switching the game to
- * one ({@link SessionSwitch}, then Flint's active account follows), adding one with Flint's own sign-in and signing one out.
+ * What the main menu's account card shows and does: TGGClient's accounts (through {@link LauncherLink}), switching the game to
+ * one ({@link SessionSwitch}, then TGGClient's active account follows), adding one with TGGClient's own sign-in and signing one out.
  * The state lives here, not in the screen, so leaving and coming back to the menu (or resizing it) keeps a switch, a
  * sign-in or a removal going.
  *
@@ -17,25 +17,25 @@ import org.jspecify.annotations.Nullable;
  * {@link #revision} changes. Every method is for the render thread.
  */
 public final class AccountSwitcher {
-	/** How the card can talk to Flint. */
+	/** How the card can talk to TGGClient. */
 	public enum Reach {
-		/** Asking Flint for the first time. */
+		/** Asking TGGClient for the first time. */
 		LOADING,
-		/** Flint answered: its accounts are listed. */
+		/** TGGClient answered: its accounts are listed. */
 		READY,
-		/** No link (the game wasn't started by Flint) or Flint isn't running any more. */
+		/** No link (the game wasn't started by TGGClient) or TGGClient isn't running any more. */
 		NO_APP
 	}
 
 	private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(runnable -> {
-		Thread thread = new Thread(runnable, "Flint account switcher");
+		Thread thread = new Thread(runnable, "TGGClient account switcher");
 		thread.setDaemon(true);
 		return thread;
 	});
 	private static final int POLL_TICKS = 15;
 	/** How long "Copied" shows after Copy link. */
 	private static final long COPIED_MILLIS = 1800;
-	/** Microsoft's sign-in pages: the only addresses the game opens for Flint. */
+	/** Microsoft's sign-in pages: the only addresses the game opens for TGGClient. */
 	private static final List<String> SIGN_IN_HOSTS = List.of("https://login.microsoftonline.com/", "https://login.live.com/");
 
 	private static Reach reach = Reach.LOADING;
@@ -58,7 +58,7 @@ public final class AccountSwitcher {
 		return reach;
 	}
 
-	/** Flint's accounts, the game's own first; empty until Flint answered. */
+	/** TGGClient's accounts, the game's own first; empty until TGGClient answered. */
 	public static List<LauncherLink.Account> accounts() {
 		return accounts;
 	}
@@ -113,12 +113,12 @@ public final class AccountSwitcher {
 		return switching != null || adding || removing != null;
 	}
 
-	/** The account the game plays as now, in Flint's form (32 hex digits). */
+	/** The account the game plays as now, in TGGClient's form (32 hex digits). */
 	public static String currentId() {
 		return Minecraft.getInstance().getUser().getProfileId().toString().replace("-", "");
 	}
 
-	/** Asks Flint for its accounts again (the card was opened, or a sign-in moved on). */
+	/** Asks TGGClient for its accounts again (the card was opened, or a sign-in moved on). */
 	public static void refresh() {
 		LauncherLink link = LauncherLink.get();
 		if (link == null) {
@@ -154,7 +154,7 @@ public final class AccountSwitcher {
 		});
 	}
 
-	/** The game's account first, then Flint's order. */
+	/** The game's account first, then TGGClient's order. */
 	private static List<LauncherLink.Account> ordered(List<LauncherLink.Account> list) {
 		String current = currentId();
 		return list.stream().sorted((a, b) -> Boolean.compare(!a.uuid().equals(current), !b.uuid().equals(current))).toList();
@@ -171,7 +171,7 @@ public final class AccountSwitcher {
 		}
 	}
 
-	/** Polls Flint while a sign-in runs (from the screen's tick). */
+	/** Polls TGGClient while a sign-in runs (from the screen's tick). */
 	public static void tick() {
 		if (adding && ++pollTicks >= POLL_TICKS) {
 			pollTicks = 0;
@@ -179,7 +179,7 @@ public final class AccountSwitcher {
 		}
 	}
 
-	/** Switches the game to {@code uuid}: a fresh session from Flint, then Minecraft's user swapped here, then Flint told. */
+	/** Switches the game to {@code uuid}: a fresh session from TGGClient, then Minecraft's user swapped here, then TGGClient told. */
 	public static void switchTo(String uuid) {
 		LauncherLink link = LauncherLink.get();
 		if (link == null || busy() || uuid.equals(currentId())) {
@@ -199,7 +199,7 @@ public final class AccountSwitcher {
 			try {
 				session = link.session(uuid);
 			} catch (LauncherLink.LinkException e) {
-				String message = e.unreachable() ? "Flint isn't running. Open the Flint app, then try again." : e.getMessage();
+				String message = e.unreachable() ? "TGGClient isn't running. Open the TGGClient app, then try again." : e.getMessage();
 				minecraft.execute(() -> {
 					switching = null;
 					fail(message);
@@ -213,14 +213,14 @@ public final class AccountSwitcher {
 				try {
 					SessionSwitch.apply(session);
 				} catch (SessionSwitch.SwitchException e) {
-					FlintClient.LOGGER.warn("Flint: couldn't switch accounts", e.getCause() == null ? e : e.getCause());
+					FlintClient.LOGGER.warn("TGGClient: couldn't switch accounts", e.getCause() == null ? e : e.getCause());
 					switching = null;
 					fail(e.getMessage());
 					return;
 				} catch (RuntimeException | LinkageError e) {
-					FlintClient.LOGGER.error("Flint: couldn't switch accounts", e);
+					FlintClient.LOGGER.error("TGGClient: couldn't switch accounts", e);
 					switching = null;
-					fail("Minecraft couldn't switch to this account. Restart the game from Flint to play as it.");
+					fail("Minecraft couldn't switch to this account. Restart the game from TGGClient to play as it.");
 					return;
 				}
 				switching = null;
@@ -230,7 +230,7 @@ public final class AccountSwitcher {
 					try {
 						link.activate(uuid);
 					} catch (LauncherLink.LinkException e) {
-						FlintClient.LOGGER.warn("Flint: the app didn't take the switch: {}", e.getMessage());
+						FlintClient.LOGGER.warn("TGGClient: the app didn't take the switch: {}", e.getMessage());
 					}
 				});
 			});
@@ -238,9 +238,9 @@ public final class AccountSwitcher {
 	}
 
 	/**
-	 * Starts Flint's Microsoft sign-in: Flint gets it ready and hands back Microsoft's page, which the game opens in the
-	 * browser (the game is in front, so the browser comes forward; Flint, minimised, couldn't bring it there). The new account
-	 * appears, and the game switches to it, when Flint has it.
+	 * Starts TGGClient's Microsoft sign-in: TGGClient gets it ready and hands back Microsoft's page, which the game opens in the
+	 * browser (the game is in front, so the browser comes forward; TGGClient, minimised, couldn't bring it there). The new account
+	 * appears, and the game switches to it, when TGGClient has it.
 	 */
 	public static void add() {
 		LauncherLink link = LauncherLink.get();
@@ -265,7 +265,7 @@ public final class AccountSwitcher {
 					}
 				});
 			} catch (LauncherLink.LinkException e) {
-				String message = e.unreachable() ? "Flint isn't running. Open the Flint app, then try again." : e.getMessage();
+				String message = e.unreachable() ? "TGGClient isn't running. Open the TGGClient app, then try again." : e.getMessage();
 				Minecraft.getInstance().execute(() -> {
 					adding = false;
 					fail(message);
@@ -283,12 +283,12 @@ public final class AccountSwitcher {
 		try {
 			com.flintclient.client.compat.McCompat.openUri(url);
 		} catch (RuntimeException | LinkageError e) {
-			FlintClient.LOGGER.warn("Flint: the browser didn't open for the sign-in", e);
+			FlintClient.LOGGER.warn("TGGClient: the browser didn't open for the sign-in", e);
 			fail("Your browser didn't open. Copy the link and open it there.");
 		}
 	}
 
-	/** Whether {@code url} is Microsoft's sign-in page over HTTPS: the only kind of address the game opens for Flint. */
+	/** Whether {@code url} is Microsoft's sign-in page over HTTPS: the only kind of address the game opens for TGGClient. */
 	static boolean signInPage(@Nullable String url) {
 		return url != null && url.length() < 4096 && url.indexOf(' ') < 0 && SIGN_IN_HOSTS.stream().anyMatch(url::startsWith);
 	}
@@ -302,7 +302,7 @@ public final class AccountSwitcher {
 		}
 	}
 
-	/** Stops waiting for the sign-in (and closes Flint's). */
+	/** Stops waiting for the sign-in (and closes TGGClient's). */
 	public static void cancelAdd() {
 		LauncherLink link = LauncherLink.get();
 		if (!adding || link == null) {
@@ -315,7 +315,7 @@ public final class AccountSwitcher {
 			try {
 				link.cancelAdd();
 			} catch (LauncherLink.LinkException ignored) {
-				// Flint's own sign-in times out by itself.
+				// TGGClient's own sign-in times out by itself.
 			}
 		});
 	}
@@ -334,8 +334,8 @@ public final class AccountSwitcher {
 	}
 
 	/**
-	 * Signs {@code uuid} out of Flint (as the app's account menu does: its saved sign-in goes, and the app's account menu
-	 * updates). Never the account the game plays as: Flint refuses it too.
+	 * Signs {@code uuid} out of TGGClient (as the app's account menu does: its saved sign-in goes, and the app's account menu
+	 * updates). Never the account the game plays as: TGGClient refuses it too.
 	 */
 	public static void remove(String uuid) {
 		LauncherLink link = LauncherLink.get();
@@ -358,7 +358,7 @@ public final class AccountSwitcher {
 				removing = null;
 				confirming = null;
 				if (failed != null) {
-					fail(failed.unreachable() ? "Flint isn't running. Open the Flint app, then try again." : failed.getMessage());
+					fail(failed.unreachable() ? "TGGClient isn't running. Open the TGGClient app, then try again." : failed.getMessage());
 					if (failed.unreachable()) {
 						set(Reach.NO_APP, List.of());
 					}
@@ -389,7 +389,7 @@ public final class AccountSwitcher {
 			signInUrl = null;
 			fail(signIn.message() == null ? "The sign-in didn't finish." : signIn.message());
 		} else if (!signIn.running()) {
-			// Flint forgot the sign-in (it restarted): nothing to wait for.
+			// TGGClient forgot the sign-in (it restarted): nothing to wait for.
 			adding = false;
 			signInUrl = null;
 			revision++;

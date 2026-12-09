@@ -1,8 +1,8 @@
 /*
- * Flint's partnership showcase: the Store's partner feed (`GET <Store>/api/v1/partners/`, schema 1, agreed with the
+ * TGGClient's partnership showcase: the Store's partner feed (`GET <Store>/api/v1/partners/`, schema 1, agreed with the
  * website) read strictly, and the rules the interface applies on every render. Everything in the feed is untrusted:
  * names and text are plain text (never HTML or markup), links must be https and of an allowed form or they are dropped,
- * images come only from Flint's partner-media bucket and are fetched and checked by the launcher (src-tauri/src/partners),
+ * images come only from TGGClient's partner-media bucket and are fetched and checked by the launcher (src-tauri/src/partners),
  * and a server address must be a public hostname or IP before anything can join it.
  *
  * The launcher's Rust side fetches the feed (ETag, cache, size limit) and checks again what it acts on (images, the
@@ -11,7 +11,7 @@
  */
 
 export const PARTNER_SCHEMA = 1;
-/** Statistics older than this are not shown (the backend checks them; Flint never invents a count). */
+/** Statistics older than this are not shown (the backend checks them; TGGClient never invents a count). */
 export const STATS_FRESH_MS = 10 * 60_000;
 /** A checked time this far ahead of the computer's clock is still believed (clock skew), any further is not. */
 const CLOCK_SKEW_MS = 2 * 60_000;
@@ -343,7 +343,7 @@ function parsePartner(raw: unknown, options: ParseOptions, dropped: Dropped[]): 
   if (sort === null) return "sort";
   const startsAt = raw.starts_at === undefined || raw.starts_at === null ? null : parseTime(raw.starts_at);
   const endsAt = raw.ends_at === undefined || raw.ends_at === null ? null : parseTime(raw.ends_at);
-  // A schedule Flint can't read could show a promotion outside its time: the listing isn't shown.
+  // A schedule TGGClient can't read could show a promotion outside its time: the listing isn't shown.
   if ((raw.starts_at != null && startsAt === null) || (raw.ends_at != null && endsAt === null)) return "schedule";
 
   let server: PartnerServer | null = null;
@@ -458,7 +458,7 @@ export function featuredPartner(feed: PartnerFeed | null, now: number): Partner 
 /** Library → Partnerships: the listings in the directory that are running now, in the backend's order. */
 export const directoryPartners = (feed: PartnerFeed | null, now: number): Partner[] => (feed ? feed.partners.filter((p) => p.inLibrary && isActive(p, now)) : []);
 
-/** A Minecraft server listing Flint can join: Java Edition. */
+/** A Minecraft server listing TGGClient can join: Java Edition. */
 export const canJoin = (p: Partner): p is Partner & { server: PartnerServer } => p.kind === "minecraft_server" && !!p.server && p.server.edition === "java";
 
 /** The Discord invite of a Discord listing (its own link first, then its primary link). */

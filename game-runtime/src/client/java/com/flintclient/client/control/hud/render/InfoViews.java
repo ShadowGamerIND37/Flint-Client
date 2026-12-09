@@ -10,7 +10,7 @@ import com.flintclient.client.platform.HudData;
 
 /**
  * The one-line counters: each says only what its text is; {@link TextModuleView} draws it in the shared box look. Live
- * values come from the version layer ({@link Mc263GameData}) or Flint's own trackers ({@link Features}); settings
+ * values come from the version layer ({@link Mc263GameData}) or TGGClient's own trackers ({@link Features}); settings
  * previews ({@link ModuleView#SAMPLE}) show fixed sample values.
  */
 final class InfoViews {

@@ -5,7 +5,7 @@ import com.flintclient.client.control.feature.CapePng;
 /**
  * A lossless WebP (VP8L, RFC 9649) decoder in plain Java: no native code, nothing bundled. The Store keeps a lossless WebP copy
  * of each animated cape strip next to its PNG (Store/Admin {@code animation.webp}, Backend migration 20261120008150): the same
- * pixels, every channel (the colour under a transparent pixel too), in a file 30-70% smaller. A port of Flint Admin's
+ * pixels, every channel (the colour under a transparent pixel too), in a file 30-70% smaller. A port of TGGClient Admin's
  * decoder ({@code src/lib/webp-lossless.ts}, {@code decodeWebpLossless}), which implements the whole format: all four
  * transforms, the colour cache, meta prefix codes and LZ77 with 2-D distances. Like it, it accepts only the simple layout
  * (RIFF, WEBP, one VP8L chunk, nothing after it), the size it was told to expect, and an alpha hint that tells the truth;

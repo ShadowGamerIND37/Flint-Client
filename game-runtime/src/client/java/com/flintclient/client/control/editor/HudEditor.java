@@ -802,7 +802,7 @@ public final class HudEditor {
 		leave();
 	}
 
-	/** The layout couldn't be written (saved by a newer Flint, or the file couldn't be replaced). */
+	/** The layout couldn't be written (saved by a newer TGGClient, or the file couldn't be replaced). */
 	private void showSaveProblem(LayoutStore layouts) {
 		String notice = null;
 		for (LayoutInfo info : layouts.list()) {
@@ -810,7 +810,7 @@ public final class HudEditor {
 				notice = info.notice();
 			}
 		}
-		String why = notice != null ? notice : "Flint couldn't write the layout file.";
+		String why = notice != null ? notice : "TGGClient couldn't write the layout file.";
 		screen.showModal(new Dialog("Couldn't save this layout", why + " Your changes still apply until you quit Minecraft.", "Close editor",
 			Button.Variant.PRIMARY, this::leave).cancelLabel("Keep editing"));
 	}
@@ -869,7 +869,7 @@ public final class HudEditor {
 	}
 
 	private static void turnedOff(String path, Throwable error) {
-		FlintLog.LOGGER.warn("Flint Control Center: the {} failed while drawing; it's off for the rest of this session", path, error);
+		FlintLog.LOGGER.warn("TGGClient Control Center: the {} failed while drawing; it's off for the rest of this session", path, error);
 	}
 
 	// ---------- keys ----------

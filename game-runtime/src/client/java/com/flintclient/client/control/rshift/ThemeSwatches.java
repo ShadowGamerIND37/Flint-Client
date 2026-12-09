@@ -14,8 +14,8 @@ import com.flintclient.client.ui.kit.KitScreen;
 import com.flintclient.client.ui.kit.Pressable;
 
 /**
- * Flint settings › Theme: every theme as a swatch on one line (its page colour with its accent in the middle), the chosen one
- * ringed and named beside them; the one under the pointer is named instead. A pick shows at once here and is sent to the Flint
+ * TGGClient settings › Theme: every theme as a swatch on one line (its page colour with its accent in the middle), the chosen one
+ * ringed and named beside them; the one under the pointer is named instead. A pick shows at once here and is sent to the TGGClient
  * app, so the app and the game stay in the same theme ({@link ThemeSync}). The arrow keys move the choice. Every line.
  */
 final class ThemeSwatches extends Pressable {

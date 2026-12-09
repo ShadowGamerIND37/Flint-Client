@@ -1,20 +1,20 @@
-//! Minecraft settings, Flint's own in-game settings, resource and shader packs, mod settings and the game's own
-//! lists (servers, saved hotbars, command history), kept consistent between Flint profiles by Auto Sync
+//! Minecraft settings, TGGClient's own in-game settings, resource and shader packs, mod settings and the game's own
+//! lists (servers, saved hotbars, command history), kept consistent between TGGClient profiles by Auto Sync
 //! (`autosync`, Settings → Syncing).
 //!
 //! The pieces Auto Sync is built on, each tested on its own:
-//! - `options_txt`: options.txt read and written without losing a byte Flint doesn't change;
+//! - `options_txt`: options.txt read and written without losing a byte TGGClient doesn't change;
 //! - `registry` and `tables`: the real options of each verified Minecraft family, their key names and the
 //!   graphics preset rule; `versions`: which family an installed version is, read from its jar;
 //! - `plan`: whether a value fits another profile's version (key, key name, value, preset), with no I/O;
 //! - `legacy189`: Minecraft 1.8.9's options.txt (LWJGL 2 key codes, its own spellings) translated to and
 //!   from the modern form, key by key;
-//! - `flintfiles`: Flint's HUD layouts, Control Center preferences and server shortcuts;
+//! - `flintfiles`: TGGClient's HUD layouts, Control Center preferences and server shortcuts;
 //! - `backup` and `apply`: backups, transactional writes with read-back and roll-back, and the start-up
 //!   cleanup of interrupted writes.
 //!
 //! A profile's files are never written while its game runs (or might), always backed up first, written
-//! atomically, and keep every line and key Flint doesn't own. Only Minecraft versions checked against their
+//! atomically, and keep every line and key TGGClient doesn't own. Only Minecraft versions checked against their
 //! real game code are ever written.
 
 mod apply;

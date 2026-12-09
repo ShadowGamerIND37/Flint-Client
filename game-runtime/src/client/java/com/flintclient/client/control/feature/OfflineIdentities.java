@@ -24,7 +24,7 @@ import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Who a player on an offline-mode ("cracked") server is, for Flint cosmetics. Such a server gives every player, you too, a
+ * Who a player on an offline-mode ("cracked") server is, for TGGClient cosmetics. Such a server gives every player, you too, a
  * name-based UUID ({@code UUID.nameUUIDFromBytes("OfflinePlayer:" + name)}, version 3) instead of their Mojang account's, so
  * the Store (which knows Mojang accounts) can't be asked about them as they are.
  *
@@ -34,14 +34,14 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Other players</b>: names aren't authenticated on such a server, so a name alone never gets anyone's cosmetics. A
  * player is taken to be the Mojang account of that name only when all of these hold: the server is offline-mode (it gave
  * <em>you</em> a name-based UUID, so an online-mode server's NPCs never count); their UUID is exactly the one an offline-mode
- * server makes from their name; Mojang knows an account of that name; and that account is on Flint right now, proven with
- * Mojang (Flint presence, {@link PresenceClient#lookup}: only a Flint game signed in as that account can be). Anyone else
+ * server makes from their name; Mojang knows an account of that name; and that account is on TGGClient right now, proven with
+ * Mojang (TGGClient presence, {@link PresenceClient#lookup}: only a TGGClient game signed in as that account can be). Anyone else
  * keeps the skin the server gave them.</li>
  * </ul>
  *
  * <p>Requests: names to Mojang's bulk lookup ({@link #BYNAME}, {@link #MAX_NAMES} a request, one at a time, at most one a
  * {@link #MIN_INTERVAL_NANOS}), each answer kept {@link #NAME_NANOS} (an unknown name {@link #UNKNOWN_NANOS}); the accounts
- * found, to Flint presence every {@link #PRESENCE_NANOS} (sooner, at most every {@link #PRESENCE_MIN_NANOS}, when a new one
+ * found, to TGGClient presence every {@link #PRESENCE_NANOS} (sooner, at most every {@link #PRESENCE_MIN_NANOS}, when a new one
  * is found). Only the {@link #MAX_PLAYERS} nearest offline players are looked up. Game thread; requests run elsewhere and are
  * picked up on the next {@link #tick}. Pure Java.
  */
@@ -108,7 +108,7 @@ public final class OfflineIdentities {
 		this.presence = presence;
 	}
 
-	/** Mojang's bulk name lookup over {@code transport}, and Flint presence through {@code client}. */
+	/** Mojang's bulk name lookup over {@code transport}, and TGGClient presence through {@code client}. */
 	public static OfflineIdentities of(ProfileShareClient.Transport transport, PresenceClient client) {
 		return new OfflineIdentities(list -> {
 			JsonArray body = new JsonArray();
@@ -141,7 +141,7 @@ public final class OfflineIdentities {
 		take(now);
 		boolean offline = you != null && account != null && !you.equals(account) && isOfflineId(you, yourName);
 		if (offline != offlineServer || !java.util.Objects.equals(you, this.you)) {
-			// Another server (or none): who was on Flint there proves nothing here.
+			// Another server (or none): who was on TGGClient there proves nothing here.
 			session++;
 			onFlint = Set.of();
 			onFlintAt = NEVER;
@@ -160,7 +160,7 @@ public final class OfflineIdentities {
 
 	/**
 	 * The account to show {@code worldId}'s cosmetics for: yours for your own player (when the server gave it another UUID);
-	 * for another player, the Mojang account of their name once proven on Flint (see the class); else null (keep
+	 * for another player, the Mojang account of their name once proven on TGGClient (see the class); else null (keep
 	 * {@code worldId}). Players are given nearest first; only the first {@link #MAX_PLAYERS} offline players are looked up.
 	 */
 	public @Nullable UUID account(@Nullable UUID worldId, @Nullable String name, long now) {
@@ -310,6 +310,6 @@ public final class OfflineIdentities {
 	/** One line for the dev tour. */
 	public String describe() {
 		return "Offline ids: " + (offlineServer ? "offline-mode server" : "online-mode or none") + ", " + names.size() + " names, "
-			+ accounts.size() + " accounts, " + onFlint.size() + " on Flint";
+			+ accounts.size() + " accounts, " + onFlint.size() + " on TGGClient";
 	}
 }

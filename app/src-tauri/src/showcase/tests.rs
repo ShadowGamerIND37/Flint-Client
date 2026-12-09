@@ -58,7 +58,7 @@ fn the_fixture_feed_is_read_in_order_with_every_field() {
     assert_eq!(first.link.as_ref().map(Url::as_str), Some("https://emberfall.example.com/season-4"));
     assert_eq!(first.sha256.len(), 64);
     // An empty alt is the title (as the Store answers it); no link means not clickable.
-    assert_eq!(feed.slides[1].alt, "New in the Flint Store: Aurora capes");
+    assert_eq!(feed.slides[1].alt, "New in the TGGClient Store: Aurora capes");
     assert_eq!(feed.slides[1].format, Format::Png);
     assert!(feed.slides[2].link.is_none());
     assert_eq!(feed.slides[2].format, Format::Jpeg);

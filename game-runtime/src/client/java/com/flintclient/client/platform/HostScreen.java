@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The engine's screen under a Flint kit screen ({@code ui.kit.KitScreen}): it is Minecraft's {@link Screen} here, so
+ * The engine's screen under a TGGClient kit screen ({@code ui.kit.KitScreen}): it is Minecraft's {@link Screen} here, so
  * Minecraft opens, draws, sizes and feeds it like any other, and it hands every event on to the kit in the kit's own terms
  * (GUI units, {@link KeyInput}, a {@link Frame}). The kit implements the abstract hooks and asks the {@code host*} questions;
  * it never touches Minecraft's screen API itself. Each engine has its own (1.8.9's forwards LWJGL 2's mouse, wheel and
@@ -29,7 +29,7 @@ public abstract class HostScreen extends Screen {
 	}
 
 	/**
-	 * A Flint screen that throws closes instead of taking the game down: Minecraft turns an exception from a screen's
+	 * A TGGClient screen that throws closes instead of taking the game down: Minecraft turns an exception from a screen's
 	 * drawing, ticking, input or opening and closing into a crash report. The first failure is logged with its stack; the
 	 * screen closes at its next tick (back to the game, or to the title screen when no world is loaded), never in the middle
 	 * of the draw or event that failed.
@@ -41,14 +41,14 @@ public abstract class HostScreen extends Screen {
 		broken = true;
 		if (rehearsal) {
 			// Never shown: no notice, the rehearsal stops (it asks whether this broke).
-			com.flintclient.client.FlintClient.LOGGER.debug("Flint: readying {} out of sight failed while {}", getClass().getSimpleName(), step, error);
+			com.flintclient.client.FlintClient.LOGGER.debug("TGGClient: readying {} out of sight failed while {}", getClass().getSimpleName(), step, error);
 			return;
 		}
-		com.flintclient.client.FlintClient.LOGGER.error("Flint: the {} screen failed while {}; it closes instead of crashing the game",
+		com.flintclient.client.FlintClient.LOGGER.error("TGGClient: the {} screen failed while {}; it closes instead of crashing the game",
 			getClass().getSimpleName(), step, error);
 		// The safety net's record (the QA crash sweep reads it) and the player's toast once the screen has closed.
 		String label = getTitle().getString();
-		com.flintclient.client.control.feature.Faults.screenFailed(label.isBlank() || label.equals("Flint") ? "Flint menu" : label, step, error);
+		com.flintclient.client.control.feature.Faults.screenFailed(label.isBlank() || label.equals("TGGClient") ? "TGGClient menu" : label, step, error);
 	}
 
 	/** Closes a screen that broke, if it is still the one shown. */
@@ -219,7 +219,7 @@ public abstract class HostScreen extends Screen {
 		return shouldCloseOnEsc();
 	}
 
-	/** Behind a menu opened from the title screen: Flint's menu artwork, veiled as Flint's pages are. */
+	/** Behind a menu opened from the title screen: TGGClient's menu artwork, veiled as TGGClient's pages are. */
 	protected final void hostPaintMenuBackdrop(Canvas c) {
 		Backdrop.paintBehindWindow(c, width, height);
 	}
@@ -364,7 +364,7 @@ public abstract class HostScreen extends Screen {
 
 	// ---------- other mods' widgets ----------
 
-	/** Widgets of other mods shown on this screen as themselves (Flint's pause screen: their pause buttons), in GUI units. */
+	/** Widgets of other mods shown on this screen as themselves (TGGClient's pause screen: their pause buttons), in GUI units. */
 	private final java.util.List<Object> guests = new java.util.ArrayList<>();
 
 	/** Shows {@code widgets} (Minecraft widgets another screen made) on this screen: drawn by themselves, clicked as themselves. */
@@ -446,7 +446,7 @@ public abstract class HostScreen extends Screen {
 
 	/**
 	 * Shows {@code screen} (a mod's layer, drawn and clicked as itself) as if the GUI scale were {@code guiScale} (pixels per
-	 * unit), so it comes out at Flint's size; null for none.
+	 * unit), so it comes out at TGGClient's size; null for none.
 	 */
 	protected final void hostSetLayer(@org.jspecify.annotations.Nullable Object screen, double guiScale) {
 		layer = screen;

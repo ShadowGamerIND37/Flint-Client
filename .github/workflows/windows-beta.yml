@@ -1,11 +1,15 @@
-# Flint Client beta: Windows build. Runs only when started by hand (Actions -> "Windows beta build" -> Run workflow).
+# TGGClient beta: Windows build. Runs only when started by hand (Actions -> "TGGClient Windows beta build" -> Run workflow).
 # It builds the in-game runtime jar and the NSIS installer on a real Windows runner and keeps them as a build
 # artifact for testing. It publishes nothing: no release, no upload anywhere else, no signing (no certificate is set
 # up yet, so Windows SmartScreen will warn).
-name: Windows beta build
+name: TGGClient Windows beta build
 
 on:
   workflow_dispatch:
+  # Also build this Arena work branch on push, so it remains testable when manual dispatch is unavailable.
+  push:
+    branches:
+      - arena/73127d88-flint-client
 
 permissions:
   contents: read
@@ -35,27 +39,123 @@ jobs:
 
       - name: Game runtime tests
         working-directory: game-runtime
-        run: .\gradlew.bat test
+        shell: pwsh
+        run: |
+          & .\gradlew.bat test --console=plain *> "$env:RUNNER_TEMP\game-runtime-test.log"
+          $result = $LASTEXITCODE
+          if ($result -ne 0) {
+            Get-ChildItem "build/test-results/test/TEST-*.xml" -ErrorAction SilentlyContinue | ForEach-Object {
+              [xml]$report = Get-Content $_.FullName -Raw
+              foreach ($case in $report.testsuite.testcase) {
+                foreach ($failure in @($case.failure) + @($case.error)) {
+                  if ($null -ne $failure) {
+                    $detail = (($failure.message, $failure.InnerText) -join " ") -replace "[\r\n]+", " "
+                    Write-Output "::error title=JUnit failure::$($case.classname) :: $($case.name) -- $detail"
+                  }
+                }
+              }
+            }
+            Get-Content "$env:RUNNER_TEMP\game-runtime-test.log" -Tail 30 | ForEach-Object { Write-Output "::error::$($_)" }
+            exit $result
+          }
+          Get-Content "$env:RUNNER_TEMP\game-runtime-test.log" -Tail 20
 
       - name: Launcher tests
         working-directory: app
+        shell: pwsh
         run: |
           npm ci
-          npm test
-          cd src-tauri
-          cargo test --no-default-features
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm test *> "$env:RUNNER_TEMP\launcher-node-test.log"
+          $result = $LASTEXITCODE
+          if ($result -ne 0) {
+            Get-Content "$env:RUNNER_TEMP\launcher-node-test.log" -Tail 80 | ForEach-Object { Write-Output "::error::$($_)" }
+            exit $result
+          }
+          Push-Location src-tauri
+          cargo test --no-default-features -- --format terse *> "$env:RUNNER_TEMP\launcher-rust-test.log"
+          $result = $LASTEXITCODE
+          Pop-Location
+          if ($result -ne 0) {
+            Write-Output "::error title=Cargo test exit code::$result"
+            Select-String -Path "$env:RUNNER_TEMP\launcher-rust-test.log" -Pattern "error:|error\[|FAILED|panicked|test result:|could not compile" | ForEach-Object { Write-Output "::error::$($_.Line)" }
+            Get-Content "$env:RUNNER_TEMP\launcher-rust-test.log" -Tail 30 | ForEach-Object { Write-Output "::error::$($_)" }
+            exit $result
+          }
+          Get-Content "$env:RUNNER_TEMP\launcher-rust-test.log" -Tail 20
 
       - name: Release build (runtime jar + NSIS installer)
         working-directory: app
         env:
-          # The launch-signing key (build.rs refuses a release build without it).
-          FLINT_ATTEST_SK: ${{ secrets.FLINT_ATTEST_SK }}
-        run: npm run release
+          # Never embed Flint's private launch key in this public TGGClient build. The resulting unsigned launcher
+          # intentionally runs without Flint-only in-game features; see app/src-tauri/build.rs.
+          FLINT_ATTEST_ALLOW_UNSIGNED: "1"
+        shell: pwsh
+        run: |
+          $releaseStdout = "$env:RUNNER_TEMP\tggclient-release.stdout.log"
+          $releaseStderr = "$env:RUNNER_TEMP\tggclient-release.stderr.log"
+          $releaseLog = "$env:RUNNER_TEMP\tggclient-release.log"
+          $npm = (Get-Command npm.cmd).Source
+          $release = Start-Process -FilePath $npm -ArgumentList @("run", "release") -WorkingDirectory "$env:GITHUB_WORKSPACE\app" -Wait -NoNewWindow -PassThru -RedirectStandardOutput $releaseStdout -RedirectStandardError $releaseStderr
+          Get-Content $releaseStdout, $releaseStderr -ErrorAction SilentlyContinue | Set-Content $releaseLog
+          $result = $release.ExitCode
+          $stdoutBytes = (Get-Item $releaseStdout -ErrorAction SilentlyContinue).Length
+          $stderrBytes = (Get-Item $releaseStderr -ErrorAction SilentlyContinue).Length
+          if ($result -ne 0) {
+            Write-Output "::error title=Release build diagnostics::exit=$result stdoutBytes=$stdoutBytes stderrBytes=$stderrBytes"
+            $fullReleaseLog = [System.IO.File]::ReadAllText($releaseStdout) + "`n--- STDERR ---`n" + [System.IO.File]::ReadAllText($releaseStderr)
+            $logBytes = [Text.Encoding]::UTF8.GetBytes($fullReleaseLog)
+            $compressedLog = [System.IO.MemoryStream]::new()
+            $gzip = [System.IO.Compression.GzipStream]::new($compressedLog, [System.IO.Compression.CompressionMode]::Compress, $true)
+            $gzip.Write($logBytes, 0, $logBytes.Length)
+            $gzip.Dispose()
+            $encodedReleaseLog = [Convert]::ToBase64String($compressedLog.ToArray())
+            $compressedLog.Dispose()
+            for ($offset = 0; $offset -lt $encodedReleaseLog.Length; $offset += 3000) {
+              $length = [Math]::Min(3000, $encodedReleaseLog.Length - $offset)
+              $chunk = $encodedReleaseLog.Substring($offset, $length)
+              Write-Output "::error title=Release log gzip base64 chunk $([int]($offset / 3000))::$chunk"
+            }
+            Write-Output "::error title=Release build exit code::$result"
+            Get-ChildItem "../game-runtime" -Recurse -File -Filter "TEST-*.xml" -ErrorAction SilentlyContinue | ForEach-Object {
+              [xml]$report = Get-Content $_.FullName -Raw
+              foreach ($case in $report.testsuite.testcase) {
+                foreach ($failure in @($case.failure) + @($case.error)) {
+                  if ($null -ne $failure) {
+                    $detail = (($failure.message, $failure.InnerText) -join " ") -replace "[\r\n]+", " "
+                    Write-Output "::error title=Release JUnit failure::$($case.classname) :: $($case.name) -- $detail"
+                  }
+                }
+              }
+            }
+            Select-String -Path "$env:RUNNER_TEMP\tggclient-release.log" -Pattern "(?i)error|failed|could not|not found|panic|exception|mixinAudit|MISS|ALLOWED|SUMMARY" | Select-Object -Last 50 | ForEach-Object { Write-Output "::error::$($_.Line)" }
+            Get-Content "$env:RUNNER_TEMP\tggclient-release.log" -Tail 120 | ForEach-Object { Write-Output "::error::$($_)" }
+            exit $result
+          }
+          Get-Content "$env:RUNNER_TEMP\tggclient-release.log" -Tail 30
+
+      - name: Keep release build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tggclient-release-log-${{ github.run_id }}
+          path: ${{ runner.temp }}/tggclient-release.log
+          retention-days: 3
+          if-no-files-found: ignore
 
       - name: Keep the installer
         uses: actions/upload-artifact@v4
         with:
-          name: flint-client-windows-beta
+          name: tggclient-windows-beta
           path: |
             app/src-tauri/target.noindex/release/bundle/nsis/*.exe
+          retention-days: 14
+
+      - name: Keep the game runtime mods
+        uses: actions/upload-artifact@v4
+        with:
+          name: tggclient-game-runtimes
+          path: |
+            game-runtime/build/libs/flint-game-runtime-*.jar
+            game-runtime/build/mc-*/libs/flint-game-runtime-*.jar
           retention-days: 14

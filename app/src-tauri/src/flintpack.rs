@@ -1,5 +1,5 @@
-//! Flint's own profile file, `.flintpack`: one profile (its Minecraft version and loader, and whichever
-//! of its mods, packs, settings and worlds the player picked) in a single file that another Flint can
+//! TGGClient's own profile file, `.flintpack`: one profile (its Minecraft version and loader, and whichever
+//! of its mods, packs, settings and worlds the player picked) in a single file that another TGGClient can
 //! import, the way Modrinth's `.mrpack` carries a modpack.
 //!
 //! The file is a zip:
@@ -9,8 +9,8 @@
 //!
 //! Mods, resource packs and shader packs that Modrinth hosts aren't copied in: their manifest entry
 //! has a `download` (Modrinth CDN address and SHA-512) and the importer downloads and verifies them.
-//! Anything Modrinth doesn't know is carried as a file. Flint's own runtime jar, logs, crash reports,
-//! Flint's per-machine files (`flint-performance.json`, `.flint-*`) and anything outside the sections
+//! Anything Modrinth doesn't know is carried as a file. TGGClient's own runtime jar, logs, crash reports,
+//! TGGClient's per-machine files (`flint-performance.json`, `.flint-*`) and anything outside the sections
 //! below are never written, and an import never extracts a path that isn't listed, safe and inside
 //! its section.
 
@@ -32,7 +32,7 @@ use tauri_plugin_opener::OpenerExt;
 pub const EXTENSION: &str = "flintpack";
 pub const MANIFEST_NAME: &str = "flintpack.json";
 pub const FORMAT: &str = "flintpack";
-/// The newest format this Flint reads. 1: downloads only from Modrinth's CDN; 2: format 1, plus downloads from the hosts
+/// The newest format this TGGClient reads. 1: downloads only from Modrinth's CDN; 2: format 1, plus downloads from the hosts
 /// Modrinth allows in a .mrpack (`content::PACK_HOSTS`: GitHub, GitLab). A pack is written as 1 unless it needs 2.
 pub const FORMAT_VERSION: u32 = 2;
 
@@ -68,12 +68,12 @@ pub enum Section {
     Shaderpacks,
     Config,
     Options,
-    Flint,
+    TGGClient,
     Worlds,
 }
 
 impl Section {
-    pub const ALL: [Section; 7] = [Section::Mods, Section::Resourcepacks, Section::Shaderpacks, Section::Config, Section::Options, Section::Flint, Section::Worlds];
+    pub const ALL: [Section; 7] = [Section::Mods, Section::Resourcepacks, Section::Shaderpacks, Section::Config, Section::Options, Section::TGGClient, Section::Worlds];
 
     /// Sections whose files Modrinth may host, so the pack can point to them instead of carrying them.
     fn downloadable(self) -> bool {
@@ -98,7 +98,7 @@ pub struct Manifest {
     pub profile: PackProfile,
     pub sections: Vec<Section>,
     pub files: Vec<PackFile>,
-    /// Flint's records of the included content (titles, Modrinth ids, icons), so the imported profile
+    /// TGGClient's records of the included content (titles, Modrinth ids, icons), so the imported profile
     /// lists it the same way and can update it.
     #[serde(default)]
     pub content: Vec<ContentEntry>,
@@ -174,10 +174,10 @@ pub fn clean_path_within(path: &str, max_depth: usize, max_len: usize) -> Option
 
 pub(crate) fn is_runtime_jar(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
-    lower == crate::runtime::FILE_NAME || lower.starts_with("flint-runtime") || lower.starts_with("flint-game-runtime")
+    lower == crate::runtime::FILE_NAME || lower.starts_with("flint-runtime") || lower.starts_with("flint-game-runtime") || lower.starts_with("tggclient-runtime")
 }
 
-/// Which section a profile file belongs to, or None when it is never put in a pack: Flint's runtime,
+/// Which section a profile file belongs to, or None when it is never put in a pack: TGGClient's runtime,
 /// logs and crash reports, per-machine and hidden files (`.flint-*` staging, backups and partial
 /// downloads), damaged-settings copies, a world's lock file, and anything outside the sections.
 pub fn section_of(path: &str) -> Option<Section> {
@@ -193,8 +193,8 @@ pub fn section_of(path: &str) -> Option<Section> {
         ["resourcepacks", _, ..] => Some(Section::Resourcepacks),
         ["shaderpacks", _, ..] => Some(Section::Shaderpacks),
         ["saves", _, _, ..] if name != "session.lock" => Some(Section::Worlds),
-        ["config", "flintclient.json"] => Some(Section::Flint),
-        ["config", "flintclient", _, ..] if !name.contains(".damaged-") => Some(Section::Flint),
+        ["config", "flintclient.json"] => Some(Section::TGGClient),
+        ["config", "flintclient", _, ..] if !name.contains(".damaged-") => Some(Section::TGGClient),
         ["config", "flintclient", ..] | ["config", "flint-performance.json"] => None,
         ["config", _, ..] => Some(Section::Config),
         _ => None,
@@ -342,7 +342,7 @@ pub fn write_pack(out: &Path, profile: PackProfile, sections: Vec<Section>, cont
         let manifest = Manifest {
             format: FORMAT.into(),
             format_version: format_for(&files),
-            generator: format!("Flint Client {}", env!("CARGO_PKG_VERSION")),
+            generator: format!("TGGClient {}", env!("CARGO_PKG_VERSION")),
             created_at: now_secs(),
             profile,
             sections,
@@ -377,14 +377,14 @@ fn valid_loader_version(version: &str) -> bool {
 /// preview explains them (see `blocker`).
 pub fn validate(manifest: &Manifest) -> CmdResult<()> {
     if manifest.format != FORMAT {
-        return Err("This isn't a Flint profile file.".into());
+        return Err("This isn't a TGGClient profile file.".into());
     }
     if manifest.format_version == 0 || manifest.format_version > FORMAT_VERSION {
-        return Err("This profile was exported by a newer Flint. Update Flint to import it.".into());
+        return Err("This profile was exported by a newer TGGClient. Update TGGClient to import it.".into());
     }
     let p = &manifest.profile;
     if !matches!(p.loader.as_str(), "fabric" | "vanilla") {
-        return Err("This profile uses a mod loader Flint doesn't support.".into());
+        return Err("This profile uses a mod loader TGGClient doesn't support.".into());
     }
     if p.game_version.is_empty() || p.game_version.len() > 32 || !p.game_version.chars().all(|c| c.is_ascii_alphanumeric() || ".-_ ".contains(c)) {
         return Err("The file names an invalid Minecraft version.".into());
@@ -393,7 +393,7 @@ pub fn validate(manifest: &Manifest) -> CmdResult<()> {
         return Err("The file names an invalid Fabric loader version.".into());
     }
     if manifest.files.len() > MAX_FILES {
-        return Err("The file lists more files than Flint imports.".into());
+        return Err("The file lists more files than TGGClient imports.".into());
     }
     let sections: HashSet<Section> = manifest.sections.iter().copied().collect();
     let mut seen: HashSet<String> = HashSet::new();
@@ -412,7 +412,7 @@ pub fn validate(manifest: &Manifest) -> CmdResult<()> {
         }
         if let Some(d) = &file.download {
             if !section.downloadable() || !is_hex(&d.sha512, 128) || jobs::host_allowed(&d.url, download_hosts(manifest.format_version)).is_err() {
-                return Err("The pack points to a download Flint doesn't trust.".into());
+                return Err("The pack points to a download TGGClient doesn't trust.".into());
             }
         }
         // Windows and macOS folders ignore case, so two paths differing only in case would collide.
@@ -432,7 +432,7 @@ pub fn validate(manifest: &Manifest) -> CmdResult<()> {
         }
     }
     if total > MAX_TOTAL {
-        return Err("The pack is larger than Flint imports.".into());
+        return Err("The pack is larger than TGGClient imports.".into());
     }
     Ok(())
 }
@@ -442,9 +442,9 @@ pub fn validate(manifest: &Manifest) -> CmdResult<()> {
 /// be exactly the listed ones, with their listed sizes.
 pub fn read_pack(path: &Path) -> CmdResult<Manifest> {
     let file = std::fs::File::open(path).map_err(err("Could not open the file"))?;
-    let mut archive = zip::ZipArchive::new(std::io::BufReader::new(file)).map_err(|_| "This file is damaged or isn't a Flint profile.".to_string())?;
+    let mut archive = zip::ZipArchive::new(std::io::BufReader::new(file)).map_err(|_| "This file is damaged or isn't a TGGClient profile.".to_string())?;
     let manifest: Manifest = {
-        let entry = archive.by_name(MANIFEST_NAME).map_err(|_| "This isn't a Flint profile file.".to_string())?;
+        let entry = archive.by_name(MANIFEST_NAME).map_err(|_| "This isn't a TGGClient profile file.".to_string())?;
         if entry.size() > MAX_MANIFEST {
             return Err("This file's manifest is unexpectedly large.".into());
         }
@@ -579,7 +579,7 @@ fn preview(state: &AppState, path: &Path, manifest: &Manifest) -> Value {
     let name = clean_name(&manifest.profile.name).unwrap_or_else(|_| "Imported profile".into());
     let blocker = validate_version(&manifest.profile.game_version, &manifest.profile.loader)
         .err()
-        .map(|_| format!("Minecraft {} with {} isn't offered in this version of Flint.", manifest.profile.game_version, if manifest.profile.loader == "fabric" { "Fabric" } else { "Vanilla" }));
+        .map(|_| format!("Minecraft {} with {} isn't offered in this version of TGGClient.", manifest.profile.game_version, if manifest.profile.loader == "fabric" { "Fabric" } else { "Vanilla" }));
     json!({
         "path": path.display().to_string(),
         "fileName": path.file_name().map(|n| n.to_string_lossy().to_string()),
@@ -834,7 +834,7 @@ async fn run_import(app: &AppHandle, state: &AppState, job: &str, path: PathBuf,
         created_at: now_secs(),
         last_played: None,
         installed: false,
-        // The pack already holds the mods its author chose; Flint's performance set isn't added on top.
+        // The pack already holds the mods its author chose; TGGClient's performance set isn't added on top.
         performance: None,
         memory_mb: None,
         modpack: clean_modpack(manifest.profile.modpack.as_ref()),
@@ -870,7 +870,7 @@ pub async fn flintpack_scan(app: AppHandle, profile_id: String) -> CmdResult<Val
 fn file_stem_for(name: &str) -> String {
     let stem: String = name.chars().map(|c| if c.is_control() || "<>:\"/\\|?*".contains(c) { '_' } else { c }).collect();
     let stem = stem.trim().trim_end_matches('.').to_owned();
-    if stem.is_empty() || clean_path(&stem).is_none() { "Flint profile".into() } else { stem }
+    if stem.is_empty() || clean_path(&stem).is_none() { "TGGClient profile".into() } else { stem }
 }
 
 fn with_extension(path: PathBuf) -> PathBuf {
@@ -892,7 +892,7 @@ pub async fn flintpack_pick_save(app: AppHandle, window: tauri::Window, profile_
         let mut dialog = rfd::FileDialog::new()
             .set_title("Export profile")
             .set_file_name(format!("{}.{EXTENSION}", file_stem_for(&profile.name)))
-            .add_filter("Flint Client profile", &[EXTENSION])
+            .add_filter("TGGClient profile", &[EXTENSION])
             .set_parent(&window);
         if let Some(folder) = folder {
             dialog = dialog.set_directory(folder);
@@ -909,7 +909,7 @@ pub async fn flintpack_pick_save(app: AppHandle, window: tauri::Window, profile_
 pub async fn flintpack_pick_open(app: AppHandle, window: tauri::Window) -> CmdResult<Option<String>> {
     let folder = app.path().download_dir().ok();
     let picked = tokio::task::spawn_blocking(move || {
-        let mut dialog = rfd::FileDialog::new().set_title("Import profile").add_filter("Flint Client profile", &[EXTENSION]).set_parent(&window);
+        let mut dialog = rfd::FileDialog::new().set_title("Import profile").add_filter("TGGClient profile", &[EXTENSION]).set_parent(&window);
         if let Some(folder) = folder {
             dialog = dialog.set_directory(folder);
         }
@@ -991,9 +991,9 @@ pub fn flintpack_reveal(app: AppHandle, path: String) -> CmdResult<()> {
     app.opener().reveal_item_in_dir(&path).map_err(err("Could not show the file"))
 }
 
-// ---------- opening a file with Flint ----------
+// ---------- opening a file with TGGClient ----------
 
-/// A `.flintpack` Flint was asked to open (double-click, or "Open with"), waiting for the window.
+/// A `.flintpack` TGGClient was asked to open (double-click, or "Open with"), waiting for the window.
 #[derive(Default)]
 pub struct Opened(Mutex<Option<String>>);
 
@@ -1075,13 +1075,13 @@ mod tests {
         assert_eq!(section_of("mods/sodium.jar"), Some(Section::Mods));
         assert_eq!(section_of("mods/zoom.jar.disabled"), Some(Section::Mods));
         assert_eq!(section_of("options.txt"), Some(Section::Options));
-        assert_eq!(section_of("config/flintclient.json"), Some(Section::Flint));
-        assert_eq!(section_of("config/flintclient/layouts/pvp.json"), Some(Section::Flint));
+        assert_eq!(section_of("config/flintclient.json"), Some(Section::TGGClient));
+        assert_eq!(section_of("config/flintclient/layouts/pvp.json"), Some(Section::TGGClient));
         assert_eq!(section_of("config/sodium-options.json"), Some(Section::Config));
         assert_eq!(section_of("saves/World/level.dat"), Some(Section::Worlds));
         for never in [
             "mods/flint-runtime.jar",
-            "mods/Flint-Runtime.jar",
+            "mods/TGGClient-Runtime.jar",
             "mods/flint-runtime.jar.disabled",
             "mods/.flint-replaced/old.jar",
             "mods/.sodium.jar.flint-part",
@@ -1249,10 +1249,10 @@ mod tests {
         // Size limits.
         let huge = json!([{ "path": "mods/big.jar", "size": MAX_FILE + 1, "sha1": "0".repeat(40) }]);
         assert!(read_pack(&raw_pack(&dir.0, &manifest_with(huge), &[])).is_err());
-        // A newer format, or not a Flint file at all.
+        // A newer format, or not a TGGClient file at all.
         let mut newer = manifest_with(json!([]));
         newer["formatVersion"] = json!(FORMAT_VERSION + 1);
-        assert!(read_pack(&raw_pack(&dir.0, &newer, &[])).unwrap_err().contains("newer Flint"));
+        assert!(read_pack(&raw_pack(&dir.0, &newer, &[])).unwrap_err().contains("newer TGGClient"));
         let mut other = manifest_with(json!([]));
         other["format"] = json!("mrpack");
         assert!(read_pack(&raw_pack(&dir.0, &other, &[])).is_err());
@@ -1318,8 +1318,8 @@ mod tests {
     #[test]
     fn export_file_names_are_safe() {
         assert_eq!(file_stem_for("PvP: 1.8 / Ranked?"), "PvP_ 1.8 _ Ranked_");
-        assert_eq!(file_stem_for("  ..  "), "Flint profile");
-        assert_eq!(file_stem_for("CON"), "Flint profile");
+        assert_eq!(file_stem_for("  ..  "), "TGGClient profile");
+        assert_eq!(file_stem_for("CON"), "TGGClient profile");
         assert_eq!(with_extension(PathBuf::from("/tmp/a")), PathBuf::from("/tmp/a.flintpack"));
         assert_eq!(with_extension(PathBuf::from("/tmp/a.FLINTPACK")), PathBuf::from("/tmp/a.FLINTPACK"));
     }
@@ -1346,7 +1346,7 @@ mod tests {
         }
         assert!(with(2, github, "abc").is_err(), "a bad SHA-512 is refused");
         assert!(with(2, github, &"z".repeat(128)).is_err(), "a non-hex SHA-512 is refused");
-        assert!(with(3, github, &sha).unwrap_err().contains("newer Flint"));
+        assert!(with(3, github, &sha).unwrap_err().contains("newer TGGClient"));
         // GitHub's release downloads land on its asset hosts after a redirect: the download client follows those.
         for host in PACK_HOSTS.iter().chain(&["objects.githubusercontent.com", "release-assets.githubusercontent.com"]) {
             assert!(crate::core::DOWNLOAD_REDIRECT_HOSTS.contains(host), "{host} must pass the redirect check");

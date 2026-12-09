@@ -90,7 +90,7 @@ final class AirPocket {
 		private volatile boolean cancelled;
 
 		Scanner(AmbientEngine engine, Level level, BlockPos origin, int steps, Consumer<AirPocket> consumer) {
-			super("Flint Ambient Sounds scan");
+			super("TGGClient Ambient Sounds scan");
 			setDaemon(true);
 			setPriority(Thread.MIN_PRIORITY);
 			this.engine = engine;

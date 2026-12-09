@@ -1,7 +1,7 @@
 /*
  * Adapted from Zoomify by isXander (https://github.com/isXander/Zoomify), licensed under the GNU Lesser General Public
- * License v3.0 (text in META-INF/licenses/LGPL-3.0-Zoomify.txt). Changed for Flint: settings from Flint's Zoom module, keys
- * read through Flint's key settings, presets applied from a setting.
+ * License v3.0 (text in META-INF/licenses/LGPL-3.0-Zoomify.txt). Changed for TGGClient: settings from TGGClient's Zoom module, keys
+ * read through TGGClient's key settings, presets applied from a setting.
  */
 package com.flintclient.client.control.platform;
 
@@ -29,7 +29,7 @@ import net.minecraft.world.item.Items;
  */
 public final class Mc263Zoom {
 	private static final HookGuard GUARD = new HookGuard("zoom",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int ZOOM = Mods.index(Zoom.ID);
 	private static final ZoomifyZoom MAIN = new ZoomifyZoom(
 		new ZoomifyZoom.Transitioned(() -> ZoomifyZoom.Transition.of(s().option(Zoom.IN_TRANSITION)),

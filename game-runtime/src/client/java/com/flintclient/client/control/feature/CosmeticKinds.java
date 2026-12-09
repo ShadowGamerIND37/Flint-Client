@@ -5,7 +5,7 @@ import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Flint Store's cosmetic kinds, the slot each is worn in and the wardrobe category it shows under: the one place in the
+ * The TGGClient Store's cosmetic kinds, the slot each is worn in and the wardrobe category it shows under: the one place in the
  * game that names them (the Store's cosmetics v2 contract, FlintQA/release-104/cosmetics-contract-website.md; the launcher has
  * the same table in store/kinds.rs). A rename there is a one-line change here.
  *

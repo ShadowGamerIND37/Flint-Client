@@ -14,8 +14,8 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Fair play by server: the Flint mods a server's own rules don't allow (off there, as Lunar Client turns Freelook off on
- * Hypixel), and the limits Flint keeps on every multiplayer server (the maps show no entity radar and no cave layers, as Xaero's
+ * Fair play by server: the TGGClient mods a server's own rules don't allow (off there, as Lunar Client turns Freelook off on
+ * Hypixel), and the limits TGGClient keeps on every multiplayer server (the maps show no entity radar and no cave layers, as Xaero's
  * Fair-Play minimap). The version layer reports where you are each tick ({@link #update}); {@link Mods#on} and the HUD read
  * the result. Pure Java, allocation-free except when a note is made.
  *
@@ -123,7 +123,7 @@ public final class ServerRules {
 
 	/**
 	 * Whether module {@code index} is off here, whatever it is set to: this server's rules keep it off, or it failed this
-	 * session and Flint switched it off ({@link Faults}).
+	 * session and TGGClient switched it off ({@link Faults}).
 	 */
 	public static boolean blocked(int index) {
 		return index >= 0 && index < BLOCKED.length && (BLOCKED[index] || Faults.off(index));
@@ -158,7 +158,7 @@ public final class ServerRules {
 	public static @Nullable String reason(String id) {
 		int index = ModuleRegistry.indexOf(id);
 		if (Faults.off(index)) {
-			return "Off after an error: Flint turned it off for this session";
+			return "Off after an error: TGGClient turned it off for this session";
 		}
 		Rule r = rule;
 		return r != null && blocked(index) ? "Off on " + r.name() + ": its rules don't allow it" : null;

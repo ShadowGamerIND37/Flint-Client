@@ -1,7 +1,7 @@
 /*
  * Cosmetics and Store (features/wardrobe/Wardrobe.tsx): the owner's reference structure (a row of tabs across the top,
  * a collection select and search over a tile grid, YOUR PLAYER on the right, a Store with Home, Partners, kind pages
- * and an item page) in Flint's own look: theme tokens only, so all six themes and both fonts follow.
+ * and an item page) in TGGClient's own look: theme tokens only, so all six themes and both fonts follow.
  */
 
 .fc {
@@ -333,8 +333,8 @@
   background: var(--fg);
   opacity: 0.045;
   transform: rotate(-14deg);
-  -webkit-mask: url("../assets/brand/flint-icon.svg") center / contain no-repeat;
-  mask: url("../assets/brand/flint-icon.svg") center / contain no-repeat;
+  -webkit-mask: url("../assets/brand/tggclient-mark.svg") center / contain no-repeat;
+  mask: url("../assets/brand/tggclient-mark.svg") center / contain no-repeat;
 }
 
 .fc-chip {

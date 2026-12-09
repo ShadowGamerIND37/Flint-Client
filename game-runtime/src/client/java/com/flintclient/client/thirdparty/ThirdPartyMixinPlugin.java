@@ -8,16 +8,16 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
- * Flint's small, optional fixes for other mods a player may have installed ({@code flintclient.thirdparty.mixins.json}):
+ * TGGClient's small, optional fixes for other mods a player may have installed ({@code flintclient.thirdparty.mixins.json}):
  * each applies only when its mod is loaded, and a mixin that no longer finds its target in a newer release of that mod is
  * simply skipped (the config isn't required and requires no injection), so the other mod always keeps working.
  *
  * <p>Walksy Lib ({@code walksylib}): its "&lt;mod&gt; &lt;version&gt; is out" toast is not shown (the update stays listed in
- * Walksy Lib's own panel, where it is installed), and on Flint's main menu its other toasts start below the menu's top bar.
+ * Walksy Lib's own panel, where it is installed), and on TGGClient's main menu its other toasts start below the menu's top bar.
  *
  * <p>Dynamic FPS ({@code dynamic_fps}): a visible game set to "no limit" while unfocused or hovered draws as when focused
  * ({@link com.flintclient.client.perf.DynamicFpsVisible}).
- * <p>Essential ({@code essential}, from its {@code essential-container} jar): a player's Flint items come first; Essential's item
+ * <p>Essential ({@code essential}, from its {@code essential-container} jar): a player's TGGClient items come first; Essential's item
  * in the same slot isn't drawn on them ({@code EssentialCosmeticsMixin}, in its own config added once Essential's classes are
  * there: {@link EssentialMixins}).
  */
@@ -33,8 +33,8 @@ public final class ThirdPartyMixinPlugin implements IMixinConfigPlugin {
 
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-		// Anti-tamper: these third-party-compat hooks only matter when Flint itself is running, so an unverified launch
-		// (enforcement on) skips them too, same as Flint's own mixins.
+		// Anti-tamper: these third-party-compat hooks only matter when TGGClient itself is running, so an unverified launch
+		// (enforcement on) skips them too, same as TGGClient's own mixins.
 		if (!com.flintclient.client.integrity.Integrity.active()) {
 			return false;
 		}

@@ -1,4 +1,4 @@
-// Browser-only development stand-in for the Flint Store (src-tauri/src/store), used by devMock.ts. Never bundled into
+// Browser-only development stand-in for the TGGClient Store (src-tauri/src/store), used by devMock.ts. Never bundled into
 // production builds. Nothing here is a real product. `?store=` takes comma-separated flags:
 // - in: every account starts signed in (otherwise "Sign in to the Store" signs in).
 // - empty: owns nothing. many: owns 300 items (capes, back, head, aura; long names, gifts, test items).
@@ -10,10 +10,10 @@
 // - slow: every Store call takes 2.5 s. wearfail: wearing is refused. ordersfail: orders can't be loaded.
 // - staging: connected to a test Store. badcode: a browser code isn't waiting at the Store.
 // - scale: 500 more v2 items (300 capes, 120 pets, 80 wings), to measure the wardrobe at size.
-// - badges: the Store sends role badges (GET /me/ badges/badge): every account owns the Flint mark and Staff, and wears
-//   Staff; badgesall: every mark. badgefail: choosing one is refused. Without these, today's Store (the Flint mark only).
+// - badges: the Store sends role badges (GET /me/ badges/badge): every account owns the TGGClient mark and Staff, and wears
+//   Staff; badgesall: every mark. badgefail: choosing one is refused. Without these, today's Store (the TGGClient mark only).
 // - v2: cosmetics v2 too (devMockWardrobe.ts: placeholder wings, hats, an aura, a pet, a shield, gloves and
-//   emotes, with Bedrock geometry and thumbnails) and the emote wheel. future: also a kind Flint doesn't know yet.
+//   emotes, with Bedrock geometry and thumbnails) and the emote wheel. future: also a kind TGGClient doesn't know yet.
 // `&cape=static|frost|hd|animated|animatedhd` starts the active account signed in wearing that test cape; `&mccape`
 // (devMock.ts) gives it a Minecraft cape.
 import type { CapeAnimation } from "./capeAnimation";
@@ -30,7 +30,7 @@ const DAY = 86_400_000;
 export type Item = {
   cosmeticId: string;
   slug: string;
-  /** Today's kinds (back and head are v1's names), the v2 kinds, or one Flint doesn't know (`?store=v2,future`). */
+  /** Today's kinds (back and head are v1's names), the v2 kinds, or one TGGClient doesn't know (`?store=v2,future`). */
   kind: string;
   name: string;
   test: boolean;
@@ -482,9 +482,9 @@ export function createStoreMock(params: URLSearchParams, accountName: (uuid: str
       stale: signed && offline,
       fetchedAt: signed && !flags.has("unreachable") ? Date.now() - (offline ? 6 * 60_000 : 0) : null,
       problem: locked
-        ? "Flint couldn't read your saved Flint Store sign-in. Try again, and allow Flint if your system asks."
+        ? "TGGClient couldn't read your saved TGGClient Store sign-in. Try again, and allow TGGClient if your system asks."
         : signed && offline
-          ? "Flint can't reach the Flint Store right now. Check your connection and try again."
+          ? "TGGClient can't reach the TGGClient Store right now. Check your connection and try again."
           : null,
       inventory:
         signed && !flags.has("unreachable")
@@ -509,7 +509,7 @@ export function createStoreMock(params: URLSearchParams, accountName: (uuid: str
       case "store_info":
         return { storeUrl, contractVersion: 1, production: !flags.has("staging") };
       case "store_inventory":
-        if (flags.has("error")) throw "Flint couldn't open its Store cache: the folder is read only.";
+        if (flags.has("error")) throw "TGGClient couldn't open its Store cache: the folder is read only.";
         return view(args.uuid);
       case "store_sign_in":
         await sleep(600);
@@ -522,14 +522,14 @@ export function createStoreMock(params: URLSearchParams, accountName: (uuid: str
         return;
       case "store_equip":
         await sleep(450);
-        if (flags.has("wearfail")) throw "This account doesn't own that item (any more). The Flint Store decides what you own.";
+        if (flags.has("wearfail")) throw "This account doesn't own that item (any more). The TGGClient Store decides what you own.";
         if (args.cosmeticId) worn(args.uuid)[args.slot] = args.cosmeticId;
         else delete worn(args.uuid)[args.slot];
         versions[args.uuid] = version(args.uuid) + 1;
         return view(args.uuid);
       case "store_set_emotes": {
         await sleep(350);
-        if (!flags.has("v2")) throw "The Flint Store refused that (HTTP 404). Try again later.";
+        if (!flags.has("v2")) throw "The TGGClient Store refused that (HTTP 404). Try again later.";
         const slots = (args.slots as (string | null)[]).slice(0, 8);
         const emotes = new Set(itemsOf(args.uuid).filter((o) => o.kind === "emote").map((o) => o.cosmeticId));
         if (slots.length !== 8 || slots.some((s) => s && !emotes.has(s))) throw "That emote can't go on your emote wheel.";
@@ -576,7 +576,7 @@ export function createStoreMock(params: URLSearchParams, accountName: (uuid: str
         return shop.map(({ art: _art, grantedAt: _g, test: _t, gift: _gift, giftFrom: _gf, obtainedVia: _o, ...rest }) => rest);
       case "store_shop_asset": {
         const found = listedItem(args.cosmeticId);
-        if (!found) throw "The Flint Store doesn't list that item.";
+        if (!found) throw "The TGGClient Store doesn't list that item.";
         return found.asset?.hasTexture === false ? modelFile(found, "thumbnail") : texture(found.art, found.kind);
       }
       case "store_shop_strip": {
@@ -602,7 +602,7 @@ export function createStoreMock(params: URLSearchParams, accountName: (uuid: str
         return view(args.uuid).signedIn ? { state: "ok", changed: args.since !== version(args.uuid), version: version(args.uuid), pollAfterSeconds: 25 } : { state: "signedOut" };
       case "store_asset": {
         const found = itemsOf(args.uuid).find((o) => o.cosmeticId === args.cosmeticId);
-        if (!found) throw "Flint has no Store inventory for this account yet.";
+        if (!found) throw "TGGClient has no Store inventory for this account yet.";
         if (found.art.prod?.poster) return prodDataUrl(prodBase, found.art.prod.poster);
         return found.art.testCape ? capeAsset(found.cosmeticId) : texture(found.art, found.kind);
       }
@@ -620,12 +620,12 @@ export function createStoreMock(params: URLSearchParams, accountName: (uuid: str
         return strip(found.art, args.index, !!args.preview);
       }
       case "badge_list":
-        if (offline) throw "Flint can't reach the Flint Store right now. Check your connection and try again.";
+        if (offline) throw "TGGClient can't reach the TGGClient Store right now. Check your connection and try again.";
         return badgesOf(args.uuid);
       case "badge_set": {
         await sleep(350);
         if (flags.has("badgefail")) throw "You're changing your badge too often. Wait a minute and try again.";
-        if (!badgeOwned.includes(args.tag) || !badgesOf(args.uuid).known) throw "That badge isn't yours (any more). Flint decides which badges you have.";
+        if (!badgeOwned.includes(args.tag) || !badgesOf(args.uuid).known) throw "That badge isn't yours (any more). TGGClient decides which badges you have.";
         chosenBadge[args.uuid] = args.tag;
         return badgesOf(args.uuid);
       }
@@ -653,15 +653,15 @@ export function createStoreMock(params: URLSearchParams, accountName: (uuid: str
         return { ok: true, replay: false, order_id: `ord_${Date.now()}`, balance, price_coins: found.priceCoins };
       }
       case "store_wallet":
-        if (offline) throw "Flint can't reach the Flint Store right now. Check your connection and try again.";
+        if (offline) throw "TGGClient can't reach the TGGClient Store right now. Check your connection and try again.";
         return walletFor(flags, balance);
       case "store_orders":
-        if (offline) throw "Flint can't reach the Flint Store right now. Check your connection and try again.";
-        if (flags.has("ordersfail")) throw "The Flint Store isn't available right now. Try again in a few minutes.";
+        if (offline) throw "TGGClient can't reach the TGGClient Store right now. Check your connection and try again.";
+        if (flags.has("ordersfail")) throw "The TGGClient Store isn't available right now. Try again in a few minutes.";
         return ordersFor(flags);
       case "store_approve_link":
         if (flags.has("badcode"))
-          throw "store.flintclient.com has no sign-in waiting for that code. A code works once, for 10 minutes, and only on the Flint Store that showed it: this Flint approves codes from store.flintclient.com, so a code from a staging or test Store can't be approved here. Check the code, or start the sign-in again on store.flintclient.com.";
+          throw "store.flintclient.com has no sign-in waiting for that code. A code works once, for 10 minutes, and only on the TGGClient Store that showed it: this TGGClient approves codes from store.flintclient.com, so a code from a staging or test Store can't be approved here. Check the code, or start the sign-in again on store.flintclient.com.";
         return;
     }
     throw new Error(`devMock: unknown command ${cmd}`);

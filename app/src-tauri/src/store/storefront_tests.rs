@@ -102,7 +102,7 @@ async fn home_is_the_featured_endpoint_or_else_the_newest_items_for_sale() {
     assert_eq!(home.featured, vec![rig.frost.clone(), rig.ember.clone()]);
     assert_eq!(home.rotate_ms, 8000);
     assert_eq!(home.collections[0].description.as_deref(), Some("Cold ones"));
-    assert_eq!(home.banners.len(), 2, "a banner without a picture Flint may download is left out");
+    assert_eq!(home.banners.len(), 2, "a banner without a picture TGGClient may download is left out");
     let (b1, b2) = (&home.banners[0], &home.banners[1]);
     assert_eq!((b1.collection.as_deref(), b1.width, b1.alt.as_str()), (Some("winter"), Some(1920), "Snowy capes"));
     assert_eq!(b1.link_url.as_deref(), Some(format!("{base}/cosmetics/?collection=winter").as_str()), "a link on the Store is kept");
@@ -149,14 +149,14 @@ async fn creators_their_pages_and_pictures() {
     assert_eq!((c.name.as_str(), c.accent.as_deref(), c.item_count), ("Ember Studio", Some("#ff7a1a"), 2));
     assert_eq!(c.links, vec![CreatorLink { url: "https://youtube.com/@ember".into(), label: "YouTube".into() }], "https links to public hosts only");
     assert_eq!(c.preview_ids.as_deref(), Some([rig.frost.clone(), rig.ember.clone()].as_slice()));
-    assert!(c.banner.is_none(), "a picture Flint wouldn't download gets no id");
+    assert!(c.banner.is_none(), "a picture TGGClient wouldn't download gets no id");
     let wire = serde_json::to_value(c).unwrap();
     for key in ["handle", "name", "accent", "bio", "links", "itemCount", "avatar", "banner", "previewIds"] {
         assert!(wire.get(key).is_some(), "{key}");
     }
     assert!(!wire.to_string().contains("/avatars/"), "the game never sees a picture's address");
 
-    // The avatar, downloaded once and then from Flint's copy.
+    // The avatar, downloaded once and then from TGGClient's copy.
     let id = c.avatar.clone().unwrap();
     assert_eq!(art(&rig.state, &id).await.unwrap(), ("png", avatar.clone()));
     assert_eq!(art(&rig.state, &id).await.unwrap().1, avatar);

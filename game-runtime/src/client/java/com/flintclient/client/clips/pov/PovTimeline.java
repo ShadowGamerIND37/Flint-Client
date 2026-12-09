@@ -31,14 +31,14 @@ import java.util.zip.InflaterInputStream;
 public final class PovTimeline {
 	static final int MAGIC = 0x464C5056; // "FLPV"
 	static final int VERSION = 1;
-	/** After the actors: each one's camera keys (older readers stop before it, so old Flint still opens new clips). */
+	/** After the actors: each one's camera keys (older readers stop before it, so old TGGClient still opens new clips). */
 	static final int CAMERA_MAGIC = 0x464C4341; // "FLCA"
 	/** Another player's view lead when the clip doesn't say (Minecraft's 3-tick easing and the update interval, no ping). */
 	public static final int DEFAULT_LEAD_MS = 125;
 	/**
 	 * Recorded slots: 0-5 the equipment (main hand, off hand, feet, legs, chest, head); for the recording player also 6-14 the
 	 * hotbar and 15 its HUD state ({@link #hud}). Stored as equipment entries, so the file format is unchanged: older clips
-	 * simply have none of the extra slots, and an older Flint ignores them.
+	 * simply have none of the extra slots, and an older TGGClient ignores them.
 	 */
 	public static final int SLOTS = 16;
 	/** The first hotbar slot (hotbar slot i is HOTBAR + i). */
@@ -717,11 +717,11 @@ public final class PovTimeline {
 		try {
 			DataInputStream in = new DataInputStream(new BufferedInputStream(inflater));
 			if (in.readInt() != MAGIC) {
-				throw new IOException("not a Flint POV timeline");
+				throw new IOException("not a TGGClient POV timeline");
 			}
 			int version = in.readUnsignedByte();
 			if (version != VERSION) {
-				throw new IOException("POV timeline version " + version + " (this Flint reads " + VERSION + ")");
+				throw new IOException("POV timeline version " + version + " (this TGGClient reads " + VERSION + ")");
 			}
 			String dimension = in.readUTF();
 			long start = in.readLong();

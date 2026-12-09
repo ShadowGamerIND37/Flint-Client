@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Profile, ProfileState } from "../../lib/api";
 import { useT } from "../../lib/i18n";
+import { MinecraftVersionBanner } from "./MinecraftVersionBanner";
 import { isBusy, stateOf, useStoreSelect } from "../../lib/store";
 import { loaderLabel, platformBlock, versionMeta } from "../../lib/versions";
 import { Badge, Button, IconButton, Spinner } from "../../ui/controls";
@@ -129,6 +130,7 @@ function GridCard({
       >
         <img className="pg-art" src={meta.card} alt="" width={600} height={840} loading="lazy" decoding="async" draggable={false} />
         <span className="pg-shade" aria-hidden />
+        <MinecraftVersionBanner version={p.gameVersion} update={meta.drop} />
         <span className="pg-top">
           {selected && <span className="pc-flag is-play">{t("profiles.card.selectedFlag")}</span>}
           {p.modpack && <Badge>{t("profiles.card.modpack")}</Badge>}
@@ -137,9 +139,7 @@ function GridCard({
           <strong className="pg-name" title={p.name}>
             {p.name}
           </strong>
-          <span className="pg-meta">
-            Minecraft {p.gameVersion} · {loader}
-          </span>
+          <span className="pg-meta">{loader}</span>
           <span className={`state-pill state-${blocked ? "error" : state}`}>
             {busy && <Spinner size={10} />}
             {status}

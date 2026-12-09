@@ -16,10 +16,10 @@ import java.util.zip.Inflater;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Profile codes: a profile as one line of text to send to a friend ({@code FLINT-…}), which their Flint turns back into
+ * Profile codes: a profile as one line of text to send to a friend ({@code FLINT-…}), which their TGGClient turns back into
  * the same profile. A code holds only what differs from a new profile (the rest is a new profile's anyway), compressed;
  * it starts with a few random bytes, so sharing the same profile twice gives two different codes. Nothing is uploaded:
- * the code is the profile. Share uses a 6-character code instead when Flint's servers are there ({@link ShortCodes},
+ * the code is the profile. Share uses a 6-character code instead when TGGClient's servers are there ({@link ShortCodes},
  * {@link ProfileShareClient}, which keep the same {@link #payloadJson}); a long code is the fallback, and always imports.
  * Version-neutral.
  */
@@ -91,7 +91,7 @@ public final class ShareCodes {
 	}
 
 	/**
-	 * The profile JSON a code holds (for {@link LayoutStore#importText}), or null when the text isn't a Flint profile code.
+	 * The profile JSON a code holds (for {@link LayoutStore#importText}), or null when the text isn't a TGGClient profile code.
 	 * Spaces and line breaks (from a chat or a message) are ignored; the prefix may be missing.
 	 */
 	public static @Nullable String decode(@Nullable String code) {

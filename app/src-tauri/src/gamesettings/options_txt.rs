@@ -12,7 +12,7 @@ use serde_json::Value as Json;
 /// One line of the file, without its line ending.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Line {
-    /// `key:value`, split at the first `:` as Minecraft does. `raw` is the line exactly as read (or as Flint
+    /// `key:value`, split at the first `:` as Minecraft does. `raw` is the line exactly as read (or as TGGClient
     /// wrote it), so an untouched entry is written back unchanged.
     Entry { key: String, value: String, raw: String },
     /// A blank or malformed line, kept as it is.
@@ -43,10 +43,10 @@ pub struct OptionsDoc {
 
 impl OptionsDoc {
     /// Reads a file's bytes. Minecraft reads options.txt as UTF-8 and replaces bytes that aren't (Guava's
-    /// `Files.newReader`, `Options.load`), so it still loads such a file; but Flint couldn't write it back
+    /// `Files.newReader`, `Options.load`), so it still loads such a file; but TGGClient couldn't write it back
     /// exactly as it is, so text that isn't UTF-8 is refused rather than guessed at (the profile is read-only).
     pub fn parse(bytes: &[u8]) -> Result<OptionsDoc, String> {
-        let text = std::str::from_utf8(bytes).map_err(|_| "options.txt has text that isn't UTF-8, so Flint won't change it.".to_owned())?;
+        let text = std::str::from_utf8(bytes).map_err(|_| "options.txt has text that isn't UTF-8, so TGGClient won't change it.".to_owned())?;
         let mut lines = Vec::new();
         let mut rest = text;
         while !rest.is_empty() {
@@ -118,7 +118,7 @@ impl OptionsDoc {
         self.lines.len()
     }
 
-    /// The line ending most of the file uses, for lines Flint adds.
+    /// The line ending most of the file uses, for lines TGGClient adds.
     fn ending(&self) -> &'static str {
         let crlf = self.lines.iter().filter(|(_, e)| *e == "\r\n").count();
         let lf = self.lines.iter().filter(|(_, e)| *e == "\n").count();
@@ -186,7 +186,7 @@ pub enum Codec {
 }
 
 impl Codec {
-    /// Reads `text` the way Minecraft would, or None when Flint can't be sure what Minecraft makes of it
+    /// Reads `text` the way Minecraft would, or None when TGGClient can't be sure what Minecraft makes of it
     /// (anything but the plain forms Minecraft itself writes).
     pub fn decode(self, text: &str) -> Option<Val> {
         match self {
@@ -359,7 +359,7 @@ mod tests {
     #[test]
     fn text_that_isnt_utf8_is_refused() {
         // Minecraft still loads such a file (it replaces the bad bytes), so the reason doesn't claim otherwise.
-        assert_eq!(OptionsDoc::parse(b"version:5023\nlang:\xff\xfe\n").unwrap_err(), "options.txt has text that isn't UTF-8, so Flint won't change it.");
+        assert_eq!(OptionsDoc::parse(b"version:5023\nlang:\xff\xfe\n").unwrap_err(), "options.txt has text that isn't UTF-8, so TGGClient won't change it.");
     }
 
     #[test]

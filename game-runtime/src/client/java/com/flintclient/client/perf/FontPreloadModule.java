@@ -3,7 +3,7 @@ package com.flintclient.client.perf;
 import com.flintclient.client.render.FontPreload;
 
 /**
- * {@code fontPreload}: Flint's font files are read and their glyphs loaded on Minecraft's worker threads
+ * {@code fontPreload}: TGGClient's font files are read and their glyphs loaded on Minecraft's worker threads
  * after each resource reload and GUI scale change, instead of all at once on the render thread the first
  * time each text role is drawn. Measured once each way on one machine (docs/STATUS.md, 2026-10-15): the first
  * menu's render-thread font time 22.8 ms → 1.2 ms; a single launch, so an indication, not a benchmark. {@code

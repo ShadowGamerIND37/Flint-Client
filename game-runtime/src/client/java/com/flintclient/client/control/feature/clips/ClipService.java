@@ -7,9 +7,9 @@ import java.util.function.Consumer;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint Clips: the instant-replay engine (one engine for every Minecraft line; each line only provides the frame grab and the
+ * TGGClient Clips: the instant-replay engine (one engine for every Minecraft line; each line only provides the frame grab and the
  * key). Get it with {@link Clips#service()}. Every method is safe on the render thread: none of them blocks (work happens on
- * Flint's clip threads and comes back through futures, completed off the render thread; hop to the game thread before touching
+ * TGGClient's clip threads and comes back through futures, completed off the render thread; hop to the game thread before touching
  * the game).
  *
  * <p>Library: {@code <gameDir>/flint/clips/<id>/} (see {@link ClipInfo}); the rolling buffer lives in

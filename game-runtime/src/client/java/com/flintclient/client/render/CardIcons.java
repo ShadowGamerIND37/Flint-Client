@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The mod cards' line icons: one per mod, picked by what the mod does, from Lucide (ISC licence, lucide.dev; see
  * META-INF/licenses/ISC-Lucide.txt). They are stored flattened to polylines on Lucide's 24-unit grid in
- * {@code assets/flintclient/icons/cards.txt} (made by the tools' make-icons.js) and drawn like Flint's own line icons, a
+ * {@code assets/flintclient/icons/cards.txt} (made by the tools' make-icons.js) and drawn like TGGClient's own line icons, a
  * little lighter. Loaded once, on first use. Render thread.
  */
 public final class CardIcons {
@@ -61,7 +61,7 @@ public final class CardIcons {
 				PATHS.add(parse(parts[2]));
 			}
 		} catch (Exception e) {
-			FlintLog.LOGGER.warn("Flint: couldn't read the card icons; cards keep their line icons", e);
+			FlintLog.LOGGER.warn("TGGClient: couldn't read the card icons; cards keep their line icons", e);
 		}
 		byKey = keys;
 	}

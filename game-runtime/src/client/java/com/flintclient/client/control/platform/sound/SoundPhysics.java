@@ -40,7 +40,7 @@ import org.lwjgl.openal.ALC10;
 import org.lwjgl.openal.EXTEfx;
 
 /**
- * Sound Physics: Sound Physics Remastered's sound simulation, inside Flint. As each sound starts (on the sound thread,
+ * Sound Physics: Sound Physics Remastered's sound simulation, inside TGGClient. As each sound starts (on the sound thread,
  * just before OpenAL plays it), rays traced from it through a copy of the world around you decide:
  * <ul>
  * <li>how much the blocks between it and you muffle it (occlusion: a low-pass on its direct sound),</li>
@@ -60,7 +60,7 @@ import org.lwjgl.openal.EXTEfx;
 public final class SoundPhysics {
 	private static final int MODULE = Mods.index(SoundMods.SoundPhysics.ID);
 	private static final HookGuard GUARD = new HookGuard("sound physics",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final Pattern AMBIENT_PATTERN = Pattern.compile("^[a-zA-Z0-9_\\-\\.]+:ambient\\..*$");
 	private static final Pattern BLOCK_PATTERN = Pattern.compile(".*block..*");
 	private static final Pattern STEP_PATTERN = Pattern.compile(".*step.*");
@@ -732,7 +732,7 @@ public final class SoundPhysics {
 		AL10.alSourcei(sourceID, EXTEfx.AL_DIRECT_FILTER, fx.directFilter);
 		AL10.alSourcef(sourceID, EXTEfx.AL_AIR_ABSORPTION_FACTOR, p.airAbsorption);
 		logALError("Set environment");
-		// Flint's addition to the environment log: exactly what OpenAL got (the mod logs the direct cutoff before the
+		// TGGClient's addition to the environment log: exactly what OpenAL got (the mod logs the direct cutoff before the
 		// underwater filter and never the send cutoffs).
 		logEnvironment(p, "Applied to source {}: direct gain {}, direct cutoff {}, send gains {}/{}/{}/{}, send cutoffs {}/{}/{}/{}, air absorption {}",
 			sourceID, directGain, directCutoff, sendGain0, sendGain1, sendGain2, sendGain3, sendCutoff0, sendCutoff1, sendCutoff2, sendCutoff3,

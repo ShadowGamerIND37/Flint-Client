@@ -58,7 +58,7 @@ test("offline: the cached copy stays, marked stale; with nothing cached, the off
   assert.equal(run([[answer({ source: "none", problem: "rate-limited" }), true]])[0].status, "unavailable");
 });
 
-test("no partners is a ready, empty directory; a body Flint can't read is not shown", () => {
+test("no partners is a ready, empty directory; a body TGGClient can't read is not shown", () => {
   const [empty] = run([[answer({ body: fixtures.sets.none }), true]]);
   assert.deepEqual([empty.status, empty.feed?.partners], ["ready", []]);
   const [odd] = run([[answer({ body: { schema: 2, partners: [] } }), true]]);

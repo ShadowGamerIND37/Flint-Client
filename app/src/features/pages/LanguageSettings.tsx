@@ -25,7 +25,7 @@ export function LanguagePicker() {
   const percent = useMemo(() => new Intl.NumberFormat(formatLocale(), { style: "percent" }), [t]);
 
   const system = LANGUAGES.find((l) => l.id === resolveLanguage("system")) ?? LANGUAGES[0];
-  // The computer speaks a language Flint doesn't have yet, so "System default" means English.
+  // The computer speaks a language TGGClient doesn't have yet, so "System default" means English.
   const systemUnavailable = system.id === "en" && !/^en\b/i.test(navigator.language ?? "en");
 
   const q = searchable(query.trim());

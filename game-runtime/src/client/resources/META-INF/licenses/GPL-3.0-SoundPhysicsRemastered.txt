@@ -1,6 +1,6 @@
-Sound Physics in Flint is adapted from Sound Physics Remastered 1.5.2
+Sound Physics in TGGClient is adapted from Sound Physics Remastered 1.5.2
 (https://github.com/henkelmax/sound-physics-remastered), Copyright Sonic Ether, vlad2305m, Max Henkel and Saint,
-licensed under the GNU General Public License version 3 (below). Flint's changes: its settings live in Flint's settings
+licensed under the GNU General Public License version 3 (below). TGGClient's changes: its settings live in TGGClient's settings
 model, the world copy holds chunk section references only, each sound is tagged on its own channel, and the debug rays
 are drawn as gizmos.
 

@@ -31,7 +31,7 @@ public final class Mc263Visuals {
 	private static final int OUTLINE = Mods.index(VisualMods.BlockOutline.ID);
 	private static final int SCREENSHOTS = Mods.index(UtilityMods.Screenshots.ID);
 	private static final HookGuard GUARD = new HookGuard("visual modules", (path, error) -> FlintClient.LOGGER.warn(
-		"Flint: the {} hook failed; it's off for this session", path, error));
+		"TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final Identifier SHOT = Identifier.fromNamespaceAndPath(FlintClient.MOD_ID, "screenshot_preview");
 	private static final float LOW_FIRE = 0.3F;
 
@@ -203,11 +203,11 @@ public final class Mc263Visuals {
 				NativeImage image = NativeImage.read(in);
 				shotW = image.getWidth();
 				shotH = image.getHeight();
-				Minecraft.getInstance().getTextureManager().register(SHOT, new DynamicTexture(() -> "Flint screenshot preview", image));
+				Minecraft.getInstance().getTextureManager().register(SHOT, new DynamicTexture(() -> "TGGClient screenshot preview", image));
 				loaded = true;
 				shownAt = now;
 			} catch (Exception e) {
-				FlintClient.LOGGER.warn("Flint couldn't load the screenshot preview from {}", file.getName(), e);
+				FlintClient.LOGGER.warn("TGGClient couldn't load the screenshot preview from {}", file.getName(), e);
 			}
 		}
 		int after = state.option(UtilityMods.Screenshots.AFTER);
@@ -222,7 +222,7 @@ public final class Mc263Visuals {
 
 	private static volatile @Nullable File lastSaved;
 
-	/** The last screenshot file Flint saw saved (after any JPEG conversion), for the dev tour. */
+	/** The last screenshot file TGGClient saw saved (after any JPEG conversion), for the dev tour. */
 	public static @Nullable File lastSaved() {
 		return lastSaved;
 	}
@@ -240,7 +240,7 @@ public final class Mc263Visuals {
 				}
 			}
 		} catch (RuntimeException | LinkageError e) {
-			FlintClient.LOGGER.warn("Flint couldn't run the after-screenshot action", e);
+			FlintClient.LOGGER.warn("TGGClient couldn't run the after-screenshot action", e);
 		}
 	}
 
@@ -262,7 +262,7 @@ public final class Mc263Visuals {
 			Files.deleteIfExists(png.toPath());
 			return jpg;
 		} catch (Exception e) {
-			FlintClient.LOGGER.warn("Flint couldn't save {} as JPEG; the PNG is kept", png.getName(), e);
+			FlintClient.LOGGER.warn("TGGClient couldn't save {} as JPEG; the PNG is kept", png.getName(), e);
 			return png;
 		}
 	}

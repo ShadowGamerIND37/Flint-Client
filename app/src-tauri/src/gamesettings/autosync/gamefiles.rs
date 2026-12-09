@@ -264,7 +264,7 @@ mod tests {
         assert_eq!((out.get("icon"), out.get("acceptTextures")), (None, None));
         assert_eq!((out.get("hidden"), out.get("acceptedCodeOfConduct")), (Some(&Tag::Byte(0)), Some(&Tag::Int(7))));
         assert_eq!(merged(&stored, None), stored);
-        // The file keeps tags Flint doesn't know.
+        // The file keeps tags TGGClient doesn't know.
         let mut root = Root::default();
         root.body.set("someMod", Tag::Int(5));
         let back = read_servers(&write_servers(Some(&root), &[out])).unwrap();

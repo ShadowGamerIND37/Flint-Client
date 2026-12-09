@@ -24,7 +24,7 @@ public final class MoreHudMods {
 
 	/**
 	 * Block Indicator: the block you could break or use now, the one Minecraft outlines (within your reach, never through a wall).
-	 * It has no range of its own since Flint 1.0.4 (the old {@code indicatorRange} is retired). A block made to pass for another
+	 * It has no range of its own since TGGClient 1.0.4 (the old {@code indicatorRange} is retired). A block made to pass for another
 	 * (a trapped chest, an infested block, powder snow) is named as the block it passes for ({@code feature/BlockCamouflage}).
 	 */
 	public static final class BlockIndicator {

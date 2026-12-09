@@ -1,8 +1,8 @@
-//! Proving Minecraft ownership to Flint AI without sending any token.
+//! Proving Minecraft ownership to TGGClient AI without sending any token.
 //!
 //! Every signed-in player gets a short-lived key pair from Minecraft services, the one Minecraft
 //! uses to sign chat. Mojang signs the public half (with the player's UUID and the key's expiry).
-//! Flint signs a fresh "flint-ai-session" message with the private half, on this computer, and
+//! TGGClient signs a fresh "flint-ai-session" message with the private half, on this computer, and
 //! sends the gateway only the player's UUID, the public key, Mojang's signature and its own
 //! signature. The gateway checks both signatures against Mojang's published keys. The Minecraft
 //! access token is used only to fetch the certificate from Minecraft services, never sent elsewhere,
@@ -135,7 +135,7 @@ pub async fn certificate(state: &AppState, uuid: &str, access_token: &str) -> Cm
     }
     let response = state.http.post(CERTIFICATES).bearer_auth(access_token).header("content-length", "0").send().await.map_err(|e| friendly_network(&e))?;
     let body = response_json(response, "Minecraft services didn't issue a player certificate").await?;
-    let cert = Certificate::from_response(&body).ok_or("Minecraft services sent a player certificate Flint couldn't read")?;
+    let cert = Certificate::from_response(&body).ok_or("Minecraft services sent a player certificate TGGClient couldn't read")?;
     *cache().lock().unwrap() = Some((uuid.to_owned(), cert.clone()));
     Ok(cert)
 }

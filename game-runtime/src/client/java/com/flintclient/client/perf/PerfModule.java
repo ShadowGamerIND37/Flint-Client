@@ -4,7 +4,7 @@ import net.minecraft.client.gui.screens.Screen;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One Flint Performance Core feature. {@link PerformanceCore} starts the enabled ones once at start-up
+ * One TGGClient Performance Core feature. {@link PerformanceCore} starts the enabled ones once at start-up
  * and calls them back on the render thread when the screen changes or a world is joined or left.
  */
 public interface PerfModule {
@@ -13,7 +13,7 @@ public interface PerfModule {
 
 	/**
 	 * Whether the module runs when the config file doesn't override it. Optimizations return false when
-	 * Automatic Optimization is off, so turning it off leaves the game as it would be without Flint's
+	 * Automatic Optimization is off, so turning it off leaves the game as it would be without TGGClient's
 	 * modules.
 	 */
 	boolean defaultEnabled(PerfConfig config, Compat compat);

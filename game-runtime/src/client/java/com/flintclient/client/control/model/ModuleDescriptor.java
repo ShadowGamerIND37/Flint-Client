@@ -18,7 +18,7 @@ public final class ModuleDescriptor {
 		NONE,
 		/** Reads the player, so only in a world. */
 		WORLD,
-		/** Shows the server-reported latency: multiplayer with Flint Network Core running. */
+		/** Shows the server-reported latency: multiplayer with TGGClient Network Core running. */
 		SERVER_LATENCY
 	}
 
@@ -39,7 +39,7 @@ public final class ModuleDescriptor {
 		PARTIAL,
 		/** Not built yet: the page says what it will do. */
 		NOT_BUILT,
-		/** Needs a permission or service Flint doesn't have; the page says which. */
+		/** Needs a permission or service TGGClient doesn't have; the page says which. */
 		BLOCKED;
 
 		public boolean usable() {
@@ -66,7 +66,7 @@ public final class ModuleDescriptor {
 	private @Nullable BoxStyle boxStyle;
 	/**
 	 * Drawn by Minecraft itself (the scoreboard, boss bars) or by its own hook in Minecraft's look (Armor's hotbar slots): placed
-	 * by Flint, but no panel or HUD look of Flint's.
+	 * by TGGClient, but no panel or HUD look of TGGClient's.
 	 */
 	private boolean drawnByMinecraft;
 	/** Its page is a panel of its own (Item Customizer's): the menu lists none of its settings as rows (but its Mod section). */
@@ -139,7 +139,7 @@ public final class ModuleDescriptor {
 	}
 
 	/** The boxed-counter look this module uses (its settings are among the module's), or null. */
-	/** Whether Minecraft draws it and Flint only places it (no HUD look of its own). */
+	/** Whether Minecraft draws it and TGGClient only places it (no HUD look of its own). */
 	/** Whether its page is a panel of its own, which shows its settings (the menu adds only the Mod section's rows). */
 	public boolean ownPage() {
 		return ownPage;
@@ -392,7 +392,7 @@ public final class ModuleDescriptor {
 			return this;
 		}
 
-		/** Minecraft draws it; Flint only places and scales it (see {@link ModuleDescriptor#drawnByMinecraft()}). */
+		/** Minecraft draws it; TGGClient only places and scales it (see {@link ModuleDescriptor#drawnByMinecraft()}). */
 		public Builder drawnByMinecraft() {
 			drawnByMinecraft = true;
 			return this;

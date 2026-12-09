@@ -89,9 +89,9 @@ fn judges_minecraft_java_and_loader_as_fabric_does() {
     assert!(problems(&m(json!({ "minecraft": ["1.21.11", ">=26.1"] })), &t263).is_empty());
     assert!(problems(&m(json!({ "minecraft": "1.21.x" })), &t1211).is_empty());
     assert!(problems(&m(json!({ "minecraft": "*" })), &t1211).is_empty());
-    // A predicate Flint can't read never counts against the mod.
+    // A predicate TGGClient can't read never counts against the mod.
     assert!(problems(&m(json!({ "minecraft": "something odd" })), &t1211).is_empty());
-    // Java: Flint raises a launch up to Java 25, so ">=25" fits 1.21.11 too; past 25 nothing can run it.
+    // Java: TGGClient raises a launch up to Java 25, so ">=25" fits 1.21.11 too; past 25 nothing can run it.
     assert!(problems(&m(json!({ "java": ">=25" })), &t1211).is_empty());
     assert_eq!(problems(&m(json!({ "java": ">=99" })), &t263), vec![Problem::Java("99 or newer".into())]);
     assert_eq!(problems(&m(json!({ "java": "<=17" })), &t263), vec![Problem::Java("17 or older".into())], "26.3 needs Java 25");
@@ -156,8 +156,8 @@ fn files_that_arent_fabric_mods_are_refused_with_the_reason() {
         ("broken.jar", b"PK\x03\x04 truncated".to_vec(), "readable"),
         ("bad.jar", fabric("{ \"id\": "), "fabric.mod.json can't be read"),
         ("pack.zip", jar_bytes(&[("pack.mcmeta", b"{}")]), "Fabric mod .jar files, resource packs and shader packs"),
-        ("flint-runtime.jar", fabric(r#"{ "id": "flintclient" }"#), "Flint's own"),
-        ("sneaky.jar", fabric(r#"{ "id": "flintclient" }"#), "Flint's own"),
+        ("flint-runtime.jar", fabric(r#"{ "id": "flintclient" }"#), "TGGClient's own"),
+        ("sneaky.jar", fabric(r#"{ "id": "flintclient" }"#), "TGGClient's own"),
     ] {
         let r = add_one(&write(&src, name, &bytes), &place(&mods, &t, &[]));
         assert_eq!(r.status, "refused", "{name}");
@@ -180,7 +180,7 @@ fn nothing_the_player_had_is_deleted() {
     assert_eq!(r.status, "added");
     assert!(mods.join(REPLACED).join("zoom.jar").is_file(), "the older one is kept");
     assert!(r.notes.iter().any(|n| n.contains(".flint-replaced")), "{:?}", r.notes);
-    // A file Flint installed under the same name stays; the new one takes a free name.
+    // A file TGGClient installed under the same name stays; the new one takes a free name.
     write(&mods, "sodium.jar", &fabric(r#"{ "id": "sodium", "version": "1" }"#));
     let tracked = vec!["sodium.jar".to_owned()];
     let r = add_one(&write(&src, "sodium.jar", &fabric(r#"{ "id": "sodium-fork", "version": "9" }"#)), &place(&mods, &t, &tracked));
@@ -275,7 +275,7 @@ fn the_next_run_of_flint_reads_only_hand_added_jars_that_changed() {
     assert!(launch_problems(&mods, &[], &t).is_empty());
     let mut record: InspectRecord = read_json_opt(&mods.join(INSPECT_RECORD)).expect("what Play read is kept for the next run");
     assert_eq!(record.jars.iter().map(|j| j.0.as_str()).collect::<Vec<_>>(), ["hello.jar", "other.jar"]);
-    // A new run of Flint (nothing in memory) takes the record's answer for a jar that is as it was: made visible here by
+    // A new run of TGGClient (nothing in memory) takes the record's answer for a jar that is as it was: made visible here by
     // putting another answer on record for hello.jar.
     for jar in &mut record.jars {
         if jar.0 == "hello.jar" {
@@ -296,7 +296,7 @@ fn the_next_run_of_flint_reads_only_hand_added_jars_that_changed() {
     std::thread::sleep(std::time::Duration::from_millis(20));
     write(&mods, "hello.jar", &fabric(&HELLO.replace("1.0.0", "1.0.1")));
     assert!(launch_problems(&mods, &[], &t).is_empty());
-    // A record from another Flint version is ignored.
+    // A record from another TGGClient version is ignored.
     let mut record: InspectRecord = read_json_opt(&mods.join(INSPECT_RECORD)).unwrap();
     record.flint = "0.0.1".into();
     for jar in &mut record.jars {

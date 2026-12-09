@@ -59,7 +59,7 @@ impl Mojang {
     }
 }
 
-/// A test endpoint Flint may talk to instead of Mojang's: HTTPS anywhere, plain HTTP only on this computer, no user name or
+/// A test endpoint TGGClient may talk to instead of Mojang's: HTTPS anywhere, plain HTTP only on this computer, no user name or
 /// password.
 fn test_endpoint(address: &str) -> bool {
     let Ok(url) = url::Url::parse(address.trim()) else { return false };
@@ -142,7 +142,7 @@ pub fn check_skin_png(bytes: &[u8]) -> CmdResult<bool> {
     }
 }
 
-/// The list of `account`, newest first (an unreadable list is empty; an entry Flint can't read, or whose picture is gone, is
+/// The list of `account`, newest first (an unreadable list is empty; an entry TGGClient can't read, or whose picture is gone, is
 /// left out and the rest kept). Reading never rewrites the file: only adding or removing a skin saves the list.
 pub fn list_in(dir: &Path) -> Vec<SavedSkin> {
     let entries: Vec<Value> = read_json_opt(&dir.join("library.json")).unwrap_or_default();
@@ -298,10 +298,10 @@ pub async fn skin_of(http: &reqwest::Client, mojang: &Mojang, username: &str) ->
         let session = get_json(http, &format!("{}/session/minecraft/profile/{id}", mojang.session), "Couldn't read that player's skin").await?;
         let (url, model) = texture_of(&session).ok_or_else(|| format!("{exact} uses Minecraft's default skin, which can't be added."))?;
         let url = reqwest::Url::parse(&url.replace("http://textures.minecraft.net", "https://textures.minecraft.net"))
-            .map_err(|_| "Minecraft answered a skin address Flint can't read.".to_string())?;
+            .map_err(|_| "Minecraft answered a skin address TGGClient can't read.".to_string())?;
         let allowed = url.host_str() == Some("textures.minecraft.net") && url.scheme() == "https" || mojang.loopback_textures && loopback(&url);
         if !allowed {
-            return Err("Minecraft answered a skin address Flint can't read.".into());
+            return Err("Minecraft answered a skin address TGGClient can't read.".into());
         }
         let bytes = download_png(http, url).await?;
         check_skin_png(&bytes)?;
@@ -402,13 +402,13 @@ fn now_ms() -> u64 {
 
 // ---------- the app's side: the account's folder, the signed-in account for Apply ----------
 
-/// Accounts the list may be kept for: Flint's signed-in Minecraft accounts (not the QA identity).
+/// Accounts the list may be kept for: TGGClient's signed-in Minecraft accounts (not the QA identity).
 fn check_account(state: &AppState, account: &str) -> CmdResult<String> {
     let uuid = crate::store::canonical(account).ok_or("That isn't a Minecraft account.")?;
     let accounts = crate::auth::load_accounts(state);
     let found = accounts.accounts.iter().find(|a| crate::store::canonical(&a.uuid).as_deref() == Some(uuid.as_str()));
     match found {
-        None => Err("That account isn't signed in to Flint.".into()),
+        None => Err("That account isn't signed in to TGGClient.".into()),
         Some(a) => Ok(a.uuid.clone()),
     }
 }

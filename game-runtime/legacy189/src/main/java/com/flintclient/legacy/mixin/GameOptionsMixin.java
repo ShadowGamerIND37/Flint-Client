@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Flint's keys join Minecraft's own before the options are read, so they are saved in options.txt and listed in Controls under
- * "Flint Client". Other mods' keys are kept; running twice adds nothing.
+ * TGGClient's keys join Minecraft's own before the options are read, so they are saved in options.txt and listed in Controls under
+ * "TGGClient". Other mods' keys are kept; running twice adds nothing.
  */
 @Mixin(GameOptions.class)
 public abstract class GameOptionsMixin {

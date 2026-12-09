@@ -8,7 +8,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Where the wardrobe (the in-game Cosmetics window, {@code control/rshift/WardrobeScreen}) meets Flint's 3D cosmetics
+ * Where the wardrobe (the in-game Cosmetics window, {@code control/rshift/WardrobeScreen}) meets TGGClient's 3D cosmetics
  * renderer (wings, hats, auras, pets, shields, gloves): the renderer registers itself here, and the
  * wardrobe asks it for live mini-renders and tells it what its preview player wears. Until a renderer is registered (or
  * where one can't draw a kind) the wardrobe shows the item's thumbnail, or a placeholder of its category.

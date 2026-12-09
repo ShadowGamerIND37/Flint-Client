@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * The Flint watermark at the bottom right of Minecraft's pause menu, containers and joining screens, once the screen is drawn
+ * The TGGClient watermark at the bottom right of Minecraft's pause menu, containers and joining screens, once the screen is drawn
  * (and the inventory's open animation has put its pose back: a later priority than {@code ScreenContainerAnimationMixin}).
  * Tooltips are drawn after the screen, so they stay over it.
  */

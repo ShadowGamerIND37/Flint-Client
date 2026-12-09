@@ -1,8 +1,8 @@
 package com.flintclient.client.render;
 
 /**
- * Flint's one notification style, the same on every line (26.x, 1.21.x, 1.19.x, 1.8.9): a slim, borderless, softly translucent
- * pill with Flint's small mark, a thin accent in the player's theme, white text and grey secondary text in Minecraft's font. It eases in, fades
+ * TGGClient's one notification style, the same on every line (26.x, 1.21.x, 1.19.x, 1.8.9): a slim, borderless, softly translucent
+ * pill with TGGClient's small mark, a thin accent in the player's theme, white text and grey secondary text in Minecraft's font. It eases in, fades
  * out, and always fits the screen: never wider than the screen less a margin either side (a long name is cut short with an
  * ellipsis), whatever the window size and GUI scale. Platform-free: the toasts (26.x to 1.19.x) and 1.8.9's notice draw with it.
  */
@@ -24,7 +24,7 @@ public final class NoticeStyle {
 	/** The pill: near-black, about half see-through (cream at 92% on a light theme). */
 	public static int FILL = 0x9E0C0C0E;
 	/**
-	 * Flint Friends' card ({@link NoticeCard}): near-black at 94% with a faint light hairline and a soft shadow (cream with a
+	 * TGGClient Friends' card ({@link NoticeCard}): near-black at 94% with a faint light hairline and a soft shadow (cream with a
 	 * faint dark one on a light theme); {@code CARD_SOLID} is its colour fully opaque (the ring around the kind's dot).
 	 */
 	public static int CARD_FILL = 0xF0131316;
@@ -79,7 +79,7 @@ public final class NoticeStyle {
 	}
 
 	/**
-	 * Draws the pill at ({@code x}, {@code y}), {@code w} by {@code h} pixels: the translucent body, the orange accent and Flint's
+	 * Draws the pill at ({@code x}, {@code y}), {@code w} by {@code h} pixels: the translucent body, the orange accent and TGGClient's
 	 * mark at its left. Returns where the text starts.
 	 */
 	public static int pill(Canvas c, int x, int y, int w, int h, float alpha) {

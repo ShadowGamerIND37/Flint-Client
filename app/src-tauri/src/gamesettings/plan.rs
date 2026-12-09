@@ -2,13 +2,13 @@
 //! I/O here, so every rule is unit-tested).
 //!
 //! Rules, per destination:
-//! - A destination that is running, isn't a verified Minecraft version (whatever is being copied, Flint's own
+//! - A destination that is running, isn't a verified Minecraft version (whatever is being copied, TGGClient's own
 //!   files included) or whose options.txt can't be trusted is blocked as a whole, with the reason.
 //! - A setting the destination's version doesn't have, a key name it doesn't know, a numeric key code that
 //!   means another key there (GLFW ↔ SDL3), a value it doesn't accept or a value the source's Minecraft
 //!   couldn't read is skipped with the reason. Nothing is ever translated or invented.
 //! - A mod's key binding is copied only into a profile whose options.txt already has it (the mod has run
-//!   there); Flint's own keys only where Flint's in-game menu is installed or already left its lines.
+//!   there); TGGClient's own keys only where TGGClient's in-game menu is installed or already left its lines.
 //! - A value the destination already has counts as unchanged.
 //! - Writing an option a graphics preset manages also makes the preset "custom", or Minecraft would undo it
 //!   at the next start. A copied preset other than "custom" says which options Minecraft sets from it, and
@@ -40,7 +40,7 @@ pub struct PlanChange {
     pub kind: ChangeKind,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
-    /// For options.txt: the text on the line now (None when it isn't there) and the text Flint writes.
+    /// For options.txt: the text on the line now (None when it isn't there) and the text TGGClient writes.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub current_raw: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -92,7 +92,7 @@ impl FileWrite {
 pub enum OptionsFile {
     Missing,
     Ok(OptionsDoc),
-    /// Not UTF-8 text, so Flint couldn't write it back exactly as it is; the reason is a whole sentence.
+    /// Not UTF-8 text, so TGGClient couldn't write it back exactly as it is; the reason is a whole sentence.
     Damaged(String),
     Unreadable(String),
 }
@@ -106,7 +106,7 @@ pub struct ProfileDocs {
     pub support: VersionSupport,
     pub options: OptionsFile,
     pub flint: FlintDocs,
-    /// Flint's in-game menu is installed for this profile, so Flint's key lines are used there.
+    /// TGGClient's in-game menu is installed for this profile, so TGGClient's key lines are used there.
     pub runtime: bool,
 }
 
@@ -125,7 +125,7 @@ const LEFT_OUT: &str = "You left this out.";
 const CATEGORY_ORDER: [Category; 8] =
     [Category::Controls, Category::Keybinds, Category::Video, Category::Audio, Category::Accessibility, Category::Chat, Category::Skin, Category::Language];
 
-/// The options.txt Flint may change in `profile`: its own, or a new one for a verified version whose jar is
+/// The options.txt TGGClient may change in `profile`: its own, or a new one for a verified version whose jar is
 /// installed. Err says why it can't be written.
 pub fn writable_options(profile: &ProfileDocs) -> Result<OptionsDoc, String> {
     let Some(family) = profile.support.family() else {
@@ -137,7 +137,7 @@ pub fn writable_options(profile: &ProfileDocs) -> Result<OptionsDoc, String> {
             None => Err("Install or play this profile once first.".into()),
         },
         OptionsFile::Damaged(reason) => Err(reason.clone()),
-        OptionsFile::Unreadable(reason) => Err(format!("{reason} Flint won't change it.")),
+        OptionsFile::Unreadable(reason) => Err(format!("{reason} TGGClient won't change it.")),
         OptionsFile::Ok(doc) => match doc.data_version() {
             None => Err("This profile's options.txt has no version line, so Minecraft would reset it. Play the profile once, then try again.".into()),
             Some(version) if version < family.options_fix_floor as i64 => Err(format!(
@@ -157,7 +157,7 @@ pub fn writable_options(profile: &ProfileDocs) -> Result<OptionsDoc, String> {
 pub fn not_verified(support: &VersionSupport) -> String {
     let reason = support.reason.clone().unwrap_or_else(|| format!("Minecraft {} isn't verified.", support.game_version));
     let reason = if reason.ends_with('.') { reason } else { format!("{reason}.") };
-    format!("{reason} Flint only changes settings for versions it has checked.")
+    format!("{reason} TGGClient only changes settings for versions it has checked.")
 }
 
 /// The graphics preset the file leaves Minecraft with: "fancy" when missing or unreadable, as Minecraft does.
@@ -219,7 +219,7 @@ pub fn plan_target(source: &ProfileDocs, target: &ProfileDocs, running: Option<&
     if let Some(reason) = running {
         return blocked(plan, reason.to_owned());
     }
-    // Only verified versions are written, whatever is copied: Flint's own files included.
+    // Only verified versions are written, whatever is copied: TGGClient's own files included.
     if target.support.family().is_none() {
         return blocked(plan, not_verified(&target.support));
     }
@@ -230,7 +230,7 @@ pub fn plan_target(source: &ProfileDocs, target: &ProfileDocs, running: Option<&
         untouched.push("options.txt isn't touched.".to_owned());
     } else {
         let Some(source_family) = source.support.family() else {
-            return blocked(plan, format!("Flint can't read {}'s Minecraft settings: {}", source.name, not_verified(&source.support)));
+            return blocked(plan, format!("TGGClient can't read {}'s Minecraft settings: {}", source.name, not_verified(&source.support)));
         };
         let original = match writable_options(target) {
             Ok(doc) => doc,
@@ -278,13 +278,13 @@ pub fn plan_target(source: &ProfileDocs, target: &ProfileDocs, running: Option<&
     }
     let flint = flintfiles::plan(&source.flint, &source.name, &target.flint, categories, excluded);
     if flint.writes.iter().any(|w| w.rel == flintfiles::CONTROL_CENTER) {
-        untouched.push("Other Control Center settings are kept (Flint saves that file with its settings in alphabetical order).".into());
+        untouched.push("Other Control Center settings are kept (TGGClient saves that file with its settings in alphabetical order).".into());
     }
     if categories.contains(&SyncCategory::HudLayouts) && !target.flint.layouts.is_empty() {
         untouched.push("Layouts only this profile has are kept.".into());
     }
     if !flint.writes.is_empty() && !target.runtime {
-        untouched.push("Flint's in-game menu isn't installed in this profile, so its files take effect once it is.".into());
+        untouched.push("TGGClient's in-game menu isn't installed in this profile, so its files take effect once it is.".into());
     }
     plan.changes.extend(flint.changes);
     plan.skipped.extend(flint.skipped);
@@ -374,7 +374,7 @@ impl Minecraft<'_> {
         change.note = Some(format!("Each time this profile starts, Minecraft sets {} to the {} preset's values.", list(&managed), change.proposed));
     }
 
-    /// Key mappings in the source that are neither Minecraft's (in the source's version) nor Flint's.
+    /// Key mappings in the source that are neither Minecraft's (in the source's version) nor TGGClient's.
     fn mod_binds(&self) -> Vec<Setting> {
         let mut seen = HashSet::new();
         self.source_doc
@@ -410,8 +410,8 @@ impl Minecraft<'_> {
                 self.skip(plan, setting, format!("{} isn't used in this profile (the mod that adds it hasn't run here).", setting.label));
                 return None;
             }
-            Some(Bind::Flint) if !doc.contains(&setting.key) && !self.target.runtime => {
-                self.skip(plan, setting, "Flint's in-game menu isn't installed in this profile.".into());
+            Some(Bind::TGGClient) if !doc.contains(&setting.key) && !self.target.runtime => {
+                self.skip(plan, setting, "TGGClient's in-game menu isn't installed in this profile.".into());
                 return None;
             }
             _ => {}
@@ -565,7 +565,7 @@ mod tests {
                 family: None,
                 game_version: version.into(),
                 data_version: None,
-                reason: Some(format!("Flint doesn't know Minecraft {version}'s settings format.")),
+                reason: Some(format!("TGGClient doesn't know Minecraft {version}'s settings format.")),
             },
         }
     }
@@ -676,10 +676,10 @@ mod tests {
         let doc = written(&work);
         assert_eq!(doc.get("key_key.jump"), Some("key.keyboard.space"), "key binds untouched");
         assert_eq!(doc.get("soundCategory_master"), Some("1.0"), "audio untouched");
-        // And Flint's files only with their own categories.
+        // And TGGClient's files only with their own categories.
         let shortcuts = run(&source_with_flint, &target, &[SyncCategory::ServerShortcuts]);
         assert!(shortcuts.writes.iter().all(|w| w.rel == flintfiles::SHORTCUTS));
-        assert_eq!(shortcuts.plan.untouched, "options.txt isn't touched. Flint's in-game menu isn't installed in this profile, so its files take effect once it is.");
+        assert_eq!(shortcuts.plan.untouched, "options.txt isn't touched. TGGClient's in-game menu isn't installed in this profile, so its files take effect once it is.");
         let mut with_runtime = target.clone();
         with_runtime.runtime = true;
         assert_eq!(run(&source_with_flint, &with_runtime, &[SyncCategory::ServerShortcuts]).plan.untouched, "options.txt isn't touched.");
@@ -797,7 +797,7 @@ mod tests {
         assert_eq!(doc.get("version"), Some("4671"), "the destination keeps its own version line");
         assert_eq!((doc.get("fov"), doc.get("renderDistance"), doc.get("graphicsPreset")), (Some("0.5"), Some("8"), Some("\"custom\"")));
         assert_eq!((doc.get("key_key.jump"), doc.get("lang")), (Some("key.keyboard.v"), Some("fr_fr")));
-        assert_eq!(doc.get("someOlderKey"), Some("1"), "lines Flint doesn't know stay");
+        assert_eq!(doc.get("someOlderKey"), Some("1"), "lines TGGClient doesn't know stay");
         assert_eq!(skipped(&work, "video.preferredGraphicsBackend").unwrap().reason, "Not in Minecraft 1.21.11.");
         assert_eq!(skipped(&work, "keybind.key.drop").unwrap().reason, "Media Play doesn't exist in Minecraft 1.21.11.");
         assert!(doc.get("preferredGraphicsBackend").is_none() && doc.get("key_key.drop").is_none(), "nothing 1.21.11 lacks is written");
@@ -896,7 +896,7 @@ mod tests {
         let target = profile("b", "1.20.1", "version:3465\nfov:0.0\n");
         let work = run(&source, &target, &[SyncCategory::Video, SyncCategory::ServerShortcuts]);
         let reason = work.plan.blocked.unwrap();
-        assert!(reason.starts_with("Flint doesn't know Minecraft 1.20.1's settings format."), "{reason}");
+        assert!(reason.starts_with("TGGClient doesn't know Minecraft 1.20.1's settings format."), "{reason}");
         assert!(work.writes.is_empty());
         assert!(work.plan.changes.is_empty());
     }
@@ -915,12 +915,12 @@ mod tests {
             family: None,
             game_version: "26.2".into(),
             data_version: None,
-            reason: Some("Minecraft 26.2 isn't installed yet, so Flint can't confirm its settings format. Install or play this profile once first.".into()),
+            reason: Some("Minecraft 26.2 isn't installed yet, so TGGClient can't confirm its settings format. Install or play this profile once first.".into()),
         };
         for target in [&unverified, &unknown] {
             let work = run(&source, target, &flint);
             let reason = work.plan.blocked.as_deref().unwrap_or_else(|| panic!("{} must be blocked", target.game_version));
-            assert!(reason.ends_with("Flint only changes settings for versions it has checked."), "{reason}");
+            assert!(reason.ends_with("TGGClient only changes settings for versions it has checked."), "{reason}");
             assert!(work.writes.is_empty() && work.plan.changes.is_empty() && work.plan.skipped.is_empty());
         }
         // A verified destination gets them.
@@ -933,7 +933,7 @@ mod tests {
         let source = profile("a", "1.20.1", "version:3465\nfov:0.5\n");
         let target = profile("b", "26.3", &bench());
         let work = run(&source, &target, &[SyncCategory::Video]);
-        assert!(work.plan.blocked.unwrap().starts_with("Flint can't read Profile a's Minecraft settings"));
+        assert!(work.plan.blocked.unwrap().starts_with("TGGClient can't read Profile a's Minecraft settings"));
     }
 
     #[test]
@@ -1102,8 +1102,8 @@ mod tests {
     fn a_damaged_destination_file_is_blocked() {
         let source = profile("a", "26.3", &bench());
         let mut target = profile("b", "26.3", &bench());
-        target.options = OptionsFile::Damaged("options.txt has text that isn't UTF-8, so Flint won't change it.".into());
-        assert_eq!(run(&source, &target, &[SyncCategory::Video]).plan.blocked.as_deref(), Some("options.txt has text that isn't UTF-8, so Flint won't change it."));
+        target.options = OptionsFile::Damaged("options.txt has text that isn't UTF-8, so TGGClient won't change it.".into());
+        assert_eq!(run(&source, &target, &[SyncCategory::Video]).plan.blocked.as_deref(), Some("options.txt has text that isn't UTF-8, so TGGClient won't change it."));
     }
 
     #[test]

@@ -133,12 +133,12 @@ function rig() {
 const flint = (url: string, key: string) => ({ source: "flint", url, key });
 const pick = (c: ShownCape<unknown> | null) => (c === null ? "pending" : c.source === "flint" ? flint(c.url, c.key) : c);
 
-test("the rule: the Flint cape, else the Minecraft cape, else none; undecided while either is on its way", () => {
+test("the rule: the TGGClient cape, else the Minecraft cape, else none; undecided while either is on its way", () => {
   const ready: FlintCapeState<never> = { state: "ready", cape: { cosmeticId: EMBER, key: "k", poster: "flint.png", animation: null } };
   const cases: [FlintCapeState<never>, string | null | undefined, unknown][] = [
-    // Flint cape + Minecraft cape
+    // TGGClient cape + Minecraft cape
     [ready, MC_CAPE, flint("flint.png", "k")],
-    // Flint cape only
+    // TGGClient cape only
     [ready, null, flint("flint.png", "k")],
     // ... whatever Mojang's answer is, even before it arrives.
     [ready, undefined, flint("flint.png", "k")],
@@ -146,7 +146,7 @@ test("the rule: the Flint cape, else the Minecraft cape, else none; undecided wh
     [{ state: "none" }, MC_CAPE, { source: "minecraft", url: MC_CAPE }],
     // neither
     [{ state: "none" }, null, { source: "none" }],
-    // A Flint picture that failed its checks: Minecraft's.
+    // A TGGClient picture that failed its checks: Minecraft's.
     [{ state: "failed", key: "k" }, MC_CAPE, { source: "minecraft", url: MC_CAPE }],
     // Not decided yet: never the Minecraft cape first.
     [{ state: "unknown" }, MC_CAPE, "pending"],
@@ -180,14 +180,14 @@ test("the worn cape is read from the Store's answer only", () => {
   assert.equal(sameCape({ source: "minecraft", url: "a" }, { source: "minecraft", url: "b" }), false);
 });
 
-test("Flint cape + Minecraft cape: nothing new until the Flint picture arrives, then the Flint cape; taking it off brings Minecraft's back at once", async () => {
+test("TGGClient cape + Minecraft cape: nothing new until the TGGClient picture arrives, then the TGGClient cape; taking it off brings Minecraft's back at once", async () => {
   const r = rig();
   r.views.set(STEVE, view(STEVE, EMBER));
   let heard = 0;
   r.source.subscribe(STEVE, () => heard++, { store: true });
   assert.equal(r.shown(STEVE), null, "the Store's answer is on its way");
   await flush();
-  assert.equal(r.shown(STEVE), null, "the Flint picture is on its way: never the Minecraft cape first");
+  assert.equal(r.shown(STEVE), null, "the TGGClient picture is on its way: never the Minecraft cape first");
   r.poster(STEVE, EMBER);
   await flush();
   assert.deepEqual(pick(r.shown(STEVE)), flint(r.art(STEVE, EMBER), `${EMBER}:a-c1:1`));
@@ -213,7 +213,7 @@ test("Flint cape + Minecraft cape: nothing new until the Flint picture arrives, 
   assert.equal(r.shown(STEVE), null);
 });
 
-test("Flint cape only, static and HD: shown whether or not there is a Minecraft cape", async () => {
+test("TGGClient cape only, static and HD: shown whether or not there is a Minecraft cape", async () => {
   const r = rig();
   r.views.set(STEVE, view(STEVE, HD));
   r.source.subscribe(STEVE, () => {}, { store: true });
@@ -258,7 +258,7 @@ test("an animated cape shows its poster, then plays; a strip that fails keeps th
   assert.equal(poster?.source === "flint" && poster.animation, null, "the poster, as a static cape");
 });
 
-test("a Flint picture that can't be loaded shows the Minecraft cape", async () => {
+test("a TGGClient picture that can't be loaded shows the Minecraft cape", async () => {
   const r = rig();
   r.views.set(STEVE, view(STEVE, EMBER));
   r.source.subscribe(STEVE, () => {}, { store: true });
@@ -317,7 +317,7 @@ test("signing out of the Store, or removing the account, forgets its cape at onc
   await flush();
   assert.deepEqual(r.shown(STEVE), { source: "minecraft", url: MC_CAPE });
 
-  // Removed from Flint.
+  // Removed from TGGClient.
   r.source.noteView(view(STEVE, FROST));
   r.poster(STEVE, FROST);
   await flush();
@@ -365,7 +365,7 @@ test("Store offline: the last copy keeps its cached picture for the same account
   none.advance(6_000);
   none.source.checkShown();
   await flush();
-  assert.equal(none.shown(ALEX), null, "the Flint picture is on its way");
+  assert.equal(none.shown(ALEX), null, "the TGGClient picture is on its way");
 });
 
 test("signed out of the Store: a stale copy is never shown as owned", async () => {

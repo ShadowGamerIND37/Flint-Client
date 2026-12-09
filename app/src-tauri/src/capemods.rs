@@ -1,7 +1,7 @@
-//! Mods that put capes of their own on players, and the profiles where one is on. A Flint Store cape is the cape in the
+//! Mods that put capes of their own on players, and the profiles where one is on. A TGGClient Store cape is the cape in the
 //! player's skin (game-runtime `PlayerInfoMixin`, 1.8.9 `ClientPlayerEntityMixin`); these mods set the skin's cape again
-//! after Flint (or draw their own over it) whenever their service has a cape for that player, so while one is on it can
-//! hide the Flint cape in that profile. Wearing a cape on the Store page asks for them (`cape_mod_conflicts`) and names the mods and profiles in a small notice; the equip
+//! after TGGClient (or draw their own over it) whenever their service has a cape for that player, so while one is on it can
+//! hide the TGGClient cape in that profile. Wearing a cape on the Store page asks for them (`cape_mod_conflicts`) and names the mods and profiles in a small notice; the equip
 //! itself goes ahead, as the cape is the account's. The game's own copy of the list, for its Cosmetics window, is
 //! game-runtime `control/feature/CapeMods.java`; `the_game_has_the_same_list` keeps the two equal.
 
@@ -20,17 +20,17 @@ use tauri::AppHandle;
 /// source (github.com/modmuss50/OptiFabric); OptiFine shows OptiFine capes the same way. Cloaks+ has no mod of its own:
 /// the Capes mod shows its capes.
 ///
-/// Not listed since Flint 1.0.4: the Capes mod (`capes`). It sets its cape in `PlayerInfo.getSkin`, which the game now wraps
-/// whole and decides after (game-runtime `PlayerInfoMixin`): a Flint cape's wearer shows only the Flint cape, anyone else the
-/// Capes mod's, so it never hides a Flint cape.
+/// Not listed since TGGClient 1.0.4: the Capes mod (`capes`). It sets its cape in `PlayerInfo.getSkin`, which the game now wraps
+/// whole and decides after (game-runtime `PlayerInfoMixin`): a TGGClient cape's wearer shows only the TGGClient cape, anyone else the
+/// Capes mod's, so it never hides a TGGClient cape.
 ///
-/// Not listed since Flint 1.0.5: Essential (`essential`, `essential-container`). It changes the cape in
-/// `AbstractClientPlayer.getSkin` (1.19.x: `getCloakTextureLocation`); the game wraps that whole too and keeps the Flint cape on
-/// its wearers, and leaves Essential's item out where a Flint item is shown (game-runtime `cosmetics/platform/FlintFirst`).
+/// Not listed since TGGClient 1.0.5: Essential (`essential`, `essential-container`). It changes the cape in
+/// `AbstractClientPlayer.getSkin` (1.19.x: `getCloakTextureLocation`); the game wraps that whole too and keeps the TGGClient cape on
+/// its wearers, and leaves Essential's item out where a TGGClient item is shown (game-runtime `cosmetics/platform/FlintFirst`).
 ///
-/// Not listed, as the Flint cape still shows with them: mods that only animate or restyle the skin's own cape (Wavey Capes,
+/// Not listed, as the TGGClient cape still shows with them: mods that only animate or restyle the skin's own cape (Wavey Capes,
 /// Legacy WaveyCapes, Elytra Physics, Cloth Cloaks, Cape Tweaks, the transparent-cape and jitter fixes), and mods that
-/// change the textures Minecraft downloads, which Flint's cape goes on top of (skin overrides, CustomSkinLoader,
+/// change the textures Minecraft downloads, which TGGClient's cape goes on top of (skin overrides, CustomSkinLoader,
 /// StraySkins, Fabric Tailor, Cape Command).
 pub const CAPE_MODS: &[(&str, &[&str])] = &[
     ("Cape Provider", &["cape-provider"]),
@@ -97,7 +97,7 @@ pub fn conflicts(state: &AppState) -> Vec<CapeConflict> {
     conflicts_in(&load_profiles(state), |p| state.paths.profile_dir(&p.id).join("mods"))
 }
 
-/// The profiles where a mod that shows its own capes is on (none: the Flint cape shows everywhere Flint runs).
+/// The profiles where a mod that shows its own capes is on (none: the TGGClient cape shows everywhere TGGClient runs).
 #[tauri::command]
 pub async fn cape_mod_conflicts(app: AppHandle) -> CmdResult<Vec<CapeConflict>> {
     crate::data::blocking(&app, conflicts).await
@@ -122,7 +122,7 @@ mod tests {
         test_jar(&mods, "sodium.jar", r#"{"id":"sodium","version":"0.9.2"}"#);
         assert!(conflicts(&state).is_empty(), "no cape mod");
 
-        // The Capes mod gives way to a Flint cape (the game decides after it), so it never counts.
+        // The Capes mod gives way to a TGGClient cape (the game decides after it), so it never counts.
         test_jar(&mods, "capes-1.5.10+1.21.11.jar", r#"{"schemaVersion":1,"id":"capes","name":"Capes","environment":"client"}"#);
         assert!(conflicts(&state).is_empty(), "the Capes mod doesn't count");
 
@@ -133,7 +133,7 @@ mod tests {
             [CapeConflict { profile_id: "survival0001".into(), profile_name: "Survival 1.21.11".into(), game_version: "1.21.11".into(), mods: vec!["Cosmetica".into()] }]
         );
 
-        // Switched off in the profile's Mods tab: Fabric doesn't load it, so the Flint cape shows.
+        // Switched off in the profile's Mods tab: Fabric doesn't load it, so the TGGClient cape shows.
         std::fs::rename(mods.join("cosmetica-1.21.11.jar"), mods.join("cosmetica-1.21.11.jar.disabled")).unwrap();
         assert!(conflicts(&state).is_empty(), "a disabled mod doesn't count");
     }
@@ -154,13 +154,13 @@ mod tests {
     #[test]
     fn a_cape_mod_is_found_by_its_id_what_it_provides_or_a_jar_bundled_in_it() {
         let jar = |id: &str| ModJar { id: id.into(), ..Default::default() };
-        assert!(cape_mods_in(&[jar("essential-container"), jar("essential")]).is_empty(), "Flint wins over Essential");
+        assert!(cape_mods_in(&[jar("essential-container"), jar("essential")]).is_empty(), "TGGClient wins over Essential");
         assert_eq!(cape_mods_in(&[ModJar { provides: vec!["minecraftcapes".into()], ..jar("minecraftcapes-fork") }]), ["MinecraftCapes"]);
         assert_eq!(cape_mods_in(&[ModJar { nested: vec!["cosmetica-core".into()], ..jar("some-pack") }]), ["Cosmetica"]);
         // Several, in the list's order, each once (two jars of the same mod, or two mods of one name).
         let several = [jar("minecraftcapes"), jar("essential"), jar("cosmetica"), jar("cosmetica-core"), jar("capesmod"), jar("ep-custom-capes")];
         assert_eq!(cape_mods_in(&several), ["Cosmetica", "MinecraftCapes", "Custom Capes"]);
-        assert!(cape_mods_in(&[jar("capes"), jar("fabric-language-kotlin")]).is_empty(), "the Capes mod gives way to a Flint cape");
+        assert!(cape_mods_in(&[jar("capes"), jar("fabric-language-kotlin")]).is_empty(), "the Capes mod gives way to a TGGClient cape");
         assert!(cape_mods_in(&[jar("capes-addon"), jar("essentials"), jar("sodium")]).is_empty(), "ids match whole");
     }
 

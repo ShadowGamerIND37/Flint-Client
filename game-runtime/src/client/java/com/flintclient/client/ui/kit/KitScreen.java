@@ -674,7 +674,7 @@ public abstract class KitScreen extends HostScreen {
 	}
 
 	/**
-	 * Whether every piece of text on this screen is drawn in Minecraft's own font, Flint's faces standing in at their sizes;
+	 * Whether every piece of text on this screen is drawn in Minecraft's own font, TGGClient's faces standing in at their sizes;
 	 * measured the same way while it handles input, so a caret lands where it is drawn. The font setting's choice
 	 * ({@link UiFont}) unless a screen keeps a font of its own.
 	 */

@@ -17,7 +17,7 @@ pub const PROJECT_TTL: Duration = Duration::from_secs(600);
 pub const VERSIONS_TTL: Duration = Duration::from_secs(300);
 pub const TAGS_TTL: Duration = Duration::from_secs(24 * 3600);
 
-/// Identifies Flint to Modrinth with the app's own version (overridable at build time with
+/// Identifies TGGClient to Modrinth with the app's own version (overridable at build time with
 /// FLINT_RELEASE_VERSION so the header tracks published releases).
 pub fn user_agent() -> String {
     let version = option_env!("FLINT_RELEASE_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"));
@@ -88,7 +88,7 @@ impl Modrinth {
         if rate.remaining == Some(0) {
             let wait = Duration::from_secs(rate.reset_in.unwrap_or(1).max(1) as u64);
             if wait > MAX_WAIT {
-                return Err(format!("Modrinth asked Flint to slow down. Try again in {} seconds.", wait.as_secs()));
+                return Err(format!("Modrinth asked TGGClient to slow down. Try again in {} seconds.", wait.as_secs()));
             }
             tokio::time::sleep(wait).await;
         }
@@ -188,7 +188,7 @@ pub fn valid_game_version(value: &str) -> bool {
         && value.chars().all(|c| c.is_ascii_alphanumeric() || ".-_".contains(c))
 }
 
-/// The loader tags Modrinth uses on version files for each kind of content Flint installs.
+/// The loader tags Modrinth uses on version files for each kind of content TGGClient installs.
 pub fn loaders_for(kind: &str) -> &'static [&'static str] {
     match kind {
         "mod" | "modpack" => &["fabric"],
@@ -200,7 +200,7 @@ pub fn loaders_for(kind: &str) -> &'static [&'static str] {
 }
 
 /// The loader tags a version must carry for `kind` content on `game_version`. Mods for 1.8.9 must be Ornithe builds:
-/// Modrinth's `fabric` builds for 1.8.9 are Legacy Fabric ones, which Flint's 1.8.9 can't load (see `ornithe.rs`).
+/// Modrinth's `fabric` builds for 1.8.9 are Legacy Fabric ones, which TGGClient's 1.8.9 can't load (see `ornithe.rs`).
 pub fn loaders_on(kind: &str, game_version: &str) -> &'static [&'static str] {
     if kind == "mod" && crate::ornithe::on_ornithe(game_version) {
         &[crate::ornithe::LOADER]

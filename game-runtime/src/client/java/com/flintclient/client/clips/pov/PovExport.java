@@ -5,7 +5,7 @@ import com.flintclient.client.control.feature.clips.FrameSink;
 /**
  * POV export's meeting point with the clip engine (platform-free). An export re-renders the clip offline: the viewer steps
  * the clip clock by exactly one video frame per rendered frame (not wall-clock time, so the GPU renders as fast as it can,
- * faster than real time where it allows), and after each frame's world is drawn (before Flint's own controls) it asks the
+ * faster than real time where it allows), and after each frame's world is drawn (before TGGClient's own controls) it asks the
  * line's {@link Grabber} to copy the picture into the engine's {@link FrameSink} (the same hardware encoder as the replay
  * buffer). The engine installs the grabber for its line ({@code PovExport.grabber = ...}); without one, export is unavailable.
  */

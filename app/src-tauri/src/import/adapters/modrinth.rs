@@ -85,7 +85,7 @@ fn source(row: Row, profiles: &Path) -> Source {
 fn read_db(root: &Path, env: &Env) -> Found {
     let copy = match DbCopy::open(&root.join("app.db"), &env.temp) {
         Ok(copy) => copy,
-        Err(e) => return Found::Unreadable(format!("Flint couldn't read the Modrinth App's profile list. {e}")),
+        Err(e) => return Found::Unreadable(format!("TGGClient couldn't read the Modrinth App's profile list. {e}")),
     };
     match rows(copy.conn(), root) {
         Ok((rows, profiles)) => Found::Profiles(rows.into_iter().take(super::MAX_INSTANCES).map(|r| source(r, &profiles)).collect()),
@@ -94,7 +94,7 @@ fn read_db(root: &Path, env: &Env) -> Found {
 }
 
 fn rows(conn: &rusqlite::Connection, root: &Path) -> Result<(Vec<Row>, PathBuf), String> {
-    let damaged = |_: rusqlite::Error| "The Modrinth App's profile list is damaged, so Flint couldn't read it.".to_string();
+    let damaged = |_: rusqlite::Error| "The Modrinth App's profile list is damaged, so TGGClient couldn't read it.".to_string();
     let tables: HashSet<String> = conn.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").and_then(|mut s| s.query_map([], |r| r.get(0)).map(|rows| rows.flatten().collect())).map_err(damaged)?;
     // `profiles/` may have been moved (Settings → Default instance folder); the database stays in the data folder.
     let custom: Option<String> = if tables.contains("settings") { conn.query_row("SELECT custom_dir FROM settings LIMIT 1", [], |r| r.get(0)).ok().flatten() } else { None };
@@ -157,7 +157,7 @@ fn rows(conn: &rusqlite::Connection, root: &Path) -> Result<(Vec<Row>, PathBuf),
             .map_err(damaged)?;
         return Ok((rows, profiles));
     }
-    Err("This version of the Modrinth App keeps its profiles in a way Flint can't read yet.".into())
+    Err("This version of the Modrinth App keeps its profiles in a way TGGClient can't read yet.".into())
 }
 
 /// Era C: one `profile.json` per profile.
@@ -240,8 +240,8 @@ mod tests {
         {
             let db = rusqlite::Connection::open(root.join("app.db")).unwrap();
             let _: String = db.query_row("PRAGMA journal_mode=WAL", [], |r| r.get(0)).unwrap();
-            // The tables as the real 0.22.1 database has them (only the columns Flint reads, plus the sign-in tables
-            // Flint must never read).
+            // The tables as the real 0.22.1 database has them (only the columns TGGClient reads, plus the sign-in tables
+            // TGGClient must never read).
             db.execute_batch(
                 "PRAGMA wal_autocheckpoint=0;
                  CREATE TABLE settings (id INTEGER NOT NULL CHECK (id = 0), custom_dir TEXT NULL);
@@ -279,7 +279,7 @@ mod tests {
                 profile_folder(&root.join("profiles").join(path));
             }
             write(&root, "caches/metadata/auth.json", b"secret");
-            // The app is still running: the rows are only in the WAL when Flint reads.
+            // The app is still running: the rows are only in the WAL when TGGClient reads.
             let (listed, result) = import_everything(&world, &Modrinth, false);
             let by = |name: &str| listed.listing.profiles.iter().find(|p| p.name == name).unwrap_or_else(|| panic!("{name} listed"));
             assert_eq!(listed.listing.profiles.len(), 5);

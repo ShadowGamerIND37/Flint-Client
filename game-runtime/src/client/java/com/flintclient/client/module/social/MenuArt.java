@@ -10,11 +10,11 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The main menu's pictures from the Flint app (partner art, showcase slides, reward capes), kept for the game session: each is
+ * The main menu's pictures from the TGGClient app (partner art, showcase slides, reward capes), kept for the game session: each is
  * asked for once, decoded and scaled down to the size it is shown at on {@link MenuFeeds}' picture workers (several at once,
  * in the order drawn), and uploaded as a texture
  * the first time it is drawn. At most {@link #MAX_ENTRIES} are kept; the least recently drawn goes first (its texture freed).
- * A picture that couldn't be had stays failed for the session: its place shows Flint's own art. Render thread, except the
+ * A picture that couldn't be had stays failed for the session: its place shows TGGClient's own art. Render thread, except the
  * worker's decoding.
  */
 public final class MenuArt {

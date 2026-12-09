@@ -13,7 +13,7 @@ import com.flintclient.client.ui.kit.Node;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A window of Flint's own over the main menu or the game, as Daily Rewards is ({@link DailyRewardsScreen}): the Right Shift
+ * A window of TGGClient's own over the main menu or the game, as Daily Rewards is ({@link DailyRewardsScreen}): the Right Shift
  * menu's look and Minecraft's font, a back button at the window's top left (outside it), the content in one block sized to
  * the screen. It fades and rises in over 180 ms and out over 120 ms; Escape or the back button go back to where it was
  * opened from. A fault while building, drawing or handling input closes it and is logged once. Same window on every
@@ -160,11 +160,11 @@ abstract class WindowScreen extends KitScreen {
 		}
 	}
 
-	/** A fault: logged once, and the window closes (the rest of Flint carries on). */
+	/** A fault: logged once, and the window closes (the rest of TGGClient carries on). */
 	protected final void broken(Throwable error) {
 		if (!failed) {
 			failed = true;
-			com.flintclient.client.FlintLog.LOGGER.warn("Flint: the {} window failed and closed", getClass().getSimpleName(), error);
+			com.flintclient.client.FlintLog.LOGGER.warn("TGGClient: the {} window failed and closed", getClass().getSimpleName(), error);
 		}
 	}
 
@@ -250,7 +250,7 @@ abstract class WindowScreen extends KitScreen {
 		try {
 			MenuHost.openLink(this, url);
 		} catch (RuntimeException | LinkageError e) {
-			com.flintclient.client.FlintLog.LOGGER.warn("Flint: couldn't open {}", url, e);
+			com.flintclient.client.FlintLog.LOGGER.warn("TGGClient: couldn't open {}", url, e);
 		}
 	}
 

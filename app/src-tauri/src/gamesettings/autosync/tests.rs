@@ -144,7 +144,7 @@ fn files_in(path: &Path) -> Vec<String> {
 fn pair(state: &AppState) {
     profile(state, "new", "26.3", Some(FIXTURE_26_3), Some(2_000));
     let mut old = options_26_2();
-    // A line from a mod 26.2's profile has that Flint doesn't know: it must survive every write.
+    // A line from a mod 26.2's profile has that TGGClient doesn't know: it must survive every write.
     old.extend_from_slice(b"someMod.renderMode:fancy-ish\n");
     profile(state, "old", "26.2", Some(&old), Some(1_000));
     switch(state, true);
@@ -269,7 +269,7 @@ fn a_1_21_x_profile_met_before_its_version_was_checked_gets_the_whole_store_once
     pair(&state);
     play(&state, "new", &[("fov", "0.5"), ("gamma", "1.0")]);
     exit(&state, "new");
-    // Records as Flint saved them before 1.21.x was checked: no `metAs`, and nothing brought in yet.
+    // Records as TGGClient saved them before 1.21.x was checked: no `metAs`, and nothing brought in yet.
     profile(&state, "mid", "1.21.11", Some(OPTIONS_1_21_11), Some(500));
     let old_record = |id: &str| {
         let generation = stored(&state).generation;
@@ -332,11 +332,11 @@ fn resource_packs_are_placed_by_content_and_selected_only_where_they_fit() {
     play(&state, "old", &[("resourcePacks", r#"["vanilla","fabric","file/My Modern.zip"]"#)]);
     exit(&state, "old");
     launch(&state, "old");
-    assert_eq!(files_in(&packs_old), ["Collide (Flint ".to_owned() + &library.resourcepacks.iter().find(|(_, p)| p.name == "Collide.zip" && p.formats.is_some_and(|f| f.0 .0 == 88)).unwrap().0[..8] + ").zip", "Collide.zip".into(), "Folder Pack".into(), "My Modern.zip".into(), "New Only.zip".into()]);
+    assert_eq!(files_in(&packs_old), ["Collide (TGGClient ".to_owned() + &library.resourcepacks.iter().find(|(_, p)| p.name == "Collide.zip" && p.formats.is_some_and(|f| f.0 .0 == 88)).unwrap().0[..8] + ").zip", "Collide.zip".into(), "Folder Pack".into(), "My Modern.zip".into(), "New Only.zip".into()]);
     assert_eq!(std::fs::read(packs_old.join("Folder Pack/assets/a.txt")).unwrap(), b"folder");
     // No duplicate of Modern; the incompatible pack is placed but not selected; Minecraft's own entries stay.
     let list = pack_list(&state, "old");
-    let collide_copy = files_in(&packs_old).into_iter().find(|n| n.starts_with("Collide (Flint")).unwrap();
+    let collide_copy = files_in(&packs_old).into_iter().find(|n| n.starts_with("Collide (TGGClient")).unwrap();
     assert_eq!(list, ["vanilla".to_owned(), "fabric".into(), "file/My Modern.zip".into(), "file/Folder Pack".into(), format!("file/{collide_copy}")]);
     // The 26.2 profile's own Collide.zip is untouched.
     assert!(packs::read_mcmeta(&packs_old.join("Collide.zip"), false).unwrap()["pack"]["description"] == "old-own");
@@ -387,7 +387,7 @@ fn a_pack_name_differing_only_in_case_counts_as_taken() {
     assert_eq!(report.skipped, None, "{report:?}");
     let names = files_in(&dir(&state, "old").join("resourcepacks"));
     assert_eq!(names.len(), 2, "{names:?}");
-    assert!(names.iter().any(|n| n.starts_with("Faithful (Flint ")));
+    assert!(names.iter().any(|n| n.starts_with("Faithful (TGGClient ")));
     assert_eq!(packs::read_mcmeta(&dir(&state, "old").join("resourcepacks/faithful.zip"), false).unwrap()["pack"]["description"], "mine");
 }
 
@@ -671,12 +671,12 @@ fn a_running_game_s_profile_is_never_written() {
     play(&state, "new", &[("fov", "0.5")]);
     exit(&state, "new");
     let before = std::fs::read(dir(&state, "old").join("options.txt")).unwrap();
-    // The same profile is already running (started before Flint opened, or by another launcher).
+    // The same profile is already running (started before TGGClient opened, or by another launcher).
     let elsewhere = ProcessScan::from(Ok(vec![format!("9 /usr/bin/java Main --gameDir {}", dir(&state, "old").display())]));
     let report = before_launch_with(&state, &find(&state, "old"), &elsewhere, &Hooks::default());
     assert_eq!(report.skipped, Some("running"));
     assert_eq!(std::fs::read(dir(&state, "old").join("options.txt")).unwrap(), before);
-    // A game Flint started is running in it: an exit report for it is ignored too.
+    // A game TGGClient started is running in it: an exit report for it is ignored too.
     state.running.lock().unwrap().insert("old".into(), RunningGame { kill: None });
     assert_eq!(exit(&state, "old").skipped, Some("busy"));
     state.running.lock().unwrap().clear();
@@ -861,7 +861,7 @@ fn flint_s_own_settings_follow_where_its_menu_is_and_a_newer_layout_is_never_rep
     assert_eq!((cc["library"]["favorites"].clone(), cc["library"]["recents"].clone()), (json!(["fps"]), json!(["x"])), "recents are this profile's own");
     let shortcuts: Json = serde_json::from_slice(&std::fs::read(dst.join("flintclient.json")).unwrap()).unwrap();
     assert_eq!(shortcuts["shortcuts"][0]["name"], "Hub");
-    // Without Flint's menu (26.2 here) the files wait instead of cluttering the profile.
+    // Without TGGClient's menu (26.2 here) the files wait instead of cluttering the profile.
     let report = launch(&state, "old");
     assert!(!dir(&state, "old").join("config/flintclient").exists());
     assert!(report.deferred.contains_key("flint/layout/pvp"));
@@ -1286,7 +1286,7 @@ fn a_running_game_s_server_list_is_never_written() {
     let elsewhere = ProcessScan::from(Ok(vec![format!("9 /usr/bin/java Main --gameDir {}", dir(&state, "old").display())]));
     assert_eq!(before_launch_with(&state, &find(&state, "old"), &elsewhere, &Hooks::default()).skipped, Some("running"));
     assert!(!dir(&state, "old").join("servers.dat").exists());
-    // A game Flint started is running in it: its exit report is ignored too.
+    // A game TGGClient started is running in it: its exit report is ignored too.
     state.running.lock().unwrap().insert("old".into(), RunningGame { kill: None });
     assert_eq!(exit(&state, "old").skipped, Some("busy"));
     state.running.lock().unwrap().clear();

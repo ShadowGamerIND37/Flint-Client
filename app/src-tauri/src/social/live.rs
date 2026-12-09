@@ -1,8 +1,8 @@
-//! Friends live: the Flint Store's push socket, so a message, a friend request or an accepted request reaches the other
+//! Friends live: the TGGClient Store's push socket, so a message, a friend request or an accepted request reaches the other
 //! player as it happens, as in Discord, instead of at the next sync (up to 4 s later in an open chat, 15 s elsewhere).
 //!
 //! - **The socket** (a Cloudflare Durable Object on the Store Worker, one hub per player):
-//!   `wss://<store>/api/v1/social/live/?uuid=<the account>`. Flint opens it once Friends has a session and has synced, sends
+//!   `wss://<store>/api/v1/social/live/?uuid=<the account>`. TGGClient opens it once Friends has a session and has synced, sends
 //!   `{"type":"auth","token":…}` as its first frame (the token never goes in the URL), and is live when the hub answers
 //!   `{"type":"ready","uuid":…}` for that account. It sends exactly `{"type":"ping"}` every 25 s (Cloudflare answers
 //!   `{"type":"pong"}` without waking the hub); nothing heard within 10 s of a ping ends the connection (a laptop that
@@ -24,7 +24,7 @@
 //! - **Writes** ([`Social::write`]) go to the Store's `POST /api/v1/social/<action>/` with the RPC's own body, so the Store
 //!   can tell the other player; its answer is the RPC's. A Store without those routes (404, or anything that isn't an RPC
 //!   answer) or one that can't be reached gets the RPC directly, as before 1.0.4, and is skipped for a while.
-//! - The socket is Flint's own TCP and TLS (rustls with ring and the webpki roots, as reqwest's) with tungstenite's
+//! - The socket is TGGClient's own TCP and TLS (rustls with ring and the webpki roots, as reqwest's) with tungstenite's
 //!   framing; frames are at most 64 KiB. The token and message text never appear in logs.
 use super::*;
 use futures_util::SinkExt;
@@ -79,9 +79,9 @@ pub struct LiveTiming {
     pub refused_retry: Duration,
     /// The least wait after the hub said "too much" (close 4429, or 429 without a Retry-After).
     pub busy_retry: Duration,
-    /// The least wait after the hub couldn't reach Flint's database (close 1013, or 503).
+    /// The least wait after the hub couldn't reach TGGClient's database (close 1013, or 503).
     pub down_retry: Duration,
-    /// Retries are spread ±20% (so every Flint doesn't come back in the same second after an outage).
+    /// Retries are spread ±20% (so every TGGClient doesn't come back in the same second after an outage).
     pub jitter: bool,
 }
 
@@ -652,7 +652,7 @@ pub enum Ended {
     Dropped { was_live: bool },
     /// "Too much" (close 4429, HTTP 429): at least `retry_after` (or the timing's `busy_retry`) before the next try.
     Busy { retry_after: Option<Duration>, was_live: bool },
-    /// The hub couldn't reach Flint's database (close 1013, HTTP 503): at least the timing's `down_retry`.
+    /// The hub couldn't reach TGGClient's database (close 1013, HTTP 503): at least the timing's `down_retry`.
     Down { was_live: bool },
     /// The account or its session changed: opened again at once.
     Switched,

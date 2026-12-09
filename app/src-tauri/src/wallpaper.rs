@@ -1,5 +1,5 @@
-//! The in-game menu's wallpaper: one of the pictures bundled with Flint (`resources/wallpapers/*.png`, installed beside the
-//! app, never inside the exe), a different one for every game Flint starts. They are pixel art at their own grid (640 × 360
+//! The in-game menu's wallpaper: one of the pictures bundled with TGGClient (`resources/wallpapers/*.png`, installed beside the
+//! app, never inside the exe), a different one for every game TGGClient starts. They are pixel art at their own grid (640 × 360
 //! blocks, lossless), which the game enlarges by a whole factor, nearest-neighbour, so every block edge stays sharp.
 //!
 //! Each launch draws the next picture from a shuffle bag kept in the data folder (`menu-wallpapers.json`): a random order of
@@ -15,11 +15,11 @@ use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
-/// The bag's file in Flint's data folder.
+/// The bag's file in TGGClient's data folder.
 const STATE_FILE: &str = "menu-wallpapers.json";
 /// Where the picture goes in a profile's game folder (the game reads it from there).
 pub const GAME_FILE: &str = "config/flint/menu-wallpaper.png";
-/// Where Flint 1.0.5's first builds put it (a 2560 × 1440 JPEG): removed, so no stale picture stays in the folder.
+/// Where TGGClient 1.0.5's first builds put it (a 2560 × 1440 JPEG): removed, so no stale picture stays in the folder.
 const OLD_GAME_FILE: &str = "config/flint/menu-wallpaper.jpg";
 /// The bundled pictures' extension.
 const EXT: &str = ".png";

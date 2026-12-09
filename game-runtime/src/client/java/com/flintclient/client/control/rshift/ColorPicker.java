@@ -25,16 +25,16 @@ import org.jspecify.annotations.Nullable;
  * The colour picker: a panel under the swatch that opened it, over the page (not dimming it, so the preview shows each
  * colour as it is picked). Any colour, as Dawn's picker picks it: a square of saturation (across) and brightness (down)
  * in the hue the bar beside it sets, both dragged or moved with the arrow keys. Beside them, the recent colours (the
- * last eight used, then Flint's basics), Transparent for a colour that can be see-through (every background and fill
+ * last eight used, then TGGClient's basics), Transparent for a colour that can be see-through (every background and fill
  * can), and a hex field (a valid {@code #RRGGBB} or {@code #RGB} applies as it is typed; anything else is marked and
  * never applied). Default (the setting's own colour) and Done close the row. Esc, Done or a click outside the panel
  * closes it, and a colour that changed becomes the first recent one. It covers the whole window while open so that
  * outside click lands here.
  */
 final class ColorPicker extends Node {
-	/** Shown after the recent colours until eight have been used: white, black, Flint orange and the rainbow's five. */
+	/** Shown after the recent colours until eight have been used: white, black, TGGClient orange and the rainbow's five. */
 	private static final int[] BASICS = {0xFFFFFF, 0x000000, 0xFF8139, 0xFF5A5A, 0xFFE36E, 0x4CC27A, 0x5B8CFF, 0xA88BFF};
-	private static final String[] BASIC_NAMES = {"White", "Black", "Flint orange", "Red", "Yellow", "Green", "Blue", "Violet"};
+	private static final String[] BASIC_NAMES = {"White", "Black", "TGGClient orange", "Red", "Yellow", "Green", "Blue", "Violet"};
 
 	/**
 	 * How a colour becomes see-through: {@code on} while it is (its opacity at 0), {@code clear} makes it so, and
@@ -149,7 +149,7 @@ final class ColorPicker extends Node {
 		clear = null;
 	}
 
-	/** The recent colours, then Flint's basics not among them, eight in all. */
+	/** The recent colours, then TGGClient's basics not among them, eight in all. */
 	private static int[] recentColors() {
 		int[] saved = ControlState.settings().recentColors();
 		int[] out = new int[BASICS.length];

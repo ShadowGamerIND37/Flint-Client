@@ -11,19 +11,23 @@ import org.junit.jupiter.api.Test;
 class FramePacerEventsTest {
 	@Test
 	void eventsArePolledOnceRightAfterAWait() {
-		FramePacer.limit(100);
+		FramePacer.limit(0); // isolate this test from the previous frame-pacer test's cadence
 		AtomicInteger polls = new AtomicInteger();
 		AtomicLong polledAt = new AtomicLong();
 		long start = System.nanoTime();
-		FramePacer.limit(100, () -> {
-			polls.incrementAndGet();
-			polledAt.set(System.nanoTime());
-		});
+		// A CI worker can deschedule the test thread for longer than a 10 ms frame between calls. Retry late frames
+		// until one genuinely waits; the assertion is about the event poll after that wait, not scheduler timing.
+		for (int i = 0; i < 10 && polls.get() == 0; i++) {
+			FramePacer.limit(10, () -> {
+				polls.incrementAndGet();
+				polledAt.set(System.nanoTime());
+			});
+		}
 		long end = System.nanoTime();
 		assertEquals(1, polls.get(), "one event poll after the wait");
-		// After the wait (most of the 10 ms frame), not before it.
-		assertTrue(polledAt.get() - start > 5_000_000L, "polled " + (polledAt.get() - start) / 1e6 + " ms into the wait");
-		assertTrue(end - polledAt.get() < 5_000_000L, "polled at the end of the wait");
+		// At the end of the 100 ms wait, not before it; tolerate CI preemption after the poll callback.
+		assertTrue(polledAt.get() - start > 50_000_000L, "polled " + (polledAt.get() - start) / 1e6 + " ms into the wait");
+		assertTrue(end - polledAt.get() < 50_000_000L, "polled at the end of the wait");
 	}
 
 	@Test

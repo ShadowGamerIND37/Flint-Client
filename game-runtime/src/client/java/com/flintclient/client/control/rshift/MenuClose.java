@@ -1,7 +1,7 @@
 package com.flintclient.client.control.rshift;
 
 /**
- * A Right Shift screen's closing fade (the HUD page, the window, Flint's own windows), as far as input goes. Pure logic, no
+ * A Right Shift screen's closing fade (the HUD page, the window, TGGClient's own windows), as far as input goes. Pure logic, no
  * allocation; render thread.
  *
  * <p>While it fades out the screen is still the one Minecraft shows, so every key goes to it. Swallowing them lost the

@@ -1,5 +1,5 @@
 // Settings → Java and memory: the memory Minecraft gets, the Java each version runs on (from the launcher's own
-// rules, src-tauri/src/javaplan.rs), the runtimes Flint keeps, a custom Java and extra Java arguments.
+// rules, src-tauri/src/javaplan.rs), the runtimes TGGClient keeps, a custom Java and extra Java arguments.
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, type JavaOverview } from "../../lib/api";
 import { bytes } from "../../lib/format";
@@ -29,7 +29,7 @@ export function useJavaRows(): RowDef[] {
       .catch(() => setLimits(UNKNOWN_LIMITS));
   }, [reloadJava]);
 
-  // An allocation saved above what this computer can spare (an older Flint, or another computer) is
+  // An allocation saved above what this computer can spare (an older TGGClient, or another computer) is
   // brought down to its limit, once the real memory size is known.
   useEffect(() => {
     if (limits?.totalMb != null && settings.memoryMb > limits.maxMb) update({ memoryMb: limits.maxMb });

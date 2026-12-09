@@ -12,7 +12,7 @@ import type { ImportFlow } from "./useImportFlow";
 const OPEN_UP_TO = 3;
 
 /**
- * Before anything is copied: per profile, what comes over, what needs a look and what stays behind, the Flint
+ * Before anything is copied: per profile, what comes over, what needs a look and what stays behind, the TGGClient
  * profile it becomes and its size; then the total against free space. Blocked profiles are listed and left out.
  * Escape goes back to the table.
  */

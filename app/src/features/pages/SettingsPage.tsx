@@ -36,7 +36,7 @@ const SECTIONS: { id: SectionId; label: MessageKey; icon: IconName }[] = [
   { id: "advanced", label: "settings.sections.advanced", icon: "lock" },
 ];
 
-/** "Installs at once" as Flint started with it: a change applies from the next start. */
+/** "Installs at once" as TGGClient started with it: a change applies from the next start. */
 let installsAtStart: number | null = null;
 
 /**
@@ -120,7 +120,7 @@ export default function SettingsPage({ initialSection }: { initialSection?: stri
   );
 }
 
-/** A quiet sentence after the Rich Presence description; it only changes when Flint's connection does. */
+/** A quiet sentence after the Rich Presence description; it only changes when TGGClient's connection does. */
 const DISCORD_NOTE: Record<DiscordStatus, MessageKey | null> = {
   off: null,
   idle: "settings.general.discord.noteIdle",
@@ -620,7 +620,7 @@ function AccountsControl() {
           <Avatar account={a} size={36} />
           <span className="account-item-text">
             <strong>
-              {a.username} {a.qa && <Badge tone="warning">QA</Badge>}
+              {a.username} {a.offline ? <Badge tone="warning">{t("settings.accounts.offline")}</Badge> : a.qa && <Badge tone="warning">QA</Badge>}
             </strong>
             <span className="faint mono">{dashedUuid(a.uuid)}</span>
           </span>
@@ -631,7 +631,7 @@ function AccountsControl() {
               {t("settings.accounts.use")}
             </Button>
           )}
-          <IconButton icon="refresh" label={t("settings.accounts.refresh", { name: a.username })} size="sm" onClick={() => void refresh(a)} />
+          {!a.offline && !a.qa && <IconButton icon="refresh" label={t("settings.accounts.refresh", { name: a.username })} size="sm" onClick={() => void refresh(a)} />}
           <IconButton icon="logout" label={t("settings.accounts.signOut", { name: a.username })} size="sm" onClick={() => setRemoving(a)} />
         </div>
       ))}
@@ -716,7 +716,7 @@ function ResetControl() {
   );
 }
 
-/** About Flint's control: the version, a manual "Check for updates" and what it found. */
+/** About TGGClient's control: the version, a manual "Check for updates" and what it found. */
 function AboutVersion({ version }: { version: string }) {
   const t = useT();
   const update = useUpdates();

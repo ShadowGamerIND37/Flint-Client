@@ -18,11 +18,11 @@ import java.util.function.Consumer;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What the main menu shows from the Flint app, kept for the game session: the partner listings (Discover and its count), the
+ * What the main menu shows from the TGGClient app, kept for the game session: the partner listings (Discover and its count), the
  * showcase slides and the community rewards (the "Join our Discord" card, Friends settings' linked Discord). Each is asked for
  * only while something wants it ({@link #want}), at most as often as it changes (partners every 2 minutes, showcase and
  * community every minute; the launcher keeps the Store's own caching on top), on one worker thread; answers are taken on the
- * render thread at {@link #tick}. A Flint app without the operation hides the feature for the session; a Flint that isn't
+ * render thread at {@link #tick}. A TGGClient app without the operation hides the feature for the session; a TGGClient that isn't
  * running is asked again later. Nothing is shown before an answer: the menu never shows an empty card. Platform-free.
  */
 public final class MenuFeeds {
@@ -38,7 +38,7 @@ public final class MenuFeeds {
 		}
 	}
 
-	/** After Flint couldn't be reached, or answered an error, a feed is asked again after this long. */
+	/** After TGGClient couldn't be reached, or answered an error, a feed is asked again after this long. */
 	private static final long RETRY_MILLIS = 30_000;
 	/** While a Discord link is waiting for the browser, the community view is read this often (for up to 10 minutes). */
 	private static final long LINKING_EVERY = 4000;
@@ -93,7 +93,7 @@ public final class MenuFeeds {
 			synchronized (MenuFeeds.class) {
 				feeds = shared;
 				if (feeds == null) {
-					feeds = new MenuFeeds(MenuLink.get(), pool(1, "Flint menu feeds"), pool(ART_WORKERS, "Flint menu art"));
+					feeds = new MenuFeeds(MenuLink.get(), pool(1, "TGGClient menu feeds"), pool(ART_WORKERS, "TGGClient menu art"));
 					shared = feeds;
 				}
 			}
@@ -101,7 +101,7 @@ public final class MenuFeeds {
 		return feeds;
 	}
 
-	/** The link to the Flint app, or null when Flint didn't start this game. */
+	/** The link to the TGGClient app, or null when TGGClient didn't start this game. */
 	public @Nullable MenuLink link() {
 		return link;
 	}
@@ -125,7 +125,7 @@ public final class MenuFeeds {
 		return partnersKnown;
 	}
 
-	/** The Flint app doesn't have Discover (an older app), or Flint didn't start this game. */
+	/** The TGGClient app doesn't have Discover (an older app), or TGGClient didn't start this game. */
 	public boolean partnersAbsent() {
 		return link == null || absent[Feed.PARTNERS.ordinal()];
 	}
@@ -221,7 +221,7 @@ public final class MenuFeeds {
 		if (answer instanceof LinkException e) {
 			if (MenuLink.missing(e)) {
 				absent[i] = true;
-				FlintLog.LOGGER.info("Flint: this Flint app doesn't offer the main menu's {} yet", feed.name().toLowerCase(java.util.Locale.ROOT));
+				FlintLog.LOGGER.info("TGGClient: this TGGClient app doesn't offer the main menu's {} yet", feed.name().toLowerCase(java.util.Locale.ROOT));
 			} else if ("account".equals(e.getMessage()) && feed == Feed.COMMUNITY) {
 				community = null;
 			}

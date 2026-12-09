@@ -8,7 +8,7 @@ import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fStack;
 
 /**
- * Where a Flint frame draws: the drawing backend under {@code render.Canvas}. Canvas keeps all of Flint's drawing logic
+ * Where a TGGClient frame draws: the drawing backend under {@code render.Canvas}. Canvas keeps all of TGGClient's drawing logic
  * (pixel space, clips, offsets, fades, shapes, text layout); this class only does what the engine must: transforms, plain
  * and gradient rectangles, textured quads, text runs, scissor rectangles and draw layers. On 26.x and 1.21.x it records into
  * Minecraft's {@link GuiGraphicsExtractor} exactly as Canvas did before it existed. Platform class (see {@link Clock}).
@@ -17,10 +17,10 @@ import org.joml.Matrix3x2fStack;
  */
 public final class Frame {
 	private static final Frame SHARED = new Frame();
-	/** While a Flint screen is drawn under another screen (see {@link #holdBlur}), its own blur stays off. */
+	/** While a TGGClient screen is drawn under another screen (see {@link #holdBlur}), its own blur stays off. */
 	private static boolean blurHeld;
 	/**
-	 * While on ({@code control.rshift.MenuRehearsal}: a Flint screen painted out of sight so its first real opening finds
+	 * While on ({@code control.rshift.MenuRehearsal}: a TGGClient screen painted out of sight so its first real opening finds
 	 * everything made), nothing reaches the screen: fills, gradients, pictures, text, clips, layers and blur are skipped, and
 	 * the transforms go to a pose of the frame's own instead of Minecraft's, so the game's drawing is left exactly as it was.
 	 */
@@ -78,7 +78,7 @@ public final class Frame {
 
 	/**
 	 * Window pixels per GUI unit now, exactly: a whole number at Minecraft's own scales, the fraction at a half-step GUI scale
-	 * (1.5, 2.5, 3.5), read from the window's own GUI size ({@code framebuffer / guiScaled}) so Flint draws on whole window pixels
+	 * (1.5, 2.5, 3.5), read from the window's own GUI size ({@code framebuffer / guiScaled}) so TGGClient draws on whole window pixels
 	 * at any scale. At a whole scale it is {@link #windowGuiScale()} exactly, so nothing changes there.
 	 */
 	public static float windowGuiRatio() {
@@ -269,9 +269,9 @@ public final class Frame {
 	}
 
 	/**
-	 * Holds Flint's blur back while a Flint screen is drawn under another one ({@code HostScreen} sets it). Minecraft's friends
+	 * Holds TGGClient's blur back while a TGGClient screen is drawn under another one ({@code HostScreen} sets it). Minecraft's friends
 	 * list (26.2 and later) draws the screen it was opened over, then blurs it, and Minecraft allows one blur a frame: a
-	 * blur of the Flint screen's own first made the list's throw ("Can only blur once per frame") and crashed the game.
+	 * blur of the TGGClient screen's own first made the list's throw ("Can only blur once per frame") and crashed the game.
 	 */
 	public static void holdBlur(boolean held) {
 		blurHeld = held;

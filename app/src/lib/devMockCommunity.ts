@@ -3,7 +3,7 @@
 // the reward capes are MOCK art drawn in the browser and never ship anywhere.
 //
 // `?demo&community=<who>` signs in five fictional players (the Store's local demo has the first three) and starts as one:
-// - fan: FlintFan, a member of the Flint server (member cape unlocked; booster cape locked: Boost the server).
+// - fan: FlintFan, a member of the TGGClient server (member cape unlocked; booster cape locked: Boost the server).
 // - booster: BoostBuddy, a member who is boosting (both unlocked).
 // - newface: NewFace, linked but not a member (Join the server; after joining, Check again unlocks it).
 // - notlinked: Wanderer, no Discord linked (Connect Discord).
@@ -41,9 +41,9 @@ export const MOCK_REWARD_IDS = { member: id(0xc001), booster: id(0xc002), first:
 type Reward = { cosmeticId: string; type: string; label: string; name: string; hue: number; animated?: boolean };
 /** MOCK reward capes: drawn here, clearly named, for the development preview only. */
 const REWARDS: Reward[] = [
-  { cosmeticId: MOCK_REWARD_IDS.member, type: "discord_member", label: "Member of the Flint Discord server", name: "MOCK · Discord Member Cape", hue: 234, animated: true },
-  { cosmeticId: MOCK_REWARD_IDS.booster, type: "discord_booster", label: "Boosting the Flint Discord server", name: "MOCK · Discord Booster Cape", hue: 318 },
-  { cosmeticId: MOCK_REWARD_IDS.first, type: "first_launch", label: "Sign in with the Flint launcher", name: "MOCK · First Launch Cape", hue: 28 },
+  { cosmeticId: MOCK_REWARD_IDS.member, type: "discord_member", label: "Member of the TGGClient Discord server", name: "MOCK · Discord Member Cape", hue: 234, animated: true },
+  { cosmeticId: MOCK_REWARD_IDS.booster, type: "discord_booster", label: "Boosting the TGGClient Discord server", name: "MOCK · Discord Booster Cape", hue: 318 },
+  { cosmeticId: MOCK_REWARD_IDS.first, type: "first_launch", label: "Sign in with the TGGClient launcher", name: "MOCK · First Launch Cape", hue: 28 },
   { cosmeticId: MOCK_REWARD_IDS.event, type: "event", label: "Winter community event, 2026", name: "MOCK · Winter Event Cape", hue: 196 },
 ];
 const GIFTS: (Reward & { via: string })[] = [
@@ -344,7 +344,7 @@ export function createCommunityMock(params: URLSearchParams, active: () => strin
         };
       case "store_reward_asset": {
         const art = ART.get(args.cosmeticId);
-        if (!art) throw "This reward isn't in the Flint Store's community rewards.";
+        if (!art) throw "This reward isn't in the TGGClient Store's community rewards.";
         return texture(art, "cape");
       }
       case "store_reward_strip": {

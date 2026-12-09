@@ -5,10 +5,10 @@ import com.flintclient.client.platform.Faces;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint Friends' card, the same on every line: the friend's face (their skin's, hat layer and all; their default skin's
+ * TGGClient Friends' card, the same on every line: the friend's face (their skin's, hat layer and all; their default skin's
  * until it loads, their initial when there is no player), their name over what happened ("Sent you 3 messages"), and a small
  * dot on the face's corner in the notice's colour: the theme's accent for a message, blue for a friend request, green for a
- * request accepted or a friend coming online. A solid, softly bordered card in the Flint theme (dark, or cream on a light
+ * request accepted or a friend coming online. A solid, softly bordered card in the TGGClient theme (dark, or cream on a light
  * theme), its text in Minecraft's font (or the font setting's) on whole pixels, so it is crisp at every GUI scale. It slides
  * in from the screen's edge and back out (the toasts' own slide on 26.x to 1.19.x, 1.8.9's {@code FriendNotices189}).
  *

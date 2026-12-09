@@ -1,7 +1,7 @@
 package com.flintclient.client.control.feature;
 
 /**
- * Wavy Capes' cloth, as Wavey Capes moves it (behaviour matched; Flint's own code): a cape as a chain of
+ * Wavy Capes' cloth, as Wavey Capes moves it (behaviour matched; TGGClient's own code): a cape as a chain of
  * {@link #POINTS} points one pixel apart, hanging from the top of the back, in the wearer's own frame: {@code away} (pixels
  * behind the back, at most level with the top), {@code down} (below the top) and {@code side} (to the wearer's right).
  * Each game tick the top is moved by the wearer's motion (forward and back, up and down, sideways) and the rest follows:

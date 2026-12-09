@@ -64,7 +64,7 @@ public final class UiSounds {
 
 	/**
 	 * For {@code SoundBufferLibraryMixin}, through {@code ControlCenter.soundBuffer}: a ready buffer for one
-	 * of Flint's sound files, or null for any other file. Called only when the engine has no buffer for that
+	 * of TGGClient's sound files, or null for any other file. Called only when the engine has no buffer for that
 	 * file, that is on its first play and again after the engine has released its buffers (a sound reload or
 	 * device change). A buffer is handed to OpenAL once and then forgets its samples, so each call makes a
 	 * new one from the kept PCM.
@@ -74,7 +74,7 @@ public final class UiSounds {
 		return data == null ? null : CompletableFuture.completedFuture(new SoundBuffer(data, FORMAT));
 	}
 
-	/** The samples of one of Flint's sound files in new native memory, ready for OpenAL; null for any other file. */
+	/** The samples of one of TGGClient's sound files in new native memory, ready for OpenAL; null for any other file. */
 	static @Nullable ByteBuffer samples(Identifier file) {
 		Cue cue = file.equals(OPEN_FILE) ? open() : file.equals(CLOSE_FILE) ? close() : null;
 		if (cue == null) {
@@ -127,7 +127,7 @@ public final class UiSounds {
 			// As vanilla's built-in empty sound: unit volume and pitch, weight 1, loaded whole rather than
 			// streamed (streaming would go to the Ogg decoder), not preloaded.
 			this.sound = new Sound(id, ConstantFloat.of(1.0F), ConstantFloat.of(1.0F), 1, Sound.Type.FILE, false, false, 16);
-			// No subtitle: one would show "Flint UI" in the corner every time the menu opens.
+			// No subtitle: one would show "TGGClient UI" in the corner every time the menu opens.
 			this.event = new WeighedSoundEvents(id, null);
 			this.event.addSound(sound);
 			this.pcm = pcm;

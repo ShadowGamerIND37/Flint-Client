@@ -9,10 +9,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 
 /**
- * One of Flint's main-menu controls on a screen laid out in Minecraft's GUI units (Minecraft's own title screen): the control
- * keeps its place and size in menu units ({@link MenuScale}), so it comes out exactly as on Flint's menu, pixel for pixel,
+ * One of TGGClient's main-menu controls on a screen laid out in Minecraft's GUI units (Minecraft's own title screen): the control
+ * keeps its place and size in menu units ({@link MenuScale}), so it comes out exactly as on TGGClient's menu, pixel for pixel,
  * and this button stands around it in GUI units to take the clicks, the keyboard focus and the narration for it. The pointer
- * is handed on in menu units, so the control lights up as it would on Flint's menu.
+ * is handed on in menu units, so the control lights up as it would on TGGClient's menu.
  */
 public final class MenuScaled extends FlintButton {
 	private final FlintButton inner;

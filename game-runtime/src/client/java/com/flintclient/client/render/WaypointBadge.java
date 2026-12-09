@@ -3,7 +3,7 @@ package com.flintclient.client.render;
 import com.flintclient.client.control.feature.Waypoint;
 
 /**
- * A waypoint's badge, the one mark Flint uses for a waypoint everywhere (the Right Shift list, the minimap, the world map and
+ * A waypoint's badge, the one mark TGGClient uses for a waypoint everywhere (the Right Shift list, the minimap, the world map and
  * the label in the world), after the markers of the map mods players know: a small square in the waypoint's colour with its
  * letters in Minecraft's font, its corners softly rounded, a dark edge and a drop shadow under it so it reads on any terrain.
  * A death waypoint is a dark badge with a skull. Letters are white with a dark shadow; on a very light colour (white, light

@@ -58,7 +58,7 @@ final class VanillaGuides {
 		set(STATUS, VanillaAreas.statusBars(width, height));
 		set(CHAT, VanillaAreas.chat(height, HudData.chatWidth(), HudData.chatHeight(), HudData.chatScale()));
 		set(BOSS, VanillaAreas.bossBars(width, 1));
-		// Minecraft's icons only take room while there are some and Flint's Effects module isn't hiding them.
+		// Minecraft's icons only take room while there are some and TGGClient's Effects module isn't hiding them.
 		present[EFFECTS] = false;
 		if (!HudRenderer.hideVanillaEffects()) {
 			int[] rows = HudData.effectIconRows();

@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
  * and later can), so the list alone would leave out the players you actually see. Each player once, never you, at most
  * {@link PresenceClient#MAX_LOOKUP}.
  *
- * <p>Only Mojang accounts are asked about (version-4 UUIDs, the only ones Flint's servers can know): offline-mode players
+ * <p>Only Mojang accounts are asked about (version-4 UUIDs, the only ones TGGClient's servers can know): offline-mode players
  * (name-based UUIDs) and server NPCs would only take room. Services on this computer (development, QA's offline players)
  * are asked about anyone. Game thread; reuses its lists, so {@link #players} is valid until the next {@link #begin}.
  */

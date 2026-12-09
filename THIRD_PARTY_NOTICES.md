@@ -1,13 +1,13 @@
 # Third-party notices
 
-Flint Client is licensed under the GNU General Public License v3.0 only (see LICENSE). It is built on the open-source
+TGGClient is licensed under the GNU General Public License v3.0 only (see LICENSE). It is built on the open-source
 components listed here, each under its own licence. All of them are compatible with GPL-3.0. This list was generated
 on 2026-10-17 from app/package-lock.json, app/src-tauri/Cargo.lock (`cargo metadata`) and the Gradle build; regenerate
 it when dependencies change.
 
 ## Minecraft
 
-Minecraft is (c) Mojang AB / Microsoft. Flint Client is not affiliated with or endorsed by Mojang or Microsoft. No Minecraft game files (client jars, libraries, or `assets/minecraft` resources) are included in this repository or in Flint's distributables; the launcher downloads them at run time from Mojang's servers (piston-meta/piston-data.mojang.com, resources.download.minecraft.net) for users who own the game. The game-runtime mod compiles against Minecraft via Fabric Loom but does not bundle it.
+Minecraft is (c) Mojang AB / Microsoft. TGGClient is not affiliated with or endorsed by Mojang or Microsoft. No Minecraft game files (client jars, libraries, or `assets/minecraft` resources) are included in this repository or in TGGClient releases; the launcher downloads them at run time from Mojang's servers (piston-meta/piston-data.mojang.com, resources.download.minecraft.net) for users who own the game. The game-runtime mod compiles against Minecraft via Fabric Loom but does not bundle it.
 
 ## Summary
 
@@ -642,12 +642,31 @@ None of the bundled OFL texts declares a Reserved Font Name. All fonts are bundl
 
 | Asset | Source | Licence |
 |---|---|---|
-| app/src/assets/brand/flint-icon.svg, app/src-tauri/icons/* | Flint original | GPL-3.0-only (Flint Client) |
+| app/src/assets/brand/tggclient-mark.svg, app/src/assets/brand/tggclient-icon.svg, app/src-tauri/icons/* | TGGClient project artwork | GPL-3.0-only (TGGClient) |
 | app/src/lib/glyphs.ts (profile icons, line drawings) | Lucide 1.73.0 (lucide.dev; Copyright (c) Lucide Icons and Contributors, parts (c) 2013-2022 Cole Bemis) and Tabler Icons 3.52.0 (tabler.io/icons; Copyright (c) 2020-2024 Paweł Kuna): dragon, knight, alien, mushroom, planet, comet, spider, bat, butterfly, deer, crystal-ball, ufo, pumpkin from Tabler, the rest from Lucide | ISC (Lucide) and MIT (Tabler) |
-| app/src/assets/wallpapers/** | Flint original placeholders (charcoal and orange gradients) | GPL-3.0-only (Flint Client) |
-| app/src/assets/news/flint-1.0.1-release.png | Flint original (the 1.0.1 release banner) | GPL-3.0-only (Flint Client); the Flint name and logo are trademarks (see README) |
-| app/src/assets/news/flint-sparks.jpg | "A fire with sparks" by Wes Hicks (unsplash.com/photos/-zI5SUBdbwg), cropped | Unsplash License (free to use; not covered by Flint's licence) |
-| game-runtime/src/client/resources/assets/flintclient/textures/gui/menu_background.png | A rendered Minecraft scene (game screenshot) | Minecraft content (c) Mojang/Microsoft; not covered by Flint's licence |
+| app/src/assets/wallpapers/*.jpg, app/src/assets/wallpapers/thumbs/** | TGGClient project Minecraft scene artwork | GPL-3.0-only (TGGClient) |
+| app/src/assets/wallpapers/cards/{26_3,26_2,26_1_1,1_21_11,1_21_10,1_21_1,1_19}.jpg | Portrait crops of Mojang Studios Minecraft update key art; individual sources below | Minecraft content (c) Mojang Studios / Microsoft; not covered by this project's licence |
+| app/src/assets/wallpapers/cards/1_8_9.jpg | TGGClient project render of a classic Minecraft scene; retained because no exact-version official promotional art was found | Minecraft content (c) Mojang/Microsoft; not covered by this project's licence |
+| app/src/assets/news/tggclient-*-cover.png | TGGClient release artwork | GPL-3.0-only (TGGClient) |
+| app/src/assets/news/tggclient-campfire.jpg | "A fire with sparks" by Wes Hicks (unsplash.com/photos/-zI5SUBdbwg), cropped | Unsplash License (free to use; not covered by this project's licence) |
+| game-runtime/src/client/resources/assets/flintclient/textures/gui/menu_background.png | A rendered Minecraft scene (game screenshot) | Minecraft content (c) Mojang/Microsoft; not covered by this project's licence |
+
+The instance-card crops are derived from Mojang Studios update artwork. Artwork rights remain with Mojang Studios / Microsoft;
+they are included as Minecraft content, not relicensed under this repository's GPL. The upstream artwork archive records
+these source pages and classifications; no rights are claimed by TGGClient:
+
+| Card image | Update artwork | Source reference |
+|---|---|---|
+| `cards/26_3.jpg` | Wilderness Bound | [Minecraft Wiki file page](https://minecraft.wiki/w/File%3AWilderness_Bound_Key_Art.png) |
+| `cards/26_2.jpg` | Chaos Cubed | [Minecraft Wiki file page](https://minecraft.wiki/w/File%3AChaos_Cubed_Key_Art.png) |
+| `cards/26_1_1.jpg` | Tiny Takeover | [Minecraft Wiki file page](https://minecraft.wiki/w/File%3ATiny_Takeover_Key_Art.png) |
+| `cards/1_21_11.jpg` | Mounts of Mayhem | [Minecraft Wiki file page](https://minecraft.wiki/w/File%3AMounts_of_Mayhem_Key_Art.png) |
+| `cards/1_21_10.jpg` | The Copper Age | [Minecraft Wiki file page](https://minecraft.wiki/w/File%3AThe_Copper_Age_Key_Art.png) |
+| `cards/1_21_1.jpg` | Tricky Trials | [Minecraft Wiki file page](https://minecraft.wiki/w/File%3ATricky_Trials_Key_Art.png) |
+| `cards/1_19.jpg` | The Wild Update | [Minecraft Wiki file page](https://minecraft.wiki/w/File%3AWild_key_art.png) |
+
+These are center-cropped to 600 × 840 JPEGs for the profile cards. Minecraft 1.8.9 has no exact-version promotional artwork
+in the sources reviewed, so its existing game scene remains in place rather than mislabelling a different update's art.
 
 UI sounds are synthesised at run time (no audio files). Player skins are downloaded at run time from Mojang's servers
 and are not part of this repository.

@@ -24,7 +24,7 @@ class CapeModsTest {
 
 	@Test
 	void theCapesModNoLongerCountsFlintDecidesAfterIt() {
-		assertEquals(List.of(), loadedWith("capes", "fabric-api", "fabric-language-kotlin"), "the Capes mod gives way to a Flint cape");
+		assertEquals(List.of(), loadedWith("capes", "fabric-api", "fabric-language-kotlin"), "the Capes mod gives way to a TGGClient cape");
 		assertEquals(List.of("MinecraftCapes"), loadedWith("capes", "minecraftcapes"));
 	}
 
@@ -51,13 +51,13 @@ class CapeModsTest {
 	@Test
 	void theNoticeSaysWhichModsAreOnAndWhatToDo() {
 		assertEquals("A cape mod is on", CapeMods.noticeTitle(List.of("Cosmetica")));
-		assertEquals("The Cosmetica mod is on in this game and can hide your Flint cape here. Turn that mod off in the Flint app to see your cape.",
+		assertEquals("The Cosmetica mod is on in this game and can hide your TGGClient cape here. Turn that mod off in the TGGClient app to see your cape.",
 			CapeMods.notice(List.of("Cosmetica")));
 		assertEquals("Cape mods are on", CapeMods.noticeTitle(List.of("Cosmetica", "MoreCosmetics")));
-		assertEquals("The Cosmetica and MoreCosmetics mods are on in this game and can hide your Flint cape here. Turn those mods off in the Flint app to "
+		assertEquals("The Cosmetica and MoreCosmetics mods are on in this game and can hide your TGGClient cape here. Turn those mods off in the TGGClient app to "
 			+ "see your cape.", CapeMods.notice(List.of("Cosmetica", "MoreCosmetics")));
-		assertEquals("The Cosmetica mod is on and can hide your Flint cape in this game.", CapeMods.hint(List.of("Cosmetica")));
-		assertEquals("The Cosmetica, MoreCosmetics and SkinMC mods are on and can hide your Flint cape in this game.",
+		assertEquals("The Cosmetica mod is on and can hide your TGGClient cape in this game.", CapeMods.hint(List.of("Cosmetica")));
+		assertEquals("The Cosmetica, MoreCosmetics and SkinMC mods are on and can hide your TGGClient cape in this game.",
 			CapeMods.hint(List.of("Cosmetica", "MoreCosmetics", "SkinMC")));
 	}
 

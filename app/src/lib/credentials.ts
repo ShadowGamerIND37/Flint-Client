@@ -1,5 +1,5 @@
 /*
- * Friends' credential guard: before a message goes out, Flint looks for what should never be sent in a chat, even to a
+ * Friends' credential guard: before a message goes out, TGGClient looks for what should never be sent in a chat, even to a
  * friend (an email address, a password, a login for another site, a card number, a key or token, a bank account), so it
  * can ask first. Everything runs on this computer; nothing here is sent anywhere. It errs a little on the side of asking:
  * the player can always send anyway.
@@ -13,7 +13,7 @@ export type Finding = { kind: FindingKind; start: number; end: number };
 const EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.[\p{L}]{2,}/gu;
 
 /*
- * A password named as one: "password: …", "pass=…", "pw …", "my password is …", in the languages Flint speaks. With a
+ * A password named as one: "password: …", "pass=…", "pw …", "my password is …", in the languages TGGClient speaks. With a
  * colon or an equals sign anything after it counts; after "is" (or nothing) it has to look like one.
  */
 const PASSWORD_WORDS = "passwords?|passwort|passwd|passcode|pass|pwd|pw|contrase(?:ñ|n)a|senha|mot de passe|mdp|has(?:ł|l)o|пароль";

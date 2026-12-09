@@ -30,9 +30,9 @@ import { cachedJavaRuntime, fetchBytes, download, resolve, rulesAllow, mavenPath
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "..", "..");
-// The installed app's data ("Flint Client"; older versions of Flint kept it in "com.flintclient.desktop").
-const APP_DATA = ["Flint Client", "com.flintclient.desktop"].map((name) => path.join(process.env.APPDATA, name)).find((dir) => fs.existsSync(dir))
-	?? path.join(process.env.APPDATA, "Flint Client");
+// TGGClient's data folder first; the older names remain as QA fallbacks for existing test machines.
+const APP_DATA = ["TGGClient", "Flint Client", "com.flintclient.desktop"].map((name) => path.join(process.env.APPDATA, name)).find((dir) => fs.existsSync(dir))
+	?? path.join(process.env.APPDATA, "TGGClient");
 const GAME_ROOT = path.join(APP_DATA, "minecraft");
 const QA_ROOT = path.join(os.homedir(), "FlintQA");
 const CACHE_ROOT = path.join(QA_ROOT, "mc-cache");

@@ -1,4 +1,4 @@
-# Flint Client architecture
+# TGGClient architecture
 
 Flint is a desktop product with an internal Minecraft runtime. These are separate applications with different responsibilities and release lifecycles.
 

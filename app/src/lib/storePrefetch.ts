@@ -3,17 +3,16 @@
  * opens with its cards and their capes already there: the answers go to the caches the page reads (useStoreData.ts), the
  * pictures to the kept copies its picture calls read (lib/artKept.ts). Loaded on demand so the start-up bundle doesn't grow.
  */
-import type { StoreItem } from "./storeSync";
+import { api } from "./api";
+import { viewFor, type StoreItem } from "./storeSync";
 
 /** Capes first (the page opens on them), then the rest in the Store's order; only items with a picture of their own. */
 const firstPictures = (items: StoreItem[], count: number) =>
   [...items.filter((i) => i.kind === "cape"), ...items.filter((i) => i.kind !== "cape")].filter((i) => i.asset && i.asset.hasTexture !== false).slice(0, count);
 
 export async function prefetchStore(uuid: string): Promise<void> {
-  const [{ preloadStore, lastViews, storeInfo, storeInventoryQuiet }, { api }, { viewFor }, { cached }] = await Promise.all([
+  const [{ preloadStore, lastViews, storeInfo, storeInventoryQuiet }, { cached }] = await Promise.all([
     import("../features/wardrobe/useStoreData"),
-    import("./api"),
-    import("./storeSync"),
     import("./storeCache"),
   ]);
   const quiet = (picture: Promise<unknown>) => void picture.catch(() => {});

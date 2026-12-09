@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { api, subscribe, type PackSection } from "./api";
 
-/** Flint's profile file (src-tauri/src/flintpack.rs). */
+/** TGGClient's profile file (src-tauri/src/flintpack.rs). */
 export const PACK_EXTENSION = "flintpack";
 
 /** Sections in the order the export and import dialogs list them (ProfilePack.tsx names and describes each). */
@@ -29,7 +29,7 @@ export function takePendingPack(): string | null {
 }
 
 /**
- * For the Shell: asks the backend for a file Flint was opened with, at start-up and whenever another
+ * For the Shell: asks the backend for a file TGGClient was opened with, at start-up and whenever another
  * launch hands one over, then shows Profiles afresh (every visit mounts a new page), which opens the
  * import preview for it.
  */

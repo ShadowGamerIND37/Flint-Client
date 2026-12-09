@@ -12,8 +12,8 @@ import io.netty.channel.ChannelOption;
 /**
  * {@code networkTuning}: the game connection to a server, once open, is marked as low-delay traffic (IP type of service
  * {@value #LOW_DELAY}, "minimise delay"), so a router, Windows' QoS or a gaming network card that honours the mark sends
- * Flint's small game packets ahead of bulk downloads sharing the line. Minecraft already turns off Nagle's algorithm
- * (TCP_NODELAY), so movement and clicks leave at once; Flint checks that it is still off. Neither shortens the route to the
+ * TGGClient's small game packets ahead of bulk downloads sharing the line. Minecraft already turns off Nagle's algorithm
+ * (TCP_NODELAY), so movement and clicks leave at once; TGGClient checks that it is still off. Neither shortens the route to the
  * server, which is what ping mostly measures: this only removes delay the computer and the local network can add. Runs
  * with Automatic Optimization; a socket that refuses an option keeps Minecraft's own. Netty thread.
  */
@@ -58,7 +58,7 @@ public final class NetworkTuning implements PerfModule {
 		} catch (RuntimeException | LinkageError e) {
 			if (!warned) {
 				warned = true;
-				FlintClient.LOGGER.info("Flint: the connection keeps Minecraft's own socket settings ({})", e.toString());
+				FlintClient.LOGGER.info("TGGClient: the connection keeps Minecraft's own socket settings ({})", e.toString());
 			}
 		}
 	}

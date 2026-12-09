@@ -1,5 +1,5 @@
 Realistic Item Drops by Silabear and Stoupy51 (https://modrinth.com/datapack/realistic-item-drops), CC-BY-SA-4.0.
-Flint's Item Physics Realistic style (control/platform/Mc263Items.java) recreates the pose, sizes and rest heights its
+TGGClient's Item Physics Realistic style (control/platform/Mc263Items.java) recreates the pose, sizes and rest heights its
 armor stands give dropped items, and its landing particles; adapted to a client-side renderer (one-way compatible with GPLv3).
 
 Attribution-ShareAlike 4.0 International

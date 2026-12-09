@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Effects in the list beside the inventory: Hide inventory list leaves it out (Flint's HUD list keeps showing instead), and
+ * Effects in the list beside the inventory: Hide inventory list leaves it out (TGGClient's HUD list keeps showing instead), and
  * Status Effect Bars draws its bar over each effect's background, under its text and icon.
  */
 @Mixin(EffectsInInventory.class)

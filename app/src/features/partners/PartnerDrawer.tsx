@@ -18,7 +18,7 @@ const LINKS: { key: LinkKind; label: MessageKey; icon: IconName }[] = [
 
 /**
  * A listing's details: its picture, what it is, its full description (plain text, line breaks kept), the server and the
- * versions it takes, the statistics the Flint Store checked in the last ten minutes (or a note that there are none),
+ * versions it takes, the statistics the TGGClient Store checked in the last ten minutes (or a note that there are none),
  * and its verified links, each opened in the system browser.
  */
 export function PartnerDrawer({ partner, section, actions, onClose }: { partner: Partner; section: "info" | "stats"; actions: PartnerActions; onClose: () => void }) {

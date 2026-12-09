@@ -4,7 +4,7 @@ import com.flintclient.client.FlintClient;
 import com.flintclient.client.graphics.GpuResourceTracker;
 
 /**
- * Developer GPU texture log ({@code dev.gpuResources}): Flint's live textures by kind, with their bytes, at
+ * Developer GPU texture log ({@code dev.gpuResources}): TGGClient's live textures by kind, with their bytes, at
  * each world join and leave. It only reads; nothing in the game changes.
  */
 final class GpuResourcesLogModule implements PerfModule {
@@ -27,11 +27,11 @@ final class GpuResourcesLogModule implements PerfModule {
 
 	@Override
 	public void onWorldJoined() {
-		FlintClient.LOGGER.info("Flint GPU textures after joining a world: {}", GpuResourceTracker.get().describe());
+		FlintClient.LOGGER.info("TGGClient GPU textures after joining a world: {}", GpuResourceTracker.get().describe());
 	}
 
 	@Override
 	public void onWorldLeft() {
-		FlintClient.LOGGER.info("Flint GPU textures after leaving a world: {}", GpuResourceTracker.get().describe());
+		FlintClient.LOGGER.info("TGGClient GPU textures after leaving a world: {}", GpuResourceTracker.get().describe());
 	}
 }

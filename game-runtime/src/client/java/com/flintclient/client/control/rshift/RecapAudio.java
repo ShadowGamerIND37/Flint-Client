@@ -30,7 +30,7 @@ final class RecapAudio implements Runnable {
 		this.player = player;
 		this.volume = volume;
 		this.line = line;
-		this.thread = new Thread(this, "Flint Recap sound");
+		this.thread = new Thread(this, "TGGClient Recap sound");
 		thread.setDaemon(true);
 	}
 
@@ -44,7 +44,7 @@ final class RecapAudio implements Runnable {
 			audio.thread.start();
 			return audio;
 		} catch (Exception | LinkageError e) {
-			FlintLog.LOGGER.info("Flint: Recap plays this clip without sound ({})", e.toString());
+			FlintLog.LOGGER.info("TGGClient: Recap plays this clip without sound ({})", e.toString());
 			return null;
 		}
 	}
@@ -91,7 +91,7 @@ final class RecapAudio implements Runnable {
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 		} catch (RuntimeException e) {
-			FlintLog.LOGGER.warn("Flint: Recap's sound stopped", e);
+			FlintLog.LOGGER.warn("TGGClient: Recap's sound stopped", e);
 		} finally {
 			FlintLog.LOGGER.info("Recap player: {} ms of the clip's sound played", played / (48_000L * 4 / 1000));
 			line.stop();

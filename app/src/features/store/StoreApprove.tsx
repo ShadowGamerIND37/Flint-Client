@@ -7,8 +7,8 @@ import { Icon } from "../../ui/Icon";
 import { Modal, useToast } from "../../ui/overlays";
 
 /**
- * Approving a Flint Store sign-in shown in a browser (from the Store page's menu): the player types the code the Store
- * website shows, then confirms the code and the account before Flint approves it. Which Store's codes this Flint
+ * Approving a TGGClient Store sign-in shown in a browser (from the Store page's menu): the player types the code the Store
+ * website shows, then confirms the code and the account before TGGClient approves it. Which Store's codes this TGGClient
  * approves is said in both steps.
  */
 export function StoreApproveDialog({ open, onClose, uuid, name, host, disabled }: { open: boolean; onClose: () => void; uuid: string; name: string; host: string; disabled: boolean }) {

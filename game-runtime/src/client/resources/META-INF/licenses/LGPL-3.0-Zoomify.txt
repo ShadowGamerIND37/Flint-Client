@@ -1,6 +1,6 @@
-Zoomify by isXander (https://github.com/isXander/Zoomify), LGPL-3.0. Flint's Zoom module (control/feature/ZoomifyZoom.java,
+Zoomify by isXander (https://github.com/isXander/Zoomify), LGPL-3.0. TGGClient's Zoom module (control/feature/ZoomifyZoom.java,
 control/platform/Mc263Zoom.java and its hooks) adapts its zoom maths, transitions, scroll, sensitivity, bobbing, spyglass and
-secondary zoom. The LGPL-3.0 supplements the GPL-3.0, whose text is Flint's own LICENSE.
+secondary zoom. The LGPL-3.0 supplements the GPL-3.0, whose text is TGGClient's own LICENSE.
 
                    GNU LESSER GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007

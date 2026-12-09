@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Chat Heads: a head Flint put into a message writes nothing into the chat log ("[Name head]" otherwise). */
+/** Chat Heads: a head TGGClient put into a message writes nothing into the chat log ("[Name head]" otherwise). */
 @Mixin(PlayerSprite.class)
 abstract class ChatHeadsSpriteMixin implements Mc263ChatHeads.HiddenInLog {
 	@Unique

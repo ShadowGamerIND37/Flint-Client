@@ -305,11 +305,11 @@ public final class UtilityMods {
 	 * Waypoints, as wWaypoints marks them: a label over the place (its badge with the first letter, or its name, with the
 	 * distance under it while you look at it), shrinking with distance on wWaypoints' curve and fading when you're on top of
 	 * it, and the block itself outlined and lightly filled in the waypoint's colour. Its settings are wWaypoints' (General,
-	 * Defaults, Label stylist, Block), with Flint's sets, beams and chat sharing after them.
+	 * Defaults, Label stylist, Block), with TGGClient's sets, beams and chat sharing after them.
 	 */
 	public static final class Waypoints {
 		public static final String ID = "waypoints";
-		// Keys (wWaypoints: N creates, Hide Waypoints cycles; its M menu key is the World Map's in Flint, so the list keeps grave)
+		// Keys (wWaypoints: N creates, Hide Waypoints cycles; its M menu key is the World Map's in TGGClient, so the list keeps grave)
 		public static final KeySetting CREATE_KEY = new KeySetting("createKey", "Create waypoint",
 			"Tap: a waypoint on the block you stand on, or removes the one there. Sneak: the block you look at (16 blocks)", "key.keyboard.n");
 		/** The Create key asks for a name and colour first (a small window with Create and Cancel). */
@@ -367,11 +367,11 @@ public final class UtilityMods {
 		public static final IntSetting OUTLINE_OPACITY = new IntSetting("outlineOpacity", "Outline opacity", null, 100, 0, 100, 5, "%");
 		public static final IntSetting FILL_OPACITY = new IntSetting("fillOpacity", "Fill opacity", null, 10, 0, 100, 5, "%");
 		public static final FloatSetting OUTLINE_THICKNESS = new FloatSetting("outlineThickness", "Outline thickness", null, 2, 0, 10, 0.5F, "");
-		// Beam (Flint's)
+		// Beam (TGGClient's)
 		public static final BoolSetting SHOW_BEAM = new BoolSetting("showBeam", "Show beams", "A beam of light from the ground to the sky, "
 			+ "for waypoints whose beam is on", false);
 		public static final FloatSetting BEAM_SCALE = new FloatSetting("beamScale", "Beam scale", "How wide the beam is", 1, 0.25F, 4, 0.05F, "×");
-		// Sets and sharing (Flint's)
+		// Sets and sharing (TGGClient's)
 		public static final BoolSetting ALL_SETS = new BoolSetting("allSets", "Show all sets",
 			"Off: each dimension shows only its active set (the world map chooses it)", true);
 		public static final BoolSetting CHAT_LINKS = new BoolSetting("chatLinks", "Waypoints in chat",
@@ -459,7 +459,7 @@ public final class UtilityMods {
 		public static final ModuleDescriptor DESCRIPTOR = ModuleDescriptor.builder(ID, "Pack Organizer", "Organize your resource packs into folders")
 			.keywords("resource packs", "folders", "packs", "organize", "textures").icon(IconId.GAUGE).category(Category.UTILITY)
 			.section("Packs", SHOW_INCOMPATIBLE, SORT)
-			.note("Folders are Flint's own labels: your pack files are never moved, renamed or deleted, and a folder never changes which "
+			.note("Folders are TGGClient's own labels: your pack files are never moved, renamed or deleted, and a folder never changes which "
 				+ "packs are on or their order. Turning packs on or off waits for Apply, which reloads resources as Minecraft's own "
 				+ "Resource Packs screen does.").build();
 	}
@@ -644,7 +644,7 @@ public final class UtilityMods {
 		public static final BoolSetting BLOCK_VANILLA = new BoolSetting("blockAllVanilla", "Block all vanilla", "If all vanilla toasts are blocked",
 			false);
 		public static final BoolSetting BLOCK_MODDED = new BoolSetting("blockAllModded", "Block all modded",
-			"If all non-vanilla toasts are blocked (Flint's own notices are not vanilla)", false);
+			"If all non-vanilla toasts are blocked (TGGClient's own notices are not vanilla)", false);
 		public static final BoolSetting BLOCK_ALL = new BoolSetting("blockAll", "Block all", "If all toasts are blocked", false);
 		public static final TextSetting BLOCKED_CLASSES = new TextSetting("blockedClasses", "Blocked classes",
 			"Toast classes that are blocked from being shown, comma separated (Print classes logs a toast's class)", "", 1000);

@@ -59,7 +59,7 @@ public final class Tokens2 {
 		Palette.follow(Tokens2::followAccent);
 	}
 
-	/** Remakes the accent family from {@link Palette}'s (the player's theme; the names say ember, Flint's default). */
+	/** Remakes the accent family from {@link Palette}'s (the player's theme; the names say ember, TGGClient's default). */
 	private static void followAccent() {
 		EMBER = Palette.ACCENT;
 		EMBER_HOVER = Palette.ACCENT_HOVER;

@@ -32,7 +32,7 @@ import org.joml.Matrix4f;
  */
 public final class Mc263HealthIndicators {
 	private static final HookGuard GUARD = new HookGuard("health indicators",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int MODULE = Mods.index(HealthIndicators.ID);
 	private static final Identifier GUI_ATLAS = Identifier.withDefaultNamespace("textures/atlas/gui.png");
 	private static final Identifier GUI_ATLAS_ID = Identifier.withDefaultNamespace("gui");

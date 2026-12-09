@@ -9,17 +9,17 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Who plays on Flint, and the Flint mark each wears before their name on nametags: everyone on Flint has the default
- * mark; content creators, staff, developers and the owners are given theirs by Flint. You are always on Flint (your
- * mark is the default until Flint gives you another). Flint's presence service reports the others. Your own marks come
- * from the Flint app when it has their list (the website's {@code /me}: {@link #fromLauncher}); the one you pick is then
+ * Who plays on TGGClient, and the TGGClient mark each wears before their name on nametags: everyone on TGGClient has the default
+ * mark; content creators, staff, developers and the owners are given theirs by TGGClient. You are always on TGGClient (your
+ * mark is the default until TGGClient gives you another). TGGClient's presence service reports the others. Your own marks come
+ * from the TGGClient app when it has their list (the website's {@code /me}: {@link #fromLauncher}); the one you pick is then
  * saved by the Store, so other players see it. Without that list, the marks are worked out here and the pick stays in this
  * game. Render thread; pure Java.
  */
 public final class FlintPlayers {
 	/**
-	 * The marks, in the order of their glyphs in Flint's badge font ({@code flintclient:badge}, from U+E000); new marks are
-	 * added at the end so every glyph keeps its place. The pictures are the owner's v3 icon set, the same files Flint Admin
+	 * The marks, in the order of their glyphs in TGGClient's badge font ({@code flintclient:badge}, from U+E000); new marks are
+	 * added at the end so every glyph keeps its place. The pictures are the owner's v3 icon set, the same files TGGClient Admin
 	 * and the Creator portal show. A tag name the game doesn't know (a newer mark) shows as the default mark.
 	 */
 	public enum Tag {
@@ -29,11 +29,11 @@ public final class FlintPlayers {
 		DEVELOPER,
 		CO_OWNER,
 		OWNER,
-		/** Creators on trial in the Flint Creator Program. */
+		/** Creators on trial in the TGGClient Creator Program. */
 		TRIAL_CREATOR,
-		/** Flint's brand partners. */
+		/** TGGClient's brand partners. */
 		VIP,
-		/** Friends of Flint. */
+		/** Friends of TGGClient. */
 		SPECIAL;
 
 		/** Its glyph in the badge font. */
@@ -49,10 +49,10 @@ public final class FlintPlayers {
 
 	private static final Map<UUID, Tag> KNOWN = new HashMap<>();
 	private static Tag own = Tag.DEFAULT;
-	/** The mark you chose to wear among yours (Cosmetics → Badges), or null for the one Flint gives you. */
+	/** The mark you chose to wear among yours (Cosmetics → Badges), or null for the one TGGClient gives you. */
 	private static @Nullable Tag chosen;
 	/**
-	 * The marks the account has as the Flint app lists them (the website's {@code /me} {@code badges}: the Flint mark first,
+	 * The marks the account has as the TGGClient app lists them (the website's {@code /me} {@code badges}: the TGGClient mark first,
 	 * then the Store's order), or null when the app has no list (an older app, or a Store without badges).
 	 */
 	private static @Nullable List<Tag> launcherOwned;
@@ -62,12 +62,12 @@ public final class FlintPlayers {
 	private FlintPlayers() {
 	}
 
-	/** Another player's mark, or null when Flint doesn't know them to be on Flint. */
+	/** Another player's mark, or null when TGGClient doesn't know them to be on TGGClient. */
 	public static @Nullable Tag tag(UUID player) {
 		return KNOWN.get(player);
 	}
 
-	/** Your own mark (the one Flint's presence service says you have). */
+	/** Your own mark (the one TGGClient's presence service says you have). */
 	public static Tag own() {
 		return own;
 	}
@@ -77,7 +77,7 @@ public final class FlintPlayers {
 	}
 
 	/**
-	 * The marks you have: the Flint app's list when it gave one, else the one Flint gives you first and the Flint mark every
+	 * The marks you have: the TGGClient app's list when it gave one, else the one TGGClient gives you first and the TGGClient mark every
 	 * player has.
 	 */
 	public static List<Tag> owned() {
@@ -98,8 +98,8 @@ public final class FlintPlayers {
 	private static final List<Tag>[] OWN_LISTS = new List[Tag.values().length];
 
 	/**
-	 * The mark you wear on your own nametag: the one you chose among yours, else the one Flint gives you (with the app's
-	 * list: the one the Store says others see). A choice of a mark that is no longer yours (Flint took it away) falls back.
+	 * The mark you wear on your own nametag: the one you chose among yours, else the one TGGClient gives you (with the app's
+	 * list: the one the Store says others see). A choice of a mark that is no longer yours (TGGClient took it away) falls back.
 	 */
 	public static Tag worn() {
 		Tag c = chosen;
@@ -117,14 +117,14 @@ public final class FlintPlayers {
 		}
 	}
 
-	/** Whether the Flint app gave the list of marks: a pick is then saved by the Store, through the app. */
+	/** Whether the TGGClient app gave the list of marks: a pick is then saved by the Store, through the app. */
 	public static boolean fromLauncher() {
 		return launcherOwned != null;
 	}
 
 	/**
-	 * The Flint app's list of the account's marks and the one others see ({@code /me} {@code badges} and {@code badge}, by
-	 * name). Names this game doesn't know are left out; the Flint mark is always there. A null list (the app or the Store
+	 * The TGGClient app's list of the account's marks and the one others see ({@code /me} {@code badges} and {@code badge}, by
+	 * name). Names this game doesn't know are left out; the TGGClient mark is always there. A null list (the app or the Store
 	 * has none) goes back to the marks worked out here. The Store's answer replaces a pick on its way.
 	 */
 	public static void fromLauncher(@Nullable List<String> badges, @Nullable String badge) {
@@ -146,7 +146,7 @@ public final class FlintPlayers {
 		chosen = null;
 	}
 
-	/** Back to the marks worked out here (no list from the Flint app). */
+	/** Back to the marks worked out here (no list from the TGGClient app). */
 	public static void clearLauncher() {
 		launcherOwned = null;
 		launcherWorn = Tag.DEFAULT;
@@ -173,7 +173,7 @@ public final class FlintPlayers {
 		return null;
 	}
 
-	/** {@link #setOwn} by the tag's name ("owner", "content_creator"): for Flint's tools and tours. Unknown names change nothing. */
+	/** {@link #setOwn} by the tag's name ("owner", "content_creator"): for TGGClient's tools and tours. Unknown names change nothing. */
 	public static void setOwnNamed(String name) {
 		Tag t = named(name);
 		if (t != null) {
@@ -194,7 +194,7 @@ public final class FlintPlayers {
 		KNOWN.clear();
 	}
 
-	/** Tests and an account change: the choice goes back to the mark Flint gives, and the app's list (another account's) goes. */
+	/** Tests and an account change: the choice goes back to the mark TGGClient gives, and the app's list (another account's) goes. */
 	public static void forgetChoice() {
 		chosen = null;
 		launcherOwned = null;

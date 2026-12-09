@@ -15,7 +15,7 @@ import net.minecraft.client.multiplayer.ServerData;
  */
 public final class Mc263ServerRules {
 	private static final HookGuard GUARD = new HookGuard("server rules",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 
 	private Mc263ServerRules() {
 	}
@@ -38,7 +38,7 @@ public final class Mc263ServerRules {
 			String note = ServerRules.notice(Mc263ServerRules::turnedOn);
 			if (note != null) {
 				Mc263NoticeToast.show(note);
-				FlintClient.LOGGER.info("Flint: {}", note);
+				FlintClient.LOGGER.info("TGGClient: {}", note);
 			}
 		} catch (RuntimeException | LinkageError e) {
 			GUARD.fail(e);

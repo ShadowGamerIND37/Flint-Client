@@ -16,7 +16,7 @@ import { FriendHead } from "../friends/FriendHead";
 import { useFriends } from "../friends/FriendsProvider";
 import { ItemArt } from "./ItemArt";
 
-/** Flint's Merit star (Flint's own art), sized to the text beside it. */
+/** TGGClient's Merit star (TGGClient's own art), sized to the text beside it. */
 export function MeritIcon({ size = 16 }: { size?: number }) {
   return <img className="fc-merit-icon" src={meritStar} srcSet={`${meritStar} 1x, ${meritStar2x} 2x, ${meritStar3x} 3x`} width={size} height={size} alt="" draggable={false} />;
 }
@@ -262,7 +262,7 @@ export function Byline({ item, onOpen }: { item: StoreItem; onOpen?: (handle: st
 
 /**
  * The money and gift actions every not-owned item has: "Buy with Merit" (in the app, when it has a Merit price), "Get in
- * Flint Store" (money, the item's own page) and "Gift to Player".
+ * TGGClient Store" (money, the item's own page) and "Gift to Player".
  */
 export function ShopActions({
   item,

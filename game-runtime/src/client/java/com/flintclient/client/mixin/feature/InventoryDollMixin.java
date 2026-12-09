@@ -9,7 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 
 /**
- * Nametags: your picture in the inventory (and the HUD's, which Flint draws the same way) is not you in the world, so it never
+ * Nametags: your picture in the inventory (and the HUD's, which TGGClient draws the same way) is not you in the world, so it never
  * gets the nametag Nametags shows over you in third person (Mc263Nametags.own).
  */
 @Mixin(InventoryScreen.class)

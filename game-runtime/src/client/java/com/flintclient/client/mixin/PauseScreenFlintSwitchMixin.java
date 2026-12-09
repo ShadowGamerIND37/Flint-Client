@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Minecraft's own pause menu, when the player chose it over Flint's pause screen: the Flint | Vanilla switch at its top right
- * ({@link VanillaPauseExtras}) to go back to Flint's. Not while Flint lays the menu out out of sight to press its buttons, and
+ * Minecraft's own pause menu, when the player chose it over TGGClient's pause screen: the TGGClient | Vanilla switch at its top right
+ * ({@link VanillaPauseExtras}) to go back to TGGClient's. Not while TGGClient lays the menu out out of sight to press its buttons, and
  * not on the pause without a menu (F3 + Esc: no buttons).
  */
 @Mixin(PauseScreen.class)
@@ -30,7 +30,7 @@ abstract class PauseScreenFlintSwitchMixin extends Screen {
 		try {
 			addRenderableWidget(VanillaPauseExtras.build(this));
 		} catch (RuntimeException | LinkageError e) {
-			FlintClient.LOGGER.warn("Flint: couldn't add Flint's pause screen switch to Minecraft's pause menu", e);
+			FlintClient.LOGGER.warn("TGGClient: couldn't add TGGClient's pause screen switch to Minecraft's pause menu", e);
 		}
 	}
 }

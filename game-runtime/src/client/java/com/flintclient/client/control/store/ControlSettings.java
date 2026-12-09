@@ -42,7 +42,7 @@ public final class ControlSettings {
 	public static final BoolSetting FOLLOW_REDUCED_MOTION = new BoolSetting("followMinecraftReducedMotion",
 		"Follow Minecraft's reduced motion", "When the panorama speed is 0 in Minecraft's Accessibility settings", true);
 	public static final BoolSetting TRANSITION_BLUR = new BoolSetting("transitionBlur", "Blur behind menus",
-		"Blurs the game behind Flint's menus (with Minecraft's Menu Background Blur above 0)", true);
+		"Blurs the game behind TGGClient's menus (with Minecraft's Menu Background Blur above 0)", true);
 	public static final BoolSetting GAMEPLAY_BLUR = new BoolSetting("gameplayBlur", "Gameplay motion blur",
 		"Blends recent frames while the camera moves. Costs some frame time.", false);
 	public static final IntSetting GAMEPLAY_BLUR_STRENGTH = new IntSetting("gameplayBlurStrength", "Strength", null, 50, 5, 100, 5, "%");
@@ -186,7 +186,7 @@ public final class ControlSettings {
 		}
 		JsonObject root = store.root();
 		// Each value is rewritten only when it differs from what the file says (see JsonFields), so an option from a
-		// newer Flint survives until the player changes that setting.
+		// newer TGGClient survives until the player changes that setting.
 		JsonObject soundsObject = JsonFields.child(root, "sounds");
 		JsonFields.put(soundsObject, SOUNDS.id(), SOUNDS, sounds);
 		JsonFields.put(soundsObject, VOLUME.id(), volumePercent(soundsObject.get(VOLUME.id())), volume, new JsonPrimitive(volume / 100.0));
@@ -210,7 +210,7 @@ public final class ControlSettings {
 		if (activeLayout != null) {
 			root.addProperty("activeLayout", activeLayout);
 		}
-		// The menu's look and view: written once something differs from Flint's defaults (or the file has them already).
+		// The menu's look and view: written once something differs from TGGClient's defaults (or the file has them already).
 		boolean menuDefaults = menuTheme.equals(com.flintclient.client.control.model.MenuTheme.FLINT) && !compactView && collapsed.isEmpty()
 			&& recentColors.isEmpty();
 		if (!menuDefaults || root.has("menu")) {
@@ -296,22 +296,22 @@ public final class ControlSettings {
 	}
 
 	/**
-	 * The toast for a damaged or unreadable file ("what · what Flint did", the notice toast's two lines), or null when the file
+	 * The toast for a damaged or unreadable file ("what · what TGGClient did", the notice toast's two lines), or null when the file
 	 * was fine. The full sentence, with the copy's name, is {@link #notice}.
 	 */
 	public @Nullable String damageToast() {
 		JsonStore.State state = store.state();
 		if (state == JsonStore.State.UNREADABLE) {
-			return "Flint couldn't read its settings file · Using defaults; the file is left as it is";
+			return "TGGClient couldn't read its settings file · Using defaults; the file is left as it is";
 		}
 		if (state != JsonStore.State.DAMAGED) {
 			return null;
 		}
-		return store.recovered() ? "Flint's settings file was damaged · A copy was kept; every setting it could read is back"
-			: "Flint's settings file was damaged · A copy was kept; settings are back to defaults";
+		return store.recovered() ? "TGGClient's settings file was damaged · A copy was kept; every setting it could read is back"
+			: "TGGClient's settings file was damaged · A copy was kept; settings are back to defaults";
 	}
 
-	/** True when changes can't be saved (a newer Flint wrote the file). */
+	/** True when changes can't be saved (a newer TGGClient wrote the file). */
 	public boolean readOnly() {
 		return store.readOnly();
 	}
@@ -422,7 +422,7 @@ public final class ControlSettings {
 
 	/**
 	 * Whether transitions should be instant: animations are off, or Minecraft's reduced motion (panorama speed
-	 * 0) is on and the player asked Flint to follow it.
+	 * 0) is on and the player asked TGGClient to follow it.
 	 */
 	public boolean instantMotion(boolean minecraftReducedMotion) {
 		load();
@@ -468,7 +468,7 @@ public final class ControlSettings {
 		}
 	}
 
-	/** Favourite module ids, in the order they were added (may include ids from a newer Flint). */
+	/** Favourite module ids, in the order they were added (may include ids from a newer TGGClient). */
 	public List<String> favorites() {
 		load();
 		return favorites;
@@ -560,7 +560,7 @@ public final class ControlSettings {
 		}
 	}
 
-	/** The Right Shift menu's theme (Flint's own until the player changes it). */
+	/** The Right Shift menu's theme (TGGClient's own until the player changes it). */
 	public com.flintclient.client.control.model.MenuTheme menuTheme() {
 		load();
 		return menuTheme;

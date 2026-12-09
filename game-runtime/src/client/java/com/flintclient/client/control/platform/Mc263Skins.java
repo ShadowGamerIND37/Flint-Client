@@ -54,7 +54,7 @@ import org.jspecify.annotations.Nullable;
 public final class Mc263Skins {
 	private static final int MODULE = Mods.index(Skins3d.ID);
 	private static final HookGuard GUARD = new HookGuard("3d skins",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int MAX_SKINS = 48;
 	/** Below this many screen pixels to a skin pixel (a small picture in a menu) the side faces can't be seen. */
 	private static final float GUI_FLAT_BELOW = 2.0F;
@@ -232,7 +232,7 @@ public final class Mc263Skins {
 		return 2 * (Math.max(SkinVoxels.MIN_SCALE, settings.decimal(Skins3d.VOXEL)) - 1);
 	}
 
-	/** Whether a menu picture of an entity (the inventory, Flint's player model) is being drawn. */
+	/** Whether a menu picture of an entity (the inventory, TGGClient's player model) is being drawn. */
 	public static boolean inGuiPicture() {
 		return guiTexel >= 0;
 	}
@@ -340,7 +340,7 @@ public final class Mc263Skins {
 			meshes.remove(meshes.keySet().iterator().next());
 		}
 		builtCount++;
-		FlintClient.LOGGER.debug("Flint: 3D Skins built {} {} ({} quads)", texture, slim ? "slim" : "wide", mesh.quads());
+		FlintClient.LOGGER.debug("TGGClient: 3D Skins built {} {} ({} quads)", texture, slim ? "slim" : "wide", mesh.quads());
 		return mesh;
 	}
 
@@ -427,7 +427,7 @@ public final class Mc263Skins {
 					READ.put(texture, Optional.of(alpha));
 				}
 			} catch (Exception e) {
-				FlintClient.LOGGER.debug("Flint: couldn't read skin {} for 3D Skins", texture, e);
+				FlintClient.LOGGER.debug("TGGClient: couldn't read skin {} for 3D Skins", texture, e);
 			}
 		}, Util.backgroundExecutor());
 		return null;

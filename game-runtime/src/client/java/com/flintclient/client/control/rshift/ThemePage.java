@@ -18,8 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Theme tab: the Flint app's themes (each card a small picture of the menu in its colours) and the menu's sounds. The whole window is the preview: a choice blends in at once and is saved in
- * {@code control-center.json}. Reset goes back to Flint's own look.
+ * The Theme tab: the TGGClient app's themes (each card a small picture of the menu in its colours) and the menu's sounds. The whole window is the preview: a choice blends in at once and is saved in
+ * {@code control-center.json}. Reset goes back to TGGClient's own look.
  */
 final class ThemePage extends Node {
 	private static final float PAD = 40;
@@ -27,9 +27,9 @@ final class ThemePage extends Node {
 	private static final float TITLE = 74;
 	private static final float THEME_H = 330;
 
-	// No font choice here: in the game every Flint screen is in Minecraft's own font (ThemeSync); the app's font is the app's.
+	// No font choice here: in the game every TGGClient screen is in Minecraft's own font (ThemeSync); the app's font is the app's.
 	private final Label title = new Label(Type.PAGE_TITLE, "Theme");
-	private final Label about = new Label(Type.EMPTY_NOTE, "Choose how Flint looks and sounds. A choice shows at once, here and in the Flint app.");
+	private final Label about = new Label(Type.EMPTY_NOTE, "Choose how TGGClient looks and sounds. A choice shows at once, here and in the TGGClient app.");
 	private final Label themesTitle = new Label(Type.SECTION_TITLE, "Themes");
 	private final Label soundTitle = new Label(Type.SECTION_TITLE, "Sounds");
 	private final TextButton reset;
@@ -37,7 +37,7 @@ final class ThemePage extends Node {
 	private final List<Node> soundRows = new ArrayList<>();
 
 	ThemePage(Host host) {
-		// Back to Flint's own look.
+		// Back to TGGClient's own look.
 		reset = add(new TextButton("Reset", Glyph.RESET, PageControls.Look.PLAIN, () -> set(theme().withLook(MenuTheme.FLINT.look()))));
 		for (MenuTheme.Look look : MenuTheme.Look.values()) {
 			themes.add(add(new ThemeCard(look)));
@@ -54,7 +54,7 @@ final class ThemePage extends Node {
 		return ControlState.settings().menuTheme();
 	}
 
-	/** The menu takes the pick, and the Flint app with it (one theme everywhere). */
+	/** The menu takes the pick, and the TGGClient app with it (one theme everywhere). */
 	private static void set(MenuTheme value) {
 		boolean newLook = value.look() != theme().look();
 		ControlState.settings().setMenuTheme(value);

@@ -2,7 +2,7 @@
 import type { CleanupKind, StorageCategoryId, StorageOverview } from "./api";
 import { t, type MessageKey } from "./i18n.ts";
 
-/** The download settings' ranges and defaults (src-tauri/src/storage.rs checks the same). The defaults are what Flint did
+/** The download settings' ranges and defaults (src-tauri/src/storage.rs checks the same). The defaults are what TGGClient did
  *  before they were settings. */
 export const DOWNLOAD_LIMITS = {
   maxDownloads: { min: 1, max: 32, default: 32 },
@@ -18,7 +18,7 @@ export function limitSetting(value: unknown, range: { min: number; max: number; 
 
 /**
  * Settings → Storage's categories, in the order the bar and its legend show them (src-tauri/src/storage.rs puts every byte
- * of Flint's folder in exactly one). Each has its colour in pages.css (`--storage-<id>`).
+ * of TGGClient's folder in exactly one). Each has its colour in pages.css (`--storage-<id>`).
  */
 export const STORAGE_CATEGORIES: { id: StorageCategoryId; label: MessageKey; note: MessageKey }[] = [
   { id: "game", label: "settings.storage.category.game.name", note: "settings.storage.category.game.note" },

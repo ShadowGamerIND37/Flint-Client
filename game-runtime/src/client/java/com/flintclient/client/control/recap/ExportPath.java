@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Recap's export folder, as the player pastes it: checked as it is typed, saved by itself when it is good, never when it isn't
  * (the folder saved before stays, and the row says why in a line under it). Empty is Recap's own folder; pasting that folder is
- * the same as empty. A folder that doesn't exist yet is fine when it can be made (its nearest existing parent is a folder Flint
+ * the same as empty. A folder that doesn't exist yet is fine when it can be made (its nearest existing parent is a folder TGGClient
  * can write in): Export makes it. Plain Java, no game classes, so it is unit-tested.
  */
 public final class ExportPath {
@@ -64,9 +64,9 @@ public final class ExportPath {
 			if (!Files.isDirectory(path)) {
 				return Check.bad("that's a file, not a folder");
 			}
-			return writable(path) ? Check.good(path.toString(), path) : Check.bad("Flint can't write there");
+			return writable(path) ? Check.good(path.toString(), path) : Check.bad("TGGClient can't write there");
 		}
-		// Not there yet: fine when Flint can make it, inside the nearest folder that exists.
+		// Not there yet: fine when TGGClient can make it, inside the nearest folder that exists.
 		Path parent = path.getParent();
 		while (parent != null && !Files.exists(parent)) {
 			parent = parent.getParent();
@@ -79,7 +79,7 @@ public final class ExportPath {
 		if (!Files.isDirectory(parent)) {
 			return Check.bad(parent.getFileName() + " is a file");
 		}
-		return writable(parent) ? Check.good(path.toString(), path) : Check.bad("Flint can't make a folder there");
+		return writable(parent) ? Check.good(path.toString(), path) : Check.bad("TGGClient can't make a folder there");
 	}
 
 	/** The folder {@code stored} means: the default for empty (or a value that no longer checks out), else the stored path. */
@@ -119,7 +119,7 @@ public final class ExportPath {
 		return "characters Windows can't use";
 	}
 
-	/** Whether Flint can make a file in {@code dir}: tried for real (a share or a read-only drive can say yes and still refuse). */
+	/** Whether TGGClient can make a file in {@code dir}: tried for real (a share or a read-only drive can say yes and still refuse). */
 	private static boolean writable(Path dir) {
 		if (!Files.isWritable(dir)) {
 			return false;

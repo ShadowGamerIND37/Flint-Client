@@ -23,11 +23,11 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint's one cache of verified cosmetic files (cape textures, animation strips, 3D cosmetic files), shared by the launcher
+ * TGGClient's one cache of verified cosmetic files (cape textures, animation strips, 3D cosmetic files), shared by the launcher
  * ({@code app/src-tauri/src/store/asset_cache.rs}, the same layout and rules) and every game it starts, on every Minecraft line:
- * {@code <Flint data dir>/cache/assets/<first 2 hex>/<sha256>}, content-addressed, so a file is downloaded once per computer
+ * {@code <TGGClient data dir>/cache/assets/<first 2 hex>/<sha256>}, content-addressed, so a file is downloaded once per computer
  * whatever profile, account or session wants it. The game learns the folder from the launcher's handoff
- * ({@link StoreHandoff#assetCacheDir}); without one (a game Flint didn't start) it keeps its own in the profile
+ * ({@link StoreHandoff#assetCacheDir}); without one (a game TGGClient didn't start) it keeps its own in the profile
  * ({@link #forGame}).
  *
  * <ul>
@@ -83,15 +83,15 @@ public final class AssetCache {
 
 	/**
 	 * The game's cache: the launcher's shared folder ({@code shared}, from its handoff) when it gave one, and the profile's
-	 * old per-profile cache ({@code profileCache}) is then deleted; else {@code profileCache} itself (a game Flint didn't
+	 * old per-profile cache ({@code profileCache}) is then deleted; else {@code profileCache} itself (a game TGGClient didn't
 	 * start), in the same layout.
 	 */
 	public static AssetCache forGame(@Nullable Path shared, Path profileCache) {
 		if (shared == null) {
-			FlintLog.LOGGER.info("Flint asset cache: {} (this profile's own: the launcher named no shared one)", profileCache);
+			FlintLog.LOGGER.info("TGGClient asset cache: {} (this profile's own: the launcher named no shared one)", profileCache);
 			return new AssetCache(profileCache, MAX_BYTES, MAX_FILES, null);
 		}
-		FlintLog.LOGGER.info("Flint asset cache: {} (shared with the launcher and every profile)", shared);
+		FlintLog.LOGGER.info("TGGClient asset cache: {} (shared with the launcher and every profile)", shared);
 		return new AssetCache(shared, MAX_BYTES, MAX_FILES, profileCache);
 	}
 
@@ -127,7 +127,7 @@ public final class AssetCache {
 			}
 			byte[] bytes = Files.readAllBytes(file);
 			if (!sha256(bytes).equals(sha256)) {
-				// Changed on disk (or cut short by a crash outside Flint): never used; downloaded again.
+				// Changed on disk (or cut short by a crash outside TGGClient): never used; downloaded again.
 				Files.deleteIfExists(file);
 				return null;
 			}
@@ -193,7 +193,7 @@ public final class AssetCache {
 	public void downloaded(String sha256, long bytes, String what) {
 		long n = downloads.incrementAndGet();
 		long total = downloadedBytes.addAndGet(bytes);
-		FlintLog.LOGGER.info("Flint asset cache: downloaded {} {} ({} KiB); this session {} downloads ({} KiB), {} read from the cache ({} KiB)",
+		FlintLog.LOGGER.info("TGGClient asset cache: downloaded {} {} ({} KiB); this session {} downloads ({} KiB), {} read from the cache ({} KiB)",
 			what, sha256.length() >= 12 ? sha256.substring(0, 12) : sha256, bytes / 1024, n, total / 1024, hits.get(), hitBytes.get() / 1024);
 	}
 
@@ -299,7 +299,7 @@ public final class AssetCache {
 					return FileVisitResult.CONTINUE;
 				}
 			});
-			FlintLog.LOGGER.info("Flint asset cache: deleted the profile's old cosmetics cache {}", root);
+			FlintLog.LOGGER.info("TGGClient asset cache: deleted the profile's old cosmetics cache {}", root);
 		} catch (IOException | RuntimeException e) {
 			// Tried again next session.
 		}

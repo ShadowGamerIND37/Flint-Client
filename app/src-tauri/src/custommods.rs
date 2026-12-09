@@ -25,7 +25,7 @@ const MAX_MOD_JSON: u64 = 1024 * 1024;
 const MAX_JAR: u64 = 1024 * 1024 * 1024;
 /// The most files one add takes.
 const MAX_FILES: usize = 200;
-/// The newest Java Flint can run a game on (a launch is raised to it for mods built for newer Java than the line's).
+/// The newest Java TGGClient can run a game on (a launch is raised to it for mods built for newer Java than the line's).
 const NEWEST_JAVA: u64 = 25;
 const DISABLED: &str = ".disabled";
 const REPLACED: &str = ".flint-replaced";
@@ -51,7 +51,7 @@ impl FabricMod {
     }
 }
 
-/// What a file is, when it isn't a Fabric mod Flint can add: the reason, in the player's words.
+/// What a file is, when it isn't a Fabric mod TGGClient can add: the reason, in the player's words.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum NotAMod {
     /// Not a readable jar (damaged, half downloaded, or another kind of file renamed).
@@ -71,8 +71,8 @@ impl NotAMod {
             NotAMod::Unreadable => "It isn't a readable .jar file. It may be damaged or not fully downloaded: download it again.".into(),
             NotAMod::BadMetadata(why) => format!("Its fabric.mod.json can't be read ({why}), so Fabric would stop Minecraft from starting. Get a fixed build from its author."),
             NotAMod::Quilt => "It's a Quilt-only mod (quilt.mod.json, no fabric.mod.json). Fabric can't load it: look for its Fabric build.".into(),
-            NotAMod::Forge => "It's a Forge mod. Flint runs Fabric, which can't load Forge mods: look for its Fabric build.".into(),
-            NotAMod::NeoForge => "It's a NeoForge mod. Flint runs Fabric, which can't load NeoForge mods: look for its Fabric build.".into(),
+            NotAMod::Forge => "It's a Forge mod. TGGClient runs Fabric, which can't load Forge mods: look for its Fabric build.".into(),
+            NotAMod::NeoForge => "It's a NeoForge mod. TGGClient runs Fabric, which can't load NeoForge mods: look for its Fabric build.".into(),
             NotAMod::Library => "It isn't a Fabric mod (it has no fabric.mod.json). It may be a library another mod bundles, or a tool that isn't a mod.".into(),
         }
     }
@@ -223,7 +223,7 @@ impl Target {
 }
 
 /// Why a Fabric mod can't run in a profile. `Minecraft` and `Java` can't be fixed in the profile (the mod is added
-/// switched off); `Loader` can (Flint moves the profile to a loader that fits, as Repair does).
+/// switched off); `Loader` can (TGGClient moves the profile to a loader that fits, as Repair does).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Problem {
     Minecraft(String),
@@ -247,7 +247,7 @@ impl Problem {
     }
 }
 
-/// The oldest Java a Minecraft version runs on in Flint (its own Java; Flint's 1.8.9 runs on Java 21).
+/// The oldest Java a Minecraft version runs on in TGGClient (its own Java; TGGClient's 1.8.9 runs on Java 21).
 pub fn java_floor(game: &str) -> u64 {
     let parts: Vec<u64> = game.split(['.', '-']).map_while(|p| p.parse().ok()).collect();
     match parts.as_slice() {
@@ -261,7 +261,7 @@ pub fn java_floor(game: &str) -> u64 {
 }
 
 /// What keeps a mod from running in this profile, judged as Fabric judges its `depends`; empty when it fits. A
-/// requirement Flint can't read counts as fitting (Fabric then says so itself), never as a guess.
+/// requirement TGGClient can't read counts as fitting (Fabric then says so itself), never as a guess.
 pub fn problems(m: &FabricMod, target: &Target) -> Vec<Problem> {
     let mut out = Vec::new();
     if m.server_only {
@@ -331,10 +331,10 @@ fn remember_inspection(path: &Path, stamp: Stamp, found: &Result<FabricMod, NotA
     }
 }
 
-/// What the last run of Flint found in the hand-added jars of a mods folder, kept in the folder (`.flint-inspect.json`,
-/// hidden like perfcore's `.flint-scan.json`) by file name with its size and modification time: Play after reopening Flint
+/// What the last run of TGGClient found in the hand-added jars of a mods folder, kept in the folder (`.flint-inspect.json`,
+/// hidden like perfcore's `.flint-scan.json`) by file name with its size and modification time: Play after reopening TGGClient
 /// opens only the jars that changed since, instead of every hand-added jar again (100 of them held Play before Java
-/// started). Written by the Flint version that read the jars; another version reads them again.
+/// started). Written by the TGGClient version that read the jars; another version reads them again.
 const INSPECT_RECORD: &str = ".flint-inspect.json";
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -414,7 +414,7 @@ fn inspect_all(mods: &Path, names: &[String]) {
     write_inspect_record(mods, names);
 }
 
-/// Before Play: jars switched on in the mods folder that Flint didn't install (`tracked`: the file names Flint's records
+/// Before Play: jars switched on in the mods folder that TGGClient didn't install (`tracked`: the file names TGGClient's records
 /// hold) and that would stop Minecraft from starting: unreadable or broken ones (Fabric stops at them) and ones made for
 /// another Minecraft or Java. One line each, naming the file and what to do. Files Fabric skips (Quilt, Forge, libraries)
 /// don't stop a launch.
@@ -437,7 +437,7 @@ pub fn launch_problems(mods: &Path, tracked: &[String], target: &Target) -> Vec<
     out
 }
 
-/// The jars switched on in the mods folder that Flint didn't install (Flint's own menu left out), sorted.
+/// The jars switched on in the mods folder that TGGClient didn't install (TGGClient's own menu left out), sorted.
 fn hand_added_on(mods: &Path, tracked: &[String]) -> Vec<String> {
     let Ok(entries) = std::fs::read_dir(mods) else { return Vec::new() };
     let mut names: Vec<String> = entries
@@ -548,12 +548,12 @@ fn keep_aside(mods: &Path, file: &str) -> Result<String, String> {
 pub struct Place<'a> {
     pub mods: &'a Path,
     pub target: &'a Target,
-    /// File names Flint's records hold (Flint installed them): never overwritten or moved aside here.
+    /// File names TGGClient's records hold (TGGClient installed them): never overwritten or moved aside here.
     pub tracked: &'a [String],
     /// Its game runs now: files it has open can't be renamed, so nothing in the folder is switched off or moved aside
     /// (the new jar goes in under a free name and applies at the next start).
     pub running: bool,
-    /// Flint's 1.8.9 (Ornithe): a Legacy Fabric jar would break the game.
+    /// TGGClient's 1.8.9 (Ornithe): a Legacy Fabric jar would break the game.
     pub ornithe: bool,
 }
 
@@ -564,13 +564,13 @@ pub fn add_one(source: &Path, place: &Place) -> Added {
         let shown = source.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         let lower = shown.to_ascii_lowercase();
         let why = if lower.ends_with(".zip") || lower.ends_with(".rar") || lower.ends_with(".7z") {
-            "Flint adds Fabric mod .jar files, resource packs and shader packs (.zip) here. Unpack this archive and add what's inside."
+            "TGGClient adds Fabric mod .jar files, resource packs and shader packs (.zip) here. Unpack this archive and add what's inside."
         } else {
-            "Flint adds Fabric mod .jar files, resource packs and shader packs (.zip or folder) here."
+            "TGGClient adds Fabric mod .jar files, resource packs and shader packs (.zip or folder) here."
         };
         return added(source, "refused", Some(why.into()));
     };
-    let Ok(meta) = std::fs::metadata(source) else { return added(source, "refused", Some("Flint couldn't read this file. Check that it still exists and try again.".into())) };
+    let Ok(meta) = std::fs::metadata(source) else { return added(source, "refused", Some("TGGClient couldn't read this file. Check that it still exists and try again.".into())) };
     if !meta.is_file() {
         return added(source, "refused", Some("That's a folder, not a mod .jar file.".into()));
     }
@@ -578,7 +578,7 @@ pub fn add_one(source: &Path, place: &Place) -> Added {
         return added(source, "refused", Some("It is larger than 1 GB, which no Fabric mod is.".into()));
     }
     if name == crate::runtime::FILE_NAME {
-        return added(source, "refused", Some("That is Flint's own in-game menu, which Flint adds itself.".into()));
+        return added(source, "refused", Some("That is TGGClient's own in-game menu, which TGGClient adds itself.".into()));
     }
     let found = match inspect(source) {
         Ok(m) => m,
@@ -587,7 +587,7 @@ pub fn add_one(source: &Path, place: &Place) -> Added {
     let mut out = Added { file_name: None, name: Some(found.name.clone()), version: Some(found.version.clone()).filter(|v| !v.is_empty()), ..added(source, "added", None) };
     if found.id == "flintclient" {
         out.status = "refused";
-        out.reason = Some("That is Flint's own in-game menu, which Flint adds itself.".into());
+        out.reason = Some("That is TGGClient's own in-game menu, which TGGClient adds itself.".into());
         return out;
     }
 
@@ -644,7 +644,7 @@ pub fn add_one(source: &Path, place: &Place) -> Added {
         }
     };
 
-    // The same file name: a hand-added file is kept aside; a file Flint installed (or anything while the game runs) stays,
+    // The same file name: a hand-added file is kept aside; a file TGGClient installed (or anything while the game runs) stays,
     // and the new one takes a free name.
     let mut target_name = name.clone();
     let taken = place.mods.join(&name).exists() || place.mods.join(format!("{name}{DISABLED}")).exists();
@@ -810,7 +810,7 @@ pub async fn add_files(app: &AppHandle, state: &AppState, profile_id: &str, path
     let went_on: Vec<usize> = results.iter().enumerate().filter(|(_, r)| r.status == "added" && r.kind == "mod").map(|(i, _)| i).collect();
 
     // The loader: when a mod just added needs another Fabric Loader, the profile moves to the newest stable one that fits
-    // every mod and Flint's own menu (Repair's switch). Not while the game runs (it would change under it).
+    // every mod and TGGClient's own menu (Repair's switch). Not while the game runs (it would change under it).
     let mut loader_note: Option<Value> = None;
     let needs_loader: Vec<String> = went_on
         .iter()
@@ -839,7 +839,7 @@ pub async fn add_files(app: &AppHandle, state: &AppState, profile_id: &str, path
                 for i in &went_on {
                     let r = &mut results[*i];
                     if r.name.as_ref().is_some_and(|n| needs_loader.contains(n)) {
-                        r.notes.push(format!("It needs another Fabric Loader, which Flint couldn't switch to ({why}). Repair or Edit profile → Fabric Loader can do it."));
+                        r.notes.push(format!("It needs another Fabric Loader, which TGGClient couldn't switch to ({why}). Repair or Edit profile → Fabric Loader can do it."));
                     }
                 }
             }
@@ -866,7 +866,7 @@ pub async fn add_files(app: &AppHandle, state: &AppState, profile_id: &str, path
             for (id, by) in &wanted {
                 match got.iter().find(|(d, _)| d == id) {
                     Some((_, title)) => installed.push(format!("{title} (needed by {by})")),
-                    None => missing_lines.push(format!("{by} needs “{id}”, which Flint couldn't find on Modrinth for Minecraft {}. Add it too (from its own page), or Play will say it's missing.", profile.game_version)),
+                    None => missing_lines.push(format!("{by} needs “{id}”, which TGGClient couldn't find on Modrinth for Minecraft {}. Add it too (from its own page), or Play will say it's missing.", profile.game_version)),
                 }
             }
         }

@@ -1,4 +1,4 @@
-//! The Flint Store's other cosmetics, for the game's wardrobe: what a player could get, shown locked with its real picture.
+//! The TGGClient Store's other cosmetics, for the game's wardrobe: what a player could get, shown locked with its real picture.
 //!
 //! - `GET /api/v1/catalog/cosmetics/` (public, nothing per player): every listed cosmetic, with its kind, Merit price and the
 //!   same `asset` object the inventory has. Asked for at most once a minute, with its ETag. A Store without the route (a 404)
@@ -7,7 +7,7 @@
 //!   is shown locked too.
 //! - A listed item's picture comes through the same checks as an owned one: the texture, or a 3D cosmetic's thumbnail,
 //!   downloaded without any session from an address the Store allowlist accepts, checked against the catalog's SHA-256 (and
-//!   size), and kept in Flint's shared cache of verified files (`asset_cache`, by hash; Flint's CDN first when the Store names
+//!   size), and kept in TGGClient's shared cache of verified files (`asset_cache`, by hash; TGGClient's CDN first when the Store names
 //!   it). A WebP thumbnail is turned into a PNG for the game.
 use super::*;
 use std::sync::OnceLock;
@@ -22,7 +22,7 @@ const EVERY_MS: u64 = 60_000;
 pub struct ShopItem {
     pub cosmetic_id: String,
     pub slug: String,
-    /// The Store's kind ([`kinds`]), never one Flint doesn't know.
+    /// The Store's kind ([`kinds`]), never one TGGClient doesn't know.
     pub kind: String,
     pub slot: Option<String>,
     pub name: String,
@@ -49,7 +49,7 @@ pub struct ShopItem {
 /// The catalog's Store-page fields (store-api-105.md, Item): all optional, so an older Store simply sends none.
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Listing {
-    /// The creator's `handle` and `display_name`; none: Flint's own.
+    /// The creator's `handle` and `display_name`; none: TGGClient's own.
     pub creator: Option<(String, String)>,
     /// The staff collections it is in, by slug (`collections`; [] = none).
     pub collections: Vec<String>,
@@ -190,7 +190,7 @@ fn money(v: &Value) -> Option<(i64, String)> {
     Some((minor, currency.to_owned()))
 }
 
-/// The catalog as the Store sent it, checked; items Flint can't show are left out. None when it isn't the contract's shape.
+/// The catalog as the Store sent it, checked; items TGGClient can't show are left out. None when it isn't the contract's shape.
 pub(crate) fn parse(body: &Value) -> Option<Vec<ShopItem>> {
     if body["schema"].as_i64() != Some(1) {
         return None;
@@ -305,11 +305,11 @@ pub(crate) fn as_png(bytes: Vec<u8>) -> CmdResult<Vec<u8>> {
     if bytes.starts_with(PNG_SIGNATURE) {
         return Ok(bytes);
     }
-    crate::partners::game::webp_to_png(&bytes, 512, 512).ok_or_else(|| "This item's picture isn't one Flint can show.".to_owned())
+    crate::partners::game::webp_to_png(&bytes, 512, 512).ok_or_else(|| "This item's picture isn't one TGGClient can show.".to_owned())
 }
 
 /// The PNG picture of a listed item (`id`, which the account doesn't own): its texture, else its thumbnail; checked against
-/// the catalog's SHA-256 and kept in Flint's shared cache.
+/// the catalog's SHA-256 and kept in TGGClient's shared cache.
 pub async fn art(state: &AppState, id: &str) -> CmdResult<Vec<u8>> {
     let known: Option<Vec<ShopItem>> = {
         let cached = cache().lock().unwrap();
@@ -330,7 +330,7 @@ pub async fn art(state: &AppState, id: &str) -> CmdResult<Vec<u8>> {
         let expected = thumb.bytes.unwrap_or(0) as usize;
         let bytes = verified_download(state, &thumb.url, thumb.cdn_url.as_deref(), &thumb.sha256, model::MAX_THUMBNAIL as usize, |bytes| {
             if bytes.len() != expected {
-                return Err("This item's picture isn't the size the Flint Store listed, so Flint didn't use it.".into());
+                return Err("This item's picture isn't the size the TGGClient Store listed, so TGGClient didn't use it.".into());
             }
             let webp = bytes.len() > 12 && bytes.starts_with(b"RIFF") && &bytes[8..12] == b"WEBP";
             (bytes.starts_with(PNG_SIGNATURE) || webp).then_some(()).ok_or_else(|| "This item's picture isn't a PNG or WebP image.".to_owned())
@@ -390,7 +390,7 @@ fn listed_item(state: &AppState, id: &str) -> CmdResult<ShopItem> {
     cached
         .get(&state.store.endpoints.origin_key())
         .and_then(|c| c.items.iter().find(|i| i.cosmetic_id == id).cloned())
-        .ok_or_else(|| "The Flint Store doesn't list that item.".to_owned())
+        .ok_or_else(|| "The TGGClient Store doesn't list that item.".to_owned())
 }
 
 /// Strip `index` of a listed animated cape (PNG bytes), checked against the catalog's hash and size.

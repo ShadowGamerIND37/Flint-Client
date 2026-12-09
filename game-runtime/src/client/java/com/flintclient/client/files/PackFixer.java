@@ -139,7 +139,7 @@ public final class PackFixer {
 				return;
 			}
 			ScheduledThreadPoolExecutor executor = new ScheduledThreadPoolExecutor(1, r -> {
-				Thread thread = new Thread(r, "Flint pack fixer");
+				Thread thread = new Thread(r, "TGGClient pack fixer");
 				thread.setDaemon(true);
 				thread.setPriority(Thread.MIN_PRIORITY);
 				return thread;
@@ -180,7 +180,7 @@ public final class PackFixer {
 			try {
 				fixer.scan(kind, tell, true);
 			} catch (RuntimeException | LinkageError e) {
-				FlintLog.LOGGER.warn("Flint: couldn't look at the {} folder", kind.folder, e);
+				FlintLog.LOGGER.warn("TGGClient: couldn't look at the {} folder", kind.folder, e);
 			}
 		}, delayMillis, TimeUnit.MILLISECONDS);
 	}
@@ -247,7 +247,7 @@ public final class PackFixer {
 				case FINE -> {
 				}
 				case FIXED -> {
-					FlintLog.LOGGER.info("Flint: made {} readable in {}: {} (the original is kept in {})", name, kind.folder, outcome.made,
+					FlintLog.LOGGER.info("TGGClient: made {} readable in {}: {} (the original is kept in {})", name, kind.folder, outcome.made,
 						gameDir.relativize(outcome.kept));
 					listener.said(kind, ready(kind, outcome.made), true);
 				}
@@ -261,14 +261,14 @@ public final class PackFixer {
 			return false;
 		} catch (Unreadable e) {
 			judged.put(file, stamp);
-			FlintLog.LOGGER.warn("Flint: couldn't open {} in {}: {}", name, kind.folder, e.detail);
+			FlintLog.LOGGER.warn("TGGClient: couldn't open {} in {}: {}", name, kind.folder, e.detail);
 			listener.said(kind, "Couldn't open “" + shortName(name) + "”: " + e.getMessage(), false);
 			return false;
 		} catch (IOException | RuntimeException e) {
 			// Busy (still being copied, open elsewhere) or damaged: once more when it has held still, then it is told.
 			if (stamp.equals(failedOnce.put(file, stamp))) {
 				judged.put(file, stamp);
-				FlintLog.LOGGER.warn("Flint: couldn't make {} in {} readable", name, kind.folder, e);
+				FlintLog.LOGGER.warn("TGGClient: couldn't make {} in {} readable", name, kind.folder, e);
 				listener.said(kind, "Couldn't open “" + shortName(name) + "”: it looks damaged or not fully downloaded", false);
 				return false;
 			}

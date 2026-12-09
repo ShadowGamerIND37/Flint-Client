@@ -19,7 +19,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint's in-game settings, in {@code config/flintclient.json} inside the profile. Read once; written only when the
+ * TGGClient's in-game settings, in {@code config/flintclient.json} inside the profile. Read once; written only when the
  * player changes something (atomically, via a temporary file).
  *
  * <p>It holds the Quick Play pins ({@code "quickPlay"}: name and address of each, in order; no account data). A file

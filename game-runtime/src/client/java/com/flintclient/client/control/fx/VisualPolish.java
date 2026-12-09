@@ -141,7 +141,7 @@ public final class VisualPolish {
 		return clarity;
 	}
 
-	/** The block atlas's mipmap bias Flint wants (0: Minecraft's own). */
+	/** The block atlas's mipmap bias TGGClient wants (0: Minecraft's own). */
 	public static float lodBias() {
 		// Drawn at a larger scale, every texture would pick a mip level log2(scale) sharper than at the window's size and the
 		// resolve couldn't average that detail away (distant terrain would shimmer): the same levels as native instead.
@@ -149,7 +149,7 @@ public final class VisualPolish {
 		return scale > 1F ? lodBias + (float) (Math.log(scale) / Math.log(2)) : lodBias;
 	}
 
-	/** Whether Flint paces the frame cap ({@code FramePacer}). */
+	/** Whether TGGClient paces the frame cap ({@code FramePacer}). */
 	public static boolean pacing() {
 		return pacing;
 	}
@@ -159,7 +159,7 @@ public final class VisualPolish {
 		return LEVELS[Math.max(0, Math.min(LEVELS.length - 1, index))];
 	}
 
-	/** The block atlas's anisotropy Flint wants (1: none, Minecraft's own filtering). */
+	/** The block atlas's anisotropy TGGClient wants (1: none, Minecraft's own filtering). */
 	public static int anisotropy() {
 		return anisotropy;
 	}

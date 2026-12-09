@@ -28,7 +28,7 @@ abstract class LightmapMixin {
 	/** Minecraft's own brightness, as last gathered. */
 	@Unique
 	private float flint$vanilla = Float.NaN;
-	/** What Flint last wrote in its place (NaN: nothing), to tell it from a value Minecraft gathered since. */
+	/** What TGGClient last wrote in its place (NaN: nothing), to tell it from a value Minecraft gathered since. */
 	@Unique
 	private float flint$written = Float.NaN;
 

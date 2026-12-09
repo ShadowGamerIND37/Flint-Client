@@ -1,5 +1,5 @@
 //! A Java `.properties` file (the format Lithium, FerriteCore and Iris keep their settings in), read and
-//! changed without losing anything: comments, blank lines, order, line endings and lines Flint doesn't
+//! changed without losing anything: comments, blank lines, order, line endings and lines TGGClient doesn't
 //! touch are written back exactly, and a change replaces only the line of the key it changes.
 //!
 //! Reading follows `java.util.Properties.load`: a line whose first non-blank character is `#` or `!` is a

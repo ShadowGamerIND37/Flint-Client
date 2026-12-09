@@ -6,7 +6,7 @@
 //
 // Every build gets a build number from the UTC time it was made (YYYY.MMDD.HHMM), which always
 // increases and fits macOS's CFBundleVersion format (up to three integers). The marketing version
-// stays in tauri.conf.json. The app shows both, plus the git commit, in Settings → About Flint.
+// stays in tauri.conf.json. The app shows both, plus the git commit, in Settings → About TGGClient.
 // It builds game-runtime/ first (the in-game menu jars the app embeds, one per Minecraft line).
 // Set APPLE_SIGNING_IDENTITY to sign with a stable identity instead of the ad-hoc "-" (see
 // docs/INSTALL_WORKFLOW.md); Tauri reads it directly.
@@ -28,7 +28,8 @@ const git = (...args) => {
 const head = git("rev-parse", "--short=8", "HEAD");
 const commit = head ? `${head}${git("status", "--porcelain") ? "-dirty" : ""}` : "unknown";
 
-console.log(`Flint release build ${build} (${commit})`);
+console.log(`TGGClient release build ${build} (${commit})`);
+console.log("Building the supported in-game runtimes before packaging.");
 
 const windows = process.platform === "win32";
 
@@ -58,6 +59,7 @@ for (const [line, minecraft] of [["26.3", "26.3"], ["26.2", "26.2"], ["26.1", "2
     process.exit(1);
   }
 }
+console.log("All supported game runtimes built; starting the Tauri bundle build.");
 
 // Signed update archives (the files installed copies update from) need the updater signing key
 // (docs/UPDATE_SYSTEM.md). Without it, for example on a contributor's machine or in CI checks, the build
@@ -71,11 +73,11 @@ const extra = process.argv.slice(2);
 const bundles = extra.includes("--bundles") ? [] : ["--bundles", windows ? "nsis" : "app"];
 // The build number goes into the macOS bundle version (Windows installers take the marketing version).
 const config = windows ? [] : ["--config", JSON.stringify({ bundle: { macOS: { bundleVersion: build } } })];
-// A staging test build (FLINT_CHANNEL=staging; src-tauri/src/channel.rs) installs beside the real Flint as "Flint Client
+// A staging test build (FLINT_CHANNEL=staging; src-tauri/src/channel.rs) installs beside the real Flint as "TGGClient
 // Staging", with its own data folder, sign-ins and update channel (one nothing is published to), and no .flintpack files.
 // build.rs refuses it without every staging address.
 if (process.env.FLINT_CHANNEL === "staging") {
-  console.log(`STAGING build: Flint's staging project and Store (${process.env.FLINT_STORE_URL ?? "no FLINT_STORE_URL"}), installed as "Flint Client Staging".`);
+  console.log(`STAGING build: Flint's staging project and Store (${process.env.FLINT_STORE_URL ?? "no FLINT_STORE_URL"}), installed as "TGGClient Staging".`);
   config.push("--config", "src-tauri/tauri.staging.conf.json");
 }
 if (!signing) {
@@ -87,10 +89,12 @@ if (!signing) {
 }
 const result = spawnSync(
   windows ? "npx.cmd" : "npx",
-  ["tauri", "build", ...bundles, ...config, ...extra],
+  ["tauri", "build", "--verbose", ...bundles, ...config, ...extra],
   {
     shell: windows,
-    stdio: "inherit",
+    stdio: windows ? ["inherit", "pipe", "pipe"] : "inherit",
+    encoding: windows ? "utf8" : undefined,
+    maxBuffer: windows ? 128 * 1024 * 1024 : undefined,
     env: {
       ...process.env,
       FLINT_BUILD: build,
@@ -101,13 +105,19 @@ const result = spawnSync(
     },
   },
 );
+if (windows) {
+  if (result.stdout) process.stdout.write(result.stdout);
+  if (result.stderr) process.stderr.write(result.stderr);
+  if (result.error) console.error(`Could not run the Tauri bundler: ${result.error.message}`);
+  if (result.status !== 0) console.error(`Tauri bundler failed (status ${result.status ?? "unknown"}, signal ${result.signal ?? "none"}).`);
+}
 if (result.status === 0 && process.platform === "darwin" && !extra.includes("--target")) reportSigning();
 process.exit(result.status ?? 1);
 
 // Prints how the built app is signed. macOS ties Keychain access to the designated requirement: an
 // ad-hoc build's requirement is its own code hash, so each new build asks for the Keychain once.
 function reportSigning() {
-  const appPath = "src-tauri/target.noindex/release/bundle/macos/Flint Client.app";
+  const appPath = "src-tauri/target.noindex/release/bundle/macos/TGGClient.app";
   const run = (...args) => spawnSync("codesign", args, { encoding: "utf8" });
   const details = run("-dvv", appPath).stderr ?? "";
   const requirement = (run("-d", "-r-", appPath).stdout ?? "").replace(/^#\s*/m, "").trim();

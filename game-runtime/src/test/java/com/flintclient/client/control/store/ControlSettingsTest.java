@@ -233,11 +233,11 @@ class ControlSettingsTest {
 		write("{\"sounds\": {\"enabled\": fals");
 		ControlSettings settings = settings();
 		assertDefaults(settings);
-		assertEquals("control-center.json couldn't be read. Flint saved a copy as control-center.damaged-20261015-101500.json and is "
+		assertEquals("control-center.json couldn't be read. TGGClient saved a copy as control-center.damaged-20261015-101500.json and is "
 			+ "using defaults.", settings.notice());
 		assertTrue(Files.exists(file().resolveSibling("control-center.damaged-20261015-101500.json")));
 		assertFalse(settings.readOnly());
-		assertEquals("Flint's settings file was damaged · A copy was kept; settings are back to defaults", settings.damageToast());
+		assertEquals("TGGClient's settings file was damaged · A copy was kept; settings are back to defaults", settings.damageToast());
 	}
 
 	@Test
@@ -250,9 +250,9 @@ class ControlSettingsTest {
 		assertEquals(25, settings.soundVolumePercent());
 		assertTrue(settings.highContrast());
 		assertTrue(settings.isFavorite("fps") && settings.isFavorite("zoom"));
-		assertEquals("control-center.json was damaged. Flint saved a copy as control-center.damaged-20261015-101500.json and kept the "
+		assertEquals("control-center.json was damaged. TGGClient saved a copy as control-center.damaged-20261015-101500.json and kept the "
 			+ "settings it could read.", settings.notice());
-		assertEquals("Flint's settings file was damaged · A copy was kept; every setting it could read is back", settings.damageToast());
+		assertEquals("TGGClient's settings file was damaged · A copy was kept; every setting it could read is back", settings.damageToast());
 		assertFalse(settings.dirty(), "nothing is written until something changes");
 		assertEquals(whole, Files.readString(file()), "the original stays until a deliberate save");
 		assertEquals(whole, Files.readString(file().resolveSibling("control-center.damaged-20261015-101500.json")));
@@ -274,7 +274,7 @@ class ControlSettingsTest {
 		assertFalse(settings.soundsEnabled(), "understood values are used");
 		assertTrue(settings.hintShown());
 		assertTrue(settings.readOnly());
-		assertEquals("Saved by a newer Flint version; changes won't be saved.", settings.notice());
+		assertEquals("Saved by a newer TGGClient version; changes won't be saved.", settings.notice());
 		settings.setHighContrast(true);
 		assertTrue(settings.highContrast(), "changes still apply for this session");
 		assertFalse(settings.save());
@@ -315,7 +315,7 @@ class ControlSettingsTest {
 		ControlSettings settings = settings();
 		assertFalse(settings.soundsEnabled(), "read as Latin-1, every setting in it is kept");
 		assertFalse(settings.readOnly(), "not stuck read-only");
-		assertEquals("control-center.json was damaged. Flint saved a copy as control-center.damaged-20261015-101500.json and kept the "
+		assertEquals("control-center.json was damaged. TGGClient saved a copy as control-center.damaged-20261015-101500.json and kept the "
 			+ "settings it could read.", settings.notice());
 		settings.setOnboarding(2, true);
 		assertTrue(settings.save(), "the hint being shown is remembered");

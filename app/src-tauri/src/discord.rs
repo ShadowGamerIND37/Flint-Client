@@ -1,7 +1,7 @@
-//! Discord Rich Presence: "Playing Flint Client · Minecraft 26.3 · Fabric" on the player's profile
-//! while a game launched through Flint runs.
+//! Discord Rich Presence: "Playing TGGClient · Minecraft 26.3 · Fabric" on the player's profile
+//! while a game launched through TGGClient runs.
 //!
-//! Flint talks to the Discord desktop app over its local IPC socket (`discord-ipc-N`), the same
+//! TGGClient talks to the Discord desktop app over its local IPC socket (`discord-ipc-N`), the same
 //! channel Discord's own SDKs use for presence, so there is no login, no token and no native
 //! library. One background thread owns the connection: it stays dormant (disconnected) unless a
 //! game is running and the setting is on, sends an update only when the activity changes, and
@@ -9,13 +9,13 @@
 //! game.rs, so there is no second process tracker.
 //!
 //! Each activity is published for the game's own process id (the `pid` of SET_ACTIVITY), not
-//! Flint's. Discord detects Minecraft by itself too; tying the activity to the same process lets
+//! TGGClient's. Discord detects Minecraft by itself too; tying the activity to the same process lets
 //! Discord treat them as one game instead of two competing activities, and lets Discord itself drop
 //! the activity if that process disappears.
 //!
-//! If Flint quits while a game runs, a tiny headless copy of this binary (`--flint-discord-keeper`,
+//! If TGGClient quits while a game runs, a tiny headless copy of this binary (`--flint-discord-keeper`,
 //! no window and no web view) keeps the presence until that game exits, then clears it and exits.
-//! The next Flint start stops the keeper and takes its sessions back, so only one connection ever
+//! The next TGGClient start stops the keeper and takes its sessions back, so only one connection ever
 //! publishes.
 
 use serde::{Deserialize, Serialize};
@@ -26,7 +26,7 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-/// The public id of the "Flint Client" application in the Discord Developer Portal.
+/// The public id of the "TGGClient" application in the Discord Developer Portal.
 pub const APPLICATION_ID: &str = "1559823688407195729";
 /// The Rich Presence art asset uploaded for that application (verified on 2026-10-14).
 const LARGE_IMAGE: &str = "flint_logo";
@@ -43,15 +43,15 @@ const KEEPER_FLAG: &str = "--flint-discord-keeper";
 const KEEPER_FILE: &str = "discord-keeper.json";
 /// A keeper never outlives this, whatever happens to the game it watches.
 const KEEPER_MAX: Duration = Duration::from_secs(48 * 3600);
-/// What the game reports about the player (written by Flint's Discord mod while it's on), in the game's folder.
+/// What the game reports about the player (written by TGGClient's Discord mod while it's on), in the game's folder.
 const REPORT_FILE: &str = "flint-presence.json";
 /// How often a shown game's report is read again. Discord takes five updates per 20 seconds; this stays under that.
 const REPORT_POLL: Duration = Duration::from_secs(5);
 /// Discord cuts an activity's details and state at this many characters.
 const LINE_MAX: usize = 128;
-/// The button every Flint activity carries, so anyone looking at the profile can find Flint.
-const WEBSITE_LABEL: &str = "Website";
-const WEBSITE_URL: &str = "https://flintclient.com/";
+/// The button every TGGClient activity carries, so anyone looking at the profile can find TGGClient.
+const WEBSITE_LABEL: &str = "GitHub";
+const WEBSITE_URL: &str = "https://github.com/ShadowGamerIND37/Flint-Client";
 
 /// One running game, as Discord shows it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -73,7 +73,7 @@ pub struct Session {
 pub enum Status {
     /// The setting is off.
     Off,
-    /// On, with nothing shown on Discord (only while it stops showing; Flint idles on Discord when no game runs).
+    /// On, with nothing shown on Discord (only while it stops showing; TGGClient idles on Discord when no game runs).
     Idle,
     /// A game is running and Discord accepted its activity. Discord still decides what the profile
     /// shows (for example, when it has also detected the game by itself).
@@ -117,10 +117,10 @@ pub fn activity(session: &Session, details: bool) -> Value {
     activity
 }
 
-/// The activity while Flint is open and no game is running: Flint idling, timed from when Flint opened.
+/// The activity while TGGClient is open and no game is running: TGGClient idling, timed from when TGGClient opened.
 pub fn idle_activity(opened_at: u64, details: bool) -> Value {
     json!({
-        "details": if details { "In the launcher" } else { "Flint Client" },
+        "details": if details { "In the launcher" } else { "TGGClient" },
         "state": "Idling",
         "timestamps": { "start": opened_at },
         "assets": { "large_image": LARGE_IMAGE, "large_text": LARGE_TEXT },
@@ -129,8 +129,8 @@ pub fn idle_activity(opened_at: u64, details: bool) -> Value {
     })
 }
 
-/// The activity's buttons: the player's own from the Discord mod (the first one; Discord shows two at most), then Flint's
-/// Website button, which is always there. A player button that already opens the website isn't shown twice.
+/// The activity's buttons: the player's own from the Discord mod (the first one; Discord shows two at most), then TGGClient's
+/// GitHub button, which is always there. A player button that already opens the repo isn't shown twice.
 fn with_website(own: Option<Value>) -> Value {
     let same = |url: &str| url.trim_end_matches('/') == WEBSITE_URL.trim_end_matches('/');
     let mut list: Vec<Value> = own
@@ -188,7 +188,7 @@ fn described(report: &Value) -> (String, Option<String>) {
     (first, (!second.is_empty()).then(|| line(&second)))
 }
 
-/// Whether a server "name" is really an address (older Flint runtimes sent it): an IP, a host name or a port. Shown
+/// Whether a server "name" is really an address (older TGGClient runtimes sent it): an IP, a host name or a port. Shown
 /// to everyone on Discord, a private server's address would be its owner's.
 fn looks_like_address(name: &str) -> bool {
     name.contains(['.', ':', '/']) || name.chars().all(|c| c.is_ascii_digit() || c == '.' || c == ':')
@@ -508,7 +508,7 @@ struct Shared {
     settings: Arc<Mutex<(bool, bool)>>,
 }
 
-/// Flint's Rich Presence, managed by Tauri. Cheap to call from anywhere; the work happens on its thread.
+/// TGGClient's Rich Presence, managed by Tauri. Cheap to call from anywhere; the work happens on its thread.
 pub struct Presence {
     tx: Mutex<Sender<Msg>>,
     shared: Shared,
@@ -563,7 +563,7 @@ impl Presence {
         *self.shared.status.lock().unwrap()
     }
 
-    /// Flint is quitting: if games are still running and presence is on, a headless keeper takes over.
+    /// TGGClient is quitting: if games are still running and presence is on, a headless keeper takes over.
     pub fn hand_off(&self) {
         let sessions = self.shared.sessions.lock().unwrap().clone();
         let (enabled, details) = *self.shared.settings.lock().unwrap();
@@ -583,7 +583,7 @@ fn run(rx: Receiver<Msg>, shared: Shared, adopted: Vec<Session>, on_status: impl
     sessions.extend(adopted.into_iter().map(|s| (s, long_ago)));
     let mut publisher = Publisher::new();
     let mut status = *shared.status.lock().unwrap();
-    // With no game running, Flint itself shows as idling, timed from when it opened.
+    // With no game running, TGGClient itself shows as idling, timed from when it opened.
     let opened_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
     let me = std::process::id();
     loop {
@@ -650,7 +650,7 @@ pub fn discord_status(presence: tauri::State<'_, Presence>) -> Status {
     presence.status()
 }
 
-// ---------- the keeper (after Flint quits) ----------
+// ---------- the keeper (after TGGClient quits) ----------
 
 #[derive(Serialize, Deserialize)]
 struct KeeperState {
@@ -659,7 +659,7 @@ struct KeeperState {
     sessions: Vec<Session>,
 }
 
-/// Whether `pid` (read back from a file) names one process: `kill` takes 0 as Flint's own process group, 1 is
+/// Whether `pid` (read back from a file) names one process: `kill` takes 0 as TGGClient's own process group, 1 is
 /// init, and an id past `pid_t` turns negative, a whole process group (or, as -1, every process the user owns).
 #[cfg_attr(not(unix), allow(dead_code))] // only Unix signals processes
 fn single_process(pid: u32) -> bool {
@@ -688,7 +688,7 @@ fn spawn_keeper(root: &Path, sessions: &[Session], details: bool) -> std::io::Re
     let payload = serde_json::to_string(&json!({ "details": details, "sessions": sessions, "root": root })).map_err(std::io::Error::other)?;
     let mut command = std::process::Command::new(exe);
     command.arg(KEEPER_FLAG).arg(payload).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
-    // Its own session, so it isn't tied to a terminal or to Flint's process group.
+    // Its own session, so it isn't tied to a terminal or to TGGClient's process group.
     unsafe {
         command.pre_exec(|| {
             libc::setsid();
@@ -702,7 +702,7 @@ fn spawn_keeper(root: &Path, sessions: &[Session], details: bool) -> std::io::Re
 
 #[cfg(not(unix))]
 fn spawn_keeper(_root: &Path, _sessions: &[Session], _details: bool) -> std::io::Result<()> {
-    // Not yet available on Windows: presence ends when Flint closes.
+    // Not yet available on Windows: presence ends when TGGClient closes.
     Ok(())
 }
 
@@ -824,18 +824,18 @@ mod tests {
 
     #[test]
     fn every_activity_carries_the_website_button() {
-        let website = json!({"label":"Website","url":"https://flintclient.com/"});
+        let website = json!({"label":"GitHub","url":"https://github.com/ShadowGamerIND37/Flint-Client"});
         // Launcher idling, details on and off.
         assert_eq!(idle_activity(1, true)["buttons"], json!([website.clone()]));
         assert_eq!(idle_activity(1, false)["buttons"], json!([website.clone()]));
         // A game with no report, details on and off (the private activity keeps the button: it names nothing about the player).
         assert_eq!(activity(&session("p", "26.3", "fabric", 1), true)["buttons"], json!([website.clone()]));
         assert_eq!(activity(&session("p", "26.3", "fabric", 1), false)["buttons"], json!([website.clone()]));
-        // The player's own buttons from the Discord mod: the first stays, before Website; Discord shows two at most.
+        // The player's own buttons from the Discord mod: the first stays, before GitHub; Discord shows two at most.
         let own = json!([{"label":"Join us","url":"https://example.com"},{"label":"Shop","url":"https://shop.example.com"}]);
         assert_eq!(with_website(Some(own)), json!([{"label":"Join us","url":"https://example.com"}, website.clone()]));
         // A player button that already opens the website isn't shown twice.
-        let dup = json!([{"label":"Flint","url":"https://flintclient.com"},{"label":"Join us","url":"https://example.com"}]);
+        let dup = json!([{"label":"TGGClient","url":"https://github.com/ShadowGamerIND37/Flint-Client"},{"label":"Join us","url":"https://example.com"}]);
         assert_eq!(with_website(Some(dup)), json!([{"label":"Join us","url":"https://example.com"}, website.clone()]));
         assert_eq!(with_website(None).as_array().unwrap().len(), 1);
     }
@@ -848,9 +848,9 @@ mod tests {
         s.game_dir = Some(dir.clone());
         std::fs::write(dir.join(REPORT_FILE), r#"{"state":"Singleplayer","buttons":[{"label":"Join us","url":"https://example.com"}]}"#).unwrap();
         let a = activity(&s, true);
-        assert_eq!(a["buttons"], json!([{"label":"Join us","url":"https://example.com"},{"label":"Website","url":"https://flintclient.com/"}]));
-        // Details off: the report (and the player's own buttons) stay private; Website still shows.
-        assert_eq!(activity(&s, false)["buttons"], json!([{"label":"Website","url":"https://flintclient.com/"}]));
+        assert_eq!(a["buttons"], json!([{"label":"Join us","url":"https://example.com"},{"label":"GitHub","url":"https://github.com/ShadowGamerIND37/Flint-Client"}]));
+        // Details off: the report (and the player's own buttons) stay private; GitHub still shows.
+        assert_eq!(activity(&s, false)["buttons"], json!([{"label":"GitHub","url":"https://github.com/ShadowGamerIND37/Flint-Client"}]));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -879,7 +879,7 @@ mod tests {
         assert_eq!(a["state"], "Idling");
         assert_eq!(a["timestamps"]["start"], 1_792_000_000u64);
         assert_eq!(a["assets"]["large_image"], "flint_logo");
-        assert_eq!(idle_activity(1, false)["details"], "Flint Client", "details off: only that Flint is open");
+        assert_eq!(idle_activity(1, false)["details"], "TGGClient", "details off: only that TGGClient is open");
     }
 
     #[test]
@@ -951,7 +951,7 @@ mod tests {
 
         assert_eq!(publisher.apply(Some(&game_a), now), Status::Connected);
         let (pid, shown) = next(&sent);
-        assert_eq!(pid, 4242, "published for the game's process, not Flint's");
+        assert_eq!(pid, 4242, "published for the game's process, not TGGClient's");
         assert_eq!(shown["details"], "Minecraft 1.21.11");
 
         // Nothing changed: Discord isn't sent anything (no repeated updates, no rate limits).
@@ -999,7 +999,7 @@ mod tests {
     fn a_pid_read_back_from_a_file_must_name_one_process() {
         assert!(single_process(std::process::id()));
         assert!(single_process(2) && single_process(i32::MAX as u32));
-        // 0 is Flint's own process group, 1 is init, and past i32::MAX the id turns negative: a group, or (-1)
+        // 0 is TGGClient's own process group, 1 is init, and past i32::MAX the id turns negative: a group, or (-1)
         // every process the user owns. None of them is ever a keeper or a game.
         for bad in [0, 1, i32::MAX as u32 + 1, u32::MAX] {
             assert!(!single_process(bad), "{bad}");

@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Waypoints shared in chat: clicking one's "Add" runs a command (as every chat click does); Flint answers its own command
+ * Waypoints shared in chat: clicking one's "Add" runs a command (as every chat click does); TGGClient answers its own command
  * here and nothing reaches the server.
  */
 @Mixin(ClientPacketListener.class)

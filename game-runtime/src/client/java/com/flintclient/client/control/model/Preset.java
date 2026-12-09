@@ -11,9 +11,9 @@ import java.util.List;
  * {@code PresetTest} on screens from 320×240 up; re-check them whenever a module's measured size changes.
  * <ul>
  * <li>Minimal (minimal style): FPS top-left (4, 4), Coordinates top-left (4, 19).</li>
- * <li>Balanced (Flint style): FPS (4, 4), Ping (4, 19), Coordinates (4, 34), Direction (4, 69), all top-left;
+ * <li>Balanced (TGGClient style): FPS (4, 4), Ping (4, 19), Coordinates (4, 34), Direction (4, 69), all top-left;
  * Effects top-right (1, 1) as tiles in Minecraft's own corner; Armor right (4, 0).</li>
- * <li>PvP (Flint style): FPS (4, 4), Ping (4, 19), CPS (4, 34), all top-left; Keystrokes bottom-left (4, 40);
+ * <li>PvP (TGGClient style): FPS (4, 4), Ping (4, 19), CPS (4, 34), all top-left; Keystrokes bottom-left (4, 40);
  * Armor right (4, 0); Effects top-right (1, 1).</li>
  * </ul>
  * Effects shares the top-right corner with Ping's spot: at its default spot the HUD draws the tiles just under Ping's readout

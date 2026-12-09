@@ -32,10 +32,10 @@ import org.jspecify.annotations.Nullable;
 /**
  * The Discover window's content ({@link FlintDiscoverScreen}): DISCOVER and how many partner servers there are across the top,
  * a filter by kind when there is more than one, and a grid of listings as the launcher's Library → Partnerships shows them.
- * Each tile has the listing's wide picture (Flint's own colours while it loads, or when there is none), its label, logo, name
+ * Each tile has the listing's wide picture (TGGClient's own colours while it loads, or when there is none), its label, logo, name
  * and kind, its short description, the server's address, versions and the players the Store counted in the last ten minutes,
  * then its main button (Join, Join Discord, Visit website) and its verified links. When there is nothing to show yet (no
- * Flint, an older Flint, the Store offline at first) the page says why. Sizes in design pixels ({@link MenuStyle#d}).
+ * TGGClient, an older TGGClient, the Store offline at first) the page says why. Sizes in design pixels ({@link MenuStyle#d}).
  */
 final class DiscoverPage extends Node {
 	private static final float PAD = 28;
@@ -80,7 +80,7 @@ final class DiscoverPage extends Node {
 	private final Consumer<String> openLink;
 	private final MenuFeeds feeds = MenuFeeds.get();
 	private final Label title = new Label(Type.HEADER_TITLE, "PARTNERED SERVERS");
-	private final Lines intro = new Lines(Type.ROW_NOTE, "Servers and communities that partner with Flint. Every listing is checked by Flint before it shows.");
+	private final Lines intro = new Lines(Type.ROW_NOTE, "Servers and communities that partner with TGGClient. Every listing is checked by TGGClient before it shows.");
 	private final List<FilterChip> chips = new ArrayList<>();
 	private final SearchField search;
 	private final List<SortChip> sorts = new ArrayList<>();
@@ -209,7 +209,7 @@ final class DiscoverPage extends Node {
 			MenuHost.joinServer(screen, target.name(), target.address());
 		}, why -> {
 			joining = null;
-			say("unreachable".equals(why) ? "Flint isn't running. Open the Flint app and try again." : why, true);
+			say("unreachable".equals(why) ? "TGGClient isn't running. Open the TGGClient app and try again." : why, true);
 		});
 	}
 
@@ -487,7 +487,7 @@ final class DiscoverPage extends Node {
 			}
 		}
 
-		/** The wide picture, cropped to the tile's shape (Flint's own colours and the listing's initial while it loads). */
+		/** The wide picture, cropped to the tile's shape (TGGClient's own colours and the listing's initial while it loads). */
 		private void paintBanner(Canvas c, int fill, float rad) {
 			float bh = bannerH();
 			int px = c.px(x) + 1;
@@ -684,16 +684,16 @@ final class DiscoverPage extends Node {
 			if (noMatch) {
 				words = new String[] {"No partner servers match", "Try another name, or clear the search."};
 			} else if (feeds.link() == null) {
-				words = new String[] {"Open Flint to discover servers", "Discover comes from the Flint app. Start Minecraft from Flint to see the servers and communities Flint partners with."};
+				words = new String[] {"Open TGGClient to discover servers", "Discover comes from the TGGClient app. Start Minecraft from TGGClient to see the servers and communities TGGClient partners with."};
 			} else if (feeds.partnersAbsent()) {
-				words = new String[] {"Update Flint to use Discover", "This copy of the Flint app doesn't offer Discover in game yet. Update Flint, then start Minecraft from it again."};
+				words = new String[] {"Update TGGClient to use Discover", "This copy of the TGGClient app doesn't offer Discover in game yet. Update TGGClient, then start Minecraft from it again."};
 			} else if (!feeds.partnersKnown()) {
 				waiting = true;
-				words = new String[] {"Finding partners…", "Flint's partner servers and communities come from the Flint app."};
+				words = new String[] {"Finding partners…", "TGGClient's partner servers and communities come from the TGGClient app."};
 			} else if (feeds.partners().problem() != null) {
-				words = new String[] {"Discover isn't available right now", "Flint can't reach its Store at the moment. This page tries again by itself."};
+				words = new String[] {"Discover isn't available right now", "TGGClient can't reach its Store at the moment. This page tries again by itself."};
 			} else {
-				words = new String[] {"No partner servers yet", "Flint's partner servers show here as they join. Check back soon."};
+				words = new String[] {"No partner servers yet", "TGGClient's partner servers show here as they join. Check back soon."};
 			}
 			heading.set(words[0]);
 			body.set(words[1]);

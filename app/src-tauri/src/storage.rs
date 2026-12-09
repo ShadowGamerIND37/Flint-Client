@@ -1,14 +1,14 @@
-//! Settings → Storage: what Flint keeps on disk, and the cleanups that free space.
+//! Settings → Storage: what TGGClient keeps on disk, and the cleanups that free space.
 //!
-//! The overview walks Flint's data folder once, off the interface's thread, and puts every byte in exactly one place:
+//! The overview walks TGGClient's data folder once, off the interface's thread, and puts every byte in exactly one place:
 //! Minecraft's game files and Java (shared by every profile), each profile's own folder, the earlier versions of updated
 //! mods and packs kept for undo (rollback copies), Auto Sync's store and backups, the cache, unfinished downloads and saves
-//! (temporary files), and the rest (Flint's settings, the window's web data, profile pictures). Links are never followed,
-//! and a file with several hard links (macOS, Linux) is counted once; Flint makes no hard links. Flint doesn't share mods
+//! (temporary files), and the rest (TGGClient's settings, the window's web data, profile pictures). Links are never followed,
+//! and a file with several hard links (macOS, Linux) is counted once; TGGClient makes no hard links. TGGClient doesn't share mods
 //! between profiles: two profiles with the same mod each have their own copy, and both are counted.
 //!
 //! Each cleanup is planned first (exactly which files, how much), shown to the player, and carried out only as planned
-//! (`storage_clean` refuses when the plan changed since it was shown). Nothing is removed while a game runs, while Flint
+//! (`storage_clean` refuses when the plan changed since it was shown). Nothing is removed while a game runs, while TGGClient
 //! downloads or installs anything, or while Java's start-up cache is being built; worlds, mods, packs, configs, profiles and
 //! accounts are never in a plan.
 
@@ -31,11 +31,11 @@ const CACHE_ENTRIES: [(&str, &str); 5] = [
     ("java-start", "Java's start-up cache"),
     ("skins", "Skins and capes"),
     ("catalog.json", "Minecraft version list"),
-    ("news.json", "Flint news"),
+    ("news.json", "TGGClient news"),
     ("library-art", "In-game Library icons"),
 ];
 
-/// The kinds of content whose earlier versions Flint keeps in `<profile>/.flint-backup/<kind>/` (content.rs `backup_dir`).
+/// The kinds of content whose earlier versions TGGClient keeps in `<profile>/.flint-backup/<kind>/` (content.rs `backup_dir`).
 const ROLLBACK_KINDS: [&str; 4] = ["mod", "resourcepack", "shader", "datapack"];
 
 /// A temporary file or folder modified this recently may belong to something running right now, so it is left alone.
@@ -55,7 +55,7 @@ pub fn cleaning() -> bool {
 
 /// Game files an install downloads at a time unless changed in Settings → Storage. A version is over 5,000 files, most
 /// a few kilobytes, so an install waits on Mojang's answers more than on the connection: a fresh 26.3 (741 MB) took 26.4 s
-/// with 16 at once and 25.5 s with 32 on a 300 Mbit/s line (2026-11-04, largest files first); 16 until Flint 1.0.
+/// with 16 at once and 25.5 s with 32 on a 300 Mbit/s line (2026-11-04, largest files first); 16 until TGGClient 1.0.
 pub const DOWNLOADS_DEFAULT: u64 = 32;
 pub const DOWNLOADS_MAX: u64 = 32;
 /// Files from Modrinth (a modpack's) are never fetched more than this many at a time, whatever the setting.
@@ -82,7 +82,7 @@ pub fn modrinth_download_limit(settings: &Value) -> usize {
     download_limit(settings).min(MODRINTH_MAX)
 }
 
-/// Settings → Storage → "Installs at once" (1 to 4), read when Flint starts.
+/// Settings → Storage → "Installs at once" (1 to 4), read when TGGClient starts.
 pub fn install_slots(settings: &Value) -> usize {
     setting_in(settings, "maxInstalls", INSTALLS_DEFAULT, INSTALLS_MAX) as usize
 }
@@ -102,7 +102,7 @@ impl Tally {
     }
 }
 
-/// A file's identity when it has other hard links, so it is counted once. Windows: Flint makes no hard links and the
+/// A file's identity when it has other hard links, so it is counted once. Windows: TGGClient makes no hard links and the
 /// standard library can't read a file's link count there, so every name counts.
 #[cfg(unix)]
 fn shared_identity(meta: &std::fs::Metadata) -> Option<(u64, u64)> {
@@ -138,12 +138,12 @@ impl Leftover {
         }
     }
 
-    /// What a name is, if it is something Flint left unfinished. Names only Flint uses count anywhere; `<name>.json.tmp`
-    /// (`core::write_json`) only where Flint keeps its own files, or named as Flint's; `.part` only in the cache.
+    /// What a name is, if it is something TGGClient left unfinished. Names only TGGClient uses count anywhere; `<name>.json.tmp`
+    /// (`core::write_json`) only where TGGClient keeps its own files, or named as TGGClient's; `.part` only in the cache.
     fn of(name: &str, is_dir: bool, zone: Zone) -> Option<Leftover> {
         let flint_json = zone != Zone::Others || name.starts_with("flint-") || name.starts_with(".flint-");
-        // Flint's partial downloads and unfinished writes are always hidden (`.<name>.flint-part`, `.<name>.flint-tmp`):
-        // a visible name ending that way is a player's, never Flint's leftover.
+        // TGGClient's partial downloads and unfinished writes are always hidden (`.<name>.flint-part`, `.<name>.flint-tmp`):
+        // a visible name ending that way is a player's, never TGGClient's leftover.
         let hidden = name.starts_with('.');
         if hidden && name.ends_with(crate::jobs::PART_SUFFIX) {
             Some(Leftover::Download)
@@ -159,14 +159,14 @@ impl Leftover {
     }
 }
 
-/// Whose files a folder holds, which decides what in it may be Flint's unfinished work.
+/// Whose files a folder holds, which decides what in it may be TGGClient's unfinished work.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Zone {
-    /// Flint's own: its settings, Minecraft's game files and Java as Flint installs them, Auto Sync's store.
-    Flint,
+    /// TGGClient's own: its settings, Minecraft's game files and Java as TGGClient installs them, Auto Sync's store.
+    TGGClient,
     /// The cache, where Java's start-up cache builds also write.
     Cache,
-    /// The game's, the mods' and the window's own files, in which only names nothing but Flint uses count.
+    /// The game's, the mods' and the window's own files, in which only names nothing but TGGClient uses count.
     Others,
 }
 
@@ -289,11 +289,11 @@ impl Walk {
             let mut into = Tally::default();
             match name.as_str() {
                 "minecraft" if meta.is_dir() => {
-                    walk.tree(&path, &mut into, Zone::Flint);
+                    walk.tree(&path, &mut into, Zone::TGGClient);
                     walk.game.add(into);
                 }
                 "runtimes" if meta.is_dir() => {
-                    walk.tree(&path, &mut into, Zone::Flint);
+                    walk.tree(&path, &mut into, Zone::TGGClient);
                     walk.runtimes.add(into);
                 }
                 "cache" if meta.is_dir() => {
@@ -302,11 +302,11 @@ impl Walk {
                 }
                 // Auto Sync's store (gamesettings/autosync/store.rs `STORE_DIR`).
                 "sync" if meta.is_dir() => {
-                    walk.tree(&path, &mut into, Zone::Flint);
+                    walk.tree(&path, &mut into, Zone::TGGClient);
                     walk.sync.add(into);
                 }
                 "profiles" if meta.is_dir() => walk.profiles(&path),
-                _ => match Leftover::of(&name, meta.is_dir(), if meta.is_dir() { Zone::Others } else { Zone::Flint }) {
+                _ => match Leftover::of(&name, meta.is_dir(), if meta.is_dir() { Zone::Others } else { Zone::TGGClient }) {
                     Some(kind) => walk.temp(kind, path),
                     None if meta.is_dir() => {
                         walk.tree(&path, &mut into, Zone::Others);
@@ -452,7 +452,7 @@ impl Group {
 pub struct Plan {
     kind: Kind,
     groups: Vec<Group>,
-    /// Something the player should know about what is kept (things in use, parts Flint can't be sure about).
+    /// Something the player should know about what is kept (things in use, parts TGGClient can't be sure about).
     note: Option<String>,
 }
 
@@ -622,7 +622,7 @@ fn java_label(component: &str) -> String {
 /// Minecraft versions, libraries, sounds and textures, and Java runtimes that no profile uses. Very conservative: a
 /// version is unused only when no profile is on it (any loader version, for a Fabric profile that hasn't picked one); a
 /// library or asset only when an unused version names it and no used version does; a Java only when no profile's version
-/// needs it, with or without Flint's in-game menu, and it isn't the custom Java in Settings. When Flint can't read what a
+/// needs it, with or without TGGClient's in-game menu, and it isn't the custom Java in Settings. When TGGClient can't read what a
 /// used version needs (a profile that was never installed), libraries, assets and Java are all kept.
 fn unused_game_plan(root: &Path, profiles: &[Profile], custom_java: Option<&str>) -> Plan {
     let game = root.join("minecraft");
@@ -651,7 +651,7 @@ fn unused_game_plan(root: &Path, profiles: &[Profile], custom_java: Option<&str>
         } else if path.join(format!("{name}.json")).is_file() || path.join(format!("{name}.jar")).is_file() {
             (profiles.iter().any(|p| p.game_version == name), format!("Minecraft {name}"), path.join(format!("{name}.json")))
         } else {
-            // A folder Flint didn't make: kept.
+            // A folder TGGClient didn't make: kept.
             continue;
         };
         if used {
@@ -747,7 +747,7 @@ fn unused_game_plan(root: &Path, profiles: &[Profile], custom_java: Option<&str>
             groups.push(Group { label: java_label(&name), targets: vec![Target { path, size }] });
         }
     } else {
-        note = Some("Shared libraries, sounds and Java are kept until every profile has been installed, so Flint knows what each one needs.".into());
+        note = Some("Shared libraries, sounds and Java are kept until every profile has been installed, so TGGClient knows what each one needs.".into());
     }
     Plan { kind: Kind::UnusedGame, groups, note }
 }
@@ -789,7 +789,7 @@ impl Survey {
         let mut survey = Survey::take(&state.paths.root, profiles.unwrap_or_default(), settings["javaPath"].as_str(), now);
         if unreadable {
             // Judged against an empty list, every installed version would look unused.
-            let note = "Flint couldn't read your profile list, so it can't tell which game files are unused. They are all kept.";
+            let note = "TGGClient couldn't read your profile list, so it can't tell which game files are unused. They are all kept.";
             for plan in survey.plans.iter_mut().filter(|p| p.kind == Kind::UnusedGame) {
                 *plan = Plan { kind: Kind::UnusedGame, groups: Vec::new(), note: Some(note.into()) };
             }
@@ -861,7 +861,7 @@ impl Survey {
 /// Removes a planned file or folder (never a link, never anything outside the data folder).
 fn remove(root: &Path, path: &Path) -> std::io::Result<bool> {
     if !path.starts_with(root) || path == root {
-        return Err(std::io::Error::other("outside Flint's folder"));
+        return Err(std::io::Error::other("outside TGGClient's folder"));
     }
     let meta = match std::fs::symlink_metadata(path) {
         Ok(meta) => meta,
@@ -869,7 +869,7 @@ fn remove(root: &Path, path: &Path) -> std::io::Result<bool> {
         Err(e) => return Err(e),
     };
     if meta.file_type().is_symlink() {
-        return Err(std::io::Error::other("it is a link, which Flint leaves alone"));
+        return Err(std::io::Error::other("it is a link, which TGGClient leaves alone"));
     }
     if meta.is_dir() {
         std::fs::remove_dir_all(path)?;
@@ -926,19 +926,19 @@ fn execute(root: &Path, plan: &Plan) -> Value {
 
 // ---------- what is running ----------
 
-/// Why nothing may be removed now, if so: a game runs (this Flint's, one that outlived a restart, or Java building its
-/// start-up cache), or Flint is downloading or installing. Anything Flint can't rule out counts as running.
+/// Why nothing may be removed now, if so: a game runs (this TGGClient's, one that outlived a restart, or Java building its
+/// start-up cache), or TGGClient is downloading or installing. Anything TGGClient can't rule out counts as running.
 pub fn busy_reason(state: &AppState) -> Option<String> {
     if !state.running.lock().unwrap().is_empty() {
-        return Some("Minecraft is running. Close it first: Flint never removes files a running game may use.".into());
+        return Some("Minecraft is running. Close it first: TGGClient never removes files a running game may use.".into());
     }
     if !state.install_cancel.lock().unwrap().is_empty() || state.jobs.any_active() {
-        return Some("Flint is downloading or installing something. Try again when it's done.".into());
+        return Some("TGGClient is downloading or installing something. Try again when it's done.".into());
     }
     outside_game(&state.paths.root)
 }
 
-/// A Java started from Flint's folder that this Flint didn't start (a game from before Flint restarted, another
+/// A Java started from TGGClient's folder that this TGGClient didn't start (a game from before TGGClient restarted, another
 /// launcher's, or Java building its start-up cache after a game), found among the running processes.
 fn outside_game(root: &Path) -> Option<String> {
     let found = {
@@ -951,11 +951,11 @@ fn outside_game(root: &Path) -> Option<String> {
             let folder = root.display().to_string();
             match ProcessScan::take().lines() {
                 Ok(lines) => lines.iter().find(|l| l.contains(&folder) && l.to_ascii_lowercase().contains("java")).map(|_| "a game".to_owned()),
-                Err(error) => Some(format!("Flint couldn't check what is running ({error})")),
+                Err(error) => Some(format!("TGGClient couldn't check what is running ({error})")),
             }
         }
     };
-    found.map(|_| "A game started from Flint's folder is still running. Close it first: Flint never removes files a running game may use.".to_owned())
+    found.map(|_| "A game started from TGGClient's folder is still running. Close it first: TGGClient never removes files a running game may use.".to_owned())
 }
 
 // ---------- commands ----------
@@ -1009,7 +1009,7 @@ pub async fn storage_plan(app: AppHandle, kind: String) -> CmdResult<Value> {
     .await
 }
 
-/// Carries out a cleanup, only as it was shown (`plan_id`): when Flint's files changed since, nothing is removed and the
+/// Carries out a cleanup, only as it was shown (`plan_id`): when TGGClient's files changed since, nothing is removed and the
 /// player is asked to look again.
 #[tauri::command]
 pub async fn storage_clean(app: AppHandle, kind: String, plan_id: String) -> CmdResult<Value> {
@@ -1022,7 +1022,7 @@ pub async fn storage_clean(app: AppHandle, kind: String, plan_id: String) -> Cmd
 
 fn clean(state: &AppState, kind: Kind, plan_id: &str) -> CmdResult<Value> {
     if CLEANING.swap(true, Ordering::SeqCst) {
-        return Err("Flint is already cleaning up. Try again when it's done.".into());
+        return Err("TGGClient is already cleaning up. Try again when it's done.".into());
     }
     let result = (|| {
         if let Some(why) = busy_reason(state) {
@@ -1031,7 +1031,7 @@ fn clean(state: &AppState, kind: Kind, plan_id: &str) -> CmdResult<Value> {
         let survey = Survey::of(state, SystemTime::now());
         let plan = survey.plan(kind);
         if plan.id() != plan_id {
-            return Err("Flint's files changed since you looked. Review the cleanup again.".into());
+            return Err("TGGClient's files changed since you looked. Review the cleanup again.".into());
         }
         Ok(execute(&state.paths.root, plan))
     })();
@@ -1152,7 +1152,7 @@ mod tests {
         let dir = TestDir::new();
         let profiles = data_folder(&dir.0);
         let p1 = dir.0.join("profiles/p1-26.3");
-        // Flint's own (core::write_json, core::write_atomic) are; a mod's or the window's file of the same shape is not.
+        // TGGClient's own (core::write_json, core::write_atomic) are; a mod's or the window's file of the same shape is not.
         for (path, flints) in [
             (dir.0.join("settings.json.tmp"), true),
             (dir.0.join("cache/catalog.json.tmp"), true),
@@ -1202,7 +1202,7 @@ mod tests {
         let view = Survey::take(&dir.0, profiles, None, SystemTime::now()).view();
         let names: Vec<&str> = view["profiles"].as_array().unwrap().iter().map(|p| p["name"].as_str().unwrap()).collect();
         assert_eq!(names, ["Profile p2", "Profile p1", "Removed Profile"]);
-        assert_eq!(view["profiles"][2]["id"], Value::Null, "a folder Flint no longer lists");
+        assert_eq!(view["profiles"][2]["id"], Value::Null, "a folder TGGClient no longer lists");
     }
 
     #[cfg(unix)]
@@ -1357,7 +1357,7 @@ mod tests {
         let dir = TestDir::new();
         let mut profiles = data_folder(&dir.0);
         // A Fabric 1.21.1 profile that hasn't picked its loader yet keeps every Fabric folder of its version, and Java 21
-        // (its own) as well as Java 25 (Flint's for 1.21.x).
+        // (its own) as well as Java 25 (TGGClient's for 1.21.x).
         profiles.push(profile("p3", "1.21.1", "fabric", None));
         let plan = unused_game_plan(&dir.0, &profiles, None);
         let labels: Vec<&str> = plan.groups.iter().map(|g| g.label.as_str()).collect();

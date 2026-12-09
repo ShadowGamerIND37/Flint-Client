@@ -9,7 +9,7 @@
 //!   each file finishes sooner and an interruption leaves fewer partial files).
 //!
 //! The Modrinth App (app-lib util/fetch.rs) restarts a failed download from zero and fetches each file as one stream, eight
-//! game files at a time; Flint's partial files are kept only where the source's checksum checks the finished file.
+//! game files at a time; TGGClient's partial files are kept only where the source's checksum checks the finished file.
 
 use std::io::Read;
 use std::path::Path;
@@ -245,7 +245,7 @@ impl Drop for Claim {
     }
 }
 
-/// Waits until no other download in this run of Flint is writing `target`, then holds it until the claim is dropped.
+/// Waits until no other download in this run of TGGClient is writing `target`, then holds it until the claim is dropped.
 pub async fn claim(target: &Path) -> Claim {
     let lock = BUSY.lock().unwrap_or_else(|e| e.into_inner()).entry(target.to_path_buf()).or_default().clone();
     let (guard, waited) = match lock.clone().try_lock_owned() {

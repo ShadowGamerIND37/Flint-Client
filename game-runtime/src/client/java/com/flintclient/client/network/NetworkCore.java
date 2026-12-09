@@ -3,7 +3,7 @@ package com.flintclient.client.network;
 import com.flintclient.client.FlintClient;
 
 /**
- * Flint Network Core for this session: the one {@link ConnectionTracker}, its history and the pull API.
+ * TGGClient Network Core for this session: the one {@link ConnectionTracker}, its history and the pull API.
  * Off until the {@code networkCore} module starts it; the hooks check {@link #active()} first, so while it's
  * off they cost one volatile read. If a hook throws, {@link #fail} switches it off for the rest of the
  * session and Minecraft carries on.
@@ -48,6 +48,6 @@ public final class NetworkCore {
 		}
 		active = false;
 		TRACKER.reset();
-		FlintClient.LOGGER.warn("Flint Network Core failed; it's off for the rest of this session", e);
+		FlintClient.LOGGER.warn("TGGClient Network Core failed; it's off for the rest of this session", e);
 	}
 }

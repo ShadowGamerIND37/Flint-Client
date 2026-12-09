@@ -372,7 +372,7 @@ public record CosmeticAnimation(Map<String, Clip> clips) {
 		return fallback;
 	}
 
-	/** Blockbench's (GeckoLib's) easing curves by name; one Flint doesn't know is linear. */
+	/** Blockbench's (GeckoLib's) easing curves by name; one TGGClient doesn't know is linear. */
 	static final class Easing {
 		static final String[] NAMES = {"linear", "step", "easeInSine", "easeOutSine", "easeInOutSine", "easeInQuad", "easeOutQuad",
 			"easeInOutQuad", "easeInCubic", "easeOutCubic", "easeInOutCubic", "easeInQuart", "easeOutQuart", "easeInOutQuart", "easeInQuint",

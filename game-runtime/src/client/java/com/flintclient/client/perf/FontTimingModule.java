@@ -3,7 +3,7 @@ package com.flintclient.client.perf;
 import com.flintclient.client.render.FontPreload;
 
 /**
- * Developer font timing log ({@code dev.fontTiming}): one line per Flint font set made, with the
+ * Developer font timing log ({@code dev.fontTiming}): one line per TGGClient font set made, with the
  * nanoseconds it took on the render thread and whether a worker had prepared it. One short launch with
  * {@code fontPreload} on and one with it off show the difference; no benchmark session needed. It only
  * measures.

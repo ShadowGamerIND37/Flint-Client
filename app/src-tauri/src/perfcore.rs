@@ -1,8 +1,8 @@
-//! Flint Performance Core, the launcher's half: what a launch passes to Java, the per-launch config
+//! TGGClient Performance Core, the launcher's half: what a launch passes to Java, the per-launch config
 //! the in-game runtime (`game-runtime/`) reads, and a check of the jars in a profile's `mods` folder.
 //!
 //! Settings → "Automatic Optimization" is its one switch. Off, a launch passes Java exactly the
-//! flags Flint 0.4.0 did (`JvmPolicy::Legacy`). On, versions that run on Java 25 or newer also get
+//! flags TGGClient 0.4.0 did (`JvmPolicy::Legacy`). On, versions that run on Java 25 or newer also get
 //! compact object headers (`JvmPolicy::CompactHeaders`), the one change benchmarks supported; see
 //! `choose_policy`.
 //!
@@ -23,7 +23,7 @@ const CONFIG_SCHEMA: u32 = 1;
 /// A `fabric.mod.json` larger than this isn't read (real ones are a few KB).
 const MAX_MOD_JSON: u64 = 1024 * 1024;
 
-/// Settings → "Automatic Optimization" (on unless turned off). Off: Flint 0.4.0's Java flags, and
+/// Settings → "Automatic Optimization" (on unless turned off). Off: TGGClient 0.4.0's Java flags, and
 /// the runtime's optimization modules switched off. The runtime's lifecycle fixes and the mod checks
 /// don't depend on it.
 pub fn automatic_optimization_enabled(state: &AppState) -> bool {
@@ -93,7 +93,7 @@ fn parse_sysctl(output: &str) -> HardwareInfo {
 #[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub enum JvmPolicy {
-    /// Flint 0.4.0's flags (`gc_args`).
+    /// TGGClient 0.4.0's flags (`gc_args`).
     Legacy,
     /// `Legacy` plus compact object headers (`COMPACT_HEADERS`).
     CompactHeaders,
@@ -105,7 +105,7 @@ pub enum JvmPolicy {
 /// Sodium and the rest of the performance set, two to four runs per configuration) on top of
 /// `gc_args`: frame rate and frame-time percentiles unchanged within run-to-run spread; the heap left
 /// after young collections while standing, turning and travelling 5% smaller at the median
-/// (647 → 615 MB) and 4% at p90 on the performance set, 3% and 1% with Flint's runtime added. Mojang's
+/// (647 → 615 MB) and 4% at p90 on the performance set, 3% and 1% with TGGClient's runtime added. Mojang's
 /// complete 26.x set (ZGC, a 2 GB starting heap, pre-touched memory, string deduplication) was
 /// measured the same way and rejected: it was slower and its peak memory was about 1.1 GB higher
 /// (3.5 vs 2.4 GB).
@@ -116,7 +116,7 @@ const COMPACT_HEADERS_JAVA: u64 = 25;
 
 /// The policy for a launch: `CompactHeaders` when Automatic Optimization is on and the version
 /// needs Java 25 or newer (`javaVersion.majorVersion` in its vanilla metadata; Fabric's profile
-/// doesn't carry it), `Legacy` otherwise. Flint runs such a version with its own Java of at least
+/// doesn't carry it), `Legacy` otherwise. TGGClient runs such a version with its own Java of at least
 /// that version, or with a custom Java that `game::java_runtime` turns down when it reports an older
 /// one. A custom Java whose version can't be read is still accepted; if it were older than 25 the
 /// game couldn't run on it with or without the flag. 1.21.11 (Java 21), older versions and metadata
@@ -129,7 +129,7 @@ pub fn choose_policy(automatic: bool, hardware: &HardwareInfo, version_json: &Va
     choose_policy_for_java(automatic, hardware, version_json["javaVersion"]["majorVersion"].as_u64())
 }
 
-/// `choose_policy` for the Java the game will run on (its major version), which for Flint's lines before 26.x is Java 25
+/// `choose_policy` for the Java the game will run on (its major version), which for TGGClient's lines before 26.x is Java 25
 /// rather than the version file's (`runtime::JAVA_FOR_LINE`).
 pub fn choose_policy_for_java(automatic: bool, _hardware: &HardwareInfo, java: Option<u64>) -> JvmPolicy {
     if automatic && java.is_some_and(|major| major >= COMPACT_HEADERS_JAVA) {
@@ -139,7 +139,7 @@ pub fn choose_policy_for_java(automatic: bool, _hardware: &HardwareInfo, java: O
     }
 }
 
-/// Flint 0.4.0's garbage-collector settings: the G1 set the official Minecraft Launcher passed by
+/// TGGClient 0.4.0's garbage-collector settings: the G1 set the official Minecraft Launcher passed by
 /// default before 26.x, and still passes on Windows older than 10 version 1803 (26.x metadata,
 /// `default-user-jvm`). Compared with the JVM's defaults (a 200 ms pause goal), they ask G1 for
 /// short pauses (50 ms), keep a larger young generation for Minecraft's many short-lived objects
@@ -202,7 +202,7 @@ pub fn chosen_collector(extra: &[String]) -> Option<&'static str> {
     OTHER_COLLECTORS.iter().find(|(flag, _)| extra.iter().any(|a| a == flag)).map(|(_, name)| *name)
 }
 
-/// `tuning_args` for a launch with the player's extra Java arguments: Flint's G1 settings are left out when those
+/// `tuning_args` for a launch with the player's extra Java arguments: TGGClient's G1 settings are left out when those
 /// choose another collector. Compact object headers stay (they work with every collector).
 pub fn tuning_args_with(policy: JvmPolicy, extra: &[String]) -> Vec<String> {
     tuning_args_for(policy, extra, MemoryCleaner::Official, None)
@@ -264,8 +264,8 @@ fn smooth_gc_args(java: Option<u64>) -> Vec<String> {
 }
 
 /// `tuning_args_with` with the memory cleaner: Smooth replaces the G1 set with Generational ZGC's flags. A collector the
-/// player chose in the extra arguments always wins: another one leaves Flint's out (Java refuses two), and G1 named there
-/// keeps Flint's G1 set (Official).
+/// player chose in the extra arguments always wins: another one leaves TGGClient's out (Java refuses two), and G1 named there
+/// keeps TGGClient's G1 set (Official).
 pub fn tuning_args_for(policy: JvmPolicy, extra: &[String], cleaner: MemoryCleaner, java: Option<u64>) -> Vec<String> {
     let mut args = if chosen_collector(extra).is_some() {
         Vec::new()
@@ -280,7 +280,7 @@ pub fn tuning_args_for(policy: JvmPolicy, extra: &[String], cleaner: MemoryClean
     args
 }
 
-/// The heap flag: `-Xmx` with the profile's memory, as Flint has always set it, whatever the policy.
+/// The heap flag: `-Xmx` with the profile's memory, as TGGClient has always set it, whatever the policy.
 pub fn heap_args(memory_mb: u64) -> Vec<String> {
     vec![format!("-Xmx{memory_mb}M")]
 }
@@ -305,7 +305,7 @@ pub fn frame_stats_log_requested() -> bool {
 pub fn runtime_config(profile: &Profile, tuning: &LaunchTuning, hardware: &HardwareInfo, frame_stats_log: bool) -> Value {
     json!({
         "schema": CONFIG_SCHEMA,
-        "writtenBy": format!("Flint {}", env!("CARGO_PKG_VERSION")),
+        "writtenBy": format!("TGGClient {}", env!("CARGO_PKG_VERSION")),
         "automaticOptimization": tuning.automatic,
         "profile": { "gameVersion": profile.game_version, "loader": profile.loader },
         "hardware": hardware,
@@ -330,16 +330,16 @@ pub fn ui_theme(settings: &Value) -> &'static str {
 }
 
 /// The font the app's settings choose (Settings › Appearance › Font, lib/settings.tsx FONTS), as the app reads it:
-/// `minecraft`, `gothic` or `default` (Flint's own). A settings file from before fontVersion 2 named Minecraft's `pixel`.
+/// `minecraft`, `gothic` or `default` (TGGClient's own). A settings file from before fontVersion 2 named Minecraft's `pixel`.
 /// The value name `gothic` and the shared asset `assets/flintclient/font/grenzegotisch.ttf` are the UiFont contract the
 /// in-game runtime reads.
 pub fn ui_font(settings: &Value) -> &'static str {
-    // A player who never picked a font keeps Flint's in-game look of 1.0.4 and earlier: Minecraft's font in the menus.
+    // A player who never picked a font keeps TGGClient's in-game look of 1.0.4 and earlier: Minecraft's font in the menus.
     if settings["fontChosen"].as_bool() != Some(true) {
         return "minecraft";
     }
     let font = settings["font"].as_str().unwrap_or_default();
-    // Gothic arrived with fontVersion 2; before it, only `pixel` meant Minecraft's font and everything else was Flint's own.
+    // Gothic arrived with fontVersion 2; before it, only `pixel` meant Minecraft's font and everything else was TGGClient's own.
     if settings["fontVersion"].as_i64() == Some(2) {
         match font {
             "minecraft" => "minecraft",
@@ -353,7 +353,7 @@ pub fn ui_font(settings: &Value) -> &'static str {
     }
 }
 
-/// The player's theme and font for the in-game runtime's config (`ui.theme`, `ui.font`): the game draws Flint's menus in
+/// The player's theme and font for the in-game runtime's config (`ui.theme`, `ui.font`): the game draws TGGClient's menus in
 /// them from the first frame.
 pub fn with_ui_theme(mut config: Value, settings: &Value) -> Value {
     if let Some(fields) = config.as_object_mut() {
@@ -381,7 +381,7 @@ pub fn sync_runtime_config(game_dir: &Path, config: Option<&Value>) -> CmdResult
                     }
                 }
             }
-            // A `config` folder Flint can't write to (locked, owned by another user) didn't stop a
+            // A `config` folder TGGClient can't write to (locked, owned by another user) didn't stop a
             // launch before this file existed. The runtime then reads the previous launch's copy, or
             // its defaults when there is none.
             if let Err(e) = write_json(&path, &config) {
@@ -449,8 +449,8 @@ pub fn scan_mods(dir: &Path) -> Vec<ModJar> {
         let Some(meta) = std::fs::metadata(&path).ok().filter(std::fs::Metadata::is_file) else { continue };
         found.push((name, path, (meta.len(), meta.modified().ok()), None));
     }
-    // The first scan of this folder in this run of Flint starts from what the last run found (`SCAN_RECORD`): a Play after
-    // reopening Flint opens only the jars that changed since, instead of every jar again.
+    // The first scan of this folder in this run of TGGClient starts from what the last run found (`SCAN_RECORD`): a Play after
+    // reopening TGGClient opens only the jars that changed since, instead of every jar again.
     let first_in_run = SCAN_LOADED.lock().unwrap_or_else(|e| e.into_inner()).insert(dir.to_path_buf());
     let mut on_record = None;
     if first_in_run {
@@ -503,11 +503,11 @@ pub fn scan_mods(dir: &Path) -> Vec<ModJar> {
 }
 
 /// What the last scan of a mods folder found, kept in the folder (`.flint-scan.json`: hidden, so Fabric, exports and the
-/// folder's listings pass it by) for the next run of Flint, by jar file name with its size and modification time. Written
-/// by the Flint version that read the jars: another version reads them again (what a scan takes from a jar may change).
+/// folder's listings pass it by) for the next run of TGGClient, by jar file name with its size and modification time. Written
+/// by the TGGClient version that read the jars: another version reads them again (what a scan takes from a jar may change).
 const SCAN_RECORD: &str = ".flint-scan.json";
 
-/// The Flint version and the way it reads jars, as the record names them: `/2` reads `depends.java` into `ModJar::java`, so
+/// The TGGClient version and the way it reads jars, as the record names them: `/2` reads `depends.java` into `ModJar::java`, so
 /// a record a 1.0.5 build without it wrote is read again.
 const SCAN_FORMAT: &str = concat!(env!("CARGO_PKG_VERSION"), "/2");
 
@@ -700,7 +700,7 @@ fn parse_mod_json(file: String, bytes: &[u8]) -> Option<ModJar> {
 
 /// Whether a jar plainly says it is built for this Minecraft version: a `depends.minecraft` entry
 /// such as `26.3`, `~26.3`, `>=26.3` or `26.3.x`. Ranges written any other way (`>=26.1`, `*`) count
-/// as no, so Flint installs its own copy beside it as 0.4.0 did; Fabric then loads the one that fits.
+/// as no, so TGGClient installs its own copy beside it as 0.4.0 did; Fabric then loads the one that fits.
 pub fn declares_minecraft(jar: &ModJar, version: &str) -> bool {
     let fits = |p: &str| {
         let p = p.trim().trim_start_matches(['~', '^', '=', '>', '<']).trim();
@@ -735,7 +735,7 @@ fn breaks_every_version(predicate: &Value) -> bool {
 
 /// Pairs of jars claiming the same mod id (directly or through `provides`), naming both files.
 /// Not a reason to stop a launch: Fabric Loader keeps one of them (the newest) and silently
-/// ignores the other, and the game starts as it did before Flint checked.
+/// ignores the other, and the game starts as it did before TGGClient checked.
 pub fn duplicate_mods(mods: &[ModJar]) -> Vec<String> {
     let mut duplicates = Vec::new();
     let mut owners: HashMap<&str, &ModJar> = HashMap::new();
@@ -858,7 +858,7 @@ pub fn read_mod_jar(path: &Path, file: &str) -> Option<ModJar> {
 /// hold). A `breaks` entry clashes when it matches the version of every other jar providing that id (`"*"` matches any),
 /// a `depends` entry when it matches none of them. Left to Fabric: a declarer another jar also provides (Fabric may load
 /// that one, see `duplicate_mods`), an id also bundled inside a jar (its version isn't read), a missing dependency
-/// (`missing_dependencies`), Minecraft, Java and the loader, and any version or predicate Flint can't read.
+/// (`missing_dependencies`), Minecraft, Java and the loader, and any version or predicate TGGClient can't read.
 pub fn clashes(mods: &[ModJar]) -> Vec<Clash> {
     let providers = |id: &str, jar: &ModJar| mods.iter().filter(|o| o.file != jar.file && o.ids().any(|other| other == id)).collect::<Vec<_>>();
     let bundled = |id: &str| mods.iter().any(|m| m.nested.iter().any(|n| n == id));
@@ -894,13 +894,13 @@ pub fn clashes(mods: &[ModJar]) -> Vec<Clash> {
     out
 }
 
-/// Mods that can't run together (`clashes`), as messages for the player. Fabric refuses to start then; Flint says so
+/// Mods that can't run together (`clashes`), as messages for the player. Fabric refuses to start then; TGGClient says so
 /// first, naming both mods and what to do, instead of leaving the player with Fabric's error window.
 pub fn mod_conflicts(mods: &[ModJar]) -> Vec<String> {
     clashes(mods).iter().map(Clash::message).collect()
 }
 
-/// Mods whose older builds crash at start on the Fabric Loader Flint starts (0.19.5 or newer; a pinned older one is
+/// Mods whose older builds crash at start on the Fabric Loader TGGClient starts (0.19.5 or newer; a pinned older one is
 /// raised, `game.rs loader_at_least_runtime`), though their `fabric.mod.json` allows it: (mod id, the first version that
 /// runs). Not Enough Crashes before 4.3.0 deobfuscates crash logs with Fabric Loader 0.14's bundled tiny-mappings-parser
 /// (`net.fabricmc.mapping.reader.v2.TinyVisitor`), which Loader 0.15 removed, and still declares `fabricloader >=0.12.0`;
@@ -910,7 +910,7 @@ pub fn mod_conflicts(mods: &[ModJar]) -> Vec<String> {
 const TOO_OLD_FOR_LOADER: [(&str, &str); 1] = [("notenoughcrashes", "4.3.0")];
 
 /// The jars of `mods` that [TOO_OLD_FOR_LOADER] names as older than the first build that runs. Left out: a mod with
-/// another copy present that isn't too old (Fabric may load that one), and a jar whose version Flint can't read.
+/// another copy present that isn't too old (Fabric may load that one), and a jar whose version TGGClient can't read.
 pub fn too_old_for_loader(mods: &[ModJar]) -> Vec<&ModJar> {
     use crate::fabricver::Version;
     let old = |m: &ModJar| {
@@ -930,12 +930,12 @@ pub fn too_old_messages(mods: &[ModJar], loader: &str) -> Vec<String> {
 /// Dynamic FPS's settings file in a profile (`config/`).
 const DYNAMIC_FPS_CONFIG: &str = "dynamic_fps.json";
 
-/// The settings Flint gives Dynamic FPS (part of the performance set) in a profile that has none of its own. Dynamic FPS on its
+/// The settings TGGClient gives Dynamic FPS (part of the performance set) in a profile that has none of its own. Dynamic FPS on its
 /// own holds a window that is visible but not focused at 1 FPS with its sound at a quarter, and one the pointer is over at 60
 /// FPS, and switches VSync off in both; so a game recorded or streamed while another window has focus (OBS, Discord or chat on
 /// a second screen, an overlay that takes focus for a moment) drops to a crawl in the recording and hitches when focus flickers.
-/// Flint never limits a visible game unless the player asks (Settings: Limit when unfocused): hovered and unfocused are "no
-/// limit" at full volume, and Flint's runtime reads that as "exactly as focused" (the player's own frame limit and VSync,
+/// TGGClient never limits a visible game unless the player asks (Settings: Limit when unfocused): hovered and unfocused are "no
+/// limit" at full volume, and TGGClient's runtime reads that as "exactly as focused" (the player's own frame limit and VSync,
 /// `DynamicFpsVisibleMixin`). Minimised (nothing on screen), idle and on battery stay Dynamic FPS's own. The file holds only
 /// what differs from its defaults, as Dynamic FPS writes it itself.
 fn dynamic_fps_defaults() -> Value {
@@ -943,14 +943,14 @@ fn dynamic_fps_defaults() -> Value {
     json!({ "states": { "hovered": visible.clone(), "unfocused": visible } })
 }
 
-/// What Flint wrote before 1.0.5 (an unfocused window at 60 FPS): replaced by [dynamic_fps_defaults] as long as it is still
+/// What TGGClient wrote before 1.0.5 (an unfocused window at 60 FPS): replaced by [dynamic_fps_defaults] as long as it is still
 /// exactly that, i.e. the player never changed a Dynamic FPS setting (its screen writes every change it saves).
 fn dynamic_fps_old_defaults() -> Value {
     json!({ "states": { "unfocused": { "frame_rate_target": 60, "volume_multipliers": {} } } })
 }
 
 /// Before a launch: gives Dynamic FPS [dynamic_fps_defaults] when it is in `game_dir`'s mods and has no settings file yet, or
-/// still has the ones an earlier Flint wrote (a choice made in its own screen, which writes the file, is never touched).
+/// still has the ones an earlier TGGClient wrote (a choice made in its own screen, which writes the file, is never touched).
 /// Whether it wrote them.
 pub fn ensure_dynamic_fps_defaults(game_dir: &Path, mods: &[ModJar]) -> bool {
     let path = game_dir.join("config").join(DYNAMIC_FPS_CONFIG);
@@ -1049,7 +1049,7 @@ mod tests {
             assert_eq!(choose_policy(true, &hardware, &no_java), JvmPolicy::Legacy, "no Java version in the metadata");
             assert_eq!(choose_policy(true, &hardware, &json!({ "javaVersion": { "majorVersion": "25" } })), JvmPolicy::Legacy, "not a number");
             for version in [&java_25, &java_21, &java_8, &no_java] {
-                assert_eq!(choose_policy(false, &hardware, version), JvmPolicy::Legacy, "switched off: as Flint 0.4.0");
+                assert_eq!(choose_policy(false, &hardware, version), JvmPolicy::Legacy, "switched off: as TGGClient 0.4.0");
             }
         }
     }
@@ -1072,7 +1072,7 @@ mod tests {
     #[test]
     fn compact_headers_follow_the_java_actually_started() {
         let hardware = HardwareInfo::default();
-        // 1.21.x on Flint's Java 25 gets them; its own Java 21 (or an unknown custom Java) doesn't.
+        // 1.21.x on TGGClient's Java 25 gets them; its own Java 21 (or an unknown custom Java) doesn't.
         assert_eq!(choose_policy_for_java(true, &hardware, Some(25)), JvmPolicy::CompactHeaders);
         assert_eq!(choose_policy_for_java(true, &hardware, Some(21)), JvmPolicy::Legacy);
         assert_eq!(choose_policy_for_java(false, &hardware, Some(25)), JvmPolicy::Legacy, "Automatic Optimization off");
@@ -1095,7 +1095,7 @@ mod tests {
 
     #[test]
     fn the_heap_flag_is_flints_maximum() {
-        assert_eq!(heap_args(4096), ["-Xmx4096M"], "as Flint 0.4.0");
+        assert_eq!(heap_args(4096), ["-Xmx4096M"], "as TGGClient 0.4.0");
         assert_eq!(heap_args(1024), ["-Xmx1024M"]);
     }
 
@@ -1143,7 +1143,7 @@ mod tests {
             config,
             json!({
                 "schema": 1,
-                "writtenBy": format!("Flint {}", env!("CARGO_PKG_VERSION")),
+                "writtenBy": format!("TGGClient {}", env!("CARGO_PKG_VERSION")),
                 "automaticOptimization": true,
                 "profile": { "gameVersion": "26.3", "loader": "fabric" },
                 "hardware": { "memoryMb": 16384, "logicalCpus": 8, "performanceCores": 4, "efficiencyCores": 4, "arch": "aarch64", "os": "macos" },
@@ -1223,7 +1223,7 @@ mod tests {
         assert!(scan_mods(&dir.0).is_empty());
     }
 
-    /// Forgets this folder's scans in memory, as a new run of Flint starts.
+    /// Forgets this folder's scans in memory, as a new run of TGGClient starts.
     fn new_run(dir: &Path) {
         SCAN_LOADED.lock().unwrap().remove(dir);
         SCANNED.lock().unwrap().retain(|path, _| !path.starts_with(dir));
@@ -1257,7 +1257,7 @@ mod tests {
         assert_eq!(scan_mods(&dir.0)[0].id, "second");
         new_run(&dir.0);
         assert_eq!(scan_mods(&dir.0)[0].id, "second", "the record learned the new jar");
-        // A record written by another Flint version is not trusted.
+        // A record written by another TGGClient version is not trusted.
         let mut record: ScanRecord = read_json_opt(&dir.0.join(SCAN_RECORD)).unwrap();
         // ("1.0.5" alone: a 1.0.5 build that didn't read `depends.java` yet.)
         assert_eq!(record.flint, SCAN_FORMAT);
@@ -1296,7 +1296,7 @@ mod tests {
         assert!(written["states"].get("invisible").is_none());
         // Written once: the next launch leaves it as it is.
         assert!(!ensure_dynamic_fps_defaults(&dir.0, &scan_mods(&mods)));
-        // What Flint wrote before (unfocused at 60 FPS), never changed since: brought up to date.
+        // What TGGClient wrote before (unfocused at 60 FPS), never changed since: brought up to date.
         std::fs::write(&config, br#"{"states":{"unfocused":{"frame_rate_target":60,"volume_multipliers":{}}}}"#).unwrap();
         assert!(ensure_dynamic_fps_defaults(&dir.0, &scan_mods(&mods)));
         assert_eq!(serde_json::from_slice::<Value>(&std::fs::read(&config).unwrap()).unwrap(), written);
@@ -1375,7 +1375,7 @@ mod tests {
         for fits in [json!("26.3"), json!("~26.3"), json!(">=26.3"), json!("26.3.x"), json!(["1.21.11", "~26.3"]), json!("26.3-beta.1")] {
             assert!(declares_minecraft(&built_for(fits.clone()), "26.3"), "{fits}");
         }
-        // Another version, an open range or no statement: Flint installs its own copy as 0.4.0 did.
+        // Another version, an open range or no statement: TGGClient installs its own copy as 0.4.0 did.
         for other in [json!("~26.1"), json!(">=26.1"), json!("*"), json!("26.30"), Value::Null, json!(5)] {
             assert!(!declares_minecraft(&built_for(other.clone()), "26.3"), "{other}");
         }
@@ -1516,7 +1516,7 @@ mod tests {
         assert!(mod_conflicts(&[breaking, provider, jar("skins.jar", "tlskincape", &[], json!({}))]).is_empty(), "another jar providing its id can stand in too");
     }
 
-    /// Sodium and Iris as their real `fabric.mod.json` files declare them (trimmed to what Flint reads; Sodium 0.9.3+mc26.3
+    /// Sodium and Iris as their real `fabric.mod.json` files declare them (trimmed to what TGGClient reads; Sodium 0.9.3+mc26.3
     /// breaks iris "<=1.12.0", 0.9.2 "<=1.11.2", 0.8.14+mc1.21.11 "<=1.10.7"; Iris depends on sodium ["0.9.x"] or ["0.8.x"]).
     fn sodium(version: &str, breaks_iris: &str) -> ModJar {
         ModJar {
@@ -1566,7 +1566,7 @@ mod tests {
         assert_eq!(found.len(), 1, "{found:?}");
         assert!(!found[0].breaks && found[0].declarer.id == "iris" && found[0].other.id == "sodium");
         assert!(found[0].message().contains("needs Sodium 0.9.x"), "{}", found[0].message());
-        // Through `provides` (Sodium provides indium), and only a version Flint can read.
+        // Through `provides` (Sodium provides indium), and only a version TGGClient can read.
         let wants_indium = ModJar { requires: [("indium".to_owned(), json!(">=1.0.30"))].into_iter().collect(), ..jar("x.jar", "x", &[], json!({})) };
         assert_eq!(clashes(&[sodium("0.9.3+mc26.3", "<=1.0"), wants_indium.clone()]).len(), 1, "indium is Sodium's version, 0.9.3");
         let unreadable = ModJar { version: "${version}".into(), ..sodium("0.9.3+mc26.3", "<=1.0") };
@@ -1596,8 +1596,8 @@ mod tests {
 
     #[test]
     fn the_real_performance_mods_declare_the_expected_ids() {
-        // fabric.mod.json contents of the jars Flint's performance set installs for 26.3 (trimmed to
-        // the fields Flint reads), checked against the real files.
+        // fabric.mod.json contents of the jars TGGClient's performance set installs for 26.3 (trimmed to
+        // the fields TGGClient reads), checked against the real files.
         let dir = TestDir::new();
         test_jar(&dir.0, "sodium-fabric-0.9.2+mc26.3.jar", r#"{"id":"sodium","version":"0.9.2+mc26.3","provides":["indium"],"breaks":{"embeddium":"*","optifabric":"*","iris":"<=1.11.2"}}"#);
         test_jar(&dir.0, "lithium-fabric-0.26.2+mc26.3.jar", r#"{"id":"lithium","version":"0.26.2+mc26.3","breaks":{"optifabric":"*"}}"#);

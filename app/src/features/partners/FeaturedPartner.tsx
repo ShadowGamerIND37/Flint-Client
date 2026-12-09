@@ -6,7 +6,7 @@ import type { Navigate } from "../shell/Shell";
 import { KIND, LabelPill, LiveLine, PartnerLogo, PartnerPicture, PrimaryButton, usePartnerMenu, usePartnerSurface, type PartnerActions } from "./partnerUi";
 
 /**
- * Home's one featured partner, between News and Friends: the Flint Store's `featured_id` while its listing runs. One card,
+ * Home's one featured partner, between News and Friends: the TGGClient Store's `featured_id` while its listing runs. One card,
  * never a grid, a carousel or a rotation. With no featured partner (or before the listings arrive) nothing is rendered,
  * so the column closes up with no gap.
  */

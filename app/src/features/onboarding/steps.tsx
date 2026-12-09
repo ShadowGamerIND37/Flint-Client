@@ -13,7 +13,7 @@ import { VERSIONS, defaultProfileName, platformBlock, versionMeta } from "../../
 import { EFFECT_TEXT, FontPicker, ThemePicker } from "../../ui/AppearancePickers";
 import { Badge, Button, Checkbox, RadioCards, Segmented, Slider, Spinner, Switch, TextArea, TextField } from "../../ui/controls";
 import { Icon } from "../../ui/Icon";
-import { FlintMark } from "../../ui/Logo";
+import { TGGMark } from "../../ui/Logo";
 import { Modal } from "../../ui/overlays";
 import { PERFORMANCE_SET, compatibility, joinResolved, mergePlan, pickRequests, planSelection, rebasePlan, withoutPick, type PlanEntry } from "./plan";
 
@@ -30,7 +30,7 @@ export type Answers = {
   /** The Minecraft version the plan was checked for; a different version re-checks it. */
   planVersion?: string | null;
   launchAtLogin: boolean;
-  /** After sign-in: the guided setup, or straight to Home with Flint's defaults. */
+  /** After sign-in: the guided setup, or straight to Home with TGGClient's defaults. */
   path: "setup" | "skip";
 };
 
@@ -95,7 +95,7 @@ export function WelcomeStep({ setCanContinue, onStart }: StepProps & { onStart: 
       <div className="ob-welcome-emblem" aria-hidden>
         <span className="ob-welcome-grid" />
         <span className="ob-welcome-tile">
-          <FlintMark size={68} />
+          <TGGMark size={68} />
         </span>
         <span className="ob-welcome-floor" />
       </div>
@@ -143,10 +143,12 @@ function AccountReveal({ account, fresh }: { account: Account; fresh: boolean })
       {/* The figure's frame stays empty until the skin is drawn, then the character fades in. */}
       <div className="ob-reveal-figure">{body && <img src={body} alt="" />}</div>
       <div className="ob-reveal-text">
-        <span className="ob-reveal-kicker">{t("onboarding.account.signedInAs")}</span>
+        <span className="ob-reveal-kicker">{t(account.offline ? "onboarding.account.offlineIdentity" : "onboarding.account.signedInAs")}</span>
         <strong>{account.username}</strong>
         <span className="mono faint">{dashedUuid(account.uuid)}</span>
-        {import.meta.env.DEV && account.qa ? (
+        {account.offline ? (
+          <Badge tone="warning"><Icon name="alert" size={12} /> {t("onboarding.account.offlineBadge")}</Badge>
+        ) : import.meta.env.DEV && account.qa ? (
           // Development builds only; stays English.
           <Badge tone="warning">
             <Icon name="alert" size={12} /> Development test identity
@@ -169,6 +171,9 @@ export function AccountStep({ answers, set, setCanContinue }: StepProps) {
   const [stage, setStage] = useState("browser");
   const [error, setError] = useState("");
   const [fresh, setFresh] = useState(false);
+  const [offlineName, setOfflineName] = useState("");
+  const [offlineError, setOfflineError] = useState("");
+  const [offlineBusy, setOfflineBusy] = useState(false);
   const stageIndex = Math.max(0, AUTH_STAGES.findIndex((s) => s.key === stage));
 
   useEffect(() => setCanContinue(!!account && phase !== "working"), [account, phase, setCanContinue]);
@@ -203,12 +208,30 @@ export function AccountStep({ answers, set, setCanContinue }: StepProps) {
     set({ accountUuid: result.uuid });
   };
 
+  const useOfflineAccount = async () => {
+    if (offlineBusy) return;
+    setOfflineBusy(true);
+    setOfflineError("");
+    try {
+      const result = await api.offlineAccount(offlineName);
+      await store.reloadAccounts();
+      set({ accountUuid: result.uuid });
+      setFresh(true);
+      sound.play("success");
+    } catch (e) {
+      setOfflineError(errorText(e));
+      sound.play("error");
+    } finally {
+      setOfflineBusy(false);
+    }
+  };
+
   return (
     <div className="ob-step ob-narrow ob-account-step">
       <StepHead
         eyebrow={t("onboarding.account.eyebrow")}
         title={account && phase !== "working" ? t("onboarding.account.titleReady", { name: account.username }) : t("onboarding.account.title")}
-        body={account && phase !== "working" ? t("onboarding.account.bodyReady") : t("onboarding.account.body")}
+        body={account && phase !== "working" ? t(account.offline ? "onboarding.account.offlineReady" : "onboarding.account.bodyReady") : t("onboarding.account.body")}
       />
       <section className="ob-signin card">
         {phase === "working" ? (
@@ -268,17 +291,49 @@ export function AccountStep({ answers, set, setCanContinue }: StepProps) {
             )}
           </div>
         )}
-        <ul className="ob-access">
-          <li>
-            <Icon name="check" size={13} /> {t("onboarding.account.access.receives")}
-          </li>
-          <li>
-            <Icon name="lock" size={13} /> {t("onboarding.account.access.tokens")}
-          </li>
-          <li>
-            <Icon name="x" size={13} /> {t("onboarding.account.access.never")}
-          </li>
-        </ul>
+        {phase !== "working" && !account && (
+          <div className="ob-offline-option">
+            <div className="ob-offline-heading">
+              <strong>{t("onboarding.account.offlineTitle")}</strong>
+              <p className="muted">{t("onboarding.account.offlineBody")}</p>
+            </div>
+            <div className="ob-offline-form">
+              <TextField
+                label={t("onboarding.account.offlineNameLabel")}
+                value={offlineName}
+                onChange={(e) => setOfflineName(e.target.value)}
+                placeholder={t("onboarding.account.offlineNamePlaceholder")}
+                maxLength={16}
+                autoComplete="off"
+                hint={t("onboarding.account.offlineNameHint")}
+                error={offlineError}
+                onKeyDown={(e) => { if (e.key === "Enter") void useOfflineAccount(); }}
+              />
+              <Button variant="secondary" icon="user" loading={offlineBusy} disabled={offlineName.trim().length < 3} onClick={() => void useOfflineAccount()}>
+                {t("onboarding.account.offlineUse")}
+              </Button>
+            </div>
+          </div>
+        )}
+        {account?.offline ? (
+          <ul className="ob-access">
+            <li><Icon name="user" size={13} /> {t("onboarding.account.offlineLocalOnly")}</li>
+            <li><Icon name="x" size={13} /> {t("onboarding.account.offlineNoToken")}</li>
+            <li><Icon name="alert" size={13} /> {t("onboarding.account.offlineLimitations")}</li>
+          </ul>
+        ) : (
+          <ul className="ob-access">
+            <li>
+              <Icon name="check" size={13} /> {t("onboarding.account.access.receives")}
+            </li>
+            <li>
+              <Icon name="lock" size={13} /> {t("onboarding.account.access.tokens")}
+            </li>
+            <li>
+              <Icon name="x" size={13} /> {t("onboarding.account.access.never")}
+            </li>
+          </ul>
+        )}
       </section>
       {account && phase !== "working" && (
         <button className="ob-link" type="button" onClick={() => void connect()}>
@@ -512,7 +567,7 @@ function ModRow({
   );
 }
 
-/** Flint's automatic performance set, as the Mods step and Review show it (names only: what fits is decided at install). */
+/** TGGClient's automatic performance set, as the Mods step and Review show it (names only: what fits is decided at install). */
 export function PerformanceSetNote({ compact }: { compact?: boolean }) {
   const t = useT();
   return (
@@ -598,7 +653,7 @@ const GROUP_NOTE: Record<DisplayGroup<PlanEntry>["kind"], MessageKey | null> = {
 export function ModsStep({ answers, set, setCanContinue }: StepProps) {
   const store = useStore();
   const t = useT();
-  // AI suggestions need the gateway and Flint Assist (Settings → General); otherwise Flint's smart search answers.
+  // AI suggestions need the gateway and TGGClient Assist (Settings → General); otherwise TGGClient's smart search answers.
   const { flintAssist } = useSettings().settings;
   const aiOn = store.info.gatewayConfigured && flintAssist;
   const fabric = versionMeta(answers.version).fabric;
@@ -653,7 +708,7 @@ export function ModsStep({ answers, set, setCanContinue }: StepProps) {
       if (requestRef.current !== requestId) return;
       set((a) => ({ plan: mergePlan(a.plan, result.plan.items), planVersion: answers.version, assistMode: result.mode }));
       const missed = result.plan.unmatched?.length ?? 0;
-      // The goals Flint AI understood are the AI's own words.
+      // The goals TGGClient AI understood are the AI's own words.
       const goals = result.goals.length ? t("onboarding.mods.status.understood", { goals: result.goals.join(", ") }) : "";
       // Whole sentences, joined with spaces.
       let parts: (string | null | undefined)[];
@@ -667,8 +722,8 @@ export function ModsStep({ answers, set, setCanContinue }: StepProps) {
       sound.play("success");
     } catch (e) {
       if (e instanceof QuotaExhausted) {
-        // The same allowance as the Library: when it's used up, Flint's free smart search answers instead.
-        // The reason reads as a clause: "{reason}, so Flint smart search answered instead".
+        // The same allowance as the Library: when it's used up, TGGClient's free smart search answers instead.
+        // The reason reads as a clause: "{reason}, so TGGClient smart search answered instead".
         const reason = e.quota.resetInMs
           ? t("onboarding.mods.status.quotaUsedReset", { count: e.quota.limit, time: formatDuration(e.quota.resetInMs) })
           : t("onboarding.mods.status.quotaUsed", { count: e.quota.limit });
@@ -798,7 +853,7 @@ export function ModsStep({ answers, set, setCanContinue }: StepProps) {
           <header>
             <h3>{t("onboarding.mods.plan.title")}</h3>
             {answers.assistMode === "ai" ? (
-              <Badge tone="accent">Flint AI</Badge>
+              <Badge tone="accent">TGGClient AI</Badge>
             ) : answers.assistMode === "fallback" ? (
               <span className="ob-assist-mode">{t("onboarding.mods.plan.smartSearch")}</span>
             ) : null}
@@ -892,7 +947,7 @@ export function StartupStep({ answers, set, setCanContinue }: StepProps) {
 // ---------------- Path ----------------
 
 /**
- * After sign-in (and the Import step): the guided setup, or Home straight away with Flint's defaults, or with
+ * After sign-in (and the Import step): the guided setup, or Home straight away with TGGClient's defaults, or with
  * the profiles just imported (`imported`: how many).
  */
 export function PathStep({ answers, set, setCanContinue, error, imported = 0 }: StepProps & { error: string | null; imported?: number }) {

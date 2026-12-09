@@ -74,7 +74,7 @@ function previewModel(uuid: string, item: StoreItem): Promise<PreviewModel | nul
       if (!geometry) return null;
       const image = m.texture ? await decode(await file(uuid, item, "texture")).catch(() => null) : null;
       const pet = kindOf(item.kind) === "pet";
-      // A pet's own idle animation, played on its shoulder (none, or one Flint can't read: it sits still).
+      // A pet's own idle animation, played on its shoulder (none, or one TGGClient can't read: it sits still).
       const animation = pet && m.animation ? await file(uuid, item, "animation").then(parseAnimation, () => null) : null;
       const anchor: Anchor = (ANCHORS as string[]).includes(m.attach?.anchor ?? "") ? (m.attach!.anchor as Anchor) : "anchor_body";
       return {

@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import org.lwjgl.openal.AL10;
 
 /**
- * Sound Physics for Simple Voice Chat's voices, when that mod is installed next to Flint (it finds this plugin through
+ * Sound Physics for Simple Voice Chat's voices, when that mod is installed next to TGGClient (it finds this plugin through
  * the "voicechat" entrypoint; without it, this class is never loaded). Each voice gets the same echo and muffling as a
  * game sound, worked out again at most every half second or when it moves a block; with "Hear yourself", your own voice
  * plays back as an echo of where you stand.
@@ -48,8 +48,8 @@ public final class VoiceChatPlugin implements VoicechatPlugin {
 
 	@Override
 	public void registerEvents(EventRegistration registration) {
-		// Anti-tamper: Simple Voice Chat finds this plugin by its own entrypoint, outside Flint's gated init, so an unverified
-		// launch (enforcement on) registers nothing here either — no Flint feature runs on a copied jar.
+		// Anti-tamper: Simple Voice Chat finds this plugin by its own entrypoint, outside TGGClient's gated init, so an unverified
+		// launch (enforcement on) registers nothing here either — no TGGClient feature runs on a copied jar.
 		if (!com.flintclient.client.integrity.Integrity.active()) {
 			return;
 		}

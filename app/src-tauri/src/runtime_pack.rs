@@ -3,7 +3,7 @@
 //! handed in as a reader.
 //!
 //! The nine lines' jars are stored (uncompressed) zips of about 13 MB each, and most of their files are the same on
-//! every line: Flint's fonts, textures, catalog and the classes that don't touch Minecraft. Packing the jars one after
+//! every line: TGGClient's fonts, textures, catalog and the classes that don't touch Minecraft. Packing the jars one after
 //! another left brotli to find each of those again in the previous 32 MiB (a little over two jars), so lines further
 //! apart (26.3 and 1.21.x, 1.8.9 and 1.19) carried their own copy. Here each file's bytes are in the stream once: a
 //! line's part lists where its jar copies a file an earlier part (or itself) already holds, and carries only the rest.

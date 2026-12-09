@@ -29,19 +29,19 @@ class NetworkLogTest {
 			.opened(5 * MS)
 			.enter(ConnectionPhase.JOINING, 20 * MS)
 			.enter(ConnectionPhase.CONNECTED, 400 * MS);
-		assertEquals("Flint Network Core: joined in 400 ms (connect 5 ms, login+configuration 395 ms)", NetworkLog.joined(attempt));
+		assertEquals("TGGClient Network Core: joined in 400 ms (connect 5 ms, login+configuration 395 ms)", NetworkLog.joined(attempt));
 	}
 
 	@Test
 	void anEndedAttemptSaysWhereItGotTo() {
 		ConnectionAttempt started = ConnectionAttempt.start(ConnectionAttempt.IDLE, 1, 0);
-		assertEquals("Flint Network Core: connection cancelled after 2 ms while starting",
+		assertEquals("TGGClient Network Core: connection cancelled after 2 ms while starting",
 			NetworkLog.ended(started.end(ConnectionOutcome.CANCELLED, null, 2 * MS, 0)));
 		ConnectionAttempt opening = started.enter(ConnectionPhase.RESOLVING, MS).enter(ConnectionPhase.OPENING, 3 * MS);
-		assertEquals("Flint Network Core: connection failed (network error, disconnect.genericReason) after 9 ms while opening",
+		assertEquals("TGGClient Network Core: connection failed (network error, disconnect.genericReason) after 9 ms while opening",
 			NetworkLog.ended(opening.end(ConnectionOutcome.NETWORK_ERROR, "disconnect.genericReason", 9 * MS, 0)));
 		ConnectionAttempt joining = opening.opened(4 * MS).enter(ConnectionPhase.JOINING, 8 * MS);
-		assertEquals("Flint Network Core: connection failed (kicked) after 30 ms while joining",
+		assertEquals("TGGClient Network Core: connection failed (kicked) after 30 ms while joining",
 			NetworkLog.ended(joining.end(ConnectionOutcome.KICKED, null, 30 * MS, 0)));
 	}
 }

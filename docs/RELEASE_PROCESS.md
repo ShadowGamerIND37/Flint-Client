@@ -1,6 +1,6 @@
 # Release process
 
-How a Flint Client version goes from source to installed copies. Nothing reaches players until the last step. Every
+How a TGGClient version goes from source to installed copies. Nothing reaches players until the last step. Every
 step that can use the signing key runs only when the owner starts it (the only account with write access), only from
 `main` or a `v*` tag, and never from a pull request.
 
@@ -92,7 +92,7 @@ CI=true npm run release -- --bundles app,dmg
 
 `CI=true` skips the Finder window that the disk-image step otherwise opens to arrange the DMG. Without the key
 variables, the build still works but makes no update archive. Output: `app/src-tauri/target.noindex/release/bundle/`
-(`dmg/`, `macos/Flint Client.app`, `macos/Flint Client.app.tar.gz` and `.sig`).
+(`dmg/`, `macos/TGGClient.app`, `macos/TGGClient.app.tar.gz` and `.sig`).
 
 ## Windows
 

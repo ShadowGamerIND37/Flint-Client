@@ -11,7 +11,7 @@ public final class FlintInfo {
 	private FlintInfo() {
 	}
 
-	/** The installed Flint version (this runtime is versioned with the Flint app). */
+	/** The installed TGGClient version (this runtime is versioned with the TGGClient app). */
 	public static String flintVersion() {
 		if (flintVersion == null) {
 			flintVersion = FabricLoader.getInstance()

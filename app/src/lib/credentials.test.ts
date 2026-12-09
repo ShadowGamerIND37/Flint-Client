@@ -1,4 +1,4 @@
-// Run with `npm test`. Friends' credential guard: what makes Flint ask before a message goes out.
+// Run with `npm test`. Friends' credential guard: what makes TGGClient ask before a message goes out.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { findPrivate, looksPrivate, privateParts, type FindingKind } from "./credentials.ts";

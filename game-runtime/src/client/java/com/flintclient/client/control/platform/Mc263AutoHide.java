@@ -23,7 +23,7 @@ public final class Mc263AutoHide {
 	/** {@link #shift}: not drawn at all. */
 	public static final float GONE = -1;
 	private static final HookGuard GUARD = new HookGuard("autohide HUD",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 
 	private Mc263AutoHide() {
 	}

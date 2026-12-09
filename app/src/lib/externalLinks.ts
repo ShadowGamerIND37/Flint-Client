@@ -1,6 +1,6 @@
 /**
- * "Open external link?": the first time Flint is about to open a site in the browser, the player confirms it once for that
- * site; after that its links open straight away. Flint's own sites never ask. The confirm itself is drawn by
+ * "Open external link?": the first time TGGClient is about to open a site in the browser, the player confirms it once for that
+ * site; after that its links open straight away. TGGClient's own sites never ask. The confirm itself is drawn by
  * features/shell/ExternalLinkConfirm.tsx, which registers here; without it (tests, early start-up) links open as before.
  */
 
@@ -8,7 +8,7 @@ const KEY = "flint-trusted-link-hosts";
 let memory: string[] | null = null;
 let confirmer: ((url: string, host: string) => Promise<boolean>) | null = null;
 
-/** Flint's own sites (flintclient.com and its subdomains) open without asking. */
+/** TGGClient's own sites (flintclient.com and its subdomains) open without asking. */
 export const isFirstParty = (host: string) => host === "flintclient.com" || host.endsWith(".flintclient.com");
 
 /** The site a link opens (lower case, without "www."), or null for anything that is not a web link. */

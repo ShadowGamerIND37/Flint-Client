@@ -42,7 +42,7 @@ import org.jspecify.annotations.Nullable;
  * <li>Warmed before the window opens ({@link #warm}: the title screen and the Right Shift menu ask for the list, then every
  * picture and animation within the budgets, in the window's order). Decoded frames wait in the Java heap only until their
  * upload, at most {@link #PENDING_BYTES} of them: past that, the next animations wait to be decoded.</li>
- * <li>Pictures come from the Flint app (the game link), strips through the game's Store capes ({@link StoreCapes#strip}: its
+ * <li>Pictures come from the TGGClient app (the game link), strips through the game's Store capes ({@link StoreCapes#strip}: its
  * disk cache, the Store's hosts only, SHA-256 checked); both are read and decoded on a small pool ({@link #THREADS} threads),
  * what is on screen first. Only the upload is the render thread's ({@link #pump}): within {@link #UPLOAD_BYTES} a frame,
  * tiles on screen first, so no frame hitches.</li>
@@ -96,7 +96,7 @@ public final class CosmeticShelf {
 		try {
 			get().warm();
 		} catch (RuntimeException | LinkageError e) {
-			FlintLog.LOGGER.debug("Flint cosmetics: warming up failed", e);
+			FlintLog.LOGGER.debug("TGGClient cosmetics: warming up failed", e);
 		}
 	}
 
@@ -107,7 +107,7 @@ public final class CosmeticShelf {
 			try {
 				s.pump();
 			} catch (RuntimeException | LinkageError e) {
-				FlintLog.LOGGER.debug("Flint cosmetics: an upload failed", e);
+				FlintLog.LOGGER.debug("TGGClient cosmetics: an upload failed", e);
 			}
 		}
 	}
@@ -124,7 +124,7 @@ public final class CosmeticShelf {
 
 	private CosmeticShelf() {
 		pool = new ThreadPoolExecutor(THREADS, THREADS, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<>(), task -> {
-			Thread thread = new Thread(task, "Flint cosmetics");
+			Thread thread = new Thread(task, "TGGClient cosmetics");
 			thread.setDaemon(true);
 			thread.setPriority(Thread.NORM_PRIORITY - 1);
 			return thread;
@@ -182,7 +182,7 @@ public final class CosmeticShelf {
 				try {
 					job.run();
 				} catch (RuntimeException | LinkageError e) {
-					FlintLog.LOGGER.debug("Flint cosmetics: loading failed", e);
+					FlintLog.LOGGER.debug("TGGClient cosmetics: loading failed", e);
 				}
 				return;
 			}
@@ -231,7 +231,7 @@ public final class CosmeticShelf {
 		SocialLink link = SocialLink.get();
 		String who = FlintFriendsScreen.playing();
 		if (link == null || who == null) {
-			// Not yet (or no Flint app): asked again in a second.
+			// Not yet (or no TGGClient app): asked again in a second.
 			warmedAt = now - WARM_MILLIS + 1000;
 			return;
 		}
@@ -496,7 +496,7 @@ public final class CosmeticShelf {
 	}
 
 	/**
-	 * The engine's texture of a Store capes texture ({@link StoreCapes#preview}): itself where the Store capes use Flint's
+	 * The engine's texture of a Store capes texture ({@link StoreCapes#preview}): itself where the Store capes use TGGClient's
 	 * {@link Texture} (26.x and 1.21.x to 1.19), else what the line set ({@link #capeTextures}: 1.8.9's are its own kind).
 	 */
 	static @Nullable Texture capeTexture(@Nullable Object storeTexture) {
@@ -505,7 +505,7 @@ public final class CosmeticShelf {
 
 	private static java.util.function.Function<Object, @Nullable Texture> capeTextures = o -> null;
 
-	/** A line whose Store capes textures aren't Flint's {@link Texture} says how to draw one in the menu. */
+	/** A line whose Store capes textures aren't TGGClient's {@link Texture} says how to draw one in the menu. */
 	public static void capeTextures(java.util.function.Function<Object, @Nullable Texture> asTexture) {
 		capeTextures = asTexture;
 	}
@@ -1116,11 +1116,11 @@ public final class CosmeticShelf {
 				// An HD animation (16 px per unit or more: the Store's painted capes) plays smoothly on its tile, as its poster.
 				r.texture = Texture.uploadFixed("cosmetics/reel-" + safe(r.key), r.width, r.height, pixels, r.smooth);
 				r.state = Reel.UP;
-				FlintLog.LOGGER.info("Flint cosmetics: animation {} plays {} ms after it was asked ({} frames of {}x{}{}, cut at {} from {} px per unit, {})",
+				FlintLog.LOGGER.info("TGGClient cosmetics: animation {} plays {} ms after it was asked ({} frames of {}x{}{}, cut at {} from {} px per unit, {})",
 					r.key, Clock.millis() - r.askedAt, r.animation.frameCount(), r.frameW, r.frameH, r.exact ? " (the tile's size)" : "", r.scale,
 					r.animation.scale(), r.smooth ? "smooth" : "crisp");
 			} catch (RuntimeException e) {
-				FlintLog.LOGGER.warn("Flint cosmetics: an animation couldn't be uploaded ({}x{}): {}", r.width, r.height, e.toString());
+				FlintLog.LOGGER.warn("TGGClient cosmetics: an animation couldn't be uploaded ({}x{}): {}", r.width, r.height, e.toString());
 				drop(r);
 			}
 			return;
@@ -1233,7 +1233,7 @@ public final class CosmeticShelf {
 		return x1 < 0 ? new int[] {0, 0, w, h} : new int[] {x0, y0, x1 - x0 + 1, y1 - y0 + 1};
 	}
 
-	/** A cape's whole texture as the Flint app checked it (the PNG the Store hashed), and that hash. */
+	/** A cape's whole texture as the TGGClient app checked it (the PNG the Store hashed), and that hash. */
 	/** The most pixels per unit an HD cape's tile picture keeps ({@link #decode}). */
 	static final int POSTER_HD_SCALE = 16;
 

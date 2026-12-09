@@ -357,7 +357,7 @@ public final class EntityIcons {
 				head.anchorY = middle[1];
 			}
 		} catch (RuntimeException | LinkageError | java.io.IOException e) {
-			FlintClient.LOGGER.debug("Flint: no map icon for {}", texture, e);
+			FlintClient.LOGGER.debug("TGGClient: no map icon for {}", texture, e);
 			head.state = 2;
 		} finally {
 			if (woolImage != null) {

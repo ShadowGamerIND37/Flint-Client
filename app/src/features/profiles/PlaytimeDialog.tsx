@@ -17,7 +17,7 @@ const CHART_HEIGHT = 72;
 const duration = (seconds: number) => playTime(seconds) ?? playTime(60)!.replace(/\d+/, "0");
 
 /**
- * Playtime: how long you've played in Flint, from the sessions it records (playstats.rs) and each profile's own total.
+ * Playtime: how long you've played in TGGClient, from the sessions it records (playstats.rs) and each profile's own total.
  * Tiles for the headline numbers, the last 14 days as one-colour bars (each with its value on hover and for screen
  * readers), and the profiles by time played as a plain list.
  */

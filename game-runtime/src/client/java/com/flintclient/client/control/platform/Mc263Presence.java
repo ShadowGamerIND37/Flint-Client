@@ -21,13 +21,13 @@ import org.jspecify.annotations.Nullable;
 /**
  * Minecraft's side of {@link FlintPresence}: once a second, the account the game plays as and the other players around
  * ({@link PresenceTargets}: the player entities in the world, nearest first, then the player list's entries, then the players
- * the server keeps out of the list), on which connection, with the "Show I'm on Flint" and "Flint icon on nametags" options,
+ * the server keeps out of the list), on which connection, with the "Show I'm on TGGClient" and "TGGClient icon on nametags" options,
  * then the daily rewards; and a leave when the game closes.
  * Fault-isolated (a failure turns presence off for the session, never the game).
  */
 public final class Mc263Presence {
-	private static final HookGuard GUARD = new HookGuard("Flint presence",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+	private static final HookGuard GUARD = new HookGuard("TGGClient presence",
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	/** Read every this many ticks: presence changes over minutes, the list over seconds. */
 	private static final int EVERY = 20;
 	private static final PresenceTargets TARGETS = new PresenceTargets();
@@ -53,7 +53,7 @@ public final class Mc263Presence {
 			}
 			if (!closing) {
 				closing = true;
-				Runtime.getRuntime().addShutdownHook(new Thread(() -> FlintPresence.get().close(), "Flint presence leave"));
+				Runtime.getRuntime().addShutdownHook(new Thread(() -> FlintPresence.get().close(), "TGGClient presence leave"));
 			}
 			User user = mc.getUser();
 			FlintPresence.Account account = user == null || user.getProfileId() == null ? null

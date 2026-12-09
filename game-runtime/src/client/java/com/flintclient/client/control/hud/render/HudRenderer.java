@@ -36,8 +36,8 @@ import org.jspecify.annotations.Nullable;
  * an index array rebuilt only when the layout's revision or the active layout changes; their styles are resolved
  * again then and when the GUI scale changes. Each frame each module reads its data, measures itself, is placed by
  * its {@link HudPlacement} (clamped on screen, plain arithmetic) and drawn in whole pixels, between
- * {@code FlintFrame.begin} and {@code FlintFrame.end} so the HUD and a Flint screen in the same frame share the
- * atlas frame. Nothing of Flint's own is allocated per frame in steady state; Minecraft's own render state
+ * {@code FlintFrame.begin} and {@code FlintFrame.end} so the HUD and a TGGClient screen in the same frame share the
+ * atlas frame. Nothing of TGGClient's own is allocated per frame in steady state; Minecraft's own render state
  * objects (one per fill, text run, item and sprite, as for its own HUD) are the only allocations.
  *
  * <p><b>Previews</b> use their own set of module views (their eased states and cached text are per surface)
@@ -127,10 +127,10 @@ public final class HudRenderer {
 
 	/** Shown instead of the active layout while set (first-time setup's live preview). */
 	private static @Nullable Layout previewLayout;
-	/** Client ticks in a row without a Flint screen open while a preview is set, and when one was last seen. */
+	/** Client ticks in a row without a TGGClient screen open while a preview is set, and when one was last seen. */
 	private static int previewTicksAlone;
 	private static long previewScreenSeenAt;
-	/** Two ticks: "no Flint screen for more than one tick". */
+	/** Two ticks: "no TGGClient screen for more than one tick". */
 	private static final long PREVIEW_ALONE_NANOS = 100_000_000L;
 
 	/** The world and pause state last seen: joining a world or resuming restarts the 1% low's window. */
@@ -222,7 +222,7 @@ public final class HudRenderer {
 
 	// ---------- the HUD ----------
 
-	/** Every frame the HUD is drawn (not with F1 or under the loading screen); allocates nothing of Flint's own. */
+	/** Every frame the HUD is drawn (not with F1 or under the loading screen); allocates nothing of TGGClient's own. */
 	public static void render(Frame frame) {
 		try {
 			draw(frame);
@@ -231,7 +231,7 @@ public final class HudRenderer {
 			failed = true;
 			throw e;
 		}
-		// With the HUD drawn: one small step of readying Flint's in-world screens out of sight (nothing when done).
+		// With the HUD drawn: one small step of readying TGGClient's in-world screens out of sight (nothing when done).
 		com.flintclient.client.control.rshift.MenuRehearsal.frame(frame);
 	}
 
@@ -239,7 +239,7 @@ public final class HudRenderer {
 		long now = System.nanoTime();
 		hudFrame++;
 		hudFrameAt = now;
-		// The Flint app's font (and theme) reach the HUD at once, not only when a Flint screen next opens: a few comparisons a
+		// The TGGClient app's font (and theme) reach the HUD at once, not only when a TGGClient screen next opens: a few comparisons a
 		// frame, the app asked every two seconds off the render thread.
 		com.flintclient.client.control.ThemeSync.tick();
 		FpsMeter.maintain(now);
@@ -340,7 +340,7 @@ public final class HudRenderer {
 
 	/**
 	 * Whether Minecraft's own effect icons are left out: the Effects module is on with "Hide Minecraft's effect
-	 * icons", and Flint's HUD is showing (with the F3 overlay hiding Flint's HUD, Minecraft's icons stay).
+	 * icons", and TGGClient's HUD is showing (with the F3 overlay hiding TGGClient's HUD, Minecraft's icons stay).
 	 */
 	public static boolean hideVanillaEffects() {
 		if (failed) {
@@ -367,7 +367,7 @@ public final class HudRenderer {
 				previewTicksAlone = 0;
 				previewScreenSeenAt = now;
 			} else if (++previewTicksAlone > 1) {
-				// No Flint screen for more than a tick: whoever set the preview didn't clear it.
+				// No TGGClient screen for more than a tick: whoever set the preview didn't clear it.
 				previewLayout = null;
 			}
 		}
@@ -382,7 +382,7 @@ public final class HudRenderer {
 		return preview != null ? preview : ControlState.layout();
 	}
 
-	/** Per HUD frame: a preview outlives no Flint screen for more than two ticks' time, even without the tick hook. */
+	/** Per HUD frame: a preview outlives no TGGClient screen for more than two ticks' time, even without the tick hook. */
 	private static void guardPreview(long now) {
 		if (previewLayout == null) {
 			return;
@@ -739,7 +739,7 @@ public final class HudRenderer {
 
 	/**
 	 * While set, the HUD draws {@code layout} instead of the active layout (first-time setup's live preview); null
-	 * clears it. The caller clears it when its screen closes; it is also cleared once no Flint screen has been open
+	 * clears it. The caller clears it when its screen closes; it is also cleared once no TGGClient screen has been open
 	 * for more than a tick. Allocation-free.
 	 */
 	public static void setPreviewLayout(@Nullable Layout layout) {

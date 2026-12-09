@@ -90,7 +90,7 @@ export default function FriendsPage({ navigate, target }: { navigate: Navigate; 
   };
 
   // What the page can show: an account is needed (not the offline test identity), and the backend's first answer.
-  const state = !snapshot.configured ? "notConfigured" : !account || account.qa ? "signedOut" : !loaded || snapshot.phase === "signed_out" ? "connecting" : snapshot.phase;
+  const state = !snapshot.configured ? "notConfigured" : !account || account.qa || account.offline ? "signedOut" : !loaded || snapshot.phase === "signed_out" ? "connecting" : snapshot.phase;
 
   if (state === "notConfigured" || state === "signedOut" || state === "unavailable" || state === "error") {
     const notice = {
@@ -302,7 +302,7 @@ function SearchResults({ query, snapshot, onOpen }: { query: string; snapshot: S
 
   useEffect(() => {
     const id = ++asked.current;
-    // Flint's search starts at 2 characters (the backend refuses one, and counts it against the player's searches).
+    // TGGClient's search starts at 2 characters (the backend refuses one, and counts it against the player's searches).
     if (query.trim().length < 2) {
       setResults([]);
       return;

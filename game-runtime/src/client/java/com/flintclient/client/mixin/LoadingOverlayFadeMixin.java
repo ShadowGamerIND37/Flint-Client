@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * <p>The progress bar stays honest: it still follows the reload's real progress, and once the reload is done it shows full
  * instead of the smoothed value still catching up during the short fade.
  *
- * <p>Every Minecraft line Flint runs on (26.x's extractRenderState, 1.21.x's render through the legacy rules) has these
+ * <p>Every Minecraft line TGGClient runs on (26.x's extractRenderState, 1.21.x's render through the legacy rules) has these
  * constants; on 1.21.1, which has no isReadyToFadeOut (its wait is two fade-in lengths inside render), that handler simply
  * matches nothing.
  */

@@ -802,8 +802,8 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn a_windows_command_line_names_its_game_folder_in_quotes() {
-        let dir = r"C:\Users\x\AppData\Roaming\Flint Client\profiles\My Profile-1.21.11";
-        let line = format!(r#"4242 "C:\Users\x\AppData\Roaming\Flint Client\runtimes\java-runtime-delta\bin\javaw.exe" -Xmx4G -cp a;b net.fabricmc.loader.impl.launch.knot.KnotClient --gameDir "{dir}" --assetsDir "C:\a""#);
+        let dir = r"C:\Users\x\AppData\Roaming\TGGClient\profiles\My Profile-1.21.11";
+        let line = format!(r#"4242 "C:\Users\x\AppData\Roaming\TGGClient\runtimes\java-runtime-delta\bin\javaw.exe" -Xmx4G -cp a;b net.fabricmc.loader.impl.launch.knot.KnotClient --gameDir "{dir}" --assetsDir "C:\a""#);
         assert!(game_dir_in_command(&line, dir));
         assert!(game_dir_in_command(&line.to_uppercase(), dir), "any letter case");
         assert!(game_dir_in_command(r"1 C:\java\bin\java.exe --gameDir C:\games\p1 --width 854", r"C:\games\p1"), "no space, no quotes");
@@ -817,7 +817,7 @@ mod tests {
     #[test]
     fn a_java_process_running_in_a_profile_folder_is_seen_on_windows() {
         let dir = TestDir::new();
-        let game_dir = dir.0.join("Flint Client").join("profiles").join("My Profile-1.21.11");
+        let game_dir = dir.0.join("TGGClient").join("profiles").join("My Profile-1.21.11");
         std::fs::create_dir_all(&game_dir).unwrap();
         let system = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
         let java = dir.0.join("java.exe");
@@ -832,7 +832,7 @@ mod tests {
             .unwrap();
         std::thread::sleep(std::time::Duration::from_millis(300));
         let seen = ProcessScan::take().runs_in(&game_dir);
-        let other = ProcessScan::take().runs_in(&dir.0.join("Flint Client").join("profiles").join("Other-1.21.11"));
+        let other = ProcessScan::take().runs_in(&dir.0.join("TGGClient").join("profiles").join("Other-1.21.11"));
         let _ = child.kill();
         let _ = child.wait();
         assert_eq!(seen, Ok(true));

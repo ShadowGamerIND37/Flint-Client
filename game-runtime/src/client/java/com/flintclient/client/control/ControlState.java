@@ -73,14 +73,14 @@ public final class ControlState {
 		if (damaged != null) {
 			com.flintclient.client.control.feature.Faults.inform(damaged);
 		}
-		// Whether the menu hint is still due (this profile, and every profile of the Flint app).
+		// Whether the menu hint is still due (this profile, and every profile of the TGGClient app).
 		com.flintclient.client.control.store.MenuHint.init(configDir, settings);
 		StartupTrace.end("mod settings and HUD layouts", began);
 		began = StartupTrace.begin();
 		com.flintclient.client.control.feature.Features.init(configDir);
 		Kit.bind(new SavedPrefs());
 		applyGameplayBlur();
-		// The theme the Flint app wrote for this launch, and the accent every Flint screen draws with.
+		// The theme the TGGClient app wrote for this launch, and the accent every TGGClient screen draws with.
 		ThemeSync.init(configDir);
 		// This launch's menu wallpaper, decoded on a worker while Minecraft loads.
 		com.flintclient.client.ui.MenuWallpaper.start(configDir);
@@ -88,15 +88,15 @@ public final class ControlState {
 	}
 
 	/**
-	 * Starts reading both files on a worker thread from the earliest point Flint runs (its pre-launch entry point, while
+	 * Starts reading both files on a worker thread from the earliest point TGGClient runs (its pre-launch entry point, while
 	 * Minecraft itself is still starting), so {@link #init} on the render thread only takes the result: the hundreds of
-	 * model classes behind the mods' settings load there instead. Only Flint's own platform-free classes (and the JSON
+	 * model classes behind the mods' settings load there instead. Only TGGClient's own platform-free classes (and the JSON
 	 * library) are loaded on that thread, never Minecraft's. If it fails, {@link #init} reads them itself as before.
 	 */
 	public static void readAhead(Path configDir) {
 		aheadDir = configDir;
 		ahead = CompletableFuture.supplyAsync(() -> read(configDir), task -> {
-			Thread thread = new Thread(task, "Flint settings");
+			Thread thread = new Thread(task, "TGGClient settings");
 			thread.setDaemon(true);
 			thread.start();
 		});
@@ -122,7 +122,7 @@ public final class ControlState {
 		try {
 			return pending.join();
 		} catch (CompletionException | java.util.concurrent.CancellationException e) {
-			com.flintclient.client.FlintLog.LOGGER.warn("Flint: reading the settings ahead failed; reading them now", e.getCause() == null ? e : e.getCause());
+			com.flintclient.client.FlintLog.LOGGER.warn("TGGClient: reading the settings ahead failed; reading them now", e.getCause() == null ? e : e.getCause());
 			return null;
 		}
 	}
@@ -137,7 +137,7 @@ public final class ControlState {
 		return settings;
 	}
 
-	/** The settings when they are already read, else null (never reads them: for a hook that may run before Flint starts). */
+	/** The settings when they are already read, else null (never reads them: for a hook that may run before TGGClient starts). */
 	public static @org.jspecify.annotations.Nullable ControlSettings settingsIfLoaded() {
 		return settings;
 	}

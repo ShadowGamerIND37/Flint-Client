@@ -5,7 +5,7 @@ import java.lang.reflect.Modifier;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Another mod's widget hosted on a Flint screen at another place and size ({@code HostScreen}'s guests) asks for its tooltip in
+ * Another mod's widget hosted on a TGGClient screen at another place and size ({@code HostScreen}'s guests) asks for its tooltip in
  * its own units: the GUI's deferred tooltip (Minecraft 1.21.6 and later keep the frame's one tooltip as a {@link Runnable} on the
  * GUI graphics, drawn after everything else without the widget's pose) would come out where the widget sat on the hidden menu,
  * not by the pointer (owner round 6: 159, 162). This takes the tooltip the widget set while it was drawn and moves it by the

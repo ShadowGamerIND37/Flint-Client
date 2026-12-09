@@ -51,7 +51,7 @@ export function useCommunity(uuid: string, live: boolean, version: number | null
     };
   }, [uuid, live, listed, version]);
 
-  /** "Check again": once, never looped; a 429 (or Flint's own minute) answers when it may run again. */
+  /** "Check again": once, never looped; a 429 (or TGGClient's own minute) answers when it may run again. */
   const checkAgain = useCallback(async () => {
     if (busy.current) return;
     busy.current = true;

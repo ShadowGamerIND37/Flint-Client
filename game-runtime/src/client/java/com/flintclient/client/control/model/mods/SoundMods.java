@@ -19,7 +19,7 @@ public final class SoundMods {
 	private SoundMods() {
 	}
 
-	/** Whether Simple Voice Chat is installed next to Flint (set by the game side at start-up); its two settings wait for it. */
+	/** Whether Simple Voice Chat is installed next to TGGClient (set by the game side at start-up); its two settings wait for it. */
 	public static volatile boolean voiceChatPresent;
 
 	public static final class SoundPhysics {
@@ -38,7 +38,7 @@ public final class SoundMods {
 			.advanced("Block Occlusion", occlusionSection())
 			.advanced("Debug", DEBUG_LOGGING, OCCLUSION_LOGGING, ENVIRONMENT_LOGGING, PERFORMANCE_LOGGING, RENDER_BOUNCES, RENDER_OCCLUSION)
 			.needs(Requirement.WORLD)
-			.note("Sound Physics Remastered by Sonic Ether, vlad2305m, Max Henkel and Saint (GPL-3.0), built into Flint. Rays are traced on the "
+			.note("Sound Physics Remastered by Sonic Ether, vlad2305m, Max Henkel and Saint (GPL-3.0), built into TGGClient. Rays are traced on the "
 				+ "sound thread from a copy of the world around you. While it's on, Sound Filters steps aside. Needs a sound device with OpenAL's "
 				+ "effects extension.")
 			.build();
@@ -68,7 +68,7 @@ public final class SoundMods {
 				}
 			}
 			return b.needs(Requirement.WORLD)
-				.note("AmbientSounds by CreativeMD and AriaFreeze (LGPL-3.0), built into Flint with its rules for dimensions, biomes, height, caves, "
+				.note("AmbientSounds by CreativeMD and AriaFreeze (LGPL-3.0), built into TGGClient with its rules for dimensions, biomes, height, caves, "
 					+ "weather and time. Its own recordings can't be shared, so it plays Minecraft's sounds; it is silent while Minecraft's "
 					+ "Ambient/Environment volume is 0.")
 				.build();

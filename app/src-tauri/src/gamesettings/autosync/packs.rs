@@ -5,7 +5,7 @@
 //! Copies use `std::fs::copy`, which on macOS first tries `fclonefileat` (an APFS clone: instant, sharing the
 //! data until either copy changes) and falls back to `fcopyfile`; verified on this machine by the symbols the
 //! standard library links (`_fclonefileat`, `_fcopyfile`) and by cloning a 300 MB file without the disk's
-//! free space dropping. Should that copy fail outright (a file system that refuses both), Flint copies the
+//! free space dropping. Should that copy fail outright (a file system that refuses both), TGGClient copies the
 //! bytes itself. Packs are never linked (no symlinks, no hard links): every profile works on its own.
 
 use super::store::CachedPack;
@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 pub const MAX_PACK: u64 = 2 * 1024 * 1024 * 1024;
 /// Above this the library is reported as large; nothing is ever deleted from it.
 pub const LIBRARY_WARN: u64 = 10 * 1024 * 1024 * 1024;
-/// Files in a folder pack Flint will look at.
+/// Files in a folder pack TGGClient will look at.
 const MAX_DIR_FILES: usize = 20_000;
 const MAX_MCMETA: u64 = 1024 * 1024;
 /// Resource pack formats up to this one predate `min_format` / `max_format` (`PackFormat.lastPreMinorVersion`).
@@ -53,8 +53,8 @@ pub struct Pack {
     pub sha: String,
 }
 
-/// A name Flint may create or read in a pack folder: one plain path component, not hidden, not one of
-/// Flint's temporary names.
+/// A name TGGClient may create or read in a pack folder: one plain path component, not hidden, not one of
+/// TGGClient's temporary names.
 pub fn safe_name(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= 255

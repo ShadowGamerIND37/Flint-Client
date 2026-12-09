@@ -19,11 +19,11 @@ import org.jspecify.annotations.Nullable;
 /**
  * Music Player: what Spotify, Apple Music or any other app is playing on this computer, on the HUD (album art, the song,
  * the artist, the time and a progress bar) with its previous, play/pause and next buttons, and keys for them. The music is
- * read from Windows' own media controls by the Flint app ({@code control.feature.NowPlaying}); Flint connects to no music
+ * read from Windows' own media controls by the TGGClient app ({@code control.feature.NowPlaying}); TGGClient connects to no music
  * service. Drawn in the profile's HUD look (its style, panel, border and text) unless its own colours say otherwise, on every
  * Minecraft line.
  *
- * <p>Its page (Flint 1.0.5 round 11): when it shows, what the card holds, its size, its colours (accent, background, text),
+ * <p>Its page (TGGClient 1.0.5 round 11): when it shows, what the card holds, its size, its colours (accent, background, text),
  * its animation and its keys, with the HUD style's finer look folded at the end. Older files keep their look: the two hide
  * switches become {@link #SHOW}, the one {@code colors} choice becomes {@link #ACCENT} and {@link #TEXT} ({@link #migrate}).
  */
@@ -58,7 +58,7 @@ public final class MusicMods {
 		public static final IntSetting ART_SIZE = new IntSetting("albumArtSize", "Album art size", "100% is as tall as the text beside it", 100, 60,
 			160, 5, "%");
 		public static final IntSetting BAR_THICKNESS = new IntSetting("progressBarThickness", "Bar thickness", null, 2, 1, 4, 1, "");
-		/** The card's corners in HUD units; Style (-1) keeps the HUD style's own (Flint's soft corners, Classic's square ones). */
+		/** The card's corners in HUD units; Style (-1) keeps the HUD style's own (TGGClient's soft corners, Classic's square ones). */
 		public static final IntSetting CORNER_RADIUS = new IntSetting("cornerRadius", "Corner radius", "Style keeps the HUD style's own corners",
 			-1, -1, 12, 1, "").named(-1, "Style");
 		public static final BoolSetting DIM_PAUSED = new BoolSetting("dimWhenPaused", "Dim while paused",
@@ -87,17 +87,17 @@ public final class MusicMods {
 		public static final RgbSetting ARTIST_COLOR = new RgbSetting("artistNameColor", "Artist color", null, 0x8B969B);
 		public static final RgbSetting TIME_COLOR = new RgbSetting("durationColor", "Time color", null, 0x8B969B);
 
-		/** The accent swatches the page offers (after HUD style and Album art): Flint orange, white and six clear hues. */
+		/** The accent swatches the page offers (after HUD style and Album art): TGGClient orange, white and six clear hues. */
 		public static final int[] ACCENT_SWATCHES = {0xFF8139, 0xFFFFFF, 0x1ED760, 0x4FC3F7, 0x5B8CFF, 0xA88BFF, 0xFF5FA2, 0xFFD54A};
-		public static final String[] ACCENT_SWATCH_NAMES = {"Flint orange", "White", "Green", "Sky", "Blue", "Violet", "Pink", "Gold"};
+		public static final String[] ACCENT_SWATCH_NAMES = {"TGGClient orange", "White", "Green", "Sky", "Blue", "Violet", "Pink", "Gold"};
 
 		/**
-		 * The player's look: the Flint card (the HUD look, as before: the default, so older files keep it) or one of the island
+		 * The player's look: the TGGClient card (the HUD look, as before: the default, so older files keep it) or one of the island
 		 * themes from the owner's Spotify Island mod (Dynamic Island, Liquid Glass, Tinted Glass, Graphite): a pill that is tiny
 		 * (cover and equalizer) and opens into the full player (cover, song, artist, times, bar, previous/play/next).
 		 */
 		public static final OptionSetting THEME = new OptionSetting("theme", "Theme",
-			"Flint card follows the HUD look; the island themes are a pill that opens for a new song", 0, "card", "Flint card", "island",
+			"TGGClient card follows the HUD look; the island themes are a pill that opens for a new song", 0, "card", "TGGClient card", "island",
 			"Dynamic Island", "liquid", "Liquid Glass", "tinted", "Tinted Glass", "graphite", "Graphite");
 		public static final int THEME_CARD = 0;
 		public static final int THEME_DYNAMIC_ISLAND = 1;
@@ -120,7 +120,7 @@ public final class MusicMods {
 		public static final BoolSetting EQUALIZER = new BoolSetting("equalizer", "Equalizer bars",
 			"Bars that move with the song, in the cover's colour", true);
 
-		/** Whether {@code module} draws an island theme (not the Flint card). */
+		/** Whether {@code module} draws an island theme (not the TGGClient card). */
 		public static boolean island(ModuleState module) {
 			return module.option(THEME) != THEME_CARD;
 		}
@@ -148,9 +148,9 @@ public final class MusicMods {
 			.section("Animation", MOTION, DIM_PAUSED)
 			.section("Keys", PLAY_PAUSE_KEY, NEXT_KEY, PREVIOUS_KEY, FORWARD_KEY, BACK_KEY, SEEK_STEP)
 			.hud(HudPlacement.of(Anchor.TOP_LEFT, 4, 104))
-			.note("Shows what Windows' own media controls show: Spotify, Apple Music, a browser or any other app that plays. Flint doesn't "
+			.note("Shows what Windows' own media controls show: Spotify, Apple Music, a browser or any other app that plays. TGGClient doesn't "
 				+ "connect to a music service; it reads your computer's media controls and presses their buttons. Needs Windows and Minecraft "
-				+ "started from the Flint app. With chat open, click the buttons, or the bar to move in the song.")
+				+ "started from the TGGClient app. With chat open, click the buttons, or the bar to move in the song.")
 			.build();
 
 		private MusicPlayer() {

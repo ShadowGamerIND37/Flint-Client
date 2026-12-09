@@ -27,7 +27,7 @@ public final class SocialNotices {
 		return kind == Notice.Kind.MESSAGE ? messages : friends;
 	}
 
-	/** Whether Flint needs to ask the app about Friends while playing: either switch on. */
+	/** Whether TGGClient needs to ask the app about Friends while playing: either switch on. */
 	public static boolean anyOn(boolean friends, boolean messages) {
 		return friends || messages;
 	}

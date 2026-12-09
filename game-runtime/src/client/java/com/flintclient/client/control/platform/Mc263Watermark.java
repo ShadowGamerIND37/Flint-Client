@@ -17,10 +17,10 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 
 /**
- * The Flint watermark ({@code render.Watermark}) on Minecraft's own screens: the pause menu (Minecraft's, when the player picked
- * it over Flint's pause screen, which has Flint's mark already), the inventory and every container, the connecting screen and the
+ * The TGGClient watermark ({@code render.Watermark}) on Minecraft's own screens: the pause menu (Minecraft's, when the player picked
+ * it over TGGClient's pause screen, which has TGGClient's mark already), the inventory and every container, the connecting screen and the
  * world-loading screen. It keeps clear of the screen's widgets, the container (with room for creative tabs above and below it)
- * and the effects beside it. General › Flint watermark turns it off. A failure turns it off for the session, never the game.
+ * and the effects beside it. General › TGGClient watermark turns it off. A failure turns it off for the session, never the game.
  */
 public final class Mc263Watermark {
 	/** Room above and below a container for the creative inventory's tabs, GUI units. */
@@ -74,7 +74,7 @@ public final class Mc263Watermark {
 			Watermark.paint(Frame.of(graphics), screen.width, screen.height);
 		} catch (RuntimeException | LinkageError e) {
 			broken = true;
-			FlintLog.LOGGER.warn("Flint: the watermark failed and is off for this session", e);
+			FlintLog.LOGGER.warn("TGGClient: the watermark failed and is off for this session", e);
 		}
 	}
 }

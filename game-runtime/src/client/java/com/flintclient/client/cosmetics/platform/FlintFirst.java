@@ -17,30 +17,30 @@ import net.minecraft.world.entity.player.PlayerSkin;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint's cape and cosmetics come first, whatever other cosmetics mod is on. Essential is the one that needs this (the Capes
+ * TGGClient's cape and cosmetics come first, whatever other cosmetics mod is on. Essential is the one that needs this (the Capes
  * mod and Minecraft's own cape give way at {@code PlayerInfo.getSkin}, {@code mixin/feature/PlayerInfoMixin}): read from its
  * 1.5.2 jars, it changes the cape in {@code AbstractClientPlayer.getSkin} after the player info answered (1.19.x:
  * {@code getCloakTextureLocation}) whenever its own outfit for that player names a cape: its cape's texture, a Minecraft cape
  * picked in Essential, or no cape at all for its "cape off" item (what turning the cape off in Skin Customization does while
- * Essential is on). That hid a Flint Store cape on every line Essential runs on.
+ * Essential is on). That hid a TGGClient Store cape on every line Essential runs on.
  *
  * <p>Two steps, each enough for the cape on its own:
  * <ul>
  * <li>{@link #storeCapeSkin}: {@code mixin/feature/PlayerSkinFlintFirstMixin} wraps that whole method ({@code @WrapMethod}, around
- * every other mod's injections into it) and, for a player Flint shows a Store cape on, answers with the skin Flint chose at
- * the player info, so the cape layer, the elytra, Wavy Capes and the inventory doll draw the Flint cape on them, you and
+ * every other mod's injections into it) and, for a player TGGClient shows a Store cape on, answers with the skin TGGClient chose at
+ * the player info, so the cape layer, the elytra, Wavy Capes and the inventory doll draw the TGGClient cape on them, you and
  * everyone else, in every view. Minecraft's own method: it doesn't depend on Essential's code at all.</li>
  * <li>{@link #essentialCosmetics}: {@code thirdparty/mixin/EssentialCosmeticsMixin} (only with Essential, skipped if Essential
- * changes) leaves out of Essential's per-player list the slots a Flint item takes ({@link EssentialSlots}): Essential's cape
- * with its glowing layer and 3D parts, and its wings, hats, tops, pets, auras or arm items where Flint draws one.</li>
+ * changes) leaves out of Essential's per-player list the slots a TGGClient item takes ({@link EssentialSlots}): Essential's cape
+ * with its glowing layer and 3D parts, and its wings, hats, tops, pets, auras or arm items where TGGClient draws one.</li>
  * </ul>
- * A player without a Flint item keeps every Essential cosmetic as Essential shows it, and Essential's own wardrobe preview (its
+ * A player without a TGGClient item keeps every Essential cosmetic as Essential shows it, and Essential's own wardrobe preview (its
  * stand-in players, classes of Essential's) is left alone. Fault-isolated: a failure turns this off for the session, which
  * leaves the skin and Essential's list exactly as they came. Game and render thread.
  */
 public final class FlintFirst {
-	private static final HookGuard GUARD = new HookGuard("Flint cosmetics over other mods",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+	private static final HookGuard GUARD = new HookGuard("TGGClient cosmetics over other mods",
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	/** Whether a player class is one of another mod's stand-ins (Essential's wardrobe preview players). */
 	private static final ClassValue<Boolean> FOREIGN = new ClassValue<>() {
 		@Override
@@ -53,9 +53,9 @@ public final class FlintFirst {
 	}
 
 	/**
-	 * The skin Flint chose at {@code info} for {@code player} when that skin carries a Flint Store cape and {@code given} (what
+	 * The skin TGGClient chose at {@code info} for {@code player} when that skin carries a TGGClient Store cape and {@code given} (what
 	 * {@code AbstractClientPlayer.getSkin} answered after every mod's hooks; null where only the cape's texture is asked, 1.19.x)
-	 * no longer does; null otherwise (keep {@code given}). Allocation-free: the skin is the one Flint keeps for that player.
+	 * no longer does; null otherwise (keep {@code given}). Allocation-free: the skin is the one TGGClient keeps for that player.
 	 */
 	public static @Nullable PlayerSkin storeCapeSkin(AbstractClientPlayer player, @Nullable PlayerInfo info, @Nullable PlayerSkin given) {
 		if (info == null || !GUARD.on()) {
@@ -76,8 +76,8 @@ public final class FlintFirst {
 	}
 
 	/**
-	 * Essential's slot-to-item map for {@code player} this tick, without the slots a Flint item they show takes
-	 * ({@link EssentialSlots}); the map itself when Flint takes none.
+	 * Essential's slot-to-item map for {@code player} this tick, without the slots a TGGClient item they show takes
+	 * ({@link EssentialSlots}); the map itself when TGGClient takes none.
 	 */
 	public static <K, V> Map<K, V> essentialCosmetics(AbstractClientPlayer player, Map<K, V> cosmetics) {
 		if (cosmetics == null || cosmetics.isEmpty() || !GUARD.on()) {
@@ -95,7 +95,7 @@ public final class FlintFirst {
 		}
 	}
 
-	/** Whether Flint shows {@code item} ({@link EssentialSlots#CAPE} or a worn kind's index) on player {@code id} now. */
+	/** Whether TGGClient shows {@code item} ({@link EssentialSlots#CAPE} or a worn kind's index) on player {@code id} now. */
 	private static boolean shows(UUID id, int item) {
 		if (item == EssentialSlots.CAPE) {
 			StoreCapes<?> capes = StoreCapes.shared();

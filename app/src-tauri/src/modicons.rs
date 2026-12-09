@@ -1,7 +1,7 @@
 //! A mod's own name and logo, read from its jar: every Fabric (and Quilt) mod names an icon inside the jar in its
-//! `fabric.mod.json`. Mods Flint installed from Modrinth carry Modrinth's icon; a jar added by hand, imported from
+//! `fabric.mod.json`. Mods TGGClient installed from Modrinth carry Modrinth's icon; a jar added by hand, imported from
 //! another launcher or unknown to Modrinth (a CurseForge-only mod, say) shows its own logo and name this way, and so
-//! does every mod while Flint is offline.
+//! does every mod while TGGClient is offline.
 //!
 //! Icons reach the page through the `flint-modicon` scheme (`url`), one request per visible row, read off the main
 //! thread. Only jars in that profile's own mods folder are opened, only a PNG named by the jar's metadata is returned,

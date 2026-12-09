@@ -4,7 +4,7 @@
 //! Discover, validate, preview, stage, copy, verify, commit:
 //! - `adapters/` find each launcher's data and list its profiles (one file per launcher, each citing its format);
 //! - `listing` turns them into what the page shows, with a stable key per source profile and whether it's already
-//!   in Flint (a Flint profile's `origin.key`);
+//!   in TGGClient (a TGGClient profile's `origin.key`);
 //! - `scan::plan` reads a source game folder: what each part holds and what stays behind, within limits, never
 //!   following a link;
 //! - `run` copies each chosen profile into `profiles/<id>.flint-importing`, checks every copied file's size, and only
@@ -35,10 +35,10 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager, State};
 
-/// Free space an import leaves on Flint's drive.
+/// Free space an import leaves on TGGClient's drive.
 pub const SPARE: u64 = scan::GB;
 /// A chosen folder without profiles.
-const NO_PROFILES: &str = "Flint couldn't find a Minecraft profile in that folder.";
+const NO_PROFILES: &str = "TGGClient couldn't find a Minecraft profile in that folder.";
 /// Profiles one import takes.
 const MAX_KEYS: usize = 500;
 
@@ -78,8 +78,8 @@ impl LauncherId {
     }
 }
 
-/// Where a Flint profile came from (`Profile.origin`). `launcher` is kept as text, so a profile imported by a newer
-/// Flint from a launcher this one doesn't know still loads.
+/// Where a TGGClient profile came from (`Profile.origin`). `launcher` is kept as text, so a profile imported by a newer
+/// TGGClient from a launcher this one doesn't know still loads.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct ImportOrigin {
@@ -351,9 +351,9 @@ pub struct Env {
     pub documents: Option<PathBuf>,
     /// Where copies of other launchers' databases are read (each in a fresh folder, removed after).
     pub temp: PathBuf,
-    /// Flint's own data folder: never read as another launcher's.
+    /// TGGClient's own data folder: never read as another launcher's.
     pub flint_root: Option<PathBuf>,
-    /// The environment variables launchers use to move their data (`ENV_VARS`), as set for Flint.
+    /// The environment variables launchers use to move their data (`ENV_VARS`), as set for TGGClient.
     pub vars: HashMap<String, PathBuf>,
     /// Whether places fixed on this system (`C:\MultiMC`, `/Applications/…`) are probed; off in tests.
     pub fixed_places: bool,
@@ -381,7 +381,7 @@ impl Env {
         self.vars.get(name).filter(|p| p.is_absolute()).cloned()
     }
 
-    /// Whether `path` is Flint's own data folder or inside it (a folder holding it is fine: only a chosen folder's own
+    /// Whether `path` is TGGClient's own data folder or inside it (a folder holding it is fine: only a chosen folder's own
     /// entries are read, never what is below its other folders).
     pub fn is_flint(&self, path: &Path) -> bool {
         let Some(root) = &self.flint_root else { return false };
@@ -535,31 +535,31 @@ fn valid_icon_url(url: &str) -> Option<String> {
     Some(format!("data:{};base64,{}", image_mime(&bytes)?, STANDARD.encode(bytes)))
 }
 
-/// Whether Flint can take the profile, and why not (or why only its settings).
+/// Whether TGGClient can take the profile, and why not (or why only its settings).
 fn support_of(source: &Source) -> (ImportSupport, Option<String>) {
     if let Some(problem) = &source.problem {
         return (ImportSupport::Unsupported, Some(problem.clone()));
     }
     let Some(version) = source.game_version.as_deref() else {
-        return (ImportSupport::Unsupported, Some("Flint couldn't tell which Minecraft version it uses, so it can't import it.".into()));
+        return (ImportSupport::Unsupported, Some("TGGClient couldn't tell which Minecraft version it uses, so it can't import it.".into()));
     };
     if !SUPPORTED_VERSIONS.contains(&version) {
-        return (ImportSupport::Unsupported, Some(format!("Flint doesn't offer Minecraft {}.", display_text(version, 40))));
+        return (ImportSupport::Unsupported, Some(format!("TGGClient doesn't offer Minecraft {}.", display_text(version, 40))));
     }
     match source.loader {
         ImportLoader::Vanilla => (ImportSupport::Full, None),
         ImportLoader::Fabric if version == "1.8.9" => {
-            (ImportSupport::Full, Some("Its mods are made for Legacy Fabric, which Flint's 1.8.9 doesn't run, so they stay behind.".into()))
+            (ImportSupport::Full, Some("Its mods are made for Legacy Fabric, which TGGClient's 1.8.9 doesn't run, so they stay behind.".into()))
         }
         ImportLoader::Fabric => (ImportSupport::Full, None),
         loader => (
             ImportSupport::Settings,
-            Some(format!("Flint doesn't run {}, so it comes over as a Vanilla profile: its settings, packs, servers and worlds, without its mods.", loader.label())),
+            Some(format!("TGGClient doesn't run {}, so it comes over as a Vanilla profile: its settings, packs, servers and worlds, without its mods.", loader.label())),
         ),
     }
 }
 
-/// The Flint profile a source becomes: its loader, and what happens to its mods.
+/// The TGGClient profile a source becomes: its loader, and what happens to its mods.
 fn how_for(source: &Source, worlds: bool) -> (&'static str, How) {
     let version = source.game_version.as_deref().unwrap_or_default();
     let (loader, mods) = match source.loader {
@@ -585,7 +585,7 @@ impl Listed {
     }
 }
 
-/// Flint profiles by the key of the source they were imported from (the newest import of each).
+/// TGGClient profiles by the key of the source they were imported from (the newest import of each).
 fn imported_keys(existing: &ProfilesFile) -> HashMap<String, (u64, ImportedAs)> {
     let mut map: HashMap<String, (u64, ImportedAs)> = HashMap::new();
     for profile in &existing.profiles {
@@ -649,10 +649,10 @@ fn listing(id: LauncherId, name: &str, sources: Vec<Source>, message: Option<Str
     Listed { listing: ImportListing { launcher, profiles }, sources }
 }
 
-/// A profile whose game folder is Flint's own (another launcher pointed at a Flint profile) is never imported back.
+/// A profile whose game folder is TGGClient's own (another launcher pointed at a TGGClient profile) is never imported back.
 fn flag_flint_folders(env: &Env, sources: &mut [Source]) {
     for source in sources.iter_mut().filter(|s| s.problem.is_none() && env.is_flint(&s.game_dir)) {
-        source.problem = Some("Its game folder is one of Flint's own profiles.".into());
+        source.problem = Some("Its game folder is one of TGGClient's own profiles.".into());
     }
 }
 
@@ -700,7 +700,7 @@ fn looks_like_game_folder(dir: &Path) -> bool {
     scan::real_file(&dir.join("options.txt")).is_some() || ["mods", "saves", "resourcepacks", "config", "shaderpacks"].iter().any(|d| scan::real_dir(&dir.join(d)))
 }
 
-/// A plain game folder as a source: its version only when options.txt names a version Flint verified, its loader from
+/// A plain game folder as a source: its version only when options.txt names a version TGGClient verified, its loader from
 /// its mods' own descriptors.
 fn plain_folder(dir: &Path) -> Source {
     let name = dir
@@ -713,7 +713,7 @@ fn plain_folder(dir: &Path) -> Source {
     source.game_version = scan::options_data_version(&dir.join("options.txt")).and_then(crate::gamesettings::release_of_data_version).map(str::to_owned);
     source.loader = folder_loader(dir);
     if source.game_version.is_none() {
-        source.problem = Some("Flint couldn't tell which Minecraft version this folder was used with (its options.txt doesn't name one Flint knows), so it can't import it.".into());
+        source.problem = Some("TGGClient couldn't tell which Minecraft version this folder was used with (its options.txt doesn't name one TGGClient knows), so it can't import it.".into());
     }
     source.last_played = scan::real_file(&dir.join("options.txt")).and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs());
     source
@@ -799,16 +799,16 @@ pub fn list(adapters: &[&dyn Adapter], launcher: LauncherId, folder: Option<&Pat
     if launcher == LauncherId::Folder {
         let folder = folder.ok_or("Choose a folder first.")?;
         let listed = discover_folder(adapters, folder, env, existing);
-        // A folder with nothing Flint can list is an error the page shows as it is.
+        // A folder with nothing TGGClient can list is an error the page shows as it is.
         if listed.listing.profiles.is_empty() {
             return Err(listed.listing.launcher.message.unwrap_or_else(|| NO_PROFILES.to_owned()));
         }
         return Ok(listed);
     }
-    let adapter = adapters.iter().find(|a| a.id() == launcher).ok_or("Flint can't read that launcher.")?;
+    let adapter = adapters.iter().find(|a| a.id() == launcher).ok_or("TGGClient can't read that launcher.")?;
     Ok(discover(*adapter, env, existing).unwrap_or_else(|| {
         let mut empty = listing(launcher, adapter.name(), Vec::new(), None, existing);
-        empty.listing.launcher.message = Some(format!("Flint didn't find {} on this computer.", adapter.name()));
+        empty.listing.launcher.message = Some(format!("TGGClient didn't find {} on this computer.", adapter.name()));
         empty
     }))
 }
@@ -835,7 +835,7 @@ struct Planned<'a> {
     blocker: Option<String>,
 }
 
-/// Plans every requested profile, giving each a unique name among Flint's profiles and the others imported with it.
+/// Plans every requested profile, giving each a unique name among TGGClient's profiles and the others imported with it.
 fn plan_all<'a>(listed: &'a Listed, existing: &ProfilesFile, request: &ImportRequest, limits: &Limits, list_worlds: bool) -> Vec<Planned<'a>> {
     let mut taken: Vec<String> = existing.profiles.iter().map(|p| p.name.clone()).collect();
     let launcher = &listed.listing.launcher.name;
@@ -919,7 +919,7 @@ pub fn warn_running(shown: &mut ImportPreview, listed: &Listed, running: &dyn Fn
     }
 }
 
-/// Whether a game (or another program) runs from `dir` now. Anything Flint can't check counts as not running: this
+/// Whether a game (or another program) runs from `dir` now. Anything TGGClient can't check counts as not running: this
 /// only adds a warning.
 fn game_running_in(dir: &Path, scan: &crate::core::ProcessScan) -> bool {
     #[cfg(windows)]
@@ -966,18 +966,18 @@ const CHUNK: usize = 1024 * 1024;
 /// Why an I/O error on a source file means it's skipped.
 fn read_failure(error: &std::io::Error) -> String {
     match error.kind() {
-        std::io::ErrorKind::NotFound => "It was removed before Flint could copy it.".into(),
-        std::io::ErrorKind::PermissionDenied => "Flint isn't allowed to read it.".into(),
-        _ if matches!(error.raw_os_error(), Some(32) | Some(33)) && cfg!(windows) => "Another program is using it, so Flint couldn't read it.".into(),
-        _ => "Flint couldn't read it.".into(),
+        std::io::ErrorKind::NotFound => "It was removed before TGGClient could copy it.".into(),
+        std::io::ErrorKind::PermissionDenied => "TGGClient isn't allowed to read it.".into(),
+        _ if matches!(error.raw_os_error(), Some(32) | Some(33)) && cfg!(windows) => "Another program is using it, so TGGClient couldn't read it.".into(),
+        _ => "TGGClient couldn't read it.".into(),
     }
 }
 
 fn write_failure(error: &std::io::Error) -> String {
     if error.kind() == std::io::ErrorKind::StorageFull || (cfg!(windows) && matches!(error.raw_os_error(), Some(39) | Some(112))) {
-        "Flint's drive is full.".into()
+        "TGGClient's drive is full.".into()
     } else {
-        "Flint couldn't write the new profile's files.".into()
+        "TGGClient couldn't write the new profile's files.".into()
     }
 }
 
@@ -1004,7 +1004,7 @@ fn copy_file(from: &Path, to: &Path, max: u64, buf: &mut [u8], tick: &mut dyn Fn
         };
         done += n as u64;
         if done > max {
-            break Ok(FileCopy::Skipped(format!("It grew past {} while Flint copied it.", scan::size_text(max))));
+            break Ok(FileCopy::Skipped(format!("It grew past {} while TGGClient copied it.", scan::size_text(max))));
         }
         if let Err(e) = out.write_all(&buf[..n]) {
             break Err(Stop::Failed(write_failure(&e)));
@@ -1066,11 +1066,11 @@ fn copy_plan(staging: &Path, plan: &Plan, limits: &Limits, tick: &mut dyn FnMut(
         let to = scan::join(staging, &file.rel);
         match std::fs::metadata(&to) {
             Ok(meta) if meta.len() == written => {}
-            _ => return Err(Stop::Failed(format!("A copied file ({}) doesn't match what was read; Flint's drive may have a problem.", file.rel))),
+            _ => return Err(Stop::Failed(format!("A copied file ({}) doesn't match what was read; TGGClient's drive may have a problem.", file.rel))),
         }
         if std::fs::symlink_metadata(file.source(plan)).is_ok_and(|m| m.len() != written) {
             let _ = std::fs::remove_file(&to);
-            skipped.push(ImportSkip { path: file.rel.clone(), reason: "It changed while Flint copied it (is Minecraft running from that folder?).".into() });
+            skipped.push(ImportSkip { path: file.rel.clone(), reason: "It changed while TGGClient copied it (is Minecraft running from that folder?).".into() });
         }
     }
     Ok(skipped)
@@ -1087,12 +1087,12 @@ fn commit(state: &AppState, staging: &Path, id: &str, source: &Source, key: &str
         name: unique_name(&wanted_name(source), &taken),
         game_version: source.game_version.clone().unwrap_or_default(),
         loader: loader.to_owned(),
-        // Flint's own (newest stable) Fabric Loader: its runtime needs a recent one, and mods made for older loaders
+        // TGGClient's own (newest stable) Fabric Loader: its runtime needs a recent one, and mods made for older loaders
         // run on it.
         loader_version: None,
         created_at: now_secs(),
         installed: false,
-        // The player's own mods came over; Flint's performance set isn't added on top.
+        // The player's own mods came over; TGGClient's performance set isn't added on top.
         performance: None,
         origin: Some(ImportOrigin { launcher: source.launcher.as_str().to_owned(), key: key.to_owned(), imported_at: now_secs() }),
         ..Profile::default()
@@ -1100,7 +1100,7 @@ fn commit(state: &AppState, staging: &Path, id: &str, source: &Source, key: &str
     crate::data::validate_version(&profile.game_version, &profile.loader)?;
     crate::profilefolder::assign(state, &file, &mut profile);
     let dir = state.paths.profile_dir(id);
-    std::fs::rename(staging, &dir).map_err(|_| "Flint couldn't finish the new profile. Try importing it again.".to_string())?;
+    std::fs::rename(staging, &dir).map_err(|_| "TGGClient couldn't finish the new profile. Try importing it again.".to_string())?;
     file.profiles.push(profile.clone());
     if file.selected.is_none() {
         file.selected = Some(id.to_owned());
@@ -1158,7 +1158,7 @@ pub fn run(state: &AppState, listed: &Listed, request: &ImportRequest, job: &str
     if let Some(free) = (hooks.free_space)(&state.paths.root) {
         if needed.saturating_add(SPARE) > free {
             return Outcome::Refused(format!(
-                "There isn't enough space on Flint's drive: the import needs {} (plus 1 GB to spare) and {} is free. Free up space, or import fewer profiles or no worlds.",
+                "There isn't enough space on TGGClient's drive: the import needs {} (plus 1 GB to spare) and {} is free. Free up space, or import fewer profiles or no worlds.",
                 scan::size_text(needed),
                 scan::size_text(free)
             ));
@@ -1304,7 +1304,7 @@ fn keep_progress(progress: &ImportProgress) {
     }
 }
 
-/// A chosen folder: an existing directory, not Flint's own data.
+/// A chosen folder: an existing directory, not TGGClient's own data.
 fn checked_folder(env: &Env, folder: Option<&str>) -> CmdResult<PathBuf> {
     let folder = folder.map(str::trim).filter(|f| !f.is_empty()).ok_or("Choose a folder first.")?;
     let path = PathBuf::from(folder);
@@ -1312,7 +1312,7 @@ fn checked_folder(env: &Env, folder: Option<&str>) -> CmdResult<PathBuf> {
         return Err("That folder doesn't exist anymore.".into());
     }
     if env.is_flint(&path) {
-        return Err("That's Flint's own folder. Choose another launcher's folder or a Minecraft folder.".into());
+        return Err("That's TGGClient's own folder. Choose another launcher's folder or a Minecraft folder.".into());
     }
     Ok(path)
 }

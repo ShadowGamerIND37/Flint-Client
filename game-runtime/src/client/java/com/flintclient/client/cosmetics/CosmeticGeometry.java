@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
  * A cosmetic's model: Bedrock entity geometry ({@code minecraft:geometry}, format 1.12 and later, as Blockbench saves a
  * "Bedrock Entity"), read within {@link CosmeticLimits}. Coordinates stay Bedrock's (pixels, 16 to a block, y up, the player's
  * feet at 0, body x -4..4, y 12..24, z -2..2, the back at +z); {@link CosmeticModel} turns them into Minecraft's model space.
- * Bones come parents first. What Flint doesn't draw is read and dropped (locators, materials, {@code binding},
+ * Bones come parents first. What TGGClient doesn't draw is read and dropped (locators, materials, {@code binding},
  * {@code poly_mesh}). Pure Java.
  */
 public record CosmeticGeometry(int textureWidth, int textureHeight, List<Bone> bones, int cubeCount) {

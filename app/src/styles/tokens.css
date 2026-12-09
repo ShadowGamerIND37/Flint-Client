@@ -1,5 +1,5 @@
 /* Bundled fonts: all SIL Open Font License 1.1 (see src/assets/fonts/OFL-*.txt). */
-/* Poppins: the launcher's UI face (Flint Default). Four static weights (400 text, 500 controls, 600 headings, 700 numbers
+/* Poppins: the launcher's UI face (TGGClient Default). Four static weights (400 text, 500 controls, 600 headings, 700 numbers
    and emphasis), Latin and Latin Extended subsets, about 52 KB in all. size-adjust 95% lets its wide letters sit in the
    space the layout was drawn for without looking small. */
 @font-face {
@@ -144,7 +144,7 @@
   /* Its own fill, so a theme preview inside another theme shows this one's (Ice Cream fills with a gradient). */
   --accent-fill: rgb(var(--accent-rgb));
 
-  /* The Flint mark (ui/Logo.tsx): its brand amber on Orange; another theme draws it in its own accent. */
+  /* The TGGClient mark (ui/Logo.tsx): its brand amber on Orange; another theme draws it in its own accent. */
   --logo-dark: #b45309;
   --logo-light: #d97706;
   --logo-core: #fef3e2;
@@ -394,7 +394,7 @@
   --numeric: normal;
 }
 
-/* Minecraft: every word in Monocraft, the whole app (as the game's Flint screens take Minecraft's own font from the same
+/* Minecraft: every word in Monocraft, the whole app (as the game's TGGClient screens take Minecraft's own font from the same
    setting). It is drawn on a pixel grid: one weight, no synthesized bold, no tracking. Characters it lacks (other scripts)
    come from Inter, then the system's fonts. */
 [data-font="minecraft"],
@@ -408,7 +408,7 @@
   font-synthesis: none;
 }
 
-/* Gothic: Grenze Gotisch across the whole app (the game's Flint screens take it from the same setting). Display uses the
+/* Gothic: Grenze Gotisch across the whole app (the game's TGGClient screens take it from the same setting). Display uses the
    heavier instances for the banger headings; body stays mid-weight and a touch looser so the condensed gothic reads well at
    UI sizes. Glyphs it lacks (other scripts) come from Inter, then the system's fonts. */
 [data-font="gothic"],

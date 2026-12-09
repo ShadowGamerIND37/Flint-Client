@@ -80,14 +80,14 @@ pub const ADAPTERS: &[Adapter] = &[
 
 /// Iris keys that belong to the shader selection, not the settings merge.
 pub const IRIS_SELECTION: &[&str] = &["shaderPack", "enableShaders"];
-/// Flint's own runtime: its files are Flint settings, synced separately.
+/// TGGClient's own runtime: its files are TGGClient settings, synced separately.
 const FLINT_RUNTIME_ID: &str = "flintclient";
 
 pub fn adapter_for(rel: &str) -> Option<&'static Adapter> {
     ADAPTERS.iter().find(|a| a.file == rel)
 }
 
-/// Mods a profile loads: id → version (Flint's runtime left out).
+/// Mods a profile loads: id → version (TGGClient's runtime left out).
 pub fn installed(profile_dir: &Path) -> BTreeMap<String, String> {
     crate::perfcore::scan_mods(&profile_dir.join("mods"))
         .into_iter()
@@ -203,7 +203,7 @@ pub fn format_of(rel: &str) -> Format {
     }
 }
 
-/// Whether bytes are a well-formed file of their format (anything goes for formats Flint doesn't parse).
+/// Whether bytes are a well-formed file of their format (anything goes for formats TGGClient doesn't parse).
 pub fn well_formed(format: Format, bytes: &[u8]) -> bool {
     match format {
         Format::Json => serde_json::from_slice::<Json>(bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes)).is_ok_and(|v| v.is_object()),

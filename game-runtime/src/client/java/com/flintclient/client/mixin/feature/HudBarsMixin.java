@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Armor Bar and Hearts: Flint draws the armor row and the hearts in Minecraft's places when they're on; with Hearts the
+ * Armor Bar and Hearts: TGGClient draws the armor row and the hearts in Minecraft's places when they're on; with Hearts the
  * health takes one row, so the armor row sits right above it.
  */
 @Mixin(targets = McCompat.HUD_CLASS)

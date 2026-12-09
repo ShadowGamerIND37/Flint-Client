@@ -5,8 +5,8 @@
 //! whether it existed, its size and SHA-256. The folder is assembled as `.<name>.flint-tmp`, flushed and
 //! renamed into place, so a backup is complete or absent. Copies are copy-on-write clones where the file
 //! system allows (`packs::copy_file`), so backing up a large pack costs no space on APFS. A file that didn't
-//! exist is recorded as such, and undoing removes it again: the only file Flint ever deletes here, and only
-//! one Flint created in that same operation.
+//! exist is recorded as such, and undoing removes it again: the only file TGGClient ever deletes here, and only
+//! one TGGClient created in that same operation.
 //!
 //! Auto Sync keeps the 10 newest of its own backups per profile (`prune`); it never deletes any other folder.
 
@@ -68,8 +68,8 @@ pub struct BackupInfo {
 }
 
 /// The only files Auto Sync may back up, write or put back, relative to the profile folder: options.txt, the
-/// game's server list, saved hotbars and command history, files in `config/` (not Flint's per-launch
-/// performance config, nor anything sensitive by name outside Flint's own folder), and packs directly in
+/// game's server list, saved hotbars and command history, files in `config/` (not TGGClient's per-launch
+/// performance config, nor anything sensitive by name outside TGGClient's own folder), and packs directly in
 /// `resourcepacks/` or `shaderpacks/`. Never worlds, accounts or anything else in the profile.
 pub fn allowed_path(rel: &str) -> bool {
     let parts: Vec<&str> = rel.split('/').collect();
@@ -121,7 +121,7 @@ pub fn stamp(secs: u64) -> String {
 /// ever written without its backup.
 pub fn create(profile_dir: &Path, rels: &[String], reason: &str, copier: packs::Copier) -> CmdResult<String> {
     if let Some(rel) = rels.iter().find(|rel| !allowed_path(rel)) {
-        return Err(format!("Flint doesn't back up or change {rel}, so nothing was changed."));
+        return Err(format!("TGGClient doesn't back up or change {rel}, so nothing was changed."));
     }
     if let Some(problem) = rels.iter().find_map(|rel| link_problem(profile_dir, rel)) {
         return Err(problem);
@@ -194,7 +194,7 @@ fn read_manifest(dir: &Path) -> Result<Manifest, String> {
     let bytes = std::fs::read(dir.join(MANIFEST)).map_err(|_| "Its list of files is missing.".to_owned())?;
     let manifest: Manifest = serde_json::from_slice(&bytes).map_err(|_| "Its list of files can't be read.".to_owned())?;
     if manifest.schema > SCHEMA {
-        return Err("It was made by a newer Flint.".into());
+        return Err("It was made by a newer TGGClient.".into());
     }
     Ok(manifest)
 }
@@ -203,7 +203,7 @@ fn read_manifest(dir: &Path) -> Result<Manifest, String> {
 fn check(dir: &Path, manifest: &Manifest) -> Result<(), String> {
     for file in &manifest.files {
         if !allowed_path(&file.path) {
-            return Err(format!("It lists a file Flint doesn't restore ({}).", file.path));
+            return Err(format!("It lists a file TGGClient doesn't restore ({}).", file.path));
         }
         if !file.existed {
             continue;
@@ -336,7 +336,7 @@ mod tests {
         assert!(allowed_path("options.txt"));
         assert!(allowed_path("config/flintclient.json"));
         assert!(allowed_path("config/flintclient/control-center.json"));
-        assert!(allowed_path("config/flintclient/layouts/author-pick.json"), "Flint's own files aren't judged by name");
+        assert!(allowed_path("config/flintclient/layouts/author-pick.json"), "TGGClient's own files aren't judged by name");
         assert!(allowed_path("config/sodium-options.json"));
         assert!(allowed_path("config/xaero/minimap.txt"));
         assert!(allowed_path("resourcepacks/Faithful 32x.zip"));

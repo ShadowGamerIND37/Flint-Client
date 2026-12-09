@@ -1,7 +1,7 @@
 // Browser-only development stand-ins for the wardrobe (devMock.ts, devMockStore.ts): PLACEHOLDER cosmetics of every v2 kind
-// with simple Bedrock geometry drawn here (made for Flint's tests, no one else's art), and the skin changer's list. Never
+// with simple Bedrock geometry drawn here (made for TGGClient's tests, no one else's art), and the skin changer's list. Never
 // bundled into production builds; nothing here is a real product. `?store=v2` adds the cosmetics and the emote wheel;
-// `?store=v2,future` also a kind Flint doesn't know yet. The skin changer never touches a real account: Apply only
+// `?store=v2,future` also a kind TGGClient doesn't know yet. The skin changer never touches a real account: Apply only
 // records the pick (`window.__flintAppliedSkins`).
 
 type Cube = { origin: number[]; size: number[]; uv: number[]; rotation?: number[]; pivot?: number[]; inflate?: number };
@@ -216,7 +216,7 @@ export function thumbnail(kind: string, hue: number): string {
 
 function drawThumbnail(kind: string, hue: number): string {
   const [c, g] = canvas(512, 512);
-  // Flint's greys only: a flat dark tile and the shape in a light warm grey (the hue only tints it faintly).
+  // TGGClient's greys only: a flat dark tile and the shape in a light warm grey (the hue only tints it faintly).
   g.fillStyle = "#1b1a19";
   g.fillRect(0, 0, 512, 512);
   g.fillStyle = `hsl(${hue} 8% ${74 + (hue % 3) * 4}%)`;
@@ -284,7 +284,7 @@ export async function skinLibraryCall(cmd: string, args: Record<string, any>): P
         library.set(uuid, [skin, ...list.filter((s) => s.id !== id)]);
         return skin;
       }
-      if (!/\.png($|\?)/i.test(value) || /bad|wrong/i.test(value)) throw "That address isn't a Minecraft skin: Flint needs a 64×64 or 64×32 PNG.";
+      if (!/\.png($|\?)/i.test(value) || /bad|wrong/i.test(value)) throw "That address isn't a Minecraft skin: TGGClient needs a 64×64 or 64×32 PNG.";
       const png = skinFor(value);
       const id = hash(png);
       pngs.set(id, png);
@@ -312,13 +312,13 @@ export async function skinLibraryCall(cmd: string, args: Record<string, any>): P
       return library.get(uuid);
     case "skin_library_png": {
       const png = pngs.get(String(args.id));
-      if (!png) throw "Flint doesn't have that skin any more.";
+      if (!png) throw "TGGClient doesn't have that skin any more.";
       return png;
     }
     case "skin_library_apply": {
       await sleep(700);
       const skin = list.find((s) => s.id === args.id);
-      if (!skin) throw "Flint doesn't have that skin any more.";
+      if (!skin) throw "TGGClient doesn't have that skin any more.";
       // A mock of Minecraft's skin API: nothing leaves the browser.
       const w = window as unknown as { __flintAppliedSkins?: unknown[] };
       (w.__flintAppliedSkins ??= []).push({ uuid, id: skin.id, variant: args.variant });

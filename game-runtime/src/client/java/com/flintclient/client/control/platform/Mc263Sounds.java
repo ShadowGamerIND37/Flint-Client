@@ -18,7 +18,7 @@ import net.minecraft.resources.Identifier;
 public final class Mc263Sounds {
 	private static final int MODULE = Mods.index(BetterSounds.ID);
 	private static final HookGuard GUARD = new HookGuard("better sounds",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final Map<Identifier, Float> CACHE = new HashMap<>();
 	private static final int[] CATEGORIES = new int[SoundMixer.CATEGORIES.length + 1];
 	private static ModuleState cachedFor;

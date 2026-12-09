@@ -253,7 +253,7 @@ class NowPlayingTest {
 		now += 5 * SECOND;
 		frame();
 		assertEquals(NowPlaying.Status.UNSUPPORTED, player.status());
-		assertEquals("Update the Flint app to use Music Player", player.reason());
+		assertEquals("Update the TGGClient app to use Music Player", player.reason());
 		app.failure = null;
 		app.supported = false;
 		now += 30 * SECOND;

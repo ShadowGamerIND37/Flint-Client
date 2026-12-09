@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Right Shift window, laid out as Dawn's (design pixels at 1920 × 1080, scaled with the window): a title row over the
- * game (Flint's mark and the date and time; the player at the right), a row of tabs (the open one in the accent with its
+ * game (TGGClient's mark and the date and time; the player at the right), a row of tabs (the open one in the accent with its
  * name) with Close at the right, and the open tab's page in the 1304 × 724 window below. It hosts the colour and list pickers every page shares, and unwinds Escape one
  * layer at a time (an open picker, then a question a page is asking) before the screen closes. Every opening starts on the
  * Mod Menu tab's grid.
@@ -82,7 +82,7 @@ final class ModMenuWindow extends Node implements Host {
 			int index = i;
 			Catalog.Page p = catalog.pages().get(i);
 			if (p.unavailable() != null) {
-				// A tab Flint can't offer at all (it needs an outside service) isn't shown.
+				// A tab TGGClient can't offer at all (it needs an outside service) isn't shown.
 				continue;
 			}
 			tabs.add(add(new Parts.Tab(p.name(), pageIcon(p.key()), () -> place == Place.PAGE && pageIndex == index,
@@ -118,10 +118,10 @@ final class ModMenuWindow extends Node implements Host {
 			case MODS -> null;
 			case PAGE -> {
 				Catalog.Page p = catalog.pages().get(pageIndex);
-				String about = p.unavailable() != null ? "Not available in Flint" : switch (p.key()) {
+				String about = p.unavailable() != null ? "Not available in TGGClient" : switch (p.key()) {
 					case "graphics" -> "How the game looks, in step with Minecraft's own menu";
 					case "performance" -> "Frame rate, distances and FPS limits";
-					default -> "Flint's " + p.name().toLowerCase(java.util.Locale.ROOT) + " settings";
+					default -> "TGGClient's " + p.name().toLowerCase(java.util.Locale.ROOT) + " settings";
 				};
 				yield new SettingsList(this, p.name(), about, pageNote(p),
 					p.sections(), null, null);
@@ -150,10 +150,10 @@ final class ModMenuWindow extends Node implements Host {
 		return place == Place.MODS && mods.typeToSearch(codepoint);
 	}
 
-	/** A settings tab's note: how much of it Flint has. */
+	/** A settings tab's note: how much of it TGGClient has. */
 	private static @Nullable String pageNote(Catalog.Page p) {
 		if (p.unavailable() != null) {
-			return "Unavailable in Flint: " + p.unavailable() + ". These settings are listed for reference only.";
+			return "Unavailable in TGGClient: " + p.unavailable() + ". These settings are listed for reference only.";
 		}
 		for (Catalog.Section s : p.sections()) {
 			for (Catalog.Row r : s.rows()) {
@@ -162,7 +162,7 @@ final class ModMenuWindow extends Node implements Host {
 				}
 			}
 		}
-		return "Coming to Flint later.";
+		return "Coming to TGGClient later.";
 	}
 
 	/** Opens the page of a mod (the Mod Menu tab, then the mod), e.g. from the HUD page or a settings shortcut. */
@@ -298,7 +298,7 @@ final class ModMenuWindow extends Node implements Host {
 	}
 
 	/**
-	 * The title row over the game (Flint's mark, 45 × 64, then 56 on the date and time block: 40 tall, its icon 16 and 22
+	 * The title row over the game (TGGClient's mark, 45 × 64, then 56 on the date and time block: 40 tall, its icon 16 and 22
 	 * in, the date and the time 12 apart), then the window: a block.
 	 */
 	@Override

@@ -268,6 +268,63 @@
   gap: 6px;
 }
 
+/* A Minecraft banner on every profile image: its game mark, exact version, and the update name where known. */
+.minecraft-version-banner {
+  position: absolute;
+  top: 48px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  padding: 6px 10px 6px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 10px;
+  background: rgba(var(--bg-rgb), 0.84);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.2), inset 0 1px rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+
+.minecraft-version-banner > img {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 5px;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.minecraft-version-banner-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.minecraft-version-banner-copy strong,
+.minecraft-version-banner-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.minecraft-version-banner-copy strong {
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.1;
+}
+
+.minecraft-version-banner-copy small {
+  color: var(--text-2);
+  font-size: 9.5px;
+  line-height: 1.1;
+}
+
 .pc-flag {
   display: inline-flex;
   align-items: center;
@@ -3217,7 +3274,7 @@
   white-space: nowrap;
 }
 
-/* Why a jar Flint didn't install can't run here (made for another Minecraft, not a Fabric mod, damaged). */
+/* Why a jar TGGClient didn't install can't run here (made for another Minecraft, not a Fabric mod, damaged). */
 .ct-name .ct-issue {
   display: flex;
   align-items: center;

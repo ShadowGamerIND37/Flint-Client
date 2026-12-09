@@ -11,8 +11,8 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * Minecraft's side of the cape-derived elytra ({@link CapeElytra}, mapping "cape-derived-elytra" v2, the vanilla elytra, as Flint's
- * websites preview it): a player who wears a Flint Store cape and an elytra has Minecraft's own elytra, its shape and size, with
+ * Minecraft's side of the cape-derived elytra ({@link CapeElytra}, mapping "cape-derived-elytra" v2, the vanilla elytra, as TGGClient's
+ * websites preview it): a player who wears a TGGClient Store cape and an elytra has Minecraft's own elytra, its shape and size, with
  * their cape's artwork (static or animated) instead of the elytra texture.
  *
  * <p>Only the texture changes; the wings are Minecraft's. The elytra layer still decides whether wings are drawn (worn, the
@@ -26,7 +26,7 @@ import org.joml.Vector3f;
  */
 public final class Mc263CapeElytra {
 	private static final HookGuard GUARD = new HookGuard("cape design on elytra",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final Vector3f POS = new Vector3f();
 	private static final Vector3f NORMAL = new Vector3f();
 	private static final PartDrawing LEFT = (pose, buffer, light, overlay, color) -> draw(CapeElytra.wingQuads(false), pose, buffer, light, overlay,

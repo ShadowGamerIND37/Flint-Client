@@ -1,14 +1,14 @@
-//! Animated Flint Store capes in the launcher's previews: the Store's `asset.animation` manifest (its `docs/LAUNCHER-API.md`
+//! Animated TGGClient Store capes in the launcher's previews: the Store's `asset.animation` manifest (its `docs/LAUNCHER-API.md`
 //! "Animated capes"), read as strictly as the game reads it (`game-runtime` `control/store/CapeAnimation.java`), and its PNG
-//! strips, each downloaded only from an address Flint downloads textures from, checked against the Store's SHA-256 and its
+//! strips, each downloaded only from an address TGGClient downloads textures from, checked against the Store's SHA-256 and its
 //! PNG size before the interface gets it.
 //!
 //! - The manifest's timing and layout go to the interface (frame count, each frame's duration, frames per strip, scale); the
 //!   strips' addresses and hashes stay here, as the poster's do.
 //! - Anything that isn't exactly a version-1 manifest within the Store's limits is dropped (`None`): the cape then shows its
 //!   poster, the asset's own texture, as a static cape, exactly as a launcher that doesn't read animations would.
-//! - Strips are kept in Flint's shared cache of verified files ([`super::asset_cache`], by SHA-256, with the games') and
-//!   rehashed on every read; Flint's CDN (`cdn_url`) is tried first when the Store names it.
+//! - Strips are kept in TGGClient's shared cache of verified files ([`super::asset_cache`], by SHA-256, with the games') and
+//!   rehashed on every read; TGGClient's CDN (`cdn_url`) is tried first when the Store names it.
 use super::*;
 
 pub const LAYOUT: &str = "cape-atlas-22x17";
@@ -36,7 +36,7 @@ pub struct Strip {
     #[serde(skip_serializing)]
     pub bytes: u64,
     pub frames: u32,
-    /// The same strip on Flint's CDN (`cdn_url`), tried first; absent until the Store names one.
+    /// The same strip on TGGClient's CDN (`cdn_url`), tried first; absent until the Store names one.
     #[serde(skip_serializing)]
     pub cdn_url: Option<String>,
 }
@@ -219,7 +219,7 @@ fn checked(animation: &Animation, strip: &Strip, bytes: &[u8], webp: bool) -> Re
     }
     let size = if webp { webp_size(bytes) } else { png_size(bytes) };
     if size != Some((animation.width, strip.frames * animation.height)) {
-        return Err("This cape's animation isn't the size the Flint Store listed, so Flint shows it without moving.");
+        return Err("This cape's animation isn't the size the TGGClient Store listed, so TGGClient shows it without moving.");
     }
     Ok(())
 }
@@ -227,7 +227,7 @@ fn checked(animation: &Animation, strip: &Strip, bytes: &[u8], webp: bool) -> Re
 /// Strip `index` of the animated cape `cosmetic_id` this account owns, as the Store last listed it: from the shared cache by
 /// SHA-256 when it still matches, otherwise downloaded (without the Store session), checked and only then kept.
 pub async fn strip(state: &AppState, uuid: &str, cosmetic_id: &str, index: usize, preview: bool) -> CmdResult<Vec<u8>> {
-    let cached = load_cache(state, uuid).ok_or("Flint has no Store inventory for this account yet.")?;
+    let cached = load_cache(state, uuid).ok_or("TGGClient has no Store inventory for this account yet.")?;
     let animation = cached
         .inventory
         .owned
@@ -248,7 +248,7 @@ pub(crate) fn pick(animation: &Animation, preview: bool) -> CmdResult<&Animation
 }
 
 /// Strip `index` of `animation`: from the shared cache (by SHA-256) when it still matches, otherwise downloaded (without the
-/// Store session; Flint's CDN first when the Store names it), checked against the manifest's hash and size and only then kept.
+/// Store session; TGGClient's CDN first when the Store names it), checked against the manifest's hash and size and only then kept.
 pub(crate) async fn verified_strip(state: &AppState, animation: &Animation, index: usize) -> CmdResult<Vec<u8>> {
     let strip = animation.strips.get(index).ok_or("This animation has no such part.")?;
     // The WebP copy first when the Store lists one (the interface decodes either); anything wrong with it, the PNG.

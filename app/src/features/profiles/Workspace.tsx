@@ -28,7 +28,7 @@ import { loaderLabel, versionMeta } from "../../lib/versions";
 import { ProfileIcon } from "./ProfileIcon";
 import { AddedPanel, DropArea, useAddModFiles } from "./AddModFiles";
 import { Badge, Button, Checkbox, EmptyState, IconButton, Segmented, Spinner, Switch, Tabs } from "../../ui/controls";
-import { FlintMark } from "../../ui/FlintMark";
+import { AssistMark } from "../../ui/AssistMark";
 import { Icon } from "../../ui/Icon";
 import { MemorySlider } from "../../ui/MemorySlider";
 import { Dropdown, Menu, Modal, Popover, Tooltip, useToast } from "../../ui/overlays";
@@ -41,7 +41,7 @@ import { ShareLog } from "./ShareLog";
 import { UpdateDialog } from "./UpdateDialog";
 import { usePinToggle } from "./usePinToggle";
 
-const FlintAI = lazy(() => import("../library/FlintAI"));
+const TGGClientAI = lazy(() => import("../library/TGGClientAI"));
 
 export type WorkspaceTab = "content" | "files" | "worlds" | "screenshots" | "logs";
 type Filter = "all" | "mod" | "resourcepack" | "shader" | "datapack";
@@ -271,7 +271,7 @@ const WorldsTabView = memo(WorldsTab);
 const LogsTabView = memo(LogsTab);
 
 /**
- * Minecraft 1.8.9's opt-in Argentum renderer (content.rs ENHANCED_RENDERING_189), beside Flint's performance mods: a button
+ * Minecraft 1.8.9's opt-in Argentum renderer (content.rs ENHANCED_RENDERING_189), beside TGGClient's performance mods: a button
  * saying On or Off, opening a small panel that says what it is and switches it. On installs Argentum and Pylon from Modrinth (a
  * visible install job); off takes them out, and the profile plays exactly as before. Not while the game runs (mods change at
  * its next start).
@@ -565,7 +565,7 @@ function ContentTab({ profile, navigate }: { profile: Profile; navigate: Navigat
 
   const all = useMemo(() => (data ? [...data.mods, ...data.resourcepacks, ...data.shaders, ...data.datapacks] : []), [data]);
 
-  // Files Flint didn't install (a modpack's, or ones put in the folder by hand) are matched to Modrinth by their hash as soon
+  // Files TGGClient didn't install (a modpack's, or ones put in the folder by hand) are matched to Modrinth by their hash as soon
   // as the tab shows them, so they get their name and icon without waiting for "Check for updates". Once per set of such
   // files: what Modrinth doesn't know stays as it is, and the backend remembers every file it already looked up. An update
   // check identifies them as well, so this waits while one runs.
@@ -771,7 +771,7 @@ function ContentTab({ profile, navigate }: { profile: Profile; navigate: Navigat
           {profile.loader === "fabric" && profile.gameVersion !== "1.8.9" && <PackFeatures key={`pf-${profile.id}`} profile={profile} running={running} />}
           {flintAssist && (
             <button type="button" className="lib-ai" aria-expanded={assisting} onClick={() => setAssisting((a) => !a)}>
-              <FlintMark size={20} />
+              <AssistMark size={20} />
               {t("workspace.content.findWithAi")}
             </button>
           )}
@@ -791,7 +791,7 @@ function ContentTab({ profile, navigate }: { profile: Profile; navigate: Navigat
 
       {flintAssist && assisting && (
         <Suspense fallback={null}>
-          <FlintAI
+          <TGGClientAI
             profile={profile}
             onClose={() => setAssisting(false)}
             onInspect={(hit, kind) => void api.openExternal(`https://modrinth.com/${kind}/${hit.slug}`)}

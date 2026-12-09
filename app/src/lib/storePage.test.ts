@@ -110,7 +110,7 @@ test("tiles: None first on the first page, every page full, and the count is of 
 test("a test item's tile name drops the Store's TEST prefix (the tile says Test); other names stay as they are", () => {
   assert.equal(shownName({ name: "TEST · Ember Cape", test: true }), "Ember Cape");
   assert.equal(shownName({ name: "test: Frost", test: true }), "Frost");
-  assert.equal(shownName({ name: "Flint Test Cape", test: true }), "Flint Test Cape", "only a leading TEST is dropped");
+  assert.equal(shownName({ name: "TGGClient Test Cape", test: true }), "TGGClient Test Cape", "only a leading TEST is dropped");
   assert.equal(shownName({ name: "TEST · ", test: true }), "TEST · ", "never an empty name");
   assert.equal(shownName({ name: "TEST · Ember Cape", test: false }), "TEST · Ember Cape", "only for test items");
   assert.equal(shownName({ name: "Testament Cape", test: true }), "Testament Cape");

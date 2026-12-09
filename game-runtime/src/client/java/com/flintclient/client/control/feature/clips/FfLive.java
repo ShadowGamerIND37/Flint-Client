@@ -87,7 +87,7 @@ final class FfLive implements AutoCloseable {
 		recorder.start();
 		startNanos = System.nanoTime();
 		startEpochMs = System.currentTimeMillis();
-		thread = new Thread(this::run, "Flint Recap encoder");
+		thread = new Thread(this::run, "TGGClient Recap encoder");
 		thread.setDaemon(true);
 		// below the render thread, but not at the bottom: at MIN_PRIORITY a busy computer starved the encoder for seconds (no frame
 		// encoded, the stall watchdog restarted the buffer and F8 saved nothing: owner's 26.2 server and R15 1.21.1 at 95% CPU)

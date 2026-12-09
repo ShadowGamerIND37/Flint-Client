@@ -14,7 +14,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Every Flint module, in a fixed order: the eight original HUD modules ({@link ModuleId#CORE}) first, then the rest
+ * Every TGGClient module, in a fixed order: the eight original HUD modules ({@link ModuleId#CORE}) first, then the rest
  * ({@code model.mods}). Layout files and renderers index modules by this order, so new modules are only ever appended.
  * Immutable.
  *

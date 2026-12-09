@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint Clips' library on disk: {@code <root>/<id>/clip.mp4 + meta.json + thumb.jpg (+ clip.flintpov)}; {@code <root>/.buffer}
+ * TGGClient Clips' library on disk: {@code <root>/<id>/clip.mp4 + meta.json + thumb.jpg (+ clip.flintpov)}; {@code <root>/.buffer}
  * (the rolling buffer) and {@code <root>/exports} (the default export folder) are not clips. Plain file work; callers run it
  * off the render thread.
  */
@@ -207,7 +207,7 @@ public final class ClipLibrary {
 	 */
 	public static Path export(ClipInfo clip, Path folder) throws IOException {
 		Files.createDirectories(folder);
-		String base = fileName(clip.title().isBlank() ? "Flint clip " + clip.id() : clip.title());
+		String base = fileName(clip.title().isBlank() ? "TGGClient clip " + clip.id() : clip.title());
 		Path out = folder.resolve(base + ".mp4");
 		for (int i = 2; Files.exists(out); i++) {
 			out = folder.resolve(base + " (" + i + ").mp4");

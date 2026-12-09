@@ -18,8 +18,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * Flint's credits (Utilities › Credits): Flint Client, its version and its maker; its licence; the open-source software it
- * runs on, its fonts and icons, and the mods its features adapt, each with its licence ({@link FlintCredits}); and that Flint
+ * TGGClient's credits (Utilities › Credits): TGGClient, its version and its maker; its licence; the open-source software it
+ * runs on, its fonts and icons, and the mods its features adapt, each with its licence ({@link FlintCredits}); and that TGGClient
  * isn't an official Minecraft product. Minecraft's own Credits and Attribution screen is one button away (top right). The
  * page scrolls with the wheel (or the arrow keys, Page Up and Down, Home and End), with a thin bar at the right.
  */
@@ -27,7 +27,7 @@ public final class FlintCreditsScreen extends FlintPageScreen {
 	private static final int TEXT_W = 236;
 	private static final float WHEEL_STEP = 24;
 
-	private final TextLine mark = new TextLine(FlintFonts.WORDMARK, "FLINT", 0.34F);
+	private final TextLine mark = new TextLine(FlintFonts.WORDMARK, "TGG", 0.34F);
 	private final TextLine product = new TextLine(FlintFonts.HEADING, FlintCredits.PRODUCT);
 	private final TextLine version = new TextLine(FlintFonts.SMALL, "");
 	private final TextLine creator = new TextLine(FlintFonts.STRONG, FlintCredits.CREATOR);
@@ -149,7 +149,7 @@ public final class FlintCreditsScreen extends FlintPageScreen {
 		paintBar(c, viewTop, viewBottom);
 	}
 
-	/** Flint's mark and name, the version, the maker and the licence. */
+	/** TGGClient's mark and name, the version, the maker and the licence. */
 	private int paintHeader(Canvas c, int x, int w, int y) {
 		int markH = c.px(13);
 		int markW = MaskAtlas.markWidth(markH);

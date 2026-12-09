@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
  * so a change makes a new one: that happens on player actions, never per frame.
  *
  * <p>The accent colour tints labels and units ("FPS", "ms", "X") and is what a pressed key fills with unless the
- * keystrokes module picks its own; {@link HudColor#DEFAULT} means the style's own (Flint's ember, Classic's grey,
+ * keystrokes module picks its own; {@link HudColor#DEFAULT} means the style's own (TGGClient's ember, Classic's grey,
  * Minimal's dimmed text). Modules whose label is set by their own setting (see
  * {@link ModuleSettings#labelSetting}) ignore {@link #showLabel}; it stays for the others.
  *
@@ -27,14 +27,14 @@ public record Appearance(@Nullable HudThemeId theme, @Nullable HudColor textColo
 	/** Labels, units and the default pressed-key colour; Default is the style's own. */
 	public static final ColorSetting ACCENT_COLOR = new ColorSetting("accentColor", "Accent color",
 		"Labels and units, and pressed keys; Default is the style's own", HudColor.DEFAULT);
-	/** Its default is Flint's; the effective default depends on the style ({@link HudThemeId#defaultBackground()}). */
+	/** Its default is TGGClient's; the effective default depends on the style ({@link HudThemeId#defaultBackground()}). */
 	public static final BoolSetting BACKGROUND = new BoolSetting("background", "Background", true);
-	/** Its default is Flint's; the effective default depends on the style ({@link HudThemeId#defaultBackgroundOpacity()}). */
+	/** Its default is TGGClient's; the effective default depends on the style ({@link HudThemeId#defaultBackgroundOpacity()}). */
 	public static final IntSetting BACKGROUND_OPACITY = new IntSetting("backgroundOpacity", "Background opacity", null, 70, 0, 100, 5,
 		"%");
 	public static final IntSetting PADDING = new IntSetting("padding", "Padding", null, 3, 0, 8, 1, "");
 	public static final BoolSetting SHOW_LABEL = new BoolSetting("showLabel", "Show label", true);
-	/** The panel's colour (its opacity is {@link #BACKGROUND_OPACITY}); the default is Flint's panel. */
+	/** The panel's colour (its opacity is {@link #BACKGROUND_OPACITY}); the default is TGGClient's panel. */
 	public static final RgbSetting BACKGROUND_COLOR = new RgbSetting("backgroundColor", "Background color", null, 0x0F0E0D);
 	public static final BoolSetting BORDER = new BoolSetting("border", "Border", "A line around the panel", true);
 	public static final RgbSetting BORDER_COLOR = new RgbSetting("borderColor", "Border color", null, 0xFFFFFF);
@@ -45,7 +45,7 @@ public record Appearance(@Nullable HudThemeId theme, @Nullable HudColor textColo
 	/** Every field inherited. */
 	public static final Appearance INHERIT = new Appearance(null, null, null, null, null, null, null);
 	/**
-	 * A new layout's shared style: Flint, the style's text colour, padding 3, labels on; the panel and the accent
+	 * A new layout's shared style: TGGClient, the style's text colour, padding 3, labels on; the panel and the accent
 	 * colour follow the style until one is chosen (so a layout file only names them once set).
 	 */
 	public static final Appearance DEFAULTS = new Appearance(HudThemeId.FLINT, HudColor.DEFAULT, null, null, 3, true, null);

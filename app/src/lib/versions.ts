@@ -14,6 +14,7 @@ import t26_2 from "../assets/wallpapers/thumbs/26_2.jpg";
 import t26_3 from "../assets/wallpapers/thumbs/26_3.jpg";
 // Portrait crops for the Profiles carousel, sized for its largest card (300×420 CSS px) at 2× density.
 import c1_8_9 from "../assets/wallpapers/cards/1_8_9.jpg";
+import c1_19 from "../assets/wallpapers/cards/1_19.jpg";
 import c1_21_1 from "../assets/wallpapers/cards/1_21_1.jpg";
 import c1_21_10 from "../assets/wallpapers/cards/1_21_10.jpg";
 import c1_21_11 from "../assets/wallpapers/cards/1_21_11.jpg";
@@ -44,8 +45,8 @@ export const VERSIONS: VersionMeta[] = [
   { id: "1.21.10", drop: "The Copper Age", java: 21, wallpaper: w1_21_10, thumb: t1_21_10, card: c1_21_10, fabric: true },
   { id: "1.21.1", drop: "Tricky Trials", java: 21, wallpaper: w1_21_1, thumb: t1_21_1, card: c1_21_1, fabric: true },
   // No art of The Wild Update yet: 26.1.1's outdoor scene full of mobs stands in.
-  { id: "1.19.2", drop: "The Wild Update", java: 17, wallpaper: w26_1_1, thumb: t26_1_1, card: c26_1_1, fabric: true },
-  { id: "1.19", drop: "The Wild Update", java: 17, wallpaper: w26_1_1, thumb: t26_1_1, card: c26_1_1, fabric: true },
+  { id: "1.19.2", drop: "The Wild Update", java: 17, wallpaper: w26_1_1, thumb: t26_1_1, card: c1_19, fabric: true },
+  { id: "1.19", drop: "The Wild Update", java: 17, wallpaper: w26_1_1, thumb: t26_1_1, card: c1_19, fabric: true },
   {
     id: "1.8.9",
     drop: "Bountiful Update",

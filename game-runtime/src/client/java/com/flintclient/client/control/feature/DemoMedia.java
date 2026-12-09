@@ -3,7 +3,7 @@ package com.flintclient.client.control.feature;
 import com.flintclient.client.module.account.LauncherLink;
 
 /**
- * A music app in memory, for QA only: with {@code -Dflintqa.media=demo} Music Player reads this instead of the Flint app, so
+ * A music app in memory, for QA only: with {@code -Dflintqa.media=demo} Music Player reads this instead of the TGGClient app, so
  * the HUD can be tried and photographed in a game started without the app. Three songs (the second with a title long enough
  * to scroll) that play in real time, move on at their end, and answer every button; each has album art drawn here.
  * {@code -Dflintqa.media.track=N} starts at song N (0 to 2), {@code -Dflintqa.media.paused=true} paused, and
@@ -15,7 +15,7 @@ final class DemoMedia implements NowPlaying.Source {
 
 	private static final Song[] SONGS = {
 		new Song("Midnight City", "M83", "Hurry Up, We're Dreaming", 243_000, 0xFFE7962F, 0xFF5B1A6E),
-		new Song("A Really Long Song Title That Scrolls Across The Card (Extended Mix)", "Flint QA Orchestra feat. Somebody Famous",
+		new Song("A Really Long Song Title That Scrolls Across The Card (Extended Mix)", "TGGClient QA Orchestra feat. Somebody Famous",
 			"Long Names", 301_000, 0xFF2E86DE, 0xFF0B1F3A),
 		new Song("Blinding Lights", "The Weeknd", "After Hours", 200_000, 0xFFE84855, 0xFF2B0A12),
 	};

@@ -10,7 +10,7 @@ import java.util.TreeSet;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
-/** The credits page names every licence file Flint ships, and only those. */
+/** The credits page names every licence file TGGClient ships, and only those. */
 class FlintCreditsTest {
 	@Test
 	void everyShippedLicenceIsCreditedExactlyOnce() throws Exception {
@@ -33,7 +33,7 @@ class FlintCreditsTest {
 
 	@Test
 	void theNoticeIsMojangsWording() {
-		assertEquals("Flint Client is not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
+		assertEquals("TGGClient is not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
 			FlintCredits.NOT_OFFICIAL);
 	}
 }

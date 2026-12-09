@@ -2,11 +2,11 @@ package com.flintclient.client.control.model;
 
 /**
  * The three HUD styles. Saved by lower-case name ({@code "flint"}). Each brings its own panel defaults, used
- * wherever neither the module nor the layout sets them: Flint draws a panel at 70 % opacity, Classic a panel at
+ * wherever neither the module nor the layout sets them: TGGClient draws a panel at 70 % opacity, Classic a panel at
  * 40 % (like Minecraft's chat background) and Minimal no panel at all.
  */
 public enum HudThemeId implements Labelled {
-	FLINT("Flint", true, 70),
+	FLINT("TGGClient", true, 70),
 	CLASSIC("Classic", true, 40),
 	MINIMAL("Minimal", false, 70);
 

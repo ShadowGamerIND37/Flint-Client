@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
  * @param theme its shared HUD style
  * @param active whether it is the layout in use
  * @param damaged the file couldn't be read; the row can only be deleted (a copy of the file was kept)
- * @param readOnly changes won't be saved (a newer Flint wrote it)
+ * @param readOnly changes won't be saved (a newer TGGClient wrote it)
  * @param notice what to tell the player about the file, or null
  */
 public record LayoutInfo(String id, String name, long modifiedMillis, int enabledModules, HudThemeId theme, boolean active,

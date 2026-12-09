@@ -52,8 +52,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A catalog row as a line of a settings page: its label (the reference's name), a note under it, and the control of the
- * Flint setting it is bound to, which reads the model every frame and writes it at once. A row Flint doesn't have is
- * shown dimmed and marked "Not in Flint yet", with no control, so nothing on a page pretends to work.
+ * TGGClient setting it is bound to, which reads the model every frame and writes it at once. A row TGGClient doesn't have is
+ * shown dimmed and marked "Not in TGGClient yet", with no control, so nothing on a page pretends to work.
  */
 final class Rows {
 	/** A row with a note under its name, and a plain one (Dawn's 32: its tallest control); the list puts 8 between rows. */
@@ -69,7 +69,7 @@ final class Rows {
 			return new Missing(row.label(), row.unavailable());
 		}
 		if (Catalog.THEME.equals(row.action())) {
-			return new Line(row.label(), new Button("Flint's colours, here and in the Flint app: a pick shows at once in both"), new ThemeSwatches());
+			return new Line(row.label(), new Button("TGGClient's colours, here and in the TGGClient app: a pick shows at once in both"), new ThemeSwatches());
 		}
 		if (row.action() != null && !row.action().equals(Catalog.LINK)) {
 			return new Line(row.label(), new Button(actionNote(row.action())), new PageControls.TextButton(actionText(row.action()), Glyph.FOLDER,
@@ -177,7 +177,7 @@ final class Rows {
 
 	// ---------- reading and writing a setting wherever it lives ----------
 
-	/** One setting (or a module's on/off): on the profile in use (looked up each time, as profiles switch) or Flint's own. */
+	/** One setting (or a module's on/off): on the profile in use (looked up each time, as profiles switch) or TGGClient's own. */
 	abstract static class Access {
 		abstract Object get();
 
@@ -303,7 +303,7 @@ final class Rows {
 			return module != null ? ControlState.layout().module(module).appearance() : ControlState.layout().appearance();
 		}
 
-		/** The style drawn now: the module's, else the profile's, else Flint's. */
+		/** The style drawn now: the module's, else the profile's, else TGGClient's. */
 		private HudThemeId style() {
 			HudThemeId own = module != null ? ControlState.layout().module(module).appearance().theme() : null;
 			HudThemeId profile = ControlState.layout().appearance().theme();
@@ -384,7 +384,7 @@ final class Rows {
 		}
 	}
 
-	/** A whole module on or off (a row that switches a Flint module, or a mod card). */
+	/** A whole module on or off (a row that switches a TGGClient module, or a mod card). */
 	static final class Enabled extends Access {
 		private final ModuleDescriptor module;
 
@@ -427,7 +427,7 @@ final class Rows {
 		}
 	}
 
-	/** One of Flint's client settings ({@link ControlSettings}); they have typed accessors, matched here by descriptor. */
+	/** One of TGGClient's client settings ({@link ControlSettings}); they have typed accessors, matched here by descriptor. */
 	private static final class Global extends Access {
 		private final SettingDescriptor<?> setting;
 
@@ -736,7 +736,7 @@ final class Rows {
 			return choice(host, a, choice, name);
 		}
 		if (setting == com.flintclient.client.control.model.mods.MusicMods.MusicPlayer.ACCENT) {
-			// Music Player's accent: discs (the HUD style's, the album art's, Flint's swatches), the Accent Color row for any other.
+			// Music Player's accent: discs (the HUD style's, the album art's, TGGClient's swatches), the Accent Color row for any other.
 			return new AccentSwatches();
 		}
 		if (setting instanceof OptionSetting option) {
@@ -1091,7 +1091,7 @@ final class Rows {
 	// ---------- lines ----------
 
 	/**
-	 * A row Flint has, as Dawn's: its name (16, grey) at the left, the control at the right, a reset arrow before it while
+	 * A row TGGClient has, as Dawn's: its name (16, grey) at the left, the control at the right, a reset arrow before it while
 	 * the setting isn't at its default; a note under the name when it is off for a reason or shares its key.
 	 */
 	static final class Line extends Node {
@@ -1179,7 +1179,7 @@ final class Rows {
 			reset.setBounds(control.x() - r(RESET_GAP) - r(RESET), y + (h - r(RESET)) / 2, r(RESET), r(RESET));
 		}
 
-		/** The note for a key setting: other Flint settings and Minecraft controls on the same key; worked out when the key changes. */
+		/** The note for a key setting: other TGGClient settings and Minecraft controls on the same key; worked out when the key changes. */
 		private void checkConflict() {
 			if (!(access.setting() instanceof KeySetting key) || access.module() == null) {
 				return;
@@ -1296,7 +1296,7 @@ final class Rows {
 	}
 
 	/**
-	 * A row Flint doesn't have: its label dimmed and a quiet tag where the control would be, NOT IN FLINT YET (work Flint can
+	 * A row TGGClient doesn't have: its label dimmed and a quiet tag where the control would be, NOT IN TGGCLIENT YET (work TGGClient can
 	 * do) or UNAVAILABLE (it needs an outside service), with why unless its whole mod or page already says. Not focusable.
 	 */
 	static final class Missing extends Node {
@@ -1306,9 +1306,9 @@ final class Rows {
 
 		Missing(String text, @Nullable String unavailable) {
 			this.label = new Label(Type.ROW_LABEL, text);
-			this.tag = new Label(Type.BADGE, unavailable == null ? "NOT IN FLINT YET" : "UNAVAILABLE");
+			this.tag = new Label(Type.BADGE, unavailable == null ? "NOT IN TGGCLIENT YET" : "UNAVAILABLE");
 			this.why = unavailable == null || unavailable.isEmpty() ? null : new Label(Type.ROW_NOTE, unavailable);
-			name(text + (unavailable == null ? ", not in Flint yet" : why == null ? ", unavailable" : ", unavailable: " + unavailable));
+			name(text + (unavailable == null ? ", not in TGGClient yet" : why == null ? ", unavailable" : ", unavailable: " + unavailable));
 		}
 
 		@Override

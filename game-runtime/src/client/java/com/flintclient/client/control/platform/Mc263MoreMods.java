@@ -72,7 +72,7 @@ public final class Mc263MoreMods {
 	private static final int HYPIXEL = Mods.index(Hypixel.ID);
 	private static final int DISCORD = Mods.index(Discord.ID);
 	private static final HookGuard GUARD = new HookGuard("utility mods",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final DateTimeFormatter BACKUP_NAME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss", Locale.ROOT);
 
 	// Auto Text.
@@ -297,7 +297,7 @@ public final class Mc263MoreMods {
 				}
 				Mc263NoticeToast.show(said + name);
 			} catch (IOException | RuntimeException e) {
-				FlintClient.LOGGER.warn("Flint: couldn't back up {}", name, e);
+				FlintClient.LOGGER.warn("TGGClient: couldn't back up {}", name, e);
 				Mc263NoticeToast.show("Couldn't back up " + name);
 			} finally {
 				BACKING_UP.set(false);
@@ -444,7 +444,7 @@ public final class Mc263MoreMods {
 	/** UHC Overlay: the item drawn bigger about where it stands. */
 	public static void droppedScale(PoseStack pose, ItemEntityRenderState state) {
 		float scale = ((DroppedItemState) state).flint$scale();
-		// Flint's own poses scale about the item's centre themselves (Mc263Items.turn).
+		// TGGClient's own poses scale about the item's centre themselves (Mc263Items.turn).
 		if (scale != 1 && !Mc263Items.scaledByFlint(state)) {
 			pose.scale(scale, scale, scale);
 		}
@@ -726,7 +726,7 @@ public final class Mc263MoreMods {
 
 	// ---------- discord ----------
 
-	/** Every few seconds while on: what you are doing, for Flint's app to show on Discord (only when it changes). */
+	/** Every few seconds while on: what you are doing, for TGGClient's app to show on Discord (only when it changes). */
 	private static void tickDiscord(Minecraft mc) {
 		long now = System.currentTimeMillis();
 		if (now < nextPresence) {
@@ -883,7 +883,7 @@ public final class Mc263MoreMods {
 		}
 	}
 
-	/** Whether {@code screen} is one the list names (by class; a subclass counts, so Flint's main menu is the title screen). */
+	/** Whether {@code screen} is one the list names (by class; a subclass counts, so TGGClient's main menu is the title screen). */
 	static boolean presenceScreen(net.minecraft.client.gui.screens.Screen screen, String classes) {
 		for (String name : classes.split(",")) {
 			String trimmed = name.strip();

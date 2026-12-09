@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The waypoint key's question: a small window over the game asking what to call the waypoint about to be made at the
  * coordinates just picked (shown), with its colour, and Create or Cancel. The name starts as the next free one, selected, so
- * typing replaces it and Enter makes it as it is; Escape cancels. Fades and rises in like Flint's menus. Same window on
+ * typing replaces it and Enter makes it as it is; Escape cancels. Fades and rises in like TGGClient's menus. Same window on
  * every Minecraft line: each line's waypoints are saved by {@code onCreate}.
  */
 public final class WaypointPromptScreen extends KitScreen {
@@ -29,7 +29,7 @@ public final class WaypointPromptScreen extends KitScreen {
 		void create(String name, int rgb);
 	}
 
-	/** The colours offered: Flint orange, the palette new waypoints cycle through, and white. */
+	/** The colours offered: TGGClient orange, the palette new waypoints cycle through, and white. */
 	static final int[] COLORS = {0xFF8139, 0xFF2F20, 0xFF9F1C, 0xFFE530, 0x21D85B, 0x19B7FF, 0x5D38FF, 0xF045B7, 0xF2F2F2};
 	private static final long CLOSE_TIMEOUT_MILLIS = 400;
 

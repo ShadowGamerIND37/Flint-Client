@@ -135,7 +135,7 @@ test("the website's own example (docs/partners-api-v1.md) reads whole", () => {
   assert.deepEqual(dropped, []);
   assert.deepEqual(f.partners.map((p) => [p.name, p.kind, p.label]), [
     ["Ember SMP", "minecraft_server", "Sponsored"],
-    ["Flint Builders", "discord", "Partner"],
+    ["TGGClient Builders", "discord", "Partner"],
     ["Blaze Hosting", "hosting", "Sponsored"],
   ]);
   const ember = featuredPartner(f, at)!;

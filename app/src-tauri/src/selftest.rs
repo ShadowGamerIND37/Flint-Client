@@ -15,8 +15,8 @@ fn installable(plan: &Value) -> Vec<content::InstallItem> {
         .collect()
 }
 
-/// `FLINT_SELFTEST=resolve:<version>:<requests.json>` runs only Flint's real Modrinth resolver (the
-/// one behind "Find mods with Flint") on a list of requests and prints the checked plan as one JSON
+/// `FLINT_SELFTEST=resolve:<version>:<requests.json>` runs only TGGClient's real Modrinth resolver (the
+/// one behind "Find mods with TGGClient") on a list of requests and prints the checked plan as one JSON
 /// line. Nothing is installed. Used to verify live AI answers end to end.
 fn resolve_only(app: AppHandle, version: String, file: String) {
     tauri::async_runtime::spawn(async move {
@@ -396,7 +396,7 @@ fn discord_lifecycle(app: AppHandle) {
         pause(2);
         say("8 presence back on");
         pause(10);
-        println!("[selftest] discord 9 Flint quits with game A running: handing off to the keeper (game A pid {})", a.id());
+        println!("[selftest] discord 9 TGGClient quits with game A running: handing off to the keeper (game A pid {})", a.id());
         presence.hand_off();
         std::mem::forget(a);
         app.exit(0);
@@ -422,7 +422,7 @@ fn discord_watch(app: AppHandle, secs: u64, with_game: bool, keep: bool) {
             println!("[selftest] discord-watch t={}s status={:?} details={}", start.elapsed().as_secs(), presence.status(), reply.map(|r| r["data"]["details"].to_string()).unwrap_or_else(|| "-".into()));
         }
         match game {
-            // Quit like a player closing Flint mid-game: the game keeps running and a keeper takes over.
+            // Quit like a player closing TGGClient mid-game: the game keeps running and a keeper takes over.
             Some(g) if keep => std::mem::forget(g),
             Some(mut g) => {
                 let _ = g.kill();
@@ -434,7 +434,7 @@ fn discord_watch(app: AppHandle, secs: u64, with_game: bool, keep: bool) {
 }
 
 /// `FLINT_SELFTEST=gamelink:<dir>:<seconds>` (QA data only): the game link with test identities, for a game the QA runner
-/// starts. Flint's accounts become the QA identity the runner plays as (FlintQA); the link's address and a secret for one
+/// starts. TGGClient's accounts become the QA identity the runner plays as (FlintQA); the link's address and a secret for one
 /// game go to `<dir>/link.env` (QA tooling only: a real launch hands them to the game's environment and nowhere else).
 /// When `<dir>/add-second` appears, a second test identity is added (as a finished sign-in would). Every `accounts-changed`
 /// event and every change of the active account is printed.
@@ -544,7 +544,7 @@ pub fn run(app: AppHandle, spec: String) {
             }
         };
         report("create", json!(profile.id));
-        // `nocheck` (with `reuse`, on an installed profile): straight to Play, as a click right after Flint opens.
+        // `nocheck` (with `reuse`, on an installed profile): straight to Play, as a click right after TGGClient opens.
         let nocheck = parts.contains(&"nocheck") && profile.installed;
         let started = Instant::now();
         if nocheck {
@@ -705,7 +705,7 @@ pub fn run(app: AppHandle, spec: String) {
             }
             let still_running = state.running.lock().unwrap().contains_key(&profile.id);
             report("running_after_wait", json!(still_running));
-            // The game opened maximized (unless its options ask for fullscreen) and Flint stepped aside.
+            // The game opened maximized (unless its options ask for fullscreen) and TGGClient stepped aside.
             report("windows", crate::gamewindow::report(&app));
             let played = data::find_profile(&state, &profile.id).ok().and_then(|p| p.last_played);
             report("last_played_recorded", json!(played.is_some()));

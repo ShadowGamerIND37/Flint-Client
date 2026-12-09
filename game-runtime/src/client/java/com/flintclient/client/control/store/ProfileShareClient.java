@@ -23,7 +23,7 @@ import java.util.concurrent.Flow;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Short profile codes through Flint's servers ({@link FlintServices}): {@link #create} stores a profile (the JSON a long
+ * Short profile codes through TGGClient's servers ({@link FlintServices}): {@link #create} stores a profile (the JSON a long
  * code holds, {@link ShareCodes#payload}) and answers its 6-character code; {@link #fetch} answers the profile JSON a code
  * holds. Both run off the game's thread with short timeouts, never follow redirects, and read at most
  * {@link #MAX_ANSWER_BYTES} of an answer. What comes back is untrusted: a code is checked against {@link ShortCodes}, and a
@@ -41,9 +41,9 @@ public final class ProfileShareClient {
 	public enum Status {
 		/** Done: a code was made, or the profile came back. */
 		OK,
-		/** This Flint was built without the services. */
+		/** This TGGClient was built without the services. */
 		NOT_CONFIGURED,
-		/** Flint's servers couldn't be reached (no connection, a timeout). */
+		/** TGGClient's servers couldn't be reached (no connection, a timeout). */
 		OFFLINE,
 		/** No profile has that code (never made, or more than 30 days old). */
 		NOT_FOUND,
@@ -51,7 +51,7 @@ public final class ProfileShareClient {
 		BUSY,
 		/** The server refused the profile (too big, or not a profile). */
 		REFUSED,
-		/** Anything else: an answer Flint doesn't understand. */
+		/** Anything else: an answer TGGClient doesn't understand. */
 		FAILED
 	}
 

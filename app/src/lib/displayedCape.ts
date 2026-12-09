@@ -1,6 +1,6 @@
 /**
  * The cape a launcher preview shows for an account: `useDisplayedCape(uuid)`. One rule everywhere (lib/capeSource.ts):
- * the Flint Store cape the account wears, otherwise its Minecraft cape, otherwise none. Home's character, the Skins page
+ * the TGGClient Store cape the account wears, otherwise its Minecraft cape, otherwise none. Home's character, the Skins page
  * and the Store page's previews all use it, with `createCapeDriver` (lib/capeTexture.ts) on their skinview3d viewer:
  *
  * ```tsx
@@ -13,7 +13,7 @@
  * decoded animation. It follows every Store answer the launcher gets (`storeFeed`: equipping or taking off on the Store page,
  * or in a game's Cosmetics window, shows at once), asks the Store's change feed every `pollAfterSeconds` while the window is
  * in front and at once when it comes to the front (a purchase, a gift, an equip on the website), and forgets an account that
- * signs out of the Store or leaves Flint.
+ * signs out of the Store or leaves TGGClient.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { api, followStoreAnswers } from "./api";
@@ -63,7 +63,7 @@ const noop = () => () => {};
 
 /**
  * What a preview shows for account `uuid` (any spelling; null: no account, no cape). `minecraftCape` overrides the account's
- * Minecraft cape as Flint last loaded it (a data URL, null for none; undefined to use the account's own), for a page that
+ * Minecraft cape as TGGClient last loaded it (a data URL, null for none; undefined to use the account's own), for a page that
  * has a fresher copy. The value is the same object until what it shows changes.
  */
 export function useDisplayedCape(uuid: string | null | undefined, options: { minecraftCape?: string | null } = {}): DisplayedCape {
@@ -72,7 +72,7 @@ export function useDisplayedCape(uuid: string | null | undefined, options: { min
     const account = id ? s.accounts.find((a) => canonicalUuid(a.uuid) === id) : undefined;
     const skin = account ? s.skins[account.uuid] : undefined;
     return {
-      qa: !!account?.qa,
+      qa: !!(account?.qa || account?.offline),
       // Until its skin has loaded, the Minecraft cape isn't known (undefined) rather than "none".
       minecraft: skin?.dataUrl ? (skin.capeUrl ?? null) : undefined,
       accounts: s.accounts.map((a) => a.uuid).join(","),
@@ -80,7 +80,7 @@ export function useDisplayedCape(uuid: string | null | undefined, options: { min
   });
 
   useEffect(wire, []);
-  // An account removed from Flint is forgotten here too.
+  // An account removed from TGGClient is forgotten here too.
   useEffect(() => capeSource.keepOnly(accounts ? accounts.split(",") : []), [accounts]);
 
   const subscribe = useCallback((listener: () => void) => (id ? capeSource.subscribe(id, listener, { store: !qa }) : noop()), [id, qa]);

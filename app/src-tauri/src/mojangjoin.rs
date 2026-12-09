@@ -1,4 +1,4 @@
-//! Mojang's `session/minecraft/join`, as a Minecraft client sends it before joining a server: how Friends and the Flint Store
+//! Mojang's `session/minecraft/join`, as a Minecraft client sends it before joining a server: how Friends and the TGGClient Store
 //! prove an account (their server then asks Mojang's `hasJoined`). The access token goes to Mojang's session server only and
 //! is never logged.
 //!

@@ -11,14 +11,14 @@ import { useStoreSelect } from "../../lib/store";
 import { loaderLabel } from "../../lib/versions";
 import { onWindowFocus } from "../../lib/windowFocus";
 import { Badge, Button, Checkbox, IconButton } from "../../ui/controls";
-import { FlintMark } from "../../ui/FlintMark";
+import { AssistMark } from "../../ui/AssistMark";
 import { Icon } from "../../ui/Icon";
 import { useToast } from "../../ui/overlays";
 import { ProjectIcon } from "./InstallDialog";
 
 /**
  * What players can type without knowing a mod's name. English on purpose: a click puts the example
- * in the request, and Flint's smart search (the answer whenever Flint AI isn't) only reads English.
+ * in the request, and TGGClient's smart search (the answer whenever TGGClient AI isn't) only reads English.
  */
 const EXAMPLES = [
   "The best FPS mods and some useful PvP mods",
@@ -49,12 +49,12 @@ type InspectKind = "mod" | "resourcepack" | "shader";
 const kindLabel = (t: Translate, item: PlanItem) => (item.role === "shaderLoader" ? t("ai.kind.shaderLoader") : KIND_NAME[item.kind] ? t(KIND_NAME[item.kind]) : item.kind);
 
 /**
- * Flint AI: describe what you want in your own words; Flint AI works out the goals, and Flint finds
+ * TGGClient AI: describe what you want in your own words; TGGClient AI works out the goals, and TGGClient finds
  * real Modrinth projects, checks them against the profile's version and loader, resolves
  * dependencies and installs only what the player ticks. The same panel (and the same server-side
  * search allowance) serves the Library and each profile's Content tab.
  */
-export default function FlintAI({
+export default function TGGClientAI({
   profile,
   onClose,
   onInspect,
@@ -153,7 +153,7 @@ export default function FlintAI({
   const size = chosen.reduce((sum, i) => sum + (i.size ?? 0), 0);
   // While the game runs, packs go into it at once (lib/livePacks.ts); mods need a restart.
   const live = liveInstall(running, chosen);
-  // Out of searches: the panel keeps working with Flint's free smart search until the reset.
+  // Out of searches: the panel keeps working with TGGClient's free smart search until the reset.
   const useAi = availability === "ready" && !exhausted;
 
   const run = async (opts: { smart?: boolean } = {}) => {
@@ -276,11 +276,11 @@ export default function FlintAI({
   let index = 0;
 
   return (
-    <section ref={rootRef} className={`flint-ai ${active ? "" : "is-inactive"}`} aria-label="Flint AI" onKeyDown={onKeyDown}>
+    <section ref={rootRef} className={`tggclient-ai ${active ? "" : "is-inactive"}`} aria-label="TGGClient AI" onKeyDown={onKeyDown}>
       <header className="fa-head">
-        <FlintMark working={busy} size={30} />
+        <AssistMark working={busy} size={30} />
         <div className="fa-title">
-          <h2>Flint AI</h2>
+          <h2>TGGClient AI</h2>
           <p className="faint">{t("ai.panel.intro", { profile: profile.name })}</p>
         </div>
         {quota && useAi && <span className={`fa-quota ${quota.remaining === 0 ? "is-empty" : ""}`}>{quotaLabel(quota, msLeft)}</span>}
@@ -289,7 +289,7 @@ export default function FlintAI({
 
       {exhausted && quota ? (
         <div className="fa-exhausted" role="status">
-          <FlintMark size={40} />
+          <AssistMark size={40} />
           <h3>{t("ai.exhausted.title", { count: quota.limit })}</h3>
           <p className="muted">
             {msLeft
@@ -383,7 +383,7 @@ export default function FlintAI({
       {result && !busy && (
         <div className="fa-results">
           <p className="fa-summary">
-            {result.mode === "ai" ? <Badge tone="accent">Flint AI</Badge> : <Badge>{t("ai.results.smartBadge")}</Badge>}
+            {result.mode === "ai" ? <Badge tone="accent">TGGClient AI</Badge> : <Badge>{t("ai.results.smartBadge")}</Badge>}
             <span className="faint">
               {[
                 result.mode === "fallback" && result.reason && useAi ? t("ai.results.fallback", { reason: result.reason }) : "",
@@ -499,7 +499,7 @@ export default function FlintAI({
   );
 }
 
-/** "Flint looked for one project that matches lower fire and no fog, starting with “L”.": what a lookup searched for. */
+/** "TGGClient looked for one project that matches lower fire and no fog, starting with “L”.": what a lookup searched for. */
 function lookupText(t: Translate, lookup: { identified: boolean; features: string[]; nameHint: string | null }): string {
   const features = list(lookup.features);
   const hint = lookup.nameHint;

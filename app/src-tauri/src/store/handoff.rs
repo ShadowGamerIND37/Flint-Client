@@ -1,10 +1,10 @@
 //! The launcher → game Store handoff (docs/STORE-INTEGRATION.md): a small file, `.flint-store.json`, in the profile folder
-//! (the game directory) that says which Flint Store the launcher uses and when the player last changed what they wear
+//! (the game directory) that says which TGGClient Store the launcher uses and when the player last changed what they wear
 //! through the launcher. The game reads it to fetch **public** equipped cosmetics from that Store
 //! (`/api/v1/players/cosmetics/?uuids=`) and to refetch its own after a change. It carries no token, no account and
 //! nothing private: the game never needs the Store session.
 //!
-//! Like Flint's other per-machine files in a profile (`.flint-identified.json`), a dot file at the top of the folder is never
+//! Like TGGClient's other per-machine files in a profile (`.flint-identified.json`), a dot file at the top of the folder is never
 //! exported in a `.flintpack`, copied by Auto Sync or duplicated with a profile.
 use super::{now_millis, CONTRACT_VERSION};
 use crate::core::*;
@@ -28,7 +28,7 @@ pub struct Handoff {
     /// When the player last changed what they wear through this launcher (ms since the epoch), 0 if not since it started.
     /// A game that sees it change refetches its own player's cosmetics.
     pub equip_revision: u64,
-    /// Flint's shared cache of verified cosmetic files (`<data>/cache/assets`, [`super::asset_cache`]): the game reads and keeps
+    /// TGGClient's shared cache of verified cosmetic files (`<data>/cache/assets`, [`super::asset_cache`]): the game reads and keeps
     /// files there, so nothing is downloaded once per profile. Left out when the folder isn't an absolute path.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub asset_cache_dir: Option<String>,
@@ -88,7 +88,7 @@ pub fn wear_answered(state: &AppState, wear: &Wearing) {
     equip_changed(state);
 }
 
-/// The player changed what they wear: newer revision, rewritten for every game Flint started that is still running.
+/// The player changed what they wear: newer revision, rewritten for every game TGGClient started that is still running.
 pub fn equip_changed(state: &AppState) {
     let previous = state.store.equip_revision.load(Ordering::SeqCst);
     state.store.equip_revision.store(now_millis().max(previous + 1), Ordering::SeqCst);

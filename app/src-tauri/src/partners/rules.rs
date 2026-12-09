@@ -137,7 +137,7 @@ pub async fn resolves_publicly(host: &str, port: u16, loopback: bool) -> Result<
     }
 }
 
-pub const PRIVATE: &str = "This server's address leads to a private or local network, so Flint won't join it.";
+pub const PRIVATE: &str = "This server's address leads to a private or local network, so TGGClient won't join it.";
 
 /// Compares Minecraft release numbers by their parts (1.8.9 < 1.21.1 < 1.21.10 < 26.1 < 26.1.2).
 pub fn compare_versions(a: &str, b: &str) -> std::cmp::Ordering {

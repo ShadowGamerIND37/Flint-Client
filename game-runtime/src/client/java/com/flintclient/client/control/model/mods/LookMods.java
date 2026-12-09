@@ -74,7 +74,7 @@ public final class LookMods {
 			.note("Armor covers worn armor and elytras; items cover everything held, dropped or in menus. Tooltips are the glint mod's: an "
 				+ "enchanted item's tooltip takes its main enchantment's colors (mending first, then sharpness, fire aspect, protection, "
 				+ "efficiency, fortune, silk touch, unbreaking), with an icon by each enchantment; other items take their rarity's. "
-				+ "The icons are Flint's own drawings.").build();
+				+ "The icons are TGGClient's own drawings.").build();
 
 		private static OptionSetting mode(String id, String label) {
 			return new OptionSetting(id, label, null, 1, "off", "Off", "default", "Default", "custom", "Custom", "chroma", "Chroma");
@@ -312,7 +312,7 @@ public final class LookMods {
 		public static final BoolSetting HOTBAR = new BoolSetting("darkModeHotbar", "Dark hotbar", "The hotbar in the same shade", false);
 		public static final ModuleDescriptor DESCRIPTOR = ModuleDescriptor.builder(ID, "Dark Mode", "A darker look for Minecraft's menus")
 			.keywords("dark", "theme", "menus", "night", "gui").icon(IconId.GAUGE).category(Category.VISUAL)
-			.section("General", ENABLED, KEY, SHADE, ACCENT, HOTBAR).note("Minecraft's own menus and inventories; Flint's screens keep their theme.")
+			.section("General", ENABLED, KEY, SHADE, ACCENT, HOTBAR).note("Minecraft's own menus and inventories; TGGClient's screens keep their theme.")
 			.build();
 	}
 

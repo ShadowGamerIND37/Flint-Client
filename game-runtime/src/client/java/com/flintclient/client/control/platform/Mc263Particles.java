@@ -22,10 +22,10 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Mc263Particles {
 	private static final HookGuard GUARD = new HookGuard("particles per kind",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int PARTICLES = Mods.index(ParticleChanger.ID);
 	private static final Map<ParticleType<?>, String> IDS = new IdentityHashMap<>();
-	/** While Flint makes the extra copies (they aren't multiplied again). */
+	/** While TGGClient makes the extra copies (they aren't multiplied again). */
 	private static boolean adding;
 
 	private Mc263Particles() {

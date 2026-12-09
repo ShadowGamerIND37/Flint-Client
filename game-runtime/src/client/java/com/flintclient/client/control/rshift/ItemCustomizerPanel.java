@@ -33,7 +33,7 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Item Customizer's page, Flint's own: three sections, each a title with its switch over a card. First Person Items: every
+ * Item Customizer's page, TGGClient's own: three sections, each a title with its switch over a card. First Person Items: every
  * item's place and the empty hand's (each a switch and a chevron that opens its position, rotation and scale in the card), then
  * the items and kinds of item with a place of their own, added from the item in your hand or the searchable list, each opened
  * the same way or taken off. Animations: the swing, eating and re-equip switches in two columns, the swing speed under its

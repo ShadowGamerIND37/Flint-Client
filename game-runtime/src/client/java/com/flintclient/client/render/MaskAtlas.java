@@ -12,19 +12,19 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One small texture holding every antialiased shape the Flint screens draw at the current GUI scale:
- * quarter discs for rounded corners, icons and the Flint mark. Shapes are white with coverage in alpha
+ * One small texture holding every antialiased shape the TGGClient screens draw at the current GUI scale:
+ * quarter discs for rounded corners, icons and the TGGClient mark. Shapes are white with coverage in alpha
  * (tinted when drawn), except the mark, which keeps its own colours.
  *
  * <p>Each shape is rasterised once and cached. With batching (the {@code atlasBatching} module), a shape
  * a frame asks for that isn't in the texture yet is written into free space in the atlas image, and the
- * changed rows are uploaded once, by {@link #endFrame()} at the end of the Flint screen's drawing. Screens
+ * changed rows are uploaded once, by {@link #endFrame()} at the end of the TGGClient screen's drawing. Screens
  * only collect the GUI's draws; Minecraft draws them afterwards ({@code GameRenderer.render} runs
  * {@code GuiRenderer} after {@code Gui.extractRenderState}, on this thread), so the upload lands before
  * anything samples the texture and a new shape shows in the frame that first asks for it. Shapes already
  * in the texture never move or change, so draws collected earlier in the frame are unaffected. A new
  * texture is only made when the atlas grows or is repacked (see {@link AtlasLayout}). A lookup outside a
- * Flint frame uploads straight away.
+ * TGGClient frame uploads straight away.
  *
  * <p>Without batching, a new texture (with a new id) is built from all cached shapes straight away
  * whenever a frame asks for a shape that isn't in it yet, so nothing is skipped. Either way, textures
@@ -68,7 +68,7 @@ public final class MaskAtlas {
 	private static final int MAX_WIDTH = 2048;
 
 	/**
-	 * Shapes rasterised ahead on Flint's warm-up thread ({@link #deferMissing}: a screen painted out of sight, see
+	 * Shapes rasterised ahead on TGGClient's warm-up thread ({@link #deferMissing}: a screen painted out of sight, see
 	 * {@code control.rshift.MenuRehearsal}), by packed key, until {@link #adoptPrepared} or a frame that asks for one adds it
 	 * (shapes are pure functions of their key, so one made ahead is the very one a frame would make).
 	 */
@@ -112,7 +112,7 @@ public final class MaskAtlas {
 		INSTANCE.batching = on;
 	}
 
-	/** Called at the start of every Flint frame: frees replaced textures and resets on a GUI scale change. */
+	/** Called at the start of every TGGClient frame: frees replaced textures and resets on a GUI scale change. */
 	public void beginFrame(int guiScale) {
 		freeRetired();
 		if (guiScale != scale) {
@@ -133,7 +133,7 @@ public final class MaskAtlas {
 		}
 	}
 
-	/** Called when a Flint screen has finished drawing: uploads the shapes this frame added, in one write. */
+	/** Called when a TGGClient screen has finished drawing: uploads the shapes this frame added, in one write. */
 	public void endFrame() {
 		if (framing) {
 			flush();
@@ -143,7 +143,7 @@ public final class MaskAtlas {
 
 	/**
 	 * Batches new shapes again after an {@link #endFrame} earlier in the same frame (the HUD ends its part
-	 * before a Flint screen draws). Unlike {@link #beginFrame} it frees nothing: draws collected earlier in
+	 * before a TGGClient screen draws). Unlike {@link #beginFrame} it frees nothing: draws collected earlier in
 	 * this frame may still use every texture. The next {@link #endFrame} uploads what was added. Without
 	 * batching it does nothing (new shapes are uploaded straight away).
 	 */
@@ -171,7 +171,7 @@ public final class MaskAtlas {
 
 	/**
 	 * Frees the texture, its image and every cached shape (the {@code menuResources} module, when a world is
-	 * joined). The next Flint frame builds them again. Render thread.
+	 * joined). The next TGGClient frame builds them again. Render thread.
 	 */
 	public void release() {
 		generation++;
@@ -192,7 +192,7 @@ public final class MaskAtlas {
 
 	/**
 	 * While {@code on} (a silent frame only: {@code Frame.silent}), a shape the atlas hasn't got is not rasterised on this
-	 * thread: it is made on Flint's warm-up thread and a stand-in of its size is returned for the silent drawing, so a screen
+	 * thread: it is made on TGGClient's warm-up thread and a stand-in of its size is returned for the silent drawing, so a screen
 	 * painted out of sight costs the render thread no rasterising; {@link #adoptPrepared} adds the shapes later, a few at a
 	 * time. A block picture ({@link #block}) is made on a worker either way. Render thread.
 	 */
@@ -223,7 +223,7 @@ public final class MaskAtlas {
 
 	/**
 	 * Adds shapes made ahead, and block pictures made on a worker, to the atlas until {@code budgetNanos} have gone (at least
-	 * one): what a screen's first opening would otherwise add in its own frame. Inside a Flint frame (the upload is batched to
+	 * one): what a screen's first opening would otherwise add in its own frame. Inside a TGGClient frame (the upload is batched to
 	 * its end, as a frame's new shapes are). Returns how many are still waiting (being made, or made and not added). Render thread.
 	 */
 	public int adoptPrepared(long budgetNanos) {
@@ -500,7 +500,7 @@ public final class MaskAtlas {
 		return batching ? find(MaskKey.of(MaskKey.ICON, sizePx, codepoint, 4, 0)) : lookup(new Key("glyphc", sizePx, codepoint));
 	}
 
-	/** The Flint mark, {@code heightPx} tall, in its own colours. */
+	/** The TGGClient mark, {@code heightPx} tall, in its own colours. */
 	public Entry mark(int heightPx) {
 		int theme = markTheme();
 		return batching ? find(MaskKey.of(MaskKey.MARK, heightPx, theme, 0, 0)) : lookup(new Key("mark", heightPx, theme));
@@ -944,7 +944,7 @@ public final class MaskAtlas {
 		return alpha == 0 ? 0 : (alpha << 24) | 0xFFFFFF;
 	}
 
-	/** The Flint mark from the brand SVG (512-unit canvas), cropped to its bounds. */
+	/** The TGGClient mark from the brand SVG (512-unit canvas), cropped to its bounds. */
 	static final class Logo {
 		static final float LEFT = 161;
 		static final float TOP = 60;

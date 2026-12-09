@@ -1,4 +1,4 @@
-# Flint Client checks: tests, type and lint checks, a build check and a secrets scan on every push and pull
+# TGGClient checks: tests, type and lint checks, a build check and a secrets scan on every push and pull
 # request. Uses no repository secrets and publishes nothing: builds made here are unsigned and never reach players.
 # (Signed releases: release.yml. Making a release available to installed copies: promote-update.yml.)
 name: CI
@@ -70,8 +70,44 @@ jobs:
           workspaces: app/src-tauri -> target.noindex
 
       - name: Game runtime (tests and jar)
+        id: game-runtime
         working-directory: game-runtime
-        run: ./gradlew build --no-daemon
+        run: |
+          set +e
+          ./gradlew build --no-daemon --console=plain > "$RUNNER_TEMP/game-runtime-ci.log" 2>&1
+          result=$?
+          set -e
+          if [ "$result" -ne 0 ]; then
+            grep -E '(^FAILURE:|^\* What went wrong:|Execution failed|mixinAudit|Could not resolve|Could not find|error:|\* Try:|BUILD FAILED|tests? failed)' "$RUNNER_TEMP/game-runtime-ci.log" | tail -n 20 | while IFS= read -r line; do
+              printf '::error::%s\n' "$line"
+            done
+            python3 - <<'PY'
+          import glob
+          import xml.etree.ElementTree as ET
+          for path in glob.glob("build/test-results/test/TEST-*.xml"):
+              try:
+                  root = ET.parse(path).getroot()
+              except ET.ParseError as error:
+                  print(f"::error title=JUnit report parse failure::{path}: {error}")
+                  continue
+              for case in root.iter("testcase"):
+                  for failure in list(case.findall("failure")) + list(case.findall("error")):
+                      detail = " ".join(part for part in (failure.get("message", ""), failure.text or "") if part)
+                      detail = " ".join(detail.split())[:1200]
+                      print(f"::error title=JUnit failure::{case.get('classname', '')}::{case.get('name', '')} -- {detail}")
+          PY
+            tail -n 40 "$RUNNER_TEMP/game-runtime-ci.log"
+          fi
+          exit "$result"
+
+      - name: Keep macOS runtime build log
+        if: always() && steps.game-runtime.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-runtime-build-log-${{ github.run_id }}
+          path: ${{ runner.temp }}/game-runtime-ci.log
+          retention-days: 3
+          if-no-files-found: ignore
 
       - name: Launcher interface (versions, types, tests, bundle)
         working-directory: app
@@ -82,10 +118,54 @@ jobs:
           npx vite build
 
       - name: Launcher core (lint and tests)
+        id: launcher-core
         working-directory: app/src-tauri
         run: |
-          cargo clippy --no-default-features -- -D warnings
-          cargo test --no-default-features
+          set +e
+          cargo clippy --no-default-features -- -D warnings > "$RUNNER_TEMP/launcher-clippy.log" 2>&1
+          result=$?
+          if [ "$result" -ne 0 ]; then
+            python3 - "$RUNNER_TEMP/launcher-clippy.log" <<'PY'
+          import pathlib
+          import re
+          import sys
+          text = pathlib.Path(sys.argv[1]).read_text(errors="replace")
+          text = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", text)
+          lines = text.splitlines()
+          index = 0
+          while index < len(lines):
+              if lines[index].startswith("error:"):
+                  block = [lines[index].strip()]
+                  index += 1
+                  while index < len(lines) and lines[index].strip():
+                      block.append(lines[index].strip())
+                      index += 1
+                  message = " | ".join(part.strip() for part in block if part.strip())[:1500]
+                  print(f"::error title=Clippy diagnostic::{message}")
+              else:
+                  index += 1
+          PY
+            tail -n 40 "$RUNNER_TEMP/launcher-clippy.log"
+            exit "$result"
+          fi
+          cargo test --no-default-features > "$RUNNER_TEMP/launcher-rust-test.log" 2>&1
+          result=$?
+          if [ "$result" -ne 0 ]; then
+            grep -E '(^error|^warning|FAILED|panicked|test result:|could not compile)' "$RUNNER_TEMP/launcher-rust-test.log" | tail -n 30 | while IFS= read -r line; do
+              printf '::error::%s\n' "$line"
+            done
+            tail -n 40 "$RUNNER_TEMP/launcher-rust-test.log"
+          fi
+          exit "$result"
+
+      - name: Keep macOS launcher core logs
+        if: always() && steps.launcher-core.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-launcher-core-logs-${{ github.run_id }}
+          path: ${{ runner.temp }}/launcher-*.log
+          retention-days: 3
+          if-no-files-found: ignore
 
       - name: Update manifest never lists an unsigned or plain-HTTP build
         working-directory: app

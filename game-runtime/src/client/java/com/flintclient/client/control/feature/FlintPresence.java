@@ -11,10 +11,10 @@ import java.util.concurrent.TimeUnit;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Who around you is on Flint: proves your account to Flint's servers ({@link PresenceClient#announce}, then a heartbeat every
- * {@link #HEARTBEAT_NANOS}) and asks which of the players around you are on Flint ({@link PresenceTargets}: the players in the
- * world, nearest first, then the player list's), so {@link FlintPlayers} knows them and their Flint mark shows on nametags and
- * in the player list. "Show I'm on Flint" decides whether others may see you; the proof is kept either way, since
+ * Who around you is on TGGClient: proves your account to TGGClient's servers ({@link PresenceClient#announce}, then a heartbeat every
+ * {@link #HEARTBEAT_NANOS}) and asks which of the players around you are on TGGClient ({@link PresenceTargets}: the players in the
+ * world, nearest first, then the player list's), so {@link FlintPlayers} knows them and their TGGClient mark shows on nametags and
+ * in the player list. "Show I'm on TGGClient" decides whether others may see you; the proof is kept either way, since
  * {@link DailyRewards} claims with its {@link #token}. Asking about others follows the mark being shown at all. Leaves when the
  * account changes or the game closes.
  *
@@ -43,13 +43,13 @@ public final class FlintPresence {
 
 	/** Where the proof of your account stands, for what needs it (daily rewards). */
 	public enum Proof {
-		/** This Flint was built without the services. */
+		/** This TGGClient was built without the services. */
 		NOT_CONFIGURED,
 		/** No account yet, or the proof is on its way. */
 		WAITING,
 		/** Mojang won't confirm this account (an offline one). */
 		REFUSED,
-		/** Flint's servers couldn't be reached for now (retried). */
+		/** TGGClient's servers couldn't be reached for now (retried). */
 		OFFLINE,
 		/** Proven: {@link #token} is live. */
 		PROVEN
@@ -118,7 +118,7 @@ public final class FlintPresence {
 
 	/**
 	 * One game tick: {@code now} from {@link System#nanoTime}; {@code playing} the account (null while there is none);
-	 * {@code share} whether other Flint players may see you; {@code show} whether marks are shown (else nobody is asked
+	 * {@code share} whether other TGGClient players may see you; {@code show} whether marks are shown (else nobody is asked
 	 * about); {@code players} the other players around now, most important first ({@link PresenceTargets}; none outside a
 	 * world); {@code server} which server they're on (any number the platform gives its connection, another for another
 	 * server; 0 outside one).
@@ -137,7 +137,7 @@ public final class FlintPresence {
 		if (playing == null || account == null || !playing.id().equals(account.id())) {
 			leave();
 			account = playing;
-			// The previous account's mark never shows on this one: the default until Flint says this account's.
+			// The previous account's mark never shows on this one: the default until TGGClient says this account's.
 			FlintPlayers.setOwn(FlintPlayers.Tag.DEFAULT);
 			FlintPlayers.forgetChoice();
 			refused = false;
@@ -168,7 +168,7 @@ public final class FlintPresence {
 		lookup(now, show, players);
 	}
 
-	/** The live proof of your account (null until Flint's servers confirmed it). */
+	/** The live proof of your account (null until TGGClient's servers confirmed it). */
 	public @Nullable String token() {
 		return token;
 	}
@@ -277,7 +277,7 @@ public final class FlintPresence {
 			} else {
 				nextBeat = now + (b.status() == PresenceClient.Status.OK ? HEARTBEAT_NANOS : RETRY_NANOS);
 				if (b.status() == PresenceClient.Status.OK && b.tag() != null) {
-					// The mark Flint gives this account now: a new or removed one shows within a heartbeat.
+					// The mark TGGClient gives this account now: a new or removed one shows within a heartbeat.
 					FlintPlayers.setOwn(tag(b.tag()));
 				}
 			}
@@ -307,7 +307,7 @@ public final class FlintPresence {
 		}
 	}
 
-	/** Off Flint: the server forgets you at once (best effort), and proving starts over for the next account. */
+	/** Off TGGClient: the server forgets you at once (best effort), and proving starts over for the next account. */
 	private void leave() {
 		if (token != null && account != null) {
 			client.leave(account.id(), token);

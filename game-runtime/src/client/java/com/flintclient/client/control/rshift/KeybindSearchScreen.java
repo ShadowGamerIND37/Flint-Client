@@ -24,7 +24,7 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Keybind Search: a small popup over the game to find any keybind by its name or its category (Minecraft's, Flint's, other
+ * Keybind Search: a small popup over the game to find any keybind by its name or its category (Minecraft's, TGGClient's, other
  * mods'), each listed with the key it's on. Enter (or a click) closes the popup and presses that keybind as a key would,
  * even one without a key of its own. Up and Down move through the results; Escape closes. In the menu's theme.
  */

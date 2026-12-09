@@ -1,6 +1,6 @@
 /*
  * Home's sponsored card, the part that doesn't depend on where slides come from: which slides show now, which comes
- * next (in the order the source gives), and what a picture is. The slides themselves come from a `SlideSource` (lib/showcaseFeed.ts: Flint
+ * next (in the order the source gives), and what a picture is. The slides themselves come from a `SlideSource` (lib/showcaseFeed.ts: TGGClient
  * Admin's showcase feed, through the launcher); the card (features/home/ShowcaseCard.tsx) only ever sees this shape, so
  * another source of slides plugs in without touching it.
  */

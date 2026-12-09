@@ -2,7 +2,7 @@
  * Adapted from Loot Beams Refork 3.4.7 by Clefal (https://github.com/TUsama/Loot-Beams-Refork), dedicated to the public
  * domain under CC0 1.0 (its repository's licence; its Modrinth page lists MIT). See
  * META-INF/licenses/CC0-1.0-LootBeamsRefork.txt. Its beam, glow and nametag drawing, item filter, colours, drop sound
- * and breathing are rebuilt here on Flint's settings; the textures and sounds are the mod's own.
+ * and breathing are rebuilt here on TGGClient's settings; the textures and sounds are the mod's own.
  */
 package com.flintclient.client.control.platform;
 
@@ -62,7 +62,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Mc263LootBeams {
 	private static final HookGuard GUARD = new HookGuard("loot beams",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int BEAMS = Mods.index(LootBeams.ID);
 	private static final Identifier MAIN_BEAM = Identifier.fromNamespaceAndPath("flintclient", "textures/lootbeams/main_beam.png");
 	private static final Identifier BEAM_TOP = Identifier.fromNamespaceAndPath("flintclient", "textures/lootbeams/beam_top.png");

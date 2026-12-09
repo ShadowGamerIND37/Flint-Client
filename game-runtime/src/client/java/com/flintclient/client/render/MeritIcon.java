@@ -8,7 +8,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Merit, Flint's earned currency, as its 23 × 23 pixel-art star ({@code textures/gui/merit.png}). Drawn crisp at whole
+ * The Merit, TGGClient's earned currency, as its 23 × 23 pixel-art star ({@code textures/gui/merit.png}). Drawn crisp at whole
  * multiples of its pixels when the size asked for is near one (within {@link #SNAP}); at any other size the picture is
  * averaged down (or up) to exactly that many pixels, made once per size, so it never shimmers or loses a pixel row.
  * Render thread; a missing picture draws nothing.
@@ -83,7 +83,7 @@ public final class MeritIcon {
 			try {
 				art = Images.read(PATH);
 			} catch (java.io.IOException | RuntimeException e) {
-				FlintLog.LOGGER.warn("Flint: couldn't read the Merit picture", e);
+				FlintLog.LOGGER.warn("TGGClient: couldn't read the Merit picture", e);
 			}
 		}
 		return art;

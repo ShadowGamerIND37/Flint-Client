@@ -45,7 +45,7 @@ final class MenuLayout {
 	final List<MenuButton> column = new ArrayList<>();
 	MenuButton quit;
 	AccountPill account;
-	/** The menu choice (Flint or Vanilla), top-left. */
+	/** The menu choice (TGGClient or Vanilla), top-left. */
 	MenuToggle menuSwitch;
 	List<IconButton> topIcons = List.of();
 	/** How many of {@link #topIcons}, the last ones, stay at the row's right end (Library and Utilities, or Utilities). */

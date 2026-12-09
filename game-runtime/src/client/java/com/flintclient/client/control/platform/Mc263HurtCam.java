@@ -18,7 +18,7 @@ import net.minecraft.network.chat.Component;
  */
 public final class Mc263HurtCam {
 	private static final HookGuard GUARD = new HookGuard("hurt cam",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int HURT_CAM = Mods.index(HurtCam.ID);
 	private static boolean toggleHeld;
 	private static boolean plusHeld;

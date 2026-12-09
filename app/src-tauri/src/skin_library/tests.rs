@@ -171,7 +171,7 @@ fn one_unreadable_entry_is_skipped_and_the_rest_kept_without_rewriting_the_file(
     let base = SavedSkin { id: String::new(), name: "a".into(), source: "url".into(), origin: "x".into(), variant: "classic".into(), legacy: false, added_at: 1 };
     let first = keep_in(&dir, &skin_png(64, 64, false), base.clone()).unwrap();
     let second = keep_in(&dir, &skin_png(64, 64, true), base.clone()).unwrap();
-    // A hand edit or an older/newer Flint leaves one entry Flint can't read (a field of the wrong type, a missing field).
+    // A hand edit or an older/newer TGGClient leaves one entry TGGClient can't read (a field of the wrong type, a missing field).
     let mut entries: Vec<Value> = serde_json::from_slice(&std::fs::read(dir.join("library.json")).unwrap()).unwrap();
     entries.insert(1, json!({ "id": first.id, "name": 5 }));
     entries.push(json!("junk"));

@@ -66,7 +66,7 @@ export function KindChip({ partner }: { partner: Partner }) {
 }
 
 /**
- * The numbers the Flint Store checked in the last ten minutes, or nothing. A server's online state and players, a
+ * The numbers the TGGClient Store checked in the last ten minutes, or nothing. A server's online state and players, a
  * Discord community's members and how many are online; a count the Store didn't send is left out, never made up.
  */
 export function LiveLine({ partner, now, className = "", compact: short = false }: { partner: Partner; now: number; className?: string; compact?: boolean }) {
@@ -101,7 +101,7 @@ export function whenText(ms: number): string {
   return currentLocale() === "en" ? text.charAt(0).toLowerCase() + text.slice(1) : text;
 }
 
-/** What the listing's main button says: the partner's own short label, else Flint's for its kind. */
+/** What the listing's main button says: the partner's own short label, else TGGClient's for its kind. */
 export function primaryLabel(t: ReturnType<typeof useT>, partner: Partner): string {
   if (partner.primary.label) return partner.primary.label;
   if (partner.kind === "minecraft_server") return t("partners.action.play");

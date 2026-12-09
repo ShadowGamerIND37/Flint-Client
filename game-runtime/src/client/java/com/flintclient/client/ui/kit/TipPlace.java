@@ -11,7 +11,7 @@ import java.util.function.ToIntFunction;
  * as it may be but never wider than the screen, as many lines as fit its height, beside its control when asked and there is
  * room, else below it, flipped above when below has no room (to whichever side has more when neither fits it whole), and
  * clamped inside the screen. Pixels throughout. Pure but for {@link #wrap(Canvas, TextLine, int, List)}; shared by the kit's
- * tooltips ({@code KitTooltip}) and Flint's own ({@code FlintTooltip}).
+ * tooltips ({@code KitTooltip}) and TGGClient's own ({@code FlintTooltip}).
  */
 public final class TipPlace {
 	private TipPlace() {

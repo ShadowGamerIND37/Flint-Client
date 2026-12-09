@@ -11,7 +11,7 @@ export type StageMotion = "full" | "balanced" | "static";
 
 type Props = {
   skin: string | null;
-  /** From `useDisplayedCape`: the Flint Store cape, else the Minecraft cape, else none; animated capes play. */
+  /** From `useDisplayedCape`: the TGGClient Store cape, else the Minecraft cape, else none; animated capes play. */
   cape: DisplayedCape;
   model: "classic" | "slim";
   username: string;
@@ -43,7 +43,7 @@ const INTERACTIVE_MS = 1400;
 /**
  * With no pointer or keyboard input for this long, the character eases back to rest and the loop
  * stops until the next input. Measured on an M2 (release build, Home idle): a WebGL canvas that
- * keeps animating costs about 10-14% CPU across Flint and WebKit almost regardless of frame rate,
+ * keeps animating costs about 10-14% CPU across TGGClient and WebKit almost regardless of frame rate,
  * and 0% once the loop stops.
  */
 const DEEP_IDLE_MS = 60_000;

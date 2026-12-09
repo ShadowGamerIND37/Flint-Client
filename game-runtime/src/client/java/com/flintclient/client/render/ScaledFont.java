@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One of Flint's bundled typefaces at a size of the caller's choosing, for text that scales in steps
+ * One of TGGClient's bundled typefaces at a size of the caller's choosing, for text that scales in steps
  * (HUD modules at 0.75×, 1.25×, ...). Like the {@link FlintFonts} roles it is rasterised once per pixel
  * scale, so it stays crisp: the font {@code flintclient:scaled_<file>_<size×100>_<scale>} is registered
  * with the same names {@code FontManagerMixin} resolves, and its font set is only created when it is
@@ -87,7 +87,7 @@ public final class ScaledFont implements FontFace {
 		if (capped && FACES.size() >= MAX_FACES && nearest != null) {
 			if (!warnedFull) {
 				warnedFull = true;
-				FlintLog.LOGGER.warn("Flint has {} scaled font sizes already; reusing the nearest size from now on", MAX_FACES);
+				FlintLog.LOGGER.warn("TGGClient has {} scaled font sizes already; reusing the nearest size from now on", MAX_FACES);
 			}
 			return nearest;
 		}

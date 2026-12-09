@@ -1,4 +1,4 @@
-//! The emote room: the address every Flint names a server by, the room's frames, its closes and refusals, and a connection
+//! The emote room: the address every TGGClient names a server by, the room's frames, its closes and refusals, and a connection
 //! against a fake room on this computer (auth, ready, emotes both ways, a refusal, a replaced socket).
 use super::emote_room::*;
 use super::live::{self, LiveTiming};

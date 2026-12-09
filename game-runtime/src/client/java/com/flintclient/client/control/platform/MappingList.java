@@ -3,7 +3,7 @@ package com.flintclient.client.control.platform;
 import java.util.Arrays;
 
 /**
- * Adds Flint's key bindings to Minecraft's list of them ({@code Options.keyMappings}) without disturbing
+ * Adds TGGClient's key bindings to Minecraft's list of them ({@code Options.keyMappings}) without disturbing
  * anyone else's. Fabric API's key binding module rewrites the same list at the same moment (the start of
  * {@code Options.load}) by copying it, removing its own entries and appending them again, so whichever of us
  * runs first, the other keeps its entries. Entries are compared by identity, as both Minecraft's and

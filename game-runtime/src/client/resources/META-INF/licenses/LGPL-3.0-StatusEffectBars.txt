@@ -1,4 +1,4 @@
-Status Effect Bars (https://github.com/A5b84/status-effect-bars), by A5b84 and contributors, is licensed under the GNU Lesser General Public License, version 3 or later. Flint's Effects module adapts its duration bars (control/platform/Mc263EffectBars.java, mixin/feature/MobEffectInstanceMixin.java). The GNU General Public License, version 3, that the LGPL builds on is Flint's own licence (LICENSE).
+Status Effect Bars (https://github.com/A5b84/status-effect-bars), by A5b84 and contributors, is licensed under the GNU Lesser General Public License, version 3 or later. TGGClient's Effects module adapts its duration bars (control/platform/Mc263EffectBars.java, mixin/feature/MobEffectInstanceMixin.java). The GNU General Public License, version 3, that the LGPL builds on is TGGClient's own licence (LICENSE).
 
                    GNU LESSER GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007

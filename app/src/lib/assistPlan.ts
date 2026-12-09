@@ -1,8 +1,8 @@
 /**
  * Turns what the player asked for into Modrinth requests and groups the checked result for display.
- * Goals come from Flint AI (validated again here) or from the deterministic smart search
+ * Goals come from TGGClient AI (validated again here) or from the deterministic smart search
  * (`understand()`); AI goals are merged with any smart-search goal the AI missed, so nothing the
- * player asked for is dropped. Projects named here are hints only: Flint's resolver checks every
+ * player asked for is dropped. Projects named here are hints only: TGGClient's resolver checks every
  * one against Modrinth, the Minecraft version and the loader. Pure: no Tauri or API imports.
  */
 import { t, type MessageKey } from "./i18n.ts";
@@ -126,9 +126,9 @@ export const LEFTOVER_LABEL = DEFAULT_LABEL.other;
 const PERFORMANCE: ReadonlySet<Category> = new Set(["performance", "lowEnd"]);
 /** Goals that change how the game looks, left out of AI plans that should keep vanilla unless the player asked for them. */
 const LOOKS: ReadonlySet<Category> = new Set(["visual", "shaders"]);
-/** Flint's own performance picks, shown under performance wherever they were suggested from. */
+/** TGGClient's own performance picks, shown under performance wherever they were suggested from. */
 const PERFORMANCE_PROJECTS: ReadonlySet<string> = new Set(GOALS.filter((g) => PERFORMANCE.has(g.category)).flatMap((g) => g.projects ?? []));
-/** Most requests Flint resolves at once (the resolver's own limit). */
+/** Most requests TGGClient resolves at once (the resolver's own limit). */
 export const MAX_REQUESTS = 16;
 /** Performance picks per goal when the player also asked for something else, so "FPS + PvP" isn't all FPS mods. */
 export const PERFORMANCE_CAP = 3;
@@ -140,7 +140,7 @@ const NAMED_ENOUGH = 2;
 const GENERIC = new Set(
   "mod mods modpack modpacks best good top great nice popular essential essentials pvp survival qol quality of life performance fps boost booster lightweight light hud minimap map maps improvement improvements tweak client fabric minecraft vanilla low end lowend low-end optimization optimisation optimizations optimisations setup pack packs utility utilities tools and for the a shader shaders shaderpack shaderpacks resource resourcepack resourcepacks texture textures looking beautiful pretty".split(" "),
 );
-/** Mods that load or speed up shaders: never shader packs. Flint adds Iris itself whenever a shader pack is picked. */
+/** Mods that load or speed up shaders: never shader packs. TGGClient adds Iris itself whenever a shader pack is picked. */
 const SHADER_SUPPORT: ReadonlySet<string> = new Set(["iris", "sodium", "oculus", "optifine", "optifabric", "sodium-extra", "reeses-sodium-options"]);
 /** A search made only of generic words would return whatever is popular, not what was asked for. */
 export const isGenericSearch = (q: string) => q.toLowerCase().split(/[^a-z0-9-]+/).filter(Boolean).every((w) => GENERIC.has(w));
@@ -226,7 +226,7 @@ export function parseIntents(raw: unknown): AiIntents | null {
 
 const LOOKUP_LABEL = "The project you described";
 
-/** Every label and group title Flint writes itself (each category's default label is one of these). */
+/** Every label and group title TGGClient writes itself (each category's default label is one of these). */
 const LABEL_KEYS = new Map<string, MessageKey>([
   ...GOALS.map((g): [string, MessageKey] => [g.label, g.labelKey]),
   ...(Object.keys(GROUP) as (keyof typeof GROUP)[]).map((id): [string, MessageKey] => [GROUP[id], GROUP_KEY[id]]),
@@ -236,8 +236,8 @@ const LABEL_KEYS = new Map<string, MessageKey>([
 
 /**
  * A goal label or group title as players read it. Labels stay English inside the planner (they're
- * matched against the request and the AI's words); Flint's own are translated here, and labels
- * Flint AI wrote itself are shown as they came.
+ * matched against the request and the AI's words); TGGClient's own are translated here, and labels
+ * TGGClient AI wrote itself are shown as they came.
  */
 export function goalLabel(label: string): string {
   const key = LABEL_KEYS.get(label);
@@ -264,7 +264,7 @@ export function smartGoals(prompt: string): PlanGoal[] {
 }
 
 /**
- * Flint AI's goals for planning. A shader goal keeps only shader packs: loader mods named in it
+ * TGGClient AI's goals for planning. A shader goal keeps only shader packs: loader mods named in it
  * (Iris, Sodium) become a separate "Shader support" mod goal, so they are never shown as packs.
  */
 export function aiGoals(intents: AiIntents): PlanGoal[] {
@@ -357,7 +357,7 @@ export function applyConstraints(goals: PlanGoal[], constraints: AiIntents["cons
  * gets more; a pick shared by several goals is listed once, crediting each. Named projects come
  * before searches, so searches can avoid projects that were already named. AI picks are sent as
  * "assistant" requests, smart-search picks as the player's own ("user"). A shared pick is shown
- * under performance when any goal it serves is about performance, or when it is one of Flint's
+ * under performance when any goal it serves is about performance, or when it is one of TGGClient's
  * performance picks, so Sodium never reads as a quality-of-life or visual mod.
  */
 export function buildRequests(all: PlanGoal[], max = MAX_REQUESTS): PlannedRequest[] {
@@ -391,7 +391,7 @@ export function buildRequests(all: PlanGoal[], max = MAX_REQUESTS): PlannedReque
       p.goals.find((g) => PERFORMANCE.has(g.category)) ?? (p.project && PERFORMANCE_PROJECTS.has(p.project) ? { category: "performance" as const, label: GROUP.performance } : first);
     return {
       ...(p.project ? { project: p.project } : { query: p.query }),
-      // Picks from Flint AI are labelled as suggestions; the smart search's are the player's own words.
+      // Picks from TGGClient AI are labelled as suggestions; the smart search's are the player's own words.
       source: first.from === "ai" ? "assistant" : "user",
       reason: labels.length ? t(p.query ? "ai.reason.forGoalsSearch" : "ai.reason.forGoals", { goals: labels.map(goalLabel).join(" + ") }) : t("ai.reason.named"),
       group: groupTitle({ ...shown, kind: p.kind }),
@@ -418,7 +418,7 @@ export function tagItems<T extends GroupableItem>(items: T[], requests: PlannedR
 
 export type DisplayGroup<T> = { id: string; title: string; kind: "goal" | "picks" | "dependency" | "optional"; items: T[]; why?: string | null };
 
-/** Flint AI's one-line explanation for each display group (the first goal shown there that has one). */
+/** TGGClient AI's one-line explanation for each display group (the first goal shown there that has one). */
 export function groupReasons(goals: PlanGoal[]): Map<string, string> {
   const out = new Map<string, string>();
   for (const goal of goals) {
@@ -452,7 +452,7 @@ export function groupPlan<T extends GroupableItem>(items: T[]): DisplayGroup<T>[
   ];
 }
 
-/** A lookup to run before resolving: the goal's features, name hint and kind, and whether Flint AI asked for it. */
+/** A lookup to run before resolving: the goal's features, name hint and kind, and whether TGGClient AI asked for it. */
 export type LookupPlan = LookupGoal & { kind: Kind; from: "ai" | "smart" };
 
 /**

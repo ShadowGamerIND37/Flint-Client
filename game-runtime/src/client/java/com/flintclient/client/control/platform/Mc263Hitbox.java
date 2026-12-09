@@ -1,7 +1,7 @@
 /*
  * Parts adapted from Combat Hitboxes (combat-hitbox) by Sootysplash, licensed under the Apache License 2.0:
  * http://www.apache.org/licenses/LICENSE-2.0 (full text in META-INF/licenses/Apache-2.0-CombatHitboxes.txt). Changed for
- * Flint: Flint's settings model, its kinds of entity, reach colors and distance limit.
+ * TGGClient: TGGClient's settings model, its kinds of entity, reach colors and distance limit.
  */
 package com.flintclient.client.control.platform;
 
@@ -33,12 +33,12 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Mc263Hitbox {
 	private static final HookGuard GUARD = new HookGuard("hitbox",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int HITBOX = Mods.index(Hitbox.ID);
 	/** Minecraft's seat box color (yellow) and ender dragon part color (lime). */
 	private static final int SEAT = 0xFFFFFF00;
 	private static final int DRAGON_PART = ARGB.colorFromFloat(1.0F, 0.25F, 1.0F, 0.0F);
-	/** Where Minecraft hands Flint the hitboxes while extracting entities (1.21.10): drawn once the gizmo collection opens. */
+	/** Where Minecraft hands TGGClient the hitboxes while extracting entities (1.21.10): drawn once the gizmo collection opens. */
 	private static final int QUEUE = 512;
 	private static final Entity[] QUEUED = new Entity[QUEUE];
 	private static final float[] QUEUED_TICKS = new float[QUEUE];
@@ -54,7 +54,7 @@ public final class Mc263Hitbox {
 	}
 
 	/**
-	 * Minecraft is about to draw {@code entity}'s hitbox (it passed F3+B's own checks): true when Flint drew it instead (or
+	 * Minecraft is about to draw {@code entity}'s hitbox (it passed F3+B's own checks): true when TGGClient drew it instead (or
 	 * leaves it out on purpose), so Minecraft draws nothing.
 	 */
 	public static boolean draw(Entity entity, float partialTicks) {
@@ -70,7 +70,7 @@ public final class Mc263Hitbox {
 		}
 	}
 
-	/** Minecraft 1.21.10 hands the hitbox over while extracting entities: kept for {@link #frame}. True when Flint takes it. */
+	/** Minecraft 1.21.10 hands the hitbox over while extracting entities: kept for {@link #frame}. True when TGGClient takes it. */
 	public static boolean queue(Entity entity, float partialTicks) {
 		if (!on()) {
 			return false;
@@ -220,7 +220,7 @@ public final class Mc263Hitbox {
 		}
 	}
 
-	/** Hitboxes Flint drew since the last call (for the dev tour). */
+	/** Hitboxes TGGClient drew since the last call (for the dev tour). */
 	public static int drawnAndReset() {
 		int n = drawn;
 		drawn = 0;

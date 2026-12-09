@@ -67,7 +67,7 @@ public final class ToolMods {
 		public static final BoolSetting THROWN_AT_ONCE = new BoolSetting("legacyThrownAtOnce", "Show thrown items at once",
 			"Your pearls, snowballs, eggs and potions show from the moment they leave your hand, as in 1.7 and 1.8 (Minecraft hides "
 				+ "a thrown item for its first 2 ticks near your view)", false);
-		// ---- Not Enough Animations (tr7zw): every option of its settings screen and its item lists, with its defaults. Flint's
+		// ---- Not Enough Animations (tr7zw): every option of its settings screen and its item lists, with its defaults. TGGClient's
 		// own code (its licence lets the behaviour be followed, not the code reused).
 		public static final BoolSetting MAP = new BoolSetting("enableInWorldMapRendering", "In-world map rendering",
 			"A map held in third person shows its picture", true);
@@ -277,7 +277,7 @@ public final class ToolMods {
 			"system, miscright, empty, target", 400);
 		public static final IntSetting EMPTY_LINES = new IntSetting("emptyLines", "Empty lines count",
 			"The number of empty lines to display for a separator", 1, 0, 20, 1, "");
-		// ---------- keys (Flint's) ----------
+		// ---------- keys (TGGClient's) ----------
 		public static final KeySetting ALT_F3 = new KeySetting("alternateF3Keybind", "Debug screen key", "Opens and closes it like F3",
 			KeySetting.NONE);
 		public static final KeySetting ALT_PIE = new KeySetting("alternatePieKeybind", "Profiler chart key", "Shows and hides the profiler chart",

@@ -1,4 +1,4 @@
-ptdisplay (Playtime Display), by JuiceyBeans, is licensed under the GNU Lesser General Public License, version 3 (its neoforge.mods.toml). Flint's Playtime module adapts its playtime format and statistics request. The GNU General Public License, version 3, that the LGPL builds on is Flint's own licence (LICENSE).
+ptdisplay (Playtime Display), by JuiceyBeans, is licensed under the GNU Lesser General Public License, version 3 (its neoforge.mods.toml). TGGClient's Playtime module adapts its playtime format and statistics request. The GNU General Public License, version 3, that the LGPL builds on is TGGClient's own licence (LICENSE).
 
                    GNU LESSER GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007

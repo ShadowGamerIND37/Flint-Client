@@ -3,7 +3,7 @@ package com.flintclient.client.render;
 import com.flintclient.client.platform.FontRef;
 
 /**
- * A typeface at one size that Flint can draw crisply: it names a font rasterised for each pixel scale
+ * A typeface at one size that TGGClient can draw crisply: it names a font rasterised for each pixel scale
  * (see {@link FlintFonts}). The fixed text roles ({@link FlintFonts}) and free sizes for the HUD
  * ({@link ScaledFont}) both implement it, so {@link TextLine} and {@link DigitRun} take either.
  */

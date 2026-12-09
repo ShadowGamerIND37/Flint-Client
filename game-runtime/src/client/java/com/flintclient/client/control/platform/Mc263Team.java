@@ -23,7 +23,7 @@ import net.minecraft.world.scores.Team;
  */
 public final class Mc263Team {
 	private static final HookGuard GUARD = new HookGuard("team tracker",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int TRACKER = Mods.index(TeamTracker.ID);
 	public static final int MAX = 24;
 

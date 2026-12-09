@@ -61,7 +61,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Mc263HudExtras {
 	private static final HookGuard GUARD = new HookGuard("HUD extras",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int JUMP = Mods.index(JumpReset.ID);
 	private static final int INFO = Mods.index(ItemInfo.ID);
 
@@ -580,7 +580,7 @@ public final class Mc263HudExtras {
 				id = made;
 			}
 		} catch (Exception e) {
-			FlintClient.LOGGER.debug("Flint: no icon for pack {}", pack.getId(), e);
+			FlintClient.LOGGER.debug("TGGClient: no icon for pack {}", pack.getId(), e);
 		}
 		ICONS.put(pack.getId(), id);
 		return id;

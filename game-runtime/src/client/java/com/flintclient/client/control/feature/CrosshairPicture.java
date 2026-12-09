@@ -1,5 +1,5 @@
 /*
- * The shapes follow Custom Crosshair Mod by wjbaker (CC0 1.0; META-INF/licenses/CC0-1.0-CustomCrosshairMod.txt), as Flint's
+ * The shapes follow Custom Crosshair Mod by wjbaker (CC0 1.0; META-INF/licenses/CC0-1.0-CustomCrosshairMod.txt), as TGGClient's
  * in-game crosshair draws them (control/platform/Mc263Crosshair).
  */
 package com.flintclient.client.control.feature;

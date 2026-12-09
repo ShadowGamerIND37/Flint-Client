@@ -13,17 +13,17 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Readies the first opening of Flint's screens in a world out of sight: the HUD page Right Shift opens, the Right Shift window on
- * its mod grid, and Flint's pause screen. Their first opening after a world was joined made everything they draw on the spot,
+ * Readies the first opening of TGGClient's screens in a world out of sight: the HUD page Right Shift opens, the Right Shift window on
+ * its mod grid, and TGGClient's pause screen. Their first opening after a world was joined made everything they draw on the spot,
  * between the key and the first frame (QA R20, 26.2: 40 to 70 ms more than later openings): the font sets of their text sizes
  * (about 10 ms each, files read and every glyph loaded on the render thread), the shapes of the mask atlas (which the world
- * join releases), the vanilla pause menu's classes and Flint's own code run for the first time.
+ * join releases), the vanilla pause menu's classes and TGGClient's own code run for the first time.
  *
  * <p>After the world is joined (and again after anything that drops what was made: another world, a GUI scale change), with no
  * screen open, each screen is built out of sight one small step per frame: its font sets prepared on workers (two at a time) and
  * then made one a frame, its layout, and a paint into a silent frame ({@link Frame#silent}: nothing reaches the screen) spread
  * over frames, a slice of its nodes at a time sized to a 2 ms budget, during which shapes the atlas hasn't got are rasterised on
- * Flint's warm-up thread ({@link MaskAtlas#deferMissing}) and added a few at a time in later frames
+ * TGGClient's warm-up thread ({@link MaskAtlas#deferMissing}) and added a few at a time in later frames
  * ({@link MaskAtlas#adoptPrepared}); then painted again until it finds everything made. Nothing of a readied screen is kept but
  * what it made: the real opening builds its own as always, and looks exactly the same.
  *
@@ -134,7 +134,7 @@ public final class MenuRehearsal {
 				"com/flintclient/client/platform/", "com/flintclient/client/ui/widget/"));
 			PauseHost.warmUp();
 		} catch (RuntimeException | LinkageError e) {
-			FlintLog.LOGGER.debug("Flint: couldn't load the pause screen's classes ahead", e);
+			FlintLog.LOGGER.debug("TGGClient: couldn't load the pause screen's classes ahead", e);
 		}
 	}
 
@@ -165,7 +165,7 @@ public final class MenuRehearsal {
 		} catch (RuntimeException | LinkageError e) {
 			aheadArmed = false;
 			aheadVanilla = null;
-			FlintLog.LOGGER.info("Flint: couldn't set the menus up ahead on the loading screen ({})", e.toString());
+			FlintLog.LOGGER.info("TGGClient: couldn't set the menus up ahead on the loading screen ({})", e.toString());
 		}
 	}
 
@@ -185,7 +185,7 @@ public final class MenuRehearsal {
 		} catch (RuntimeException | LinkageError e) {
 			aheadArmed = false;
 			aheadVanilla = null;
-			FlintLog.LOGGER.info("Flint: couldn't set the menus up ahead as the loading screen closed ({})", e.toString());
+			FlintLog.LOGGER.info("TGGClient: couldn't set the menus up ahead as the loading screen closed ({})", e.toString());
 		}
 	}
 
@@ -203,7 +203,7 @@ public final class MenuRehearsal {
 			int piece = aheadStep++;
 			if (piece > 2) {
 				aheadArmed = false;
-				FlintLog.LOGGER.info("Flint: the pause menu, the HUD page and the mod grid set up ahead {} in {} ms (the longest {} ms)", where,
+				FlintLog.LOGGER.info("TGGClient: the pause menu, the HUD page and the mod grid set up ahead {} in {} ms (the longest {} ms)", where,
 					millis(aheadNanos), millis(aheadLongest));
 				return;
 			}
@@ -211,7 +211,7 @@ public final class MenuRehearsal {
 				aheadPiece(piece);
 			} catch (RuntimeException | LinkageError e) {
 				// That piece is left to the readying in the world, as before; the others still run.
-				FlintLog.LOGGER.info("Flint: setting up ahead {}: piece {} failed ({}); the readying in the world does it", where, piece,
+				FlintLog.LOGGER.info("TGGClient: setting up ahead {}: piece {} failed ({}); the readying in the world does it", where, piece,
 					e.toString());
 			}
 			long took = System.nanoTime() - began;
@@ -255,7 +255,7 @@ public final class MenuRehearsal {
 		if (aheadArmed) {
 			// The world's first HUD frame: nothing more is set up ahead (the loading screen is gone).
 			aheadArmed = false;
-			FlintLog.LOGGER.info("Flint: the world's first frame came after {} of the 3 set-ups ahead on the loading screen ({} ms)",
+			FlintLog.LOGGER.info("TGGClient: the world's first frame came after {} of the 3 set-ups ahead on the loading screen ({} ms)",
 				Math.min(aheadStep, 3), millis(aheadNanos));
 		}
 		long now = System.nanoTime();
@@ -305,7 +305,7 @@ public final class MenuRehearsal {
 			screen = null;
 			built = null;
 			vanilla = null;
-			FlintLog.LOGGER.warn("Flint: readying the menus out of sight failed; they make what they need when first opened", e);
+			FlintLog.LOGGER.warn("TGGClient: readying the menus out of sight failed; they make what they need when first opened", e);
 		} finally {
 			atlas.deferMissing(false);
 			Frame.silent(false);
@@ -322,11 +322,11 @@ public final class MenuRehearsal {
 			longestStep = running + " " + runningScreen;
 		}
 		if (Services.fontsMadeUnprepared() != unpreparedBefore) {
-			FlintLog.LOGGER.info("Flint: readying the menus: step {} of screen {} made the font {} without its preparation ({} ms)", running,
+			FlintLog.LOGGER.info("TGGClient: readying the menus: step {} of screen {} made the font {} without its preparation ({} ms)", running,
 				runningScreen, Services.lastFontMadeUnprepared(), millis(took));
 		} else if (took > LOG_NANOS) {
 			overLog++;
-			FlintLog.LOGGER.info("Flint: readying the menus: step {} of screen {} took {} ms", running, runningScreen, millis(took));
+			FlintLog.LOGGER.info("TGGClient: readying the menus: step {} of screen {} took {} ms", running, runningScreen, millis(took));
 		}
 	}
 
@@ -391,7 +391,7 @@ public final class MenuRehearsal {
 				if (HostScreen.hostNarrating()) {
 					// A screen set up out of sight would be read out.
 					step = Step.DONE;
-					FlintLog.LOGGER.info("Flint: the narrator is on, so the menus aren't readied out of sight");
+					FlintLog.LOGGER.info("TGGClient: the narrator is on, so the menus aren't readied out of sight");
 					return;
 				}
 				step = screenIndex == 2 ? Step.VANILLA : Step.BUILD;
@@ -472,7 +472,7 @@ public final class MenuRehearsal {
 					step = Step.LAYOUT;
 				} else if (now - fontsSince > FONT_WAIT_NANOS) {
 					// Never made here unprepared (a 10-20 ms frame): the screen's first opening makes it, as before.
-					FlintLog.LOGGER.info("Flint: readying the menus: screen {}'s fonts weren't prepared in {} s; it is left for its first opening",
+					FlintLog.LOGGER.info("TGGClient: readying the menus: screen {}'s fonts weren't prepared in {} s; it is left for its first opening",
 						screenIndex, FONT_WAIT_NANOS / 1_000_000_000L);
 					step = Step.NEXT;
 				}
@@ -504,7 +504,7 @@ public final class MenuRehearsal {
 				slices++;
 				int drawn = Math.max(1, Math.min(sliceSize, nodes - sliceAt));
 				if (took > LOG_NANOS) {
-					FlintLog.LOGGER.info("Flint: readying the menus: paint slice of screen {} (nodes {} to {} of {}) took {} ms", screenIndex,
+					FlintLog.LOGGER.info("TGGClient: readying the menus: paint slice of screen {} (nodes {} to {} of {}) took {} ms", screenIndex,
 						sliceAt, sliceAt + drawn, nodes, millis(took));
 				}
 				sliceAt += sliceSize;
@@ -543,7 +543,7 @@ public final class MenuRehearsal {
 				}
 				if (screenIndex > 2) {
 					step = Step.DONE;
-					FlintLog.LOGGER.info("Flint: the HUD page, the mod grid and the pause screen readied out of sight {} ms after the join, in {} ms "
+					FlintLog.LOGGER.info("TGGClient: the HUD page, the mod grid and the pause screen readied out of sight {} ms after the join, in {} ms "
 						+ "({} steps, {} paint slices, the longest {} ms ({}), {} over {} ms; {} busy frames skipped; {} shapes made ahead)",
 						(firstStepAt - begunAt) / 1_000_000L, (now - firstStepAt) / 1_000_000L, steps + 1, slices, millis(longest), longestStep,
 						overLog, LOG_NANOS / 1_000_000L, busyFrames, shapes);

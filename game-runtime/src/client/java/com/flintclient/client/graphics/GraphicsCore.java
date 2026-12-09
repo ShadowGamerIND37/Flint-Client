@@ -5,7 +5,7 @@ import com.flintclient.client.perf.Compat;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint Graphics Core: what this run renders with. The one place that picks the {@link GraphicsPlatform}
+ * TGGClient Graphics Core: what this run renders with. The one place that picks the {@link GraphicsPlatform}
  * for this Minecraft version. Render thread only.
  */
 public final class GraphicsCore {

@@ -27,7 +27,7 @@ const MARKS: Record<BadgeTag, { art: string; name: MessageKey }> = {
   special: { art: special, name: "wardrobe.badges.special" },
 };
 
-/** The account's badges as Flint last heard them, per account: the sidebar count and the page share them. */
+/** The account's badges as TGGClient last heard them, per account: the sidebar count and the page share them. */
 const known = new Map<string, Badges>();
 const listeners = new Set<() => void>();
 const remember = (uuid: string, b: Badges) => {
@@ -35,7 +35,7 @@ const remember = (uuid: string, b: Badges) => {
   for (const l of listeners) l();
 };
 
-/** The account's badges (asked of the Store when shown; a Store without them, or none reachable: the Flint mark only). */
+/** The account's badges (asked of the Store when shown; a Store without them, or none reachable: the TGGClient mark only). */
 export function useBadges(uuid: string): [Badges, (b: Badges) => void] {
   const [, redraw] = useState(0);
   useEffect(() => {
@@ -58,9 +58,9 @@ export function useBadges(uuid: string): [Badges, (b: Badges) => void] {
 }
 
 /**
- * Badges: the mark before a Flint player's name on nametags, only the ones the player has: everyone has the Flint mark;
- * creators, partners and the team are given theirs by Flint (the Store says which). Pick one and Equip it: the Store keeps
- * the choice and other Flint players see it within a minute. Badges aren't Store items.
+ * Badges: the mark before a TGGClient player's name on nametags, only the ones the player has: everyone has the TGGClient mark;
+ * creators, partners and the team are given theirs by TGGClient (the Store says which). Pick one and Equip it: the Store keeps
+ * the choice and other TGGClient players see it within a minute. Badges aren't Store items.
  */
 export function BadgesView({ account }: { account: Account }) {
   const t = useT();

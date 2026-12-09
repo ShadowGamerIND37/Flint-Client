@@ -1,7 +1,7 @@
 package com.flintclient.client.control.feature.map;
 
 /**
- * How the maps colour and shade, worked out from Xaero's World Map and Minimap and written Flint's own way.
+ * How the maps colour and shade, worked out from Xaero's World Map and Minimap and written TGGClient's own way.
  *
  * <p>When a texture is built ({@link #pixel}), from what a region stores (unshaded colour, height) and the map's look:
  * <ul>

@@ -27,8 +27,8 @@ import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint Control Center's entry points: what the mixins call from Minecraft's ticks, key handling, HUD, mouse
- * input and sound engine, and what Flint's screens call to open it.
+ * TGGClient Control Center's entry points: what the mixins call from Minecraft's ticks, key handling, HUD, mouse
+ * input and sound engine, and what TGGClient's screens call to open it.
  *
  * <p>Each hook path is fault-isolated: the first exception one throws is logged once and turns that path off
  * for the session ({@link HookGuard}), leaving Minecraft and the other paths running. The paths are
@@ -57,11 +57,11 @@ public final class ControlCenter {
 	}
 
 	/**
-	 * From the start of {@code Options.load}: Minecraft's key mappings with Flint's added. If Flint's
+	 * From the start of {@code Options.load}: Minecraft's key mappings with TGGClient's added. If TGGClient's
 	 * couldn't be created, Minecraft's come back unchanged and the key bindings stay off.
 	 */
 	public static KeyMapping[] withControlKeys(KeyMapping[] keyMappings) {
-		// Beta: with the Right Shift customization off, Flint registers no key bindings at all (see BetaFeatures).
+		// Beta: with the Right Shift customization off, TGGClient registers no key bindings at all (see BetaFeatures).
 		if (!KEYBINDS.on() || !BetaFeatures.RIGHT_SHIFT_CUSTOMIZATION) {
 			return keyMappings;
 		}
@@ -72,7 +72,7 @@ public final class ControlCenter {
 			return merged;
 		} catch (ExceptionInInitializerError e) {
 			// A failed static initialiser leaves the class unusable; keys stays null so it's never touched again.
-			KEYBINDS.fail(new IllegalStateException("Flint's key bindings couldn't be created", e));
+			KEYBINDS.fail(new IllegalStateException("TGGClient's key bindings couldn't be created", e));
 		} catch (RuntimeException | LinkageError e) {
 			KEYBINDS.fail(e);
 		}
@@ -129,11 +129,11 @@ public final class ControlCenter {
 						com.flintclient.client.control.sound.ToneSynth.closeShared();
 						com.flintclient.client.platform.GlyphRaster.preload();
 					} catch (RuntimeException | LinkageError e) {
-						FlintClient.LOGGER.debug("Flint: couldn't make the menu's sounds and icons ahead; the first opening does", e);
+						FlintClient.LOGGER.debug("TGGClient: couldn't make the menu's sounds and icons ahead; the first opening does", e);
 					}
 				});
 			} catch (RuntimeException | LinkageError e) {
-				FlintClient.LOGGER.warn("Flint: couldn't ready the Right Shift menu ahead; it loads when first opened", e);
+				FlintClient.LOGGER.warn("TGGClient: couldn't ready the Right Shift menu ahead; it loads when first opened", e);
 			}
 		}
 		// Each step on its own guard: one that can't run on this Minecraft turns itself off, never the game or the others.
@@ -142,7 +142,7 @@ public final class ControlCenter {
 		guarded(FEATURES_TICK, () -> com.flintclient.client.control.platform.Mc263Features.tick());
 		guarded(OVERLAY_TICK, () -> com.flintclient.client.control.platform.Mc263Overlay.tick());
 		guarded(FOLDERS_TICK, () -> com.flintclient.client.control.platform.Mc263GameFolders.tick());
-		// Packs the Flint app added while the game runs, shown at once (.flint-packs.json, looked at once a second).
+		// Packs the TGGClient app added while the game runs, shown at once (.flint-packs.json, looked at once a second).
 		guarded(PACKS_TICK, () -> com.flintclient.client.control.platform.Mc263LivePacks.tick());
 		// Instant Swap (a mod the in-game Library changed): nothing unless a swap is going on.
 		guarded(SWAP_TICK, () -> com.flintclient.client.module.social.InstantSwap.tick());
@@ -155,7 +155,7 @@ public final class ControlCenter {
 			}
 		}
 		guarded(HINT_TICK, () -> tickHint());
-		// What Flint switched off or closed after an error (feature.Faults), said once in a toast.
+		// What TGGClient switched off or closed after an error (feature.Faults), said once in a toast.
 		guarded(FAULT_NOTICES, () -> {
 			String notice = com.flintclient.client.control.feature.Faults.takeNotice();
 			if (notice != null) {
@@ -241,7 +241,7 @@ public final class ControlCenter {
 	}
 
 	/**
-	 * Opens Flint's Right Shift menu, the one way it opens: over a world (no {@code parent}) the HUD page
+	 * Opens TGGClient's Right Shift menu, the one way it opens: over a world (no {@code parent}) the HUD page
 	 * ({@link HudPageScreen}), from which EDIT FLINT MODS opens the window; otherwise, or when the HUD editor is off this
 	 * session, the window itself ({@link ModMenuScreen}), and closing it returns to {@code parent} (the title screen, say).
 	 */
@@ -304,7 +304,7 @@ public final class ControlCenter {
 	}
 
 	/**
-	 * From {@code Hud.extractRenderState}, every frame the HUD is drawn, just before chat: draws Flint's HUD.
+	 * From {@code Hud.extractRenderState}, every frame the HUD is drawn, just before chat: draws TGGClient's HUD.
 	 * Not called while the HUD is hidden (F1) or under the loading screen. Must not allocate.
 	 */
 	public static void renderHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
@@ -362,7 +362,7 @@ public final class ControlCenter {
 		return System.nanoTime() / 1_000_000L;
 	}
 
-	/** Flint's key bindings, or null before options load or if they couldn't be created. */
+	/** TGGClient's key bindings, or null before options load or if they couldn't be created. */
 	public static @Nullable ControlKeys keys() {
 		return keys;
 	}
@@ -401,7 +401,7 @@ public final class ControlCenter {
 
 	/**
 	 * From {@code SoundBufferLibrary.getCompleteBuffer}, when the sound engine needs the data of a file in
-	 * Flint's namespace: the samples of a generated sound, or null to leave the file to Minecraft (any other
+	 * TGGClient's namespace: the samples of a generated sound, or null to leave the file to Minecraft (any other
 	 * file, or the sounds have failed and are off).
 	 */
 	public static @Nullable CompletableFuture<SoundBuffer> soundBuffer(Identifier file) {
@@ -419,7 +419,7 @@ public final class ControlCenter {
 	/**
 	 * The menu hint ({@link com.flintclient.client.control.store.MenuHint}: until the menu is first opened, on at most three
 	 * launches): on the first tick with the player in a world and nothing else on screen (so never over a loading screen),
-	 * Flint's small "RShift · Flint menu" toast with the key actually bound; counted and saved at once. Each tick costs a field
+	 * TGGClient's small "RShift · TGGClient menu" toast with the key actually bound; counted and saved at once. Each tick costs a field
 	 * read once it has been dealt with. A toast never takes input from the game.
 	 */
 	private static void tickHint() {
@@ -475,6 +475,6 @@ public final class ControlCenter {
 	}
 
 	private static void turnedOff(String path, Throwable error) {
-		FlintClient.LOGGER.warn("Flint Control Center: the {} hook failed; it's off for the rest of this session", path, error);
+		FlintClient.LOGGER.warn("TGGClient Control Center: the {} hook failed; it's off for the rest of this session", path, error);
 	}
 }

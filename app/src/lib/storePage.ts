@@ -13,10 +13,10 @@ import { STORE_SLOTS, type StoreInventory, type StoreItem, type StoreOrder, type
 /**
  * - `noAccount`, `testIdentity`: nothing to ask the Store about.
  * - `loading`: the first answer for this account hasn't come (nothing of another account is ever shown meanwhile).
- * - `error`: Flint couldn't ask at all.
+ * - `error`: TGGClient couldn't ask at all.
  * - `locked`: the system refused to read the saved Store sign-in.
  * - `signedOut`: no Store session for this account.
- * - `unreachable`: signed in, but the Store can't be reached and Flint has no copy of its last answer.
+ * - `unreachable`: signed in, but the Store can't be reached and TGGClient has no copy of its last answer.
  * - `offline`: the Store's last answer, read only.
  * - `ready`: the Store's current answer.
  */
@@ -148,7 +148,7 @@ export function wornIn(inventory: StoreInventory | null | undefined, slot: Store
 export type MeritShown = { balance: number | null; at: number | null; stale: boolean };
 
 /**
- * The newest Merit balance Flint has for the account: the inventory's (`view.fetchedAt`) or the wallet's (`wallet.at`,
+ * The newest Merit balance TGGClient has for the account: the inventory's (`view.fetchedAt`) or the wallet's (`wallet.at`,
  * when it was answered), whichever the Store sent last. Never a number from another account: both come from this
  * account's page. Null when neither is known (never shown as zero).
  */
@@ -191,7 +191,7 @@ const LEDGER_REASON: Record<string, MessageKey> = {
   daily_reward: "store.merit.reason.dailyReward",
 };
 
-/** A Merit movement's reason as a message key, or null for one Flint doesn't know (shown as the Store wrote it). */
+/** A Merit movement's reason as a message key, or null for one TGGClient doesn't know (shown as the Store wrote it). */
 export const ledgerReason = (reason: string | null | undefined): MessageKey | null => (reason ? (LEDGER_REASON[reason] ?? null) : null);
 
 /**

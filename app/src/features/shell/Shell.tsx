@@ -12,7 +12,7 @@ import { useSettings } from "../../lib/settings";
 import { jobActive, useStoreSelect } from "../../lib/store";
 import { Button, IconButton, Progress, Spinner } from "../../ui/controls";
 import { Icon, type IconName } from "../../ui/Icon";
-import { FlintMark } from "../../ui/Logo";
+import { TGGMark } from "../../ui/Logo";
 import { PerfArea } from "../../lib/perf";
 import { Menu, Popover, Tooltip, useToast } from "../../ui/overlays";
 import { Avatar } from "../onboarding/steps";
@@ -129,7 +129,7 @@ export function Shell() {
 
   // The Store page's data and first pictures, once start-up has settled (lib/storePrefetch.ts): the page then opens
   // with its capes already there. Once per account per run; never for the QA identity (it has no Store).
-  const storeAccount = useStoreSelect((s) => (s.activeAccount && !s.activeAccount.qa ? s.activeAccount.uuid : null));
+  const storeAccount = useStoreSelect((s) => (s.activeAccount && !s.activeAccount.qa && !s.activeAccount.offline ? s.activeAccount.uuid : null));
   const prefetched = useRef(new Set<string>());
   useEffect(() => {
     if (!storeAccount || prefetched.current.has(storeAccount)) return;
@@ -170,8 +170,8 @@ export function Shell() {
     <FriendsProvider navigate={navigate}>
       <div className={`shell page-${page} platform-${info.platform}`}>
         <nav className="rail" aria-label={t("shell.nav.label")}>
-          <span className="rail-logo" title="Flint Client">
-            <FlintMark size={30} />
+          <span className="rail-logo" title="TGGClient">
+            <TGGMark size={30} />
           </span>
           <ul>
             {(showImport ? [...nav.slice(0, -1), IMPORT_ITEM, nav[nav.length - 1]] : nav).map((item) => {
@@ -203,7 +203,7 @@ export function Shell() {
               );
             })}
           </ul>
-          <span className="rail-version" title={`Flint Client ${releaseLabel(info)}`}>
+          <span className="rail-version" title={`TGGClient ${releaseLabel(info)}`}>
             {info.version}
           </span>
         </nav>
@@ -524,7 +524,7 @@ function AccountMenu({ onManage }: { onManage: () => void }) {
   const anchor = useRef<HTMLButtonElement>(null);
   const account = store.activeAccount;
 
-  // An account added from a game's main menu (Flint ran the sign-in for it), or one a game's main menu signed out.
+  // An account added from a game's main menu (TGGClient ran the sign-in for it), or one a game's main menu signed out.
   useEffect(
     () =>
       subscribe<{ added: string | null; removed?: string | null }>("accounts-changed", (e) => {
@@ -564,7 +564,7 @@ function AccountMenu({ onManage }: { onManage: () => void }) {
                 <span className="account-row">
                   <Avatar account={a} size={22} />
                   {a.username}
-                  {a.qa && <span className="faint"> · QA</span>}
+                  {a.offline ? <span className="faint"> · {t("settings.accounts.offline")}</span> : a.qa && <span className="faint"> · QA</span>}
                 </span>
               ),
               active: a.uuid === account?.uuid,

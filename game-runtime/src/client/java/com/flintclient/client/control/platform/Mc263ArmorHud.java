@@ -47,7 +47,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Mc263ArmorHud {
 	private static final HookGuard GUARD = new HookGuard("armor HUD",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int ARMOR = Mods.index(ModuleId.ARMOR);
 	/** The slots' pitch, a slot's frame, the hotbar's half width plus its gap, the offhand slot and the attack indicator. */
 	static final int STEP = ArmorLayout.STEP;

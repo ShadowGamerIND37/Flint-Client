@@ -1,4 +1,4 @@
-Custom Fog by Setadokalo, MIT (the text below is the one its jar ships). Flint's Fog Customizer configs
+Custom Fog by Setadokalo, MIT (the text below is the one its jar ships). TGGClient's Fog Customizer configs
 (control/platform/Mc263Fog.java) adapt its fog configs and falloff.
 
 The MIT License (MIT)

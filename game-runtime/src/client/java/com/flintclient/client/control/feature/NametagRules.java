@@ -6,7 +6,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Whether your own nametag shows over you in third person (the Nametags mod's "Nametag in perspective"), decided once per
  * entity per frame by Minecraft's own nametag rules. Minecraft never draws the camera entity's nametag, so this is the only
- * nametag Flint ever adds; every other one is Minecraft's decision, which Flint only decorates (the Flint mark, ping, Tier
+ * nametag TGGClient ever adds; every other one is Minecraft's decision, which TGGClient only decorates (the TGGClient mark, ping, Tier
  * Tagger's tier) or hides (the Nametags mod's keys), never doubles.
  *
  * <p>Your own nametag follows the rules Minecraft applies to another player's
@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
  * {@code never}, so its name is the only one.</li>
  * <li>Off a team: shown while visible and nothing rides you.</li>
  * </ul>
- * Flint is stricter than Minecraft where Minecraft would otherwise draw two labels or a nametag a screenshot shouldn't
+ * TGGClient is stricter than Minecraft where Minecraft would otherwise draw two labels or a nametag a screenshot shouldn't
  * have: nothing riding you (a passenger is a server's hologram or a player whose own nametag shows), the GUI shown (F1
  * hides it), and only over you in the world (never over your picture in the inventory or a HUD). Sneaking keeps
  * Minecraft's own handling (no see-through part, hidden past 32 blocks). Pure Java: every line reads the inputs from its
@@ -31,10 +31,10 @@ public final class NametagRules {
 		NEVER,
 		HIDE_FOR_OTHER_TEAMS,
 		HIDE_FOR_OWN_TEAM,
-		/** A rule this Flint doesn't know (a later Minecraft's): never shown over you. */
+		/** A rule this TGGClient doesn't know (a later Minecraft's): never shown over you. */
 		OTHER;
 
-		/** The rule named {@code name} (Minecraft's enum constant), {@link #OTHER} for one this Flint doesn't know. */
+		/** The rule named {@code name} (Minecraft's enum constant), {@link #OTHER} for one this TGGClient doesn't know. */
 		public static TeamRule of(String name) {
 			try {
 				return valueOf(name.toUpperCase(Locale.ROOT));
@@ -88,7 +88,7 @@ public final class NametagRules {
 	/**
 	 * A nametag's final answer: Minecraft's ({@code vanilla}), else yours over you in third person when
 	 * {@link #ownShown} allows it ({@code own}: the entity is you and Minecraft hid it only because the camera is yours).
-	 * Another entity's nametag is always Minecraft's answer: Flint never shows one Minecraft hid.
+	 * Another entity's nametag is always Minecraft's answer: TGGClient never shows one Minecraft hid.
 	 */
 	public static boolean shown(boolean vanilla, boolean own, boolean ownShown) {
 		return vanilla || own && ownShown;

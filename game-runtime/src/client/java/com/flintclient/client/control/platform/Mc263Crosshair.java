@@ -1,7 +1,7 @@
 /*
  * Adapted from Custom Crosshair Mod by wjbaker and Crosshair Indicator (both CC0 1.0; texts in META-INF/licenses/). Changed
- * for Flint: settings from Flint's Crosshair module; shapes drawn as Minecraft GUI fills (lines one screen pixel wide, as the
- * original's line strips are), so every Minecraft version Flint supports draws them the same way.
+ * for TGGClient: settings from TGGClient's Crosshair module; shapes drawn as Minecraft GUI fills (lines one screen pixel wide, as the
+ * original's line strips are), so every Minecraft version TGGClient supports draws them the same way.
  */
 package com.flintclient.client.control.platform;
 
@@ -39,7 +39,7 @@ import org.joml.Matrix3x2fStack;
  */
 public final class Mc263Crosshair {
 	private static final HookGuard GUARD = new HookGuard("crosshair",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int CROSSHAIR = Mods.index(Crosshair.ID);
 	private static final Identifier VANILLA = Identifier.withDefaultNamespace("hud/crosshair");
 	private static final Identifier BRACKETS = Identifier.fromNamespaceAndPath("flintclient", "crosshair_indicator");
@@ -65,7 +65,7 @@ public final class Mc263Crosshair {
 
 	/**
 	 * Whether Minecraft's crosshair method is skipped this frame: while the Crosshair module draws its own, and while one of
-	 * Flint's screens is open (Right Shift and its pages, the Esc menu, Store, Library, Social...). They are see-through over
+	 * TGGClient's screens is open (Right Shift and its pages, the Esc menu, Store, Library, Social...). They are see-through over
 	 * the game and the rest of the HUD stays live under them, but the crosshair would show through between their buttons.
 	 */
 	public static boolean skipsVanilla() {
@@ -77,7 +77,7 @@ public final class Mc263Crosshair {
 		return screen != null && screen.getClass().getName().equals("com.flintclient.client.clips.pov.platform.PovScreen");
 	}
 
-	/** Whether the open screen is one of Flint's (its class is Flint's; vanilla screens Flint mixes into are not). */
+	/** Whether the open screen is one of TGGClient's (its class is TGGClient's; vanilla screens TGGClient mixes into are not). */
 	public static boolean underFlintScreen() {
 		try {
 			Object screen = Minecraft.getInstance().gui.screen();
@@ -89,7 +89,7 @@ public final class Mc263Crosshair {
 
 	/**
 	 * Whether Minecraft's own 3D crosshair (the debug one) is drawn: not while the debug screen is open with the Crosshair
-	 * module on, unless it keeps it, and not under Flint's screens.
+	 * module on, unless it keeps it, and not under TGGClient's screens.
 	 */
 	public static boolean vanilla3dCrosshair() {
 		return !(on() && debugScreen() && !Mods.state(CROSSHAIR).bool(Crosshair.KEEP_DEBUG)) && !underFlintScreen();

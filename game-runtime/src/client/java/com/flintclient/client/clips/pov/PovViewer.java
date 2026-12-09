@@ -16,7 +16,7 @@ import java.util.function.DoubleConsumer;
  */
 public final class PovViewer {
 	public static final String TIMELINE = "clip.flintpov";
-	/** A POV is on screen (set by the line's viewer every frame): Flint's live HUD widgets stay out of it. */
+	/** A POV is on screen (set by the line's viewer every frame): TGGClient's live HUD widgets stay out of it. */
 	public static volatile boolean viewing;
 	public static final String WORLD = "clip.flintworld";
 

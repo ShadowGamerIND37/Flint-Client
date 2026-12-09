@@ -26,9 +26,9 @@ import net.minecraft.server.packs.repository.PackSource;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint's own files (its jar, or the resources folder in a development run) as Minecraft 1.19.2's built-in pack, for
+ * TGGClient's own files (its jar, or the resources folder in a development run) as Minecraft 1.19.2's built-in pack, for
  * {@code BuiltInResources} when Fabric API's resource loader isn't there. 1.19.2 opens packs only from a folder or a zip file
- * on disk (PathPackResources came in 1.19.3), and Fabric hands Flint's files over as paths inside its jar, so this reads them
+ * on disk (PathPackResources came in 1.19.3), and Fabric hands TGGClient's files over as paths inside its jar, so this reads them
  * through those paths. As on the other versions the pack is required, fixed at the top of the list (options.txt leaves fixed
  * packs out), and its description and format come from code: the jar carries no pack.mcmeta, and the format is always the
  * running game's.
@@ -53,7 +53,7 @@ public final class BuiltInPack implements PackResources {
 	private static PackMetadataSection metadata() {
 		PackMetadataSection meta = metadata;
 		if (meta == null) {
-			meta = new PackMetadataSection(Component.literal("Flint Client's built-in assets"),
+			meta = new PackMetadataSection(Component.literal("TGGClient's built-in assets"),
 				PackType.CLIENT_RESOURCES.getVersion(SharedConstants.getCurrentVersion()));
 			metadata = meta;
 		}

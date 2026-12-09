@@ -93,7 +93,7 @@ class ConnectionTrackerTest {
 		assertEquals(1210 * MS, attempt.joinNanos());
 		assertEquals(1216 * MS, attempt.totalNanos());
 		assertEquals(ConnectionAttempt.UNMEASURED, attempt.authenticateNanos(), "offline mode");
-		assertEquals(List.of("Flint Network Core: joined in 1.22 s (resolve 3 ms, connect 2 ms, login+configuration 1.21 s)"), log);
+		assertEquals(List.of("TGGClient Network Core: joined in 1.22 s (resolve 3 ms, connect 2 ms, login+configuration 1.21 s)"), log);
 	}
 
 	@Test
@@ -111,7 +111,7 @@ class ConnectionTrackerTest {
 		tracker.connected(connection);
 		assertEquals(500 * MS, current().authenticateNanos());
 		assertEquals(825 * MS, current().joinNanos());
-		assertEquals("Flint Network Core: joined in 831 ms (resolve 3 ms, connect 2 ms, login+configuration 825 ms including authentication 500 ms)",
+		assertEquals("TGGClient Network Core: joined in 831 ms (resolve 3 ms, connect 2 ms, login+configuration 825 ms including authentication 500 ms)",
 			log.get(0));
 	}
 
@@ -131,7 +131,7 @@ class ConnectionTrackerTest {
 		assertEquals(WALL, ended.endedAtMillis());
 		assertFalse(tracker.tracks(connection), "the connection isn't held once the attempt is over");
 		assertEquals(List.of(ended), history());
-		assertEquals("Flint Network Core: disconnected (quit, multiplayer.status.quitting) after 12 min 3 s connected", log.get(1));
+		assertEquals("TGGClient Network Core: disconnected (quit, multiplayer.status.quitting) after 12 min 3 s connected", log.get(1));
 	}
 
 	@Test
@@ -152,7 +152,7 @@ class ConnectionTrackerTest {
 		tracker.resolved(CONNECTOR, true);
 		assertFalse(tracker.socketOpening(CONNECTOR, connection), "the connector thread finishing late changes nothing");
 		assertEquals(ConnectionPhase.DISCONNECTED, current().phase());
-		assertEquals(List.of("Flint Network Core: connection cancelled after 2.10 s while resolving"), log);
+		assertEquals(List.of("TGGClient Network Core: connection cancelled after 2.10 s while resolving"), log);
 	}
 
 	@Test
@@ -228,7 +228,7 @@ class ConnectionTrackerTest {
 		assertEquals(DisconnectReasons.UNKNOWN_HOST, current().reasonKey());
 		tracker.failedWithoutConnection(null, "disconnect.genericReason");
 		assertEquals(ConnectionOutcome.UNKNOWN_HOST, current().outcome(), "the screen that follows changes nothing");
-		assertEquals(List.of("Flint Network Core: connection failed (unknown host, disconnect.unknownHost) after 4 ms while resolving"), log);
+		assertEquals(List.of("TGGClient Network Core: connection failed (unknown host, disconnect.unknownHost) after 4 ms while resolving"), log);
 	}
 
 	@Test
@@ -240,7 +240,7 @@ class ConnectionTrackerTest {
 		advance(4);
 		tracker.socketFailed(connection, DisconnectReasons.outcome(new ConnectException("Connection refused: /127.0.0.1:25597")));
 		assertEquals(ConnectionOutcome.REFUSED, current().outcome());
-		assertEquals(List.of("Flint Network Core: connection failed (refused) after 4 ms while opening"), log);
+		assertEquals(List.of("TGGClient Network Core: connection failed (refused) after 4 ms while opening"), log);
 	}
 
 	@Test
@@ -252,7 +252,7 @@ class ConnectionTrackerTest {
 		advance(30_000);
 		tracker.socketFailed(connection, DisconnectReasons.outcome(new io.netty.channel.ConnectTimeoutException("connection timed out")));
 		assertEquals(ConnectionOutcome.CONNECT_TIMEOUT, current().outcome());
-		assertEquals("Flint Network Core: connection failed (connect timeout) after 30.00 s while opening", log.get(0));
+		assertEquals("TGGClient Network Core: connection failed (connect timeout) after 30.00 s while opening", log.get(0));
 	}
 
 	@Test
@@ -313,7 +313,7 @@ class ConnectionTrackerTest {
 		tracker.closed(connection);
 		assertEquals(ConnectionOutcome.KICKED, current().outcome(), "Minecraft closes the play listener after the disconnect; that's not a quit");
 		assertEquals(1, history().size());
-		assertEquals("Flint Network Core: disconnected (kicked, multiplayer.disconnect.kicked) after 1 min 0 s connected", log.get(1));
+		assertEquals("TGGClient Network Core: disconnected (kicked, multiplayer.disconnect.kicked) after 1 min 0 s connected", log.get(1));
 	}
 
 	@Test
@@ -351,7 +351,7 @@ class ConnectionTrackerTest {
 		tracker.disconnected(connection, "multiplayer.disconnect.not_whitelisted");
 		assertEquals(ConnectionOutcome.KICKED, current().outcome());
 		assertEquals(ConnectionPhase.OPENING, current().reached());
-		assertEquals("Flint Network Core: connection failed (kicked, multiplayer.disconnect.not_whitelisted) after 13 ms while logging in", log.get(0));
+		assertEquals("TGGClient Network Core: connection failed (kicked, multiplayer.disconnect.not_whitelisted) after 13 ms while logging in", log.get(0));
 	}
 
 	@Test
@@ -388,7 +388,7 @@ class ConnectionTrackerTest {
 		tracker.disconnected(connection, "disconnect.loginFailedInfo.invalidSession");
 		assertEquals(ConnectionOutcome.AUTH_FAILED, current().outcome());
 		assertEquals(ConnectionPhase.AUTHENTICATING, current().reached());
-		assertEquals("Flint Network Core: connection failed (authentication failed, disconnect.loginFailedInfo.invalidSession) after 406 ms while authenticating",
+		assertEquals("TGGClient Network Core: connection failed (authentication failed, disconnect.loginFailedInfo.invalidSession) after 406 ms while authenticating",
 			log.get(0));
 	}
 
@@ -488,7 +488,7 @@ class ConnectionTrackerTest {
 		ConnectionAttempt previous = history().get(0);
 		assertEquals(1, previous.id());
 		assertEquals(ConnectionOutcome.UNKNOWN, previous.outcome());
-		assertTrue(log.get(1).startsWith("Flint Network Core: disconnected (unknown) after "), log.get(1));
+		assertTrue(log.get(1).startsWith("TGGClient Network Core: disconnected (unknown) after "), log.get(1));
 	}
 
 	@Test
@@ -533,14 +533,14 @@ class ConnectionTrackerTest {
 		join(connection);
 		tracker.disconnected(connection, "multiplayer.disconnect.kicked");
 		assertEquals(List.of(
-			"Flint Network Core: attempt 1 starting",
-			"Flint Network Core: attempt 1 starting -> resolving after 1 ms",
-			"Flint Network Core: attempt 1 resolving -> opening after 3 ms",
-			"Flint Network Core: attempt 1 opening -> joining after 12 ms",
-			"Flint Network Core: attempt 1 joining -> connected after 1.20 s",
-			"Flint Network Core: joined in 1.22 s (resolve 3 ms, connect 2 ms, login+configuration 1.21 s)",
-			"Flint Network Core: attempt 1 connected -> disconnected after <1 ms (kicked)",
-			"Flint Network Core: disconnected (kicked, multiplayer.disconnect.kicked) after <1 ms connected"
+			"TGGClient Network Core: attempt 1 starting",
+			"TGGClient Network Core: attempt 1 starting -> resolving after 1 ms",
+			"TGGClient Network Core: attempt 1 resolving -> opening after 3 ms",
+			"TGGClient Network Core: attempt 1 opening -> joining after 12 ms",
+			"TGGClient Network Core: attempt 1 joining -> connected after 1.20 s",
+			"TGGClient Network Core: joined in 1.22 s (resolve 3 ms, connect 2 ms, login+configuration 1.21 s)",
+			"TGGClient Network Core: attempt 1 connected -> disconnected after <1 ms (kicked)",
+			"TGGClient Network Core: disconnected (kicked, multiplayer.disconnect.kicked) after <1 ms connected"
 		), log);
 	}
 

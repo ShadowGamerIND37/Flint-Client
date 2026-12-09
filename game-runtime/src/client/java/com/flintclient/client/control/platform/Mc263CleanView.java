@@ -1,6 +1,6 @@
 /*
- * Adapted from CleanView (MIT License; full text in META-INF/licenses/MIT-CleanView.txt). Changed for Flint: its settings
- * come from Flint's Particle Changer module, and the opacity reads the particle's position without allocating.
+ * Adapted from CleanView (MIT License; full text in META-INF/licenses/MIT-CleanView.txt). Changed for TGGClient: its settings
+ * come from TGGClient's Particle Changer module, and the opacity reads the particle's position without allocating.
  */
 package com.flintclient.client.control.platform;
 
@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Mc263CleanView {
 	private static final HookGuard GUARD = new HookGuard("particle visibility",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int PARTICLES = Mods.index(ParticleChanger.ID);
 
 	private Mc263CleanView() {

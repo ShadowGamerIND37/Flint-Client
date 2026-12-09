@@ -1,4 +1,4 @@
-// Browser-only development stand-in: the Flint Store test capes the dev mock's Store page owns (devMock.ts), drawn here so
+// Browser-only development stand-in: the TGGClient Store test capes the dev mock's Store page owns (devMock.ts), drawn here so
 // the character previews can be looked at with every kind of cape. Never bundled into production builds; nothing here is a
 // real product. Static capes are 64x32 per unit textures; animated ones follow the Store's manifest exactly (docs/LAUNCHER-
 // API.md "Animated capes": 22x17 frames at `scale` px per unit, strips of floor(2048 / height) frames, the poster frame 0
@@ -51,7 +51,7 @@ const mix = (a: string, b: string, t: number) => {
 
 /**
  * One cape (the 22x17 atlas) at `s` px per unit at (ox, oy): grey edges, a glowing band rising up the outside (x 1..10)
- * with `phase` (0..1) moving it, sparks, and the Flint mark; the inside (x 12..21) darker.
+ * with `phase` (0..1) moving it, sparks, and the TGGClient mark; the inside (x 12..21) darker.
  */
 function paintCape(g: CanvasRenderingContext2D, ox: number, oy: number, s: number, p: Palette, phase: number) {
   const unit = (x: number, y: number, w: number, h: number, color: string) => {
@@ -81,7 +81,7 @@ function paintCape(g: CanvasRenderingContext2D, ox: number, oy: number, s: numbe
     g.fillStyle = k % 3 ? p.hot : "#ffffff";
     g.fillRect(ox + x * s, oy + y * s, spark, spark);
   }
-  // The Flint mark: a diamond in the middle of the outside.
+  // The TGGClient mark: a diamond in the middle of the outside.
   const cx = ox + 6 * s;
   const cy = oy + 7 * s;
   const r = 2.2 * s;

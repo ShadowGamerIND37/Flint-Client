@@ -11,7 +11,7 @@ import net.minecraft.client.Minecraft;
  */
 public final class Mc263Streamer {
 	private static final HookGuard GUARD = new HookGuard("Streamer Mode",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static volatile boolean coordinatesHidden;
 
 	private Mc263Streamer() {

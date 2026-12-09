@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 
 /**
- * A font as the engine names it: Minecraft's own ({@link #MINECRAFT}), or one of Flint's bundled TrueType faces rasterised
+ * A font as the engine names it: Minecraft's own ({@link #MINECRAFT}), or one of TGGClient's bundled TrueType faces rasterised
  * for one pixel scale ({@link #bundled}). {@code render.FontFace} hands these out per scale. Platform class (see {@link Clock}).
  */
 public final class FontRef {
@@ -22,7 +22,7 @@ public final class FontRef {
 	}
 
 	/**
-	 * A bundled face: {@code file} (a TrueType file in Flint's assets) at {@code size} GUI units, rasterised for
+	 * A bundled face: {@code file} (a TrueType file in TGGClient's assets) at {@code size} GUI units, rasterised for
 	 * {@code oversample} pixels per unit, named {@code flintclient:<name>}. Its font set is made the first time it is drawn
 	 * ({@link FontSets}). Render thread.
 	 */

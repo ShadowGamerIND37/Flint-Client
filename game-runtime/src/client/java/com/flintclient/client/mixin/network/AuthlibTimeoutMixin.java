@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Mojang's session server, which loads players' skins and lets a client join an online server, answered in 6-8 seconds
  * about one request in three on 2026-11-03 (measured from the owner's PC). Mojang's authlib gives each request 5 seconds
  * to connect and 5 to answer, so the player's own skin went missing for the whole session (its one lookup at start-up
- * timed out) and joining servers failed every few tries. Flint gives the session server 15 seconds for each, the same as
+ * timed out) and joining servers failed every few tries. TGGClient gives the session server 15 seconds for each, the same as
  * the older authlib 1.8.9 uses. Nothing waits on it that didn't already: the skin lookup runs in the background, and a join
  * shows its connecting screen with Cancel. authlib 6 and newer build every request in {@code createUrlConnection}.
  *

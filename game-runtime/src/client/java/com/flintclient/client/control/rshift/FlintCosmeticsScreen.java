@@ -35,12 +35,12 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Your Flint Store cosmetics in the game, a window of its own (as Daily Rewards is): what the account the game plays as owns
- * and wears, from the Flint app that started the game (the Store session stays the app's). Capes show their front, as the
+ * Your TGGClient Store cosmetics in the game, a window of its own (as Daily Rewards is): what the account the game plays as owns
+ * and wears, from the TGGClient app that started the game (the Store session stays the app's). Capes show their front, as the
  * app's Store page shows them; a click wears one (or None takes it off), which the Store decides, and your cape in game
- * changes with it. "Get more" opens the Flint Store after Minecraft's link confirmation. Same window on every Minecraft line.
+ * changes with it. "Get more" opens the TGGClient Store after Minecraft's link confirmation. Same window on every Minecraft line.
  *
- * <p>While a mod that puts its own capes on players is loaded ({@link CapeMods}), it can hide a Flint cape in this game: a
+ * <p>While a mod that puts its own capes on players is loaded ({@link CapeMods}), it can hide a TGGClient cape in this game: a
  * quiet line under the note says so, and wearing a cape shows a small notice (once per window) naming the mod. The cape is
  * worn all the same, as it is the account's.
  *
@@ -88,7 +88,7 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 	}
 
 	private FlintCosmeticsScreen(@Nullable Object parent, boolean store) {
-		super(store ? "Flint Store" : "Cosmetics", parent, wardrobe() || store ? 1500 : 1240, wardrobe() || store ? 840 : 680);
+		super(store ? "TGGClient Store" : "Cosmetics", parent, wardrobe() || store ? 1500 : 1240, wardrobe() || store ? 840 : 680);
 		this.store = store;
 		if (wardrobe() || store) {
 			page = null;
@@ -99,7 +99,7 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 		}
 	}
 
-	/** The in-game Flint Store (Home, Partners, the kinds, an item's page, buying with Merit) over {@code parent}. */
+	/** The in-game TGGClient Store (Home, Partners, the kinds, an item's page, buying with Merit) over {@code parent}. */
 	public static FlintCosmeticsScreen store(@Nullable Object parent) {
 		return new FlintCosmeticsScreen(parent, true);
 	}
@@ -179,9 +179,9 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 		final FriendsClient client = FriendsClient.get(FlintFriendsScreen::playing);
 		private final @Nullable SocialLink link = SocialLink.get();
 		private final Label title = new Label(Type.HEADER_TITLE, "COSMETICS");
-		private final Lines note = new Lines(Type.ROW_NOTE, "Click one to wear it. Other Flint players see it on you in game.");
+		private final Lines note = new Lines(Type.ROW_NOTE, "Click one to wear it. Other TGGClient players see it on you in game.");
 		private final Label stale = new Label(Type.CAPTION, "OFFLINE · THE STORE'S LAST LIST");
-		/** The cape mods loaded in this game: while there are any, they can hide a Flint cape here. */
+		/** The cape mods loaded in this game: while there are any, they can hide a TGGClient cape here. */
 		private final List<String> capeMods = CapeMods.inThisGame();
 		private final Lines capeHint = new Lines(Type.ROW_NOTE, capeMods.isEmpty() ? "" : CapeMods.hint(capeMods));
 		private boolean noticeShown;
@@ -239,8 +239,8 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 		private boolean readyLogged;
 
 		CosmeticsPage() {
-			more = add(new Button("Flint Store", Glyph.GEM, PageControls.Look.PLAIN, this::openStore));
-			more.tooltip("Get more cosmetics in the Flint Store");
+			more = add(new Button("TGGClient Store", Glyph.GEM, PageControls.Look.PLAIN, this::openStore));
+			more.tooltip("Get more cosmetics in the TGGClient Store");
 			retry = add(new Button("Try again", Glyph.RESET, PageControls.Look.PLAIN, this::load));
 			view = add(new ScrollView(column));
 			view.flatBar(MenuStyle.SCROLL_THUMB, d(10), d(90));
@@ -297,7 +297,7 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 		private void load() {
 			String who = client.playing();
 			if (link == null || who == null) {
-				problem = link == null ? "Open Flint to see your cosmetics here: they come from the Flint app's Store page. Start Minecraft from Flint."
+				problem = link == null ? "Open TGGClient to see your cosmetics here: they come from the TGGClient app's Store page. Start Minecraft from TGGClient."
 					: "This game's account couldn't be read.";
 				return;
 			}
@@ -335,9 +335,9 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 		private void failed(String code) {
 			loading = false;
 			problem = switch (code) {
-				case "unreachable" -> "Flint isn't running any more. Open the Flint app, then try again.";
-				case "bad request" -> "This copy of the Flint app doesn't offer cosmetics in game yet. Update Flint, then start Minecraft from it again.";
-				case "timeout" -> "The Flint Store took too long to answer. Try again.";
+				case "unreachable" -> "TGGClient isn't running any more. Open the TGGClient app, then try again.";
+				case "bad request" -> "This copy of the TGGClient app doesn't offer cosmetics in game yet. Update TGGClient, then start Minecraft from it again.";
+				case "timeout" -> "The TGGClient Store took too long to answer. Try again.";
 				default -> code;
 			};
 		}
@@ -407,15 +407,15 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 				failedPick = true;
 				invalidate();
 				error.set((want.isEmpty() ? "Couldn't take that off: " : "Couldn't wear that: ") + reason(code)
-					+ " You're wearing what the Flint Store last said.");
+					+ " You're wearing what the TGGClient Store last said.");
 			});
 		}
 
 		private String reason(String code) {
 			return switch (code) {
-				case "unreachable" -> "Flint isn't running any more.";
-				case "bad request" -> "this copy of the Flint app can't do that yet.";
-				case "timeout" -> "the Flint Store took too long to answer.";
+				case "unreachable" -> "TGGClient isn't running any more.";
+				case "bad request" -> "this copy of the TGGClient app can't do that yet.";
+				case "timeout" -> "the TGGClient Store took too long to answer.";
 				default -> code;
 			};
 		}
@@ -655,13 +655,13 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 			String body;
 			if (empty) {
 				heading = "Nothing here yet";
-				body = "Cosmetics you buy or are given on the Flint Store appear here within a minute, and on you in game once you wear them.";
+				body = "Cosmetics you buy or are given on the TGGClient Store appear here within a minute, and on you in game once you wear them.";
 			} else if (problem != null && !loading) {
-				heading = link == null ? "Open Flint to see your cosmetics" : "Your cosmetics didn't load";
+				heading = link == null ? "Open TGGClient to see your cosmetics" : "Your cosmetics didn't load";
 				body = problem;
 			} else {
 				heading = "Loading your cosmetics…";
-				body = "They come from your Flint Store account, through the Flint app.";
+				body = "They come from your TGGClient Store account, through the TGGClient app.";
 			}
 			emptyTitle.set(heading);
 			emptyBody.set(body);
@@ -685,7 +685,7 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 		protected void paintOver(Canvas c) {
 			if (!readyLogged && tilesDrawn > 0 && tilesReady == tilesDrawn) {
 				readyLogged = true;
-				com.flintclient.client.FlintLog.LOGGER.info("Flint cosmetics: {} tiles on screen ({} animated) all showing {} ms after opening ({})", tilesDrawn,
+				com.flintclient.client.FlintLog.LOGGER.info("TGGClient cosmetics: {} tiles on screen ({} animated) all showing {} ms after opening ({})", tilesDrawn,
 					tilesAnimated, (System.nanoTime() - madeAt) / 1_000_000, shelf.describe());
 			}
 		}
@@ -991,7 +991,7 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 	}
 
 	/**
-	 * The small notice a cape worn here gets while a cape mod is loaded: what is on, that it can hide the Flint cape, what to
+	 * The small notice a cape worn here gets while a cape mod is loaded: what is on, that it can hide the TGGClient cape, what to
 	 * do, and OK. In the window's look (a block, Minecraft's font), over the screen's dimmed backdrop; it rises in over
 	 * 160 ms. OK, Escape or a click beside it closes it; the cape is worn either way.
 	 */

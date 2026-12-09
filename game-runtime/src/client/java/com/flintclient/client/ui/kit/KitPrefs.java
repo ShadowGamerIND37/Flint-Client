@@ -18,7 +18,7 @@ public interface KitPrefs {
 	/** Stronger outlines, lighter secondary text and a thicker focus ring. */
 	boolean highContrast();
 
-	/** False switches the kit's transitions off ({@link Kit#reduced()}); Flint's main menu isn't affected. */
+	/** False switches the kit's transitions off ({@link Kit#reduced()}); TGGClient's main menu isn't affected. */
 	boolean animationsEnabled();
 
 	/** True also switches the kit's transitions off when Minecraft signals reduced motion (panorama speed 0). */

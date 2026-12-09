@@ -28,7 +28,7 @@ import {
 } from "../../lib/storeSync";
 import { Button, Callout, EmptyState, Spinner } from "../../ui/controls";
 import { Icon, type IconName } from "../../ui/Icon";
-import { FlintMark } from "../../ui/Logo";
+import { TGGMark } from "../../ui/Logo";
 import { Menu, Popover, Tooltip, useToast, type MenuItem } from "../../ui/overlays";
 import type { Navigate } from "../shell/Shell";
 import { CapeConflictDialog } from "../store/CapeConflictDialog";
@@ -44,7 +44,7 @@ import { keptStoreInfo, lastViews, preloadStore, storeDataWarm, storeInfo, store
 import { Wardrobe } from "../wardrobe/Wardrobe";
 
 /**
- * The Flint Store for the active Minecraft account, laid out as a wardrobe: one header (the page's name, the Merit
+ * The TGGClient Store for the active Minecraft account, laid out as a wardrobe: one header (the page's name, the Merit
  * balance, orders, opening the Store website and a menu for the rest), then the character in 3D beside the account's
  * items, one slot at a time. Orders and Merit history open in a side panel; approving a Store sign-in in a browser is in
  * the menu. Everything shown is the Store's answer (src-tauri/src/store); while the Store can't be reached the last answer
@@ -72,6 +72,11 @@ export default function StorePage({ navigate }: { navigate: Navigate }) {
             </Button>
           </StoreHero>
         </>
+      ) : account.offline ? (
+        <>
+          <StoreHeader test={test} />
+          <StoreHero icon="lock" title={t("store.offline.title")} body={t("store.offline.body")} />
+        </>
       ) : account.qa ? (
         <>
           <StoreHeader test={test} />
@@ -95,7 +100,7 @@ function useNow(ms: number): number {
   return now;
 }
 
-/** The page's name, marked when Flint is connected to a test Store, and the actions on the right. */
+/** The page's name, marked when TGGClient is connected to a test Store, and the actions on the right. */
 function StoreHeader({ test, children }: { test: boolean; children?: ReactNode }) {
   const t = useT();
   return (
@@ -145,7 +150,7 @@ function StoreHero({
     <section className={`store-hero ${icon === "alert" || icon === "wifiOff" || icon === "lock" ? "is-problem" : ""}`} aria-labelledby="store-hero-title">
       <div className="store-hero-content">
         <span className="store-hero-mark" aria-hidden>
-          {icon ? <Icon name={icon} size={22} /> : <FlintMark size={26} />}
+          {icon ? <Icon name={icon} size={22} /> : <TGGMark size={26} />}
         </span>
         <h2 id="store-hero-title">{title}</h2>
         {body && <p className="store-hero-body">{body}</p>}

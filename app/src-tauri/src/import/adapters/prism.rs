@@ -105,7 +105,7 @@ fn read_root(root: &Path, flavor: Flavor) -> Found {
     let Some(config) = config else { return Found::NotHere };
     let settings = match read_text(&root.join(config)) {
         Some(Ok(text)) => ini(&text),
-        _ => return Found::Unreadable(format!("Flint couldn't read {config}, so it can't find the instances.")),
+        _ => return Found::Unreadable(format!("TGGClient couldn't read {config}, so it can't find the instances.")),
     };
     let folder = |key: &str, default: &str| {
         let value = settings.get(key).map(|v| v.trim()).filter(|v| !v.is_empty()).unwrap_or(default);
@@ -169,13 +169,13 @@ fn instance(dir: &Path, flavor: Flavor, icons: &HashMap<String, PathBuf>) -> Sou
     s.last_played = settings.get("lastLaunchTime").and_then(|t| t.trim().parse::<i64>().ok()).and_then(epoch_seconds);
     s.icon = settings.get("iconKey").and_then(|k| icons.get(k.trim())).cloned();
     if let Some(kind) = settings.get("InstanceType").map(|t| t.trim()).filter(|t| !t.is_empty() && *t != "OneSix") {
-        s.problem = Some(format!("It's an old MultiMC instance type ({kind}) that Flint can't read."));
+        s.problem = Some(format!("It's an old MultiMC instance type ({kind}) that TGGClient can't read."));
         return s;
     }
     let pack = match read_json(&dir.join("mmc-pack.json")) {
         Some(Ok(pack)) if pack["formatVersion"].as_u64() == Some(1) => pack,
         Some(Ok(_)) => {
-            s.problem = Some("Its mmc-pack.json is in a format Flint doesn't know.".into());
+            s.problem = Some("Its mmc-pack.json is in a format TGGClient doesn't know.".into());
             return s;
         }
         Some(Err(_)) => {
@@ -183,7 +183,7 @@ fn instance(dir: &Path, flavor: Flavor, icons: &HashMap<String, PathBuf>) -> Sou
             return s;
         }
         None => {
-            s.problem = Some("Its mmc-pack.json is missing, so Flint can't tell its version.".into());
+            s.problem = Some("Its mmc-pack.json is missing, so TGGClient can't tell its version.".into());
             return s;
         }
     };

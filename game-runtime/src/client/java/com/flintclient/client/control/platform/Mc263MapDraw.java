@@ -323,7 +323,7 @@ public final class Mc263MapDraw {
 			whiteMade = true;
 			NativeImage image = new NativeImage(4, 4, false);
 			image.fillRect(0, 0, 4, 4, 0xFFFFFFFF);
-			Minecraft.getInstance().getTextureManager().register(WHITE, new DynamicTexture(() -> "Flint map white", image));
+			Minecraft.getInstance().getTextureManager().register(WHITE, new DynamicTexture(() -> "TGGClient map white", image));
 		}
 	}
 

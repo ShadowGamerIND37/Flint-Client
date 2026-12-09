@@ -69,7 +69,7 @@ public final class GlyphRaster {
 			font = info;
 		} catch (IOException | RuntimeException e) {
 			failed = true;
-			FlintClient.LOGGER.warn("Flint: the menu's icon font couldn't be loaded; icons are left out", e);
+			FlintClient.LOGGER.warn("TGGClient: the menu's icon font couldn't be loaded; icons are left out", e);
 		}
 		return font;
 	}

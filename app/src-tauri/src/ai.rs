@@ -1,4 +1,4 @@
-//! Flint AI: the gateway (a Cloudflare Worker) turns a player's request into goals; Flint itself
+//! TGGClient AI: the gateway (a Cloudflare Worker) turns a player's request into goals; TGGClient itself
 //! searches, verifies and installs real Modrinth projects. The gateway's answer is untrusted and is
 //! validated here field by field before the interface sees it.
 
@@ -16,7 +16,7 @@ const HEALTH_TIMEOUT: Duration = Duration::from_secs(4);
 const QUOTA_TIMEOUT: Duration = Duration::from_secs(10);
 /// How long to wait before asking again about a request the gateway is still working on.
 const BUSY_RETRY_DELAY: Duration = Duration::from_secs(3);
-/// The longest quota cooldown Flint believes (the gateway's is 12 hours).
+/// The longest quota cooldown TGGClient believes (the gateway's is 12 hours).
 const MAX_RESET_MS: u64 = 48 * 3600 * 1000;
 /// A valid answer is a few kilobytes; anything near this is not one.
 const MAX_RESPONSE_BYTES: usize = 64 * 1024;
@@ -76,7 +76,7 @@ async fn gateway_session(app: &AppHandle, state: &AppState, gateway: &str) -> Cm
         if access_key().is_some() && player.len() == 32 && player.chars().all(|c| c.is_ascii_hexdigit()) {
             return Ok(format!("{QA_DIRECT}{player}"));
         }
-        return Err("AI_UNAVAILABLE: the local test identity can't sign in to Flint AI".into());
+        return Err("AI_UNAVAILABLE: the local test identity can't sign in to TGGClient AI".into());
     }
     let uuid = account.uuid.replace('-', "").to_ascii_lowercase();
     let token = minecraft_token(app, state, &account.uuid).await?;
@@ -268,7 +268,7 @@ fn validate_quota(value: &Value) -> Option<Value> {
     Some(json!({ "limit": limit, "remaining": remaining, "resetInMs": reset_in_ms }))
 }
 
-/// Maps a gateway status to Flint's AI error codes.
+/// Maps a gateway status to TGGClient's AI error codes.
 fn status_error(code: u16) -> String {
     match code {
         429 => "AI_RATE_LIMIT".into(),
@@ -314,7 +314,7 @@ fn configured_gateway() -> CmdResult<String> {
     Ok(gateway.trim_end_matches('/').to_owned())
 }
 
-/// The loader Flint tells the gateway about: only Fabric profiles can use mods.
+/// The loader TGGClient tells the gateway about: only Fabric profiles can use mods.
 fn gateway_loader(profile_loader: &str) -> &'static str {
     if profile_loader == "fabric" {
         "fabric"
@@ -360,13 +360,13 @@ async fn read_reply(response: reqwest::Response) -> (u16, CmdResult<Value>) {
     (status, body)
 }
 
-/// Settings → General → Flint Assist. When it's off, no AI request (or quota check) leaves the app,
+/// Settings → General → TGGClient Assist. When it's off, no AI request (or quota check) leaves the app,
 /// even if a screen still asks.
 fn assist_enabled(state: &AppState) -> CmdResult<()> {
     if crate::data::load_settings(state)["flintAssist"].as_bool().unwrap_or(true) {
         Ok(())
     } else {
-        Err("Flint Assist is turned off. Turn it on in Settings → General to use Flint AI.".into())
+        Err("TGGClient Assist is turned off. Turn it on in Settings → General to use TGGClient AI.".into())
     }
 }
 
@@ -483,7 +483,7 @@ pub fn ai_cancel(state: State<'_, AppState>, request_id: String) {
     }
 }
 
-/// Whether Flint AI is set up and its gateway answers. Only the public health check is asked:
+/// Whether TGGClient AI is set up and its gateway answers. Only the public health check is asked:
 /// no session, no Minecraft account and no Keychain access.
 #[tauri::command]
 pub async fn ai_status(state: State<'_, AppState>) -> CmdResult<Value> {
@@ -494,9 +494,9 @@ pub async fn ai_status(state: State<'_, AppState>) -> CmdResult<Value> {
     Ok(json!({ "configured": true, "reachable": reachable }))
 }
 
-/// The player's remaining Flint AI searches, `{limit, remaining, resetInMs}`. This signs in to the
+/// The player's remaining TGGClient AI searches, `{limit, remaining, resetInMs}`. This signs in to the
 /// gateway (and so may read the Minecraft account), so it runs only when the player opens or uses
-/// Flint AI. Errors use the same codes as `ai_suggest`.
+/// TGGClient AI. Errors use the same codes as `ai_suggest`.
 #[tauri::command]
 pub async fn ai_quota(app: AppHandle, state: State<'_, AppState>) -> CmdResult<Value> {
     assist_enabled(&state)?;

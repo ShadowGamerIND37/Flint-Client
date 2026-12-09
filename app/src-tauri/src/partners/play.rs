@@ -67,17 +67,17 @@ pub fn target_in(body: &Value, id: &str, now: i64, loopback: bool) -> CmdResult<
     };
     let (starts, ends) = (time("starts_at")?, time("ends_at")?);
     if starts.is_some_and(|s| now < s) || ends.is_some_and(|e| now >= e) {
-        return Err("This promotion isn't running now, so Flint won't join its server.".into());
+        return Err("This promotion isn't running now, so TGGClient won't join its server.".into());
     }
     let server = &partner["server"];
     let edition = server["edition"].as_str().unwrap_or("java");
     if edition != "java" {
-        return Err("This server is for another edition of Minecraft. Flint plays Java Edition.".into());
+        return Err("This server is for another edition of Minecraft. TGGClient plays Java Edition.".into());
     }
     let host = server["host"].as_str().ok_or("This listing has no server address.")?;
     let host = rules::check_host(host, loopback).map_err(|problem| match problem {
         rules::HostProblem::Private => rules::PRIVATE.to_owned(),
-        rules::HostProblem::Invalid => "This listing's server address isn't one Flint can join.".to_owned(),
+        rules::HostProblem::Invalid => "This listing's server address isn't one TGGClient can join.".to_owned(),
     })?;
     let port = match &server["port"] {
         Value::Null => rules::DEFAULT_PORT,
@@ -150,7 +150,7 @@ pub async fn partners_play_preview(state: State<'_, AppState>, partner_id: Strin
     let blocked = if running.contains(&profile_id) {
         Some("Minecraft is already running in this profile. Close it first, or join the server from the game's Multiplayer screen.".to_owned())
     } else if state.install_cancel.lock().unwrap().contains_key(&profile_id) {
-        Some("Flint is preparing this profile. Try again when it's done.".to_owned())
+        Some("TGGClient is preparing this profile. Try again when it's done.".to_owned())
     } else {
         None
     };
@@ -183,7 +183,7 @@ pub struct ServerCheck {
 }
 
 /// The launcher's own look at a listing's server (a status ping from this computer), for the confirmation. It is
-/// Flint's own measurement, never the backend's verified numbers.
+/// TGGClient's own measurement, never the backend's verified numbers.
 #[tauri::command]
 pub async fn partners_check_server(state: State<'_, AppState>, partner_id: String) -> CmdResult<ServerCheck> {
     let target = target(&state, &partner_id)?;

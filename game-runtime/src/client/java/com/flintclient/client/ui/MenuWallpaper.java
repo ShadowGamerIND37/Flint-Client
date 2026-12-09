@@ -18,13 +18,13 @@ import javax.imageio.ImageIO;
 import org.jspecify.annotations.Nullable;
 
 /**
- * This game's menu wallpaper: the picture the Flint app chose for this launch (a different one each launch, from its shuffle
- * of the bundled wallpapers), shown behind Flint's main menu, its pages and the windows opened from it, in place of Flint's
+ * This game's menu wallpaper: the picture the TGGClient app chose for this launch (a different one each launch, from its shuffle
+ * of the bundled wallpapers), shown behind TGGClient's main menu, its pages and the windows opened from it, in place of TGGClient's
  * menu artwork ({@link Backdrop}). The app copies it to {@code config/flint/menu-wallpaper.jpg} and names it in the runtime's
  * config ({@code ui.wallpaper} in {@code flint-performance.json}); a launch without that name keeps the artwork. The bundled
  * pictures are pixel art at their own grid (640 × 360 blocks, lossless PNG).
  *
- * <p>It is read and decoded on a worker thread from Flint's start ({@link #start}, while Minecraft is still loading) and
+ * <p>It is read and decoded on a worker thread from TGGClient's start ({@link #start}, while Minecraft is still loading) and
  * uploaded on the render thread by the first frame that draws it, so the first main menu already shows it. The same picture
  * stays for the whole session. Drawn cover-fit (cropped evenly on the overflowing side, never stretched): a picture smaller than
  * the window is enlarged by the smallest whole factor that covers it, nearest-neighbour, so every block is k × k identical
@@ -71,7 +71,7 @@ public final class MenuWallpaper {
 	private MenuWallpaper() {
 	}
 
-	/** Starts reading this launch's wallpaper from {@code configDir} on a worker thread (Flint's start). Any thread. */
+	/** Starts reading this launch's wallpaper from {@code configDir} on a worker thread (TGGClient's start). Any thread. */
 	public static synchronized void start(Path configDir) {
 		if (file != null || off) {
 			return;
@@ -104,9 +104,9 @@ public final class MenuWallpaper {
 				if (name != null) {
 					decoded = source == null ? null : read(source);
 					if (decoded == null) {
-						FlintLog.LOGGER.info("Flint: the menu wallpaper couldn't be read; the menu artwork is shown");
+						FlintLog.LOGGER.info("TGGClient: the menu wallpaper couldn't be read; the menu artwork is shown");
 					} else if (config != null) {
-						FlintLog.LOGGER.info("Flint: menu wallpaper {} ({}x{})", name, decoded.width(), decoded.height());
+						FlintLog.LOGGER.info("TGGClient: menu wallpaper {} ({}x{})", name, decoded.width(), decoded.height());
 					}
 				}
 			} catch (Exception | LinkageError e) {
@@ -116,7 +116,7 @@ public final class MenuWallpaper {
 				off = true;
 			}
 			future.complete(decoded);
-		}, "Flint menu wallpaper");
+		}, "TGGClient menu wallpaper");
 		worker.setDaemon(true);
 		worker.setPriority(Thread.MIN_PRIORITY);
 		worker.start();
@@ -157,7 +157,7 @@ public final class MenuWallpaper {
 		int h = image.getHeight();
 		int[] argb = image.getRGB(0, 0, w, h, null, 0, w);
 		if (w > MAX_W || h > MAX_H) {
-			// A larger picture than Flint ships: brought to the largest size kept, by area (every source pixel counted once).
+			// A larger picture than TGGClient ships: brought to the largest size kept, by area (every source pixel counted once).
 			float scale = Math.min(MAX_W / (float) w, MAX_H / (float) h);
 			int sw = Math.max(1, Math.round(w * scale));
 			int sh = Math.max(1, Math.round(h * scale));
@@ -318,7 +318,7 @@ public final class MenuWallpaper {
 					} catch (RuntimeException | Error e) {
 						next.completeExceptionally(e);
 					}
-				}, "Flint menu wallpaper size");
+				}, "TGGClient menu wallpaper size");
 				worker.setDaemon(true);
 				worker.start();
 			}

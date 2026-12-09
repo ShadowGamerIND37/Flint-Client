@@ -86,7 +86,7 @@ final class RecapThumbs {
 				return new Decoded(w, h, argb);
 			}
 		} catch (Exception | LinkageError e) {
-			FlintLog.LOGGER.debug("Flint: couldn't read the clip thumbnail {}", file, e);
+			FlintLog.LOGGER.debug("TGGClient: couldn't read the clip thumbnail {}", file, e);
 		}
 		// A dark tile: the card stops asking.
 		return new Decoded(2, 2, new int[] {0xFF15161A, 0xFF15161A, 0xFF15161A, 0xFF15161A});

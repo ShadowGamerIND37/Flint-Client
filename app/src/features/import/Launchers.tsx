@@ -61,7 +61,7 @@ function launcherNote(l: ImportLauncher, t: Translate): string {
   return t("import.launchers.profileCount", { count: l.profiles });
 }
 
-/** While Flint looks: the shape of what's coming, briefly (the scan takes as long as it takes, nothing more). */
+/** While TGGClient looks: the shape of what's coming, briefly (the scan takes as long as it takes, nothing more). */
 function Scanning({ cards }: { cards: boolean }) {
   const t = useT();
   return (
@@ -113,7 +113,7 @@ export function LauncherCards({ flow }: { flow: ImportFlow }) {
           {flow.scanning ? t("import.launchers.scanning") : t("import.launchers.scanAgain")}
         </button>
       </div>
-      {/* The message names every launcher Flint looks for (update it when one is added). */}
+      {/* The message names every launcher TGGClient looks for (update it when one is added). */}
       {launchers.length === 0 && <p className="imp-none muted">{t("import.launchers.noneFoundNote")}</p>}
       <div className="imp-cards" role="radiogroup" aria-label={t("import.launchers.groupLabel")}>
         {/* Launchers with profiles, then "Another launcher", then the ones with nothing to bring. */}

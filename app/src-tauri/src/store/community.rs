@@ -3,8 +3,8 @@
 //! interface never talks to the Store or to Discord itself.
 //!
 //! - **Nothing about Discord is ever sent from here.** Linking happens on Discord's own OAuth2 page in the system browser
-//!   (never a webview, never a code, token or password typed into Flint); membership and boosting are the Store's bot's
-//!   answer. Flint only reads what the Store says and asks it to check again.
+//!   (never a webview, never a code, token or password typed into TGGClient); membership and boosting are the Store's bot's
+//!   answer. TGGClient only reads what the Store says and asks it to check again.
 //! - **Nothing is granted here.** What an account may wear is the Store's inventory; rewards are its status for each listed
 //!   reward. Equipping is the existing `PUT /me/equipped`, which the Store refuses for a cape that doesn't count (any more).
 //! - **A Store without these routes has the feature off.** Today's production Store has none of them: a 404 (405, 410,
@@ -17,15 +17,15 @@
 use super::*;
 use tauri_plugin_opener::OpenerExt;
 
-/// A link attempt lasts 10 minutes at the Store; Flint stops polling and reopening it then.
+/// A link attempt lasts 10 minutes at the Store; TGGClient stops polling and reopening it then.
 pub const ATTEMPT_LIFETIME_MS: u64 = 10 * 60 * 1000;
 /// The community catalog is asked for at most once a minute (it is `public, max-age=60`).
 pub const CATALOG_EVERY_MS: u64 = 60 * 1000;
-/// "Check again" runs at most once a minute per account (the Store's limit; Flint keeps it too).
+/// "Check again" runs at most once a minute per account (the Store's limit; TGGClient keeps it too).
 pub const RECHECK_EVERY_MS: u64 = 60 * 1000;
 const MAX_REWARDS: usize = 100;
 
-const UNTRUSTED_AUTHORIZE: &str = "The Flint Store sent a Discord sign-in address Flint doesn't trust, so Flint didn't open it. Try again later.";
+const UNTRUSTED_AUTHORIZE: &str = "The TGGClient Store sent a Discord sign-in address TGGClient doesn't trust, so TGGClient didn't open it. Try again later.";
 const TOO_MANY_STARTS: &str = "You've started connecting Discord several times in a few minutes. Wait a few minutes, then try again.";
 const ATTEMPT_GONE: &str = "That Discord connection isn't open for this account any more. Start again.";
 
@@ -164,7 +164,7 @@ pub struct CommunityState {
 }
 
 /// Forgets what this run kept for the account (its open link attempt, its "Check again" time): it signed out of the Store
-/// or left Flint.
+/// or left TGGClient.
 pub fn forget(state: &AppState, uuid: &str) {
     state.store.community.attempts.lock().unwrap().remove(uuid);
     state.store.community.recheck_after.lock().unwrap().remove(uuid);
@@ -239,7 +239,7 @@ fn code(value: &Value) -> Option<String> {
 
 // ---------- the Discord connection ----------
 
-/// How Flint's server sees the linked Discord account.
+/// How TGGClient's server sees the linked Discord account.
 /// - `state`: `checking` (linked, not checked yet), `verified`, `pending` (membership screening not finished) or
 ///   `unavailable` (Discord couldn't be reached at the last check). Anything else is shown as `unavailable`.
 /// - `member`, `booster`: none until the first successful check.
@@ -512,7 +512,7 @@ fn parse_reward_status(value: &Value) -> Option<RewardStatus> {
     let said = value["action"]["kind"].as_str().filter(|k| ACTIONS.contains(k)).unwrap_or("none");
     // Only a locked reward has something to do; the Store says so too.
     let kind = if status == "locked" { said } else { "none" };
-    // Every invite action is for Flint's own server, so it opens discord.gg/flintclient whatever invite the Store has stored
+    // Every invite action is for TGGClient's own server, so it opens discord.gg/flintclient whatever invite the Store has stored
     // (owner, 1.0.4).
     let url = INVITE_ACTIONS.contains(&kind).then(|| crate::data::DISCORD_INVITE.to_owned());
     Some(RewardStatus { permanence: permanence_of(&requirement, &value["permanence"]), cosmetic_id, requirement, status, action: RewardAction { kind: kind.into(), url } })
@@ -544,7 +544,7 @@ pub async fn rewards(state: &AppState, uuid: &str) -> RewardsView {
 #[serde(tag = "state", rename_all = "camelCase")]
 pub enum Recheck {
     Ok { connections: Box<ConnectionsView>, rewards: Box<RewardsView> },
-    /// Not before this time (ms since the epoch); nothing was sent when Flint already knew.
+    /// Not before this time (ms since the epoch); nothing was sent when TGGClient already knew.
     #[serde(rename_all = "camelCase")]
     Limited { next_allowed_at: u64 },
     Off,
@@ -593,10 +593,10 @@ pub async fn recheck(state: &AppState, uuid: &str) -> CmdResult<Recheck> {
 #[derive(Serialize, Debug, Clone, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Requirement {
-    /// `discord_member`, `discord_booster`, `first_launch`, `event`, or one Flint doesn't know yet.
+    /// `discord_member`, `discord_booster`, `first_launch`, `event`, or one TGGClient doesn't know yet.
     #[serde(rename = "type")]
     pub kind: String,
-    /// The Store's words for it ("Member of the Flint Discord server"), shown as they are.
+    /// The Store's words for it ("Member of the TGGClient Discord server"), shown as they are.
     pub label: String,
     pub description: Option<String>,
 }
@@ -628,8 +628,8 @@ pub struct Catalog {
     pub enabled: bool,
     pub discord_enabled: bool,
     pub rewards: Vec<CommunityReward>,
-    /// Flint's Discord server as the Store names it for everyone (`invite_url`), checked by [`invite_url`]; none when it names
-    /// none or one Flint doesn't accept.
+    /// TGGClient's Discord server as the Store names it for everyone (`invite_url`), checked by [`invite_url`]; none when it names
+    /// none or one TGGClient doesn't accept.
     pub invite_url: Option<String>,
     /// When the Store last sent or confirmed it (ms).
     pub fetched_at: Option<u64>,
@@ -738,7 +738,7 @@ fn listed_reward(state: &AppState, cosmetic_id: &str) -> CmdResult<CommunityRewa
     let cached = state.store.community.catalog.lock().unwrap().clone();
     cached
         .and_then(|c| c.catalog.rewards.into_iter().find(|r| r.cosmetic_id == cosmetic_id))
-        .ok_or_else(|| "This reward isn't in the Flint Store's community rewards.".to_owned())
+        .ok_or_else(|| "This reward isn't in the TGGClient Store's community rewards.".to_owned())
 }
 
 /// A listed reward's texture (a data URL), checked against the catalog's SHA-256: a locked cape can be looked at without
@@ -767,12 +767,12 @@ pub async fn store_connections(state: State<'_, AppState>, uuid: String) -> CmdR
     Ok(connections(&state, &uuid).await)
 }
 
-/// Starts linking Discord and opens Discord's own page in the system browser (never in Flint).
+/// Starts linking Discord and opens Discord's own page in the system browser (never in TGGClient).
 #[tauri::command]
 pub async fn store_discord_link_start(app: AppHandle, state: State<'_, AppState>, uuid: String) -> CmdResult<LinkStart> {
     let (uuid, account) = flint_account(&state, &uuid)?;
-    if account.qa {
-        return Err("The test identity has no Minecraft account, so it can't connect Discord.".into());
+    if account.qa || account.offline {
+        return Err("This offline identity has no authenticated Minecraft account, so it can't connect Discord.".into());
     }
     match start_link(&state, &uuid).await? {
         (LinkStart::Started { attempt_id, expires_at, .. }, Some(url)) => Ok(LinkStart::Started { attempt_id, expires_at, opened: open_in_browser(&app, &url) }),
@@ -785,7 +785,7 @@ pub async fn store_discord_link_start(app: AppHandle, state: State<'_, AppState>
 pub async fn store_discord_link_reopen(app: AppHandle, state: State<'_, AppState>, uuid: String, attempt_id: String) -> CmdResult<()> {
     let (uuid, _) = flint_account(&state, &uuid)?;
     let url = reopen_url(&state, &uuid, &attempt_id)?;
-    open_in_browser(&app, &url).then_some(()).ok_or_else(|| "Flint couldn't open your browser.".to_owned())
+    open_in_browser(&app, &url).then_some(()).ok_or_else(|| "TGGClient couldn't open your browser.".to_owned())
 }
 
 #[tauri::command]
@@ -831,6 +831,6 @@ pub async fn store_reward_strip(state: State<'_, AppState>, cosmetic_id: String,
 /// [`invite_url`] accepted it. Anything else is refused.
 #[tauri::command]
 pub fn store_open_discord_invite(app: AppHandle, url: String) -> CmdResult<()> {
-    let url = invite_url(&url).ok_or("That isn't a Discord invite, so Flint didn't open it.")?;
-    open_in_browser(&app, &url).then_some(()).ok_or_else(|| "Flint couldn't open your browser.".to_owned())
+    let url = invite_url(&url).ok_or("That isn't a Discord invite, so TGGClient didn't open it.")?;
+    open_in_browser(&app, &url).then_some(()).ok_or_else(|| "TGGClient couldn't open your browser.".to_owned())
 }

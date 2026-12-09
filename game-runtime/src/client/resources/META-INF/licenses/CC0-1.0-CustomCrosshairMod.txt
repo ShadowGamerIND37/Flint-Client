@@ -1,5 +1,5 @@
 Custom Crosshair Mod by wjbaker and Crosshair Indicator, both dedicated to the public domain under CC0 1.0 (Custom
-Crosshair Mod states it in its mod metadata; this is the CC0 text Crosshair Indicator ships). Flint's Crosshair module
+Crosshair Mod states it in its mod metadata; this is the CC0 text Crosshair Indicator ships). TGGClient's Crosshair module
 (control/platform/Mc263Crosshair.java, CrosshairDrawScreen.java, control/feature/CrosshairDrawing.java) adapts their
 crosshair drawing, settings and editor; textures/gui/sprites/crosshair_indicator.png is Crosshair Indicator's sprite.
 

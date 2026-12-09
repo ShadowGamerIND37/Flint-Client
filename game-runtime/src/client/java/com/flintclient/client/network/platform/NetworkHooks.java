@@ -13,7 +13,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Where Flint's network mixins land: turns Minecraft 26.3's objects into the tracker's plain events
+ * Where TGGClient's network mixins land: turns Minecraft 26.3's objects into the tracker's plain events
  * (the connection as an identity token, reasons as vanilla translation keys) and keeps a hook that throws
  * from reaching Minecraft. Each method says which thread calls it. None of them changes, delays or sends
  * anything.
@@ -41,7 +41,7 @@ public final class NetworkHooks {
 		}
 	}
 
-	/** Any thread that looks up a server address (connector threads, server-list and Flint menu pings). */
+	/** Any thread that looks up a server address (connector threads, server-list and TGGClient menu pings). */
 	public static void resolving() {
 		if (!NetworkCore.active()) {
 			return;

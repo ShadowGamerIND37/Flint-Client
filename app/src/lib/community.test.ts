@@ -109,7 +109,7 @@ test("signed out of the Store, the row offers signing in only when the public ca
   assert.equal(offerSignedOut({ state: "ok", enabled: false, discordEnabled: true }), true, "either flag is enough");
 });
 
-test("a linked account's status says how Flint's server sees it", () => {
+test("a linked account's status says how TGGClient's server sees it", () => {
   const at = (guild: DiscordLink["guild"]) => linkStatus({ username: "x", guild }).label;
   assert.equal(at({ state: "checking" }), "connections.discord.checking");
   assert.equal(linkStatus({ username: "x", guild: { state: "checking" } }).checking, true);
@@ -264,7 +264,7 @@ test("a listed reward's picture comes from the catalog, never as an owned item",
   assert.deepEqual([item.listed, item.cosmeticId, item.kind, item.asset?.id], [true, MEMBER, "cape", `a-${MEMBER}`]);
 });
 
-test("a Flint Discord reward says how it unlocks (join or boost), never the Store", () => {
+test("a TGGClient Discord reward says how it unlocks (join or boost), never the Store", () => {
   assert.deepEqual(discordUnlock({ requirement: { type: "discord_member", label: "x" } }), { how: "wardrobe.unlock.joinHow", button: "wardrobe.unlock.join" });
   assert.deepEqual(discordUnlock({ requirement: { type: "discord_booster", label: "x" } }), { how: "wardrobe.unlock.boostHow", button: "wardrobe.unlock.boost" });
   assert.equal(discordUnlock({ requirement: { type: "first_launch", label: "x" } }), null);

@@ -18,7 +18,7 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Recap, Flint's instant replay: the shared engine behind {@link ClipService} (every Minecraft line), fed by the line's frame
+ * Recap, TGGClient's instant replay: the shared engine behind {@link ClipService} (every Minecraft line), fed by the line's frame
  * grabber through {@link FrameIntake}. The render thread only does {@link #due}/{@link #submit}/{@link #frame} (no I/O, no
  * locks it can wait on); starting the encoder, saving, the library and export run on Recap's worker; encoding on the encoder
  * thread (FFmpeg in-process, hardware encoder first); the game's sound on the audio thread (Windows process loopback).
@@ -32,13 +32,13 @@ public final class RecapEngine implements ClipService, FrameIntake {
 	private final String minecraftVersion;
 	private final Supplier<String> server;
 	private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
-		Thread t = new Thread(r, "Flint Recap");
+		Thread t = new Thread(r, "TGGClient Recap");
 		t.setDaemon(true);
 		t.setPriority(Thread.MIN_PRIORITY + 1);
 		return t;
 	});
 	private final ExecutorService saver = Executors.newSingleThreadExecutor(r -> {
-		Thread t = new Thread(r, "Flint Recap save");
+		Thread t = new Thread(r, "TGGClient Recap save");
 		t.setDaemon(true);
 		t.setPriority(Thread.NORM_PRIORITY - 1);
 		return t;
@@ -378,7 +378,7 @@ public final class RecapEngine implements ClipService, FrameIntake {
 					return;
 				}
 			}
-		}, "Flint Recap sound start");
+		}, "TGGClient Recap sound start");
 		t.setDaemon(true);
 		t.start();
 	}
@@ -409,7 +409,7 @@ public final class RecapEngine implements ClipService, FrameIntake {
 				}
 			}
 			delete.run();
-		}, "Flint Recap buffer cleanup");
+		}, "TGGClient Recap buffer cleanup");
 		t.setDaemon(true);
 		t.start();
 	}

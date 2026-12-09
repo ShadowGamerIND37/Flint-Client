@@ -29,8 +29,8 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Utilities › Menu sizes: a size for each part of Flint's main menu (the FLINT logo, the main buttons, the version line, the
- * Daily Rewards and What's New cards, the Flint | Vanilla switch, the account and its icons), 50 % to 200 % in steps of 10, and
+ * Utilities › Menu sizes: a size for each part of TGGClient's main menu (the FLINT logo, the main buttons, the version line, the
+ * Daily Rewards and What's New cards, the TGGClient | Vanilla switch, the account and its icons), 50 % to 200 % in steps of 10, and
  * Reset all. The main menu itself is drawn behind the page, laid out again at each change, so each size shows as it is picked;
  * the part a row changes is outlined while that row is under the pointer or focused. The page is a small card in the bottom-left
  * corner, the one corner the menu leaves free. Each change is saved at once (control-center.json's game options); Minecraft's own
@@ -178,7 +178,7 @@ public final class MenuSizesScreen extends Screen {
 				ControlState.saveAll();
 			}
 		} catch (RuntimeException | LinkageError e) {
-			FlintClient.LOGGER.warn("Flint: couldn't save the menu sizes", e);
+			FlintClient.LOGGER.warn("TGGClient: couldn't save the menu sizes", e);
 		}
 		if (any) {
 			relayMenu();
@@ -194,7 +194,7 @@ public final class MenuSizesScreen extends Screen {
 		try {
 			menu.sizesChanged();
 		} catch (RuntimeException | LinkageError e) {
-			FlintClient.LOGGER.warn("Flint: couldn't lay the main menu out for its new sizes", e);
+			FlintClient.LOGGER.warn("TGGClient: couldn't lay the main menu out for its new sizes", e);
 		}
 	}
 

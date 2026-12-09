@@ -2,10 +2,11 @@
   "schemaVersion": 1,
   "id": "flintclient",
   "version": "${version}",
-  "name": "Flint Client",
-  "description": "Flint Client's in-game runtime: the Flint main menu. Fast where it matters.",
+  "name": "TGGClient",
+  "icon": "assets/flintclient/tggclient-icon.png",
+  "description": "TGGClient's in-game runtime: the TGGClient main menu. Fast where it matters.",
   "authors": [
-    "Flint Client Team"
+    "TGGClient Team"
   ],
   "license": "GPL-3.0-only",
   "environment": "client",

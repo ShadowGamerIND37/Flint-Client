@@ -42,7 +42,7 @@ final class FfPlayer implements ClipPlayer {
 		this.clip = clip;
 		this.width = clip.width();
 		this.height = clip.height();
-		thread = new Thread(this::run, "Flint Recap player");
+		thread = new Thread(this::run, "TGGClient Recap player");
 		thread.setDaemon(true);
 		thread.start();
 	}

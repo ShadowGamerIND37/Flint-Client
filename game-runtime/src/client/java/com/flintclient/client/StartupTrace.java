@@ -4,9 +4,9 @@ import java.time.Duration;
 import java.time.Instant;
 
 /**
- * Where Flint's own start-up time goes, for the log. Each step Flint runs on the render thread on the way to the title
+ * Where TGGClient's own start-up time goes, for the log. Each step TGGClient runs on the render thread on the way to the title
  * screen is timed ({@link #begin}/{@link #end}); once the title screen is up ({@link #titleShown}) one line says how long
- * after the game process started that was and how much of it was Flint's own work, step by step. A few {@code nanoTime}
+ * after the game process started that was and how much of it was TGGClient's own work, step by step. A few {@code nanoTime}
  * calls in all, and nothing at all after that line. Render thread only. Platform-free (1.8.9 shares it).
  */
 public final class StartupTrace {
@@ -52,7 +52,7 @@ public final class StartupTrace {
 		} catch (RuntimeException e) {
 			since = "?";
 		}
-		FlintLog.LOGGER.info("Flint start-up: title screen up {} after the game started; Flint's own steps on the way {} ms ({})", since,
+		FlintLog.LOGGER.info("TGGClient start-up: title screen up {} after the game started; TGGClient's own steps on the way {} ms ({})", since,
 			ownNanos / 1_000_000, STEPS);
 	}
 }

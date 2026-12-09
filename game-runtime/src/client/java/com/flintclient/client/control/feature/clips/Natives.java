@@ -4,7 +4,7 @@ import java.nio.file.Path;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Whether FFmpeg (bytedeco JavaCV/JavaCPP and the Windows natives) is on the game's class path: the Flint app provisions it
+ * Whether FFmpeg (bytedeco JavaCV/JavaCPP and the Windows natives) is on the game's class path: the TGGClient app provisions it
  * once and adds it at launch. Nothing here touches a bytedeco class until {@link #load} confirms it is present, so a game
  * without it never fails to start a class; Recap then reports {@link ClipStatus.State#NO_ENCODER}.
  */
@@ -38,7 +38,7 @@ final class Natives {
 			return done;
 		}
 		if (!present()) {
-			problem = "Recap's video encoder isn't installed yet (the Flint app adds it).";
+			problem = "Recap's video encoder isn't installed yet (the TGGClient app adds it).";
 			loaded = false;
 			return false;
 		}

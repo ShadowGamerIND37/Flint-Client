@@ -190,7 +190,7 @@ async fn a_texture_is_used_only_when_it_matches_the_stores_hash() {
 
     let url = asset(&rig.state, STEVE, &rig.ember).await.unwrap();
     assert_eq!(STANDARD.decode(url.strip_prefix("data:image/png;base64,").unwrap()).unwrap(), EMBER);
-    // Cached by SHA-256 in Flint's shared cache (the games use it too), and served from there.
+    // Cached by SHA-256 in TGGClient's shared cache (the games use it too), and served from there.
     let file = asset_cache::file(&asset_cache::dir(&rig.state), &ember.asset.as_ref().unwrap().sha256);
     assert_eq!(std::fs::read(&file).unwrap(), EMBER);
     asset(&rig.state, STEVE, &rig.ember).await.unwrap();
@@ -250,7 +250,7 @@ async fn an_expired_session_asks_to_sign_in_again() {
     assert!(!view.signed_in && view.inventory.is_none(), "{view:?}");
     assert_eq!(view.problem.as_deref(), Some(SIGN_IN_AGAIN));
     assert!(rig.saved(STEVE).is_none() && !cache_path(&rig.state, STEVE).exists());
-    assert_eq!(equip(&rig.state, STEVE, "cape", Some(&rig.ember)).await.unwrap_err(), "Sign in to the Flint Store first.");
+    assert_eq!(equip(&rig.state, STEVE, "cape", Some(&rig.ember)).await.unwrap_err(), "Sign in to the TGGClient Store first.");
     assert_eq!(changes(&rig.state, STEVE, None).await, Changes::SignedOut);
 
     // One past its expiry by this computer's clock isn't even sent.
@@ -326,7 +326,7 @@ async fn a_session_belonging_to_another_account_is_refused() {
     rig.grant(STEVE, &rig.ember);
     rig.grant(ALEX, &rig.frost);
 
-    // Steve's session copied into Alex's credential: the Store answers for Steve, so Flint drops it for Alex.
+    // Steve's session copied into Alex's credential: the Store answers for Steve, so TGGClient drops it for Alex.
     rig.keychain.secrets.lock().unwrap().insert(credential_name(&rig.state, ALEX), serde_json::to_string(&steve).unwrap());
     let alex = rig.view(ALEX).await;
     assert!(!alex.signed_in && alex.inventory.is_none(), "{alex:?}");
@@ -370,7 +370,7 @@ async fn removing_an_account_from_flint_forgets_its_store_session() {
 async fn a_browser_sign_in_is_approved_only_for_a_code_waiting_for_it() {
     let rig = rig().await;
     rig.fake.with(|w| w.links.insert("GXV9-MC1G".into(), None));
-    assert_eq!(approve_link(&rig.state, STEVE, "GXV9-MC1G").await.unwrap_err(), "Sign in to the Flint Store first.");
+    assert_eq!(approve_link(&rig.state, STEVE, "GXV9-MC1G").await.unwrap_err(), "Sign in to the TGGClient Store first.");
 
     rig.sign_in(STEVE).await;
     approve_link(&rig.state, STEVE, " gxv9 mc1g ").await.unwrap();
@@ -459,7 +459,7 @@ fn only_a_safe_store_address_is_accepted() {
     assert!(asset_url(&local, "http://localhost:3214/test-capes/ember-cape.png").is_some(), "the Store itself");
     assert!(asset_url(&local, "https://p.supabase.co/storage/v1/object/public/cosmetic-assets/a.png").is_some());
     assert!(asset_url(&local, "http://elsewhere.example/a.png").is_none());
-    // Flint's CDN, over https only, without a port, query or credentials; nowhere else off the Store.
+    // TGGClient's CDN, over https only, without a port, query or credentials; nowhere else off the Store.
     assert!(asset_url(&local, "https://assets.flintclient.com/cosmetic-assets/animated/a.png").is_some());
     for bad in [
         "http://assets.flintclient.com/a.png",
@@ -504,7 +504,7 @@ fn an_inventory_is_checked_before_it_is_shown() {
     let inventory = parse_inventory(&body).unwrap();
     assert_eq!(inventory.name, "Steve");
     assert_eq!(inventory.balance, Some(250));
-    // A kind Flint doesn't know yet is kept (shown under "More", not worn from here); an item without an id isn't.
+    // A kind TGGClient doesn't know yet is kept (shown under "More", not worn from here); an item without an id isn't.
     assert_eq!(inventory.owned.iter().map(|o| o.slug.as_str()).collect::<Vec<_>>(), ["ok", "bad-hash", "boots"]);
     assert_eq!((inventory.owned[2].kind.as_str(), inventory.owned[2].slot.as_deref()), ("boots", None));
     assert!(inventory.owned[0].asset.is_some() && inventory.owned[1].asset.is_none(), "an unusable texture is left out");
@@ -656,7 +656,7 @@ async fn e2e_against_a_local_store() {
     let liar = call(&state, Method::POST, "/api/v1/auth/verify/", None, Some(json!({ "challengeId": challenge_id, "username": steve_name })), None).await;
     assert!(matches!(liar, Err(Failure::Refused { status: 403, ref code }) if code == "not_verified"), "{:?}", liar.err());
 
-    // Steve's session in Alex's slot: the Store answers for Steve, and Flint refuses it for Alex.
+    // Steve's session in Alex's slot: the Store answers for Steve, and TGGClient refuses it for Alex.
     keychain.secrets.lock().unwrap().insert(credential_name(&state, &alex), serde_json::to_string(&session).unwrap());
     state.store = StoreState::new(state.store.endpoints.clone());
     let stolen = view(&state, &alex, false).await;
@@ -795,7 +795,7 @@ async fn a_game_lists_wears_and_pictures_the_accounts_items_through_flint() {
 
 // ---------- animated capes ----------
 
-/// A PNG's signature and IHDR (what Flint reads of a strip before the interface decodes it), then `tag` so strips differ.
+/// A PNG's signature and IHDR (what TGGClient reads of a strip before the interface decodes it), then `tag` so strips differ.
 pub(super) fn png(width: u32, height: u32, tag: &str) -> Vec<u8> {
     let mut bytes = PNG_SIGNATURE.to_vec();
     bytes.extend_from_slice(&13u32.to_be_bytes());
@@ -995,7 +995,7 @@ async fn an_animated_capes_strips_are_served_only_when_they_match_the_stores_has
     assert!(anim::strip(&rig.state, STEVE, &cape, 0, false).await.is_err());
 }
 
-// ---------- Flint's shared cache of verified files, and the CDN first ----------
+// ---------- TGGClient's shared cache of verified files, and the CDN first ----------
 
 fn texture(sha: &str, url: &str, cdn: Option<&str>) -> Asset {
     Asset { id: "00000000-0000-4000-8000-0000000000c1".into(), version: 1, url: url.into(), sha256: sha.into(), cdn_url: cdn.map(Into::into), width: None, height: None, animation: None, model: None, has_texture: true }
@@ -1027,7 +1027,7 @@ async fn the_cdn_is_asked_first_and_the_stores_url_when_it_fails() {
         assert_eq!(verified_texture(&rig.state, &texture(&sha, &url, Some(&cdn))).await.unwrap(), EMBER, "{cdn}");
         assert_eq!(rig.fake.with(|w| w.count("GET /assets/ember.png 200")), before + 1, "{cdn}");
     }
-    // No CDN address, or one Flint doesn't download from: the url.
+    // No CDN address, or one TGGClient doesn't download from: the url.
     for cdn in [None, Some("https://cdn.example/ember.png")] {
         std::fs::remove_file(asset_cache::file(&asset_cache::dir(&rig.state), &sha)).unwrap();
         let before = rig.fake.with(|w| w.count("GET /assets/ember.png 200"));
@@ -1282,7 +1282,7 @@ async fn the_emote_wheel_is_the_stores_and_a_game_sees_it() {
     let handoff: Value = read_json(&rig.state.paths.profile_dir("p1").join(handoff::FILE));
     assert!(handoff["equipRevision"].as_u64().unwrap() > 0, "running games hear of it: {handoff}");
 
-    // The Store refuses a cape on the wheel; Flint refuses a wheel of the wrong size before asking.
+    // The Store refuses a cape on the wheel; TGGClient refuses a wheel of the wrong size before asking.
     let mut cape = wheel.clone();
     cape[1] = Some(rig.ember.clone());
     assert!(set_emotes(&rig.state, STEVE, &cape).await.unwrap_err().contains("emote wheel"));
@@ -1344,13 +1344,13 @@ async fn badges_owned_and_chosen_are_read_and_changed() {
     });
     let shown = badges::list(&rig.state, STEVE).await.unwrap();
     assert!(shown.known);
-    assert_eq!(shown.badges, vec!["default", "staff", "vip"], "a mark Flint doesn't know is left out");
+    assert_eq!(shown.badges, vec!["default", "staff", "vip"], "a mark TGGClient doesn't know is left out");
     assert_eq!(shown.badge, "staff");
     let after = badges::set(&rig.state, STEVE, "vip").await.unwrap();
     assert_eq!(after.badge, "vip");
     assert!(rig.fake.with(|w| w.log.iter().any(|l| l.starts_with("PUT /api/v1/me/badge/"))));
     assert_eq!(badges::list(&rig.state, STEVE).await.unwrap().badge, "vip", "the Store keeps it");
-    assert_eq!(badges::set(&rig.state, STEVE, "default").await.unwrap().badge, "default", "the Flint mark is always allowed");
+    assert_eq!(badges::set(&rig.state, STEVE, "default").await.unwrap().badge, "default", "the TGGClient mark is always allowed");
 }
 
 #[tokio::test]
@@ -1392,10 +1392,10 @@ fn badges_answer_is_checked() {
     assert_eq!(badges::parse(&json!({ "badges": "staff" })), None);
     let b = badges::parse(&json!({ "badges": ["staff", "default", "staff", 7], "badge": "owner" })).unwrap();
     assert_eq!(b.badges, vec!["default", "staff"], "default first and once");
-    assert_eq!(b.badge, "default", "a chosen badge that isn't owned shows the Flint mark");
+    assert_eq!(b.badge, "default", "a chosen badge that isn't owned shows the TGGClient mark");
 }
 
-/// A lossless WebP's RIFF header and VP8L size bits (what Flint reads of a WebP strip before the interface decodes it).
+/// A lossless WebP's RIFF header and VP8L size bits (what TGGClient reads of a WebP strip before the interface decodes it).
 pub(super) fn webp(width: u32, height: u32, tag: &str) -> Vec<u8> {
     let bits = (width - 1) | (height - 1) << 14 | 1 << 28;
     let mut bytes = b"RIFF".to_vec();

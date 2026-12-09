@@ -1,4 +1,4 @@
-//! Recap's video encoder (Flint's instant replay, in game): FFmpeg run in-process through bytedeco JavaCV/JavaCPP, the
+//! Recap's video encoder (TGGClient's instant replay, in game): FFmpeg run in-process through bytedeco JavaCV/JavaCPP, the
 //! stack Flashback uses. None of it ships in the app: the first Fabric launch on Windows or Linux x86-64 fetches the Java
 //! API jars and that system's natives from Maven Central once (about 38 MB on Windows, 33 MB on Linux), each checked against
 //! the SHA-256 pinned here, into `<data>/recap/bytedeco-1.5.14/`, and every launch after that puts them on the game's class
@@ -21,7 +21,7 @@ const MAVEN: &str = "https://repo1.maven.org/maven2/org/bytedeco";
 const HOSTS: &[&str] = &["repo1.maven.org"];
 const FOLDER: &str = "bytedeco-1.5.14";
 
-/// One Maven artifact: its path under org/bytedeco, its size and its SHA-256 (checked by Flint on 2026-11-20 against Maven
+/// One Maven artifact: its path under org/bytedeco, its size and its SHA-256 (checked by TGGClient on 2026-11-20 against Maven
 /// Central's own SHA-1 for each file as well).
 pub struct Artifact {
     pub path: &'static str,
@@ -46,7 +46,7 @@ pub static WINDOWS_X64: [Artifact; 5] = [
         size: 289_137,
         sha256: "1bc7d6db5ef4d8fee1b3be8cd6b2e3ef8409cb7be630f290c4d5d82d2a2fa079",
     },
-    // The GPL build: x264 for computers without a hardware encoder (Flint is GPL-3.0).
+    // The GPL build: x264 for computers without a hardware encoder (TGGClient is GPL-3.0).
     Artifact {
         path: "ffmpeg/8.1.2-1.5.14/ffmpeg-8.1.2-1.5.14-windows-x86_64-gpl.jar",
         size: 34_915_619,
@@ -59,7 +59,7 @@ pub static WINDOWS_X64: [Artifact; 5] = [
     },
 ];
 
-/// Linux x86-64: the same Java API jars plus the Linux natives (hashed by Flint on 2026-11-21 from Maven Central's files,
+/// Linux x86-64: the same Java API jars plus the Linux natives (hashed by TGGClient on 2026-11-21 from Maven Central's files,
 /// whose own SHA-1s, c680537786a2dd853a5cc79a40232b527d88da4a and 9229d2a97e7fbab652c3d657eb97d3b31b72fa7d, matched).
 pub static LINUX_X64: [Artifact; 5] = [
     Artifact {
@@ -99,7 +99,7 @@ pub fn artifacts() -> &'static [Artifact] {
     }
 }
 
-/// Whether this computer gets Recap's encoder (the natives Flint pins are Windows and Linux x86-64).
+/// Whether this computer gets Recap's encoder (the natives TGGClient pins are Windows and Linux x86-64).
 pub fn supported() -> bool {
     cfg!(all(any(windows, target_os = "linux"), target_arch = "x86_64"))
 }
@@ -150,7 +150,7 @@ pub async fn ensure(app: &AppHandle, state: &AppState, job: &str) -> CmdResult<V
     installed(&root).ok_or_else(|| "Recap's encoder files are incomplete".to_owned())
 }
 
-/// The JVM option that points JavaCPP's unpacked natives at Flint's shared cache.
+/// The JVM option that points JavaCPP's unpacked natives at TGGClient's shared cache.
 pub fn cache_arg(root: &Path) -> String {
     format!("-Dorg.bytedeco.javacpp.cachedir={}", cache(root).display())
 }

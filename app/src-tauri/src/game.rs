@@ -254,7 +254,7 @@ fn check_host(url: &str) -> CmdResult<()> {
 }
 
 /// The Java a launch uses: Mojang's runtime component, the oldest major version a custom Java in Settings may be, and the
-/// component to use where Mojang has no build of the first for this computer. Flint's choice for the line
+/// component to use where Mojang has no build of the first for this computer. TGGClient's choice for the line
 /// (`runtime::java_override`) when it has one, otherwise the version file's.
 fn java_for(version: &Value, flint: Option<crate::runtime::JavaChoice>) -> (&str, Option<u64>, Option<&str>) {
     match flint {
@@ -263,8 +263,8 @@ fn java_for(version: &Value, flint: Option<crate::runtime::JavaChoice>) -> (&str
     }
 }
 
-/// Flint's Java for a launch of `profile` (`runtime::java_override`), raised to Mojang's runtime for the newest Java the mods
-/// in its folder are built for (`runtime::java_for_mods`; Flint's performance sets all run on their line's own Java).
+/// TGGClient's Java for a launch of `profile` (`runtime::java_override`), raised to Mojang's runtime for the newest Java the mods
+/// in its folder are built for (`runtime::java_for_mods`; TGGClient's performance sets all run on their line's own Java).
 fn launch_java(state: &AppState, profile: &Profile, version: &Value) -> Option<crate::runtime::JavaChoice> {
     let flint = crate::runtime::java_override(crate::runtime::enabled(state), profile);
     if profile.loader != "fabric" {
@@ -403,7 +403,7 @@ impl LoaderSource {
     }
 
     /// The version a profile may build on. Ornithe names its own copy of vanilla 1.8.9 (`1.8.9-vanilla`, which swaps in
-    /// Legacy Fabric's LWJGL builds); Flint runs it on Mojang's own 1.8.9, which Fabric Loader runs as is.
+    /// Legacy Fabric's LWJGL builds); TGGClient runs it on Mojang's own 1.8.9, which Fabric Loader runs as is.
     fn check_inherits(self, profile: &Value, game: &str) -> CmdResult<()> {
         let parent = profile["inheritsFrom"].as_str().unwrap_or_default();
         let ok = parent == game || (self == LoaderSource::Ornithe && parent == format!("{game}-vanilla"));
@@ -415,13 +415,13 @@ impl LoaderSource {
     }
 }
 
-/// Marks a kept loader profile that has Ornithe's library upgrades in it (a profile kept before Flint added them is fetched
+/// Marks a kept loader profile that has Ornithe's library upgrades in it (a profile kept before TGGClient added them is fetched
 /// again).
 const LIBRARY_UPGRADES_APPLIED: &str = "flintLibraryUpgrades";
 
 /// Adds Ornithe's library upgrades (`[{name, url}]`, as its installer adds them) to a loader profile's libraries: a profile
 /// library takes the place of Mojang's with the same group and name, so Mojang's log4j 2.0-beta9 gives way. LWJGL is left as
-/// Mojang's (Flint runs Mojang's own 1.8.9 and its natives); a library already in the profile stays. Returns how many came in.
+/// Mojang's (TGGClient runs Mojang's own 1.8.9 and its natives); a library already in the profile stays. Returns how many came in.
 fn add_library_upgrades(profile: &mut Value, upgrades: &Value) -> CmdResult<usize> {
     let list = upgrades.as_array().ok_or("Ornithe's library upgrades aren't a list")?;
     let libraries = profile["libraries"].as_array_mut().ok_or("Bad Fabric profile")?;
@@ -520,14 +520,14 @@ pub(crate) fn is_running(state: &AppState, id: &str) -> bool {
     state.running.lock().unwrap().contains_key(id)
 }
 
-/// The oldest Fabric Loader Flint's game runtime loads on (its fabric.mod.json `depends.fabricloader`): the modern
+/// The oldest Fabric Loader TGGClient's game runtime loads on (its fabric.mod.json `depends.fabricloader`): the modern
 /// lines' runtime and 1.8.9's (Ornithe) runtime. A test reads both files so this can't drift.
 pub(crate) fn runtime_min_loader(game: &str) -> &'static str {
     if game == "1.8.9" { "0.20.1" } else { "0.19.5" }
 }
 
 /// A profile's pinned loader, raised to the runtime's minimum: a modpack (or a .flintpack, or an older profile) may pin
-/// an older Fabric Loader, on which Fabric refuses to start Flint ("requires version 0.19.5 or later").
+/// an older Fabric Loader, on which Fabric refuses to start TGGClient ("requires version 0.19.5 or later").
 pub(crate) fn loader_at_least_runtime(game: &str, pinned: &str) -> String {
     let min = runtime_min_loader(game);
     if crate::fabricver::compare(pinned, min) == std::cmp::Ordering::Less { min.to_owned() } else { pinned.to_owned() }
@@ -719,14 +719,14 @@ async fn java_runtime(
         if let (Some(need), Some(have)) = (required_major, java.major) {
             if u64::from(have) < need {
                 return Err(format!(
-                    "The custom Java in Settings is Java {have}, but Minecraft {game_version} needs Java {need} or newer. Choose a newer Java, or clear the custom path to use Flint's managed Java."
+                    "The custom Java in Settings is Java {have}, but Minecraft {game_version} needs Java {need} or newer. Choose a newer Java, or clear the custom path to use TGGClient's managed Java."
                 ));
             }
         }
         return Ok(PathBuf::from(custom.trim()));
     }
     let index = runtime_index(state).await?;
-    // Where Mojang has no build of the Java Flint picked for this line, the line's own (runtime::JAVA_FOR_LINE).
+    // Where Mojang has no build of the Java TGGClient picked for this line, the line's own (runtime::JAVA_FOR_LINE).
     let component = match fallback {
         Some(other) if runtime_platform(&index, component).is_none() && runtime_platform(&index, other).is_some() => other,
         _ => component,
@@ -971,7 +971,7 @@ async fn fetch_one(state: &AppState, item: &Download, done: &AtomicU64, cancel: 
     if check_host(&item.url).is_err() {
         let host = url::Url::parse(&item.url).ok().and_then(|u| u.host_str().map(str::to_owned)).unwrap_or_else(|| "an unknown address".into());
         return Err(format!(
-            "Flint refused to download the {} {} because its address ({host}) isn't an official Minecraft or Fabric download server.",
+            "TGGClient refused to download the {} {} because its address ({host}) isn't an official Minecraft or Fabric download server.",
             component_name(state, &item.path),
             item.path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
         ));
@@ -1025,7 +1025,7 @@ async fn fetch_one(state: &AppState, item: &Download, done: &AtomicU64, cancel: 
                 }
             }
             let mut hasher = Sha1::new();
-            // What an interrupted attempt (or an earlier run of Flint) left: continued from where it stopped.
+            // What an interrupted attempt (or an earlier run of TGGClient) left: continued from where it stopped.
             let have = std::fs::metadata(&part).map(|m| m.len()).unwrap_or(0);
             let from = if crate::resume::resumable(have, item.size) && crate::resume::seed(&part, have, |b| hasher.update(b)).is_ok() {
                 have
@@ -1744,7 +1744,7 @@ fn begin_job(state: &AppState, id: &str) -> CmdResult<Arc<AtomicBool>> {
     }
     // Checked under the lock a cleanup reads after it starts (storage.rs `busy_reason`), so one of the two always waits.
     if crate::storage::cleaning() {
-        return Err("Flint is cleaning up its files (Settings → Storage). Try again in a moment.".into());
+        return Err("TGGClient is cleaning up its files (Settings → Storage). Try again in a moment.".into());
     }
     let flag = Arc::new(AtomicBool::new(false));
     jobs.insert(id.to_owned(), flag.clone());
@@ -1858,7 +1858,7 @@ const EXTRA_JVM_ARGS_MAX: usize = 64;
 const EXTRA_JVM_TEXT_MAX: usize = 4096;
 
 /// Settings → Java and memory → "Extra Java arguments", split like a command line (double quotes keep spaces
-/// together). Only JVM options are taken, and none that would replace what Flint itself sets for every
+/// together). Only JVM options are taken, and none that would replace what TGGClient itself sets for every
 /// launch (the heap is the Memory setting; the classpath and native libraries belong to the version) or
 /// that make Java print something and exit instead of starting Minecraft.
 pub fn parse_extra_jvm_args(text: &str) -> Result<Vec<String>, String> {
@@ -1902,10 +1902,10 @@ pub fn parse_extra_jvm_args(text: &str) -> Result<Vec<String>, String> {
             return Err(format!("“{arg}” isn't a Java option. Each one starts with a dash, like -XX:+UseG1GC."));
         }
         if lower.starts_with("-xmx") || lower.starts_with("-xms") || lower.starts_with("-xx:maxheapsize") || lower.starts_with("-xx:initialheapsize") || lower.starts_with("-xx:maxrampercentage") {
-            return Err(format!("{arg} sets Java's memory, which Flint takes from Memory in Settings → Java and memory. Change it there."));
+            return Err(format!("{arg} sets Java's memory, which TGGClient takes from Memory in Settings → Java and memory. Change it there."));
         }
         if matches!(lower.as_str(), "-cp" | "-classpath" | "--class-path" | "-jar") || lower.starts_with("-djava.library.path") || lower.starts_with("--class-path=") {
-            return Err(format!("{arg} would replace the files Minecraft runs from, so Flint doesn't take it."));
+            return Err(format!("{arg} would replace the files Minecraft runs from, so TGGClient doesn't take it."));
         }
         if matches!(lower.as_str(), "-version" | "--version" | "-help" | "--help" | "-h" | "-?" | "--dry-run" | "-x" | "--list-modules") {
             return Err(format!("{arg} makes Java exit instead of starting Minecraft."));
@@ -1921,8 +1921,8 @@ pub fn java_args_check(text: String) -> CmdResult<Vec<String>> {
     parse_extra_jvm_args(&text)
 }
 
-/// Java's arguments up to the main class: the heap and tuning flags (Flint Performance Core),
-/// Flint's brand, the player's extra arguments (after Flint's, so a flag set twice takes theirs), the
+/// Java's arguments up to the main class: the heap and tuning flags (TGGClient Performance Core),
+/// TGGClient's brand, the player's extra arguments (after TGGClient's, so a flag set twice takes theirs), the
 /// version's and the loader's own arguments (classpath included) and the logging config.
 #[cfg(test)]
 fn jvm_args(installed: &Installed, policy: JvmPolicy, memory_mb: u64, extra: &[String], vars: &HashMap<&str, String>) -> Vec<String> {
@@ -1966,7 +1966,7 @@ fn jvm_args_with(
 
 /// The Java settings the official Minecraft Launcher gives a version that recommends its own (`arguments.default-user-jvm`):
 /// on 26.x, ZGC with compact object headers, a pre-touched heap and string deduplication on Windows 10 1803+, macOS and
-/// Linux, Mojang's G1 set on older Windows. Used since 2026-11-03 instead of Flint's G1 set with compact headers, after
+/// Linux, Mojang's G1 set on older Windows. Used since 2026-11-03 instead of TGGClient's G1 set with compact headers, after
 /// garbage-collector crashes in G1 on Java 25 (Mojang's 25.0.1 has a G1 bug, JDK-8377811); the official launcher doesn't
 /// run 26.x on G1. The heap's ceiling stays the profile's memory setting; Mojang's starting size is kept when it fits
 /// under it. A collector the player chose in the extra arguments replaces Mojang's.
@@ -2052,9 +2052,9 @@ fn likely_first_play(file: &crate::data::ProfilesFile) -> Option<&Profile> {
         .or_else(|| file.profiles.iter().filter(|p| p.last_played.is_some()).max_by_key(|p| p.last_played))
 }
 
-/// Readies, in the background when Flint opens, what the session's first Play would otherwise wait for: that profile's mods
+/// Readies, in the background when TGGClient opens, what the session's first Play would otherwise wait for: that profile's mods
 /// are read once (Play checks them before Java starts, and the first read of each jar in a session can take half a second
-/// while antivirus software looks at it; later reads come from memory until a jar changes), Flint's in-game runtime for it
+/// while antivirus software looks at it; later reads come from memory until a jar changes), TGGClient's in-game runtime for it
 /// is unpacked and its copy in the profile compared once (`runtime::warm`), and the active account is signed in again
 /// where that never asks the player anything (`auth::renew_ahead`).
 pub fn prepare_first_play(app: &AppHandle) {
@@ -2074,7 +2074,7 @@ pub fn prepare_first_play(app: &AppHandle) {
 
 #[tauri::command]
 pub async fn profile_launch(app: AppHandle, state: State<'_, AppState>, id: String) -> CmdResult<()> {
-    // A game still running in this profile's folder from before a Flint restart (or another launcher's): no second one.
+    // A game still running in this profile's folder from before a TGGClient restart (or another launcher's): no second one.
     if let Some(why) = crate::core::game_running_outside(&state, &id, &crate::core::ProcessScan::take()) {
         return Err(why);
     }
@@ -2113,11 +2113,13 @@ async fn launch(app: &AppHandle, state: &AppState, id: &str, join: Option<&crate
     let sign_in = async {
         if account.qa {
             Ok(("0".to_owned(), !qa_full_game(state)))
+        } else if account.offline {
+            Ok(("0".to_owned(), false))
         } else {
             crate::auth::minecraft_token_explicit(&app, state, &account.uuid).await.map(|token| (token, false))
         }
     };
-    // An installed profile whose performance set is settled has its own folder readied (Flint's runtime, Auto Sync)
+    // An installed profile whose performance set is settled has its own folder readied (TGGClient's runtime, Auto Sync)
     // while the game's shared files are checked: the two touch different files. A first launch does it after the
     // install and the performance set, which may add mods.
     let settled = profile.installed && profile.performance.as_deref() != Some("pending");
@@ -2177,10 +2179,10 @@ async fn launch(app: &AppHandle, state: &AppState, id: &str, join: Option<&crate
     let (token, demo) = signed_in.map_err(|e| fail(&app, state, &id, &e))?;
 
     let game_dir = state.paths.profile_dir(&id);
-    // Dynamic FPS without settings of its own (or with an earlier Flint's): a visible game keeps drawing as when focused
+    // Dynamic FPS without settings of its own (or with an earlier TGGClient's): a visible game keeps drawing as when focused
     // (recording, streaming, chat on a second screen); only a minimised one stops.
     if profile.loader == "fabric" && crate::perfcore::ensure_dynamic_fps_defaults(&game_dir, &crate::perfcore::scan_mods(&game_dir.join("mods"))) {
-        eprintln!("[flint] Dynamic FPS: a visible game isn't limited when unfocused (Flint's defaults written)");
+        eprintln!("[flint] Dynamic FPS: a visible game isn't limited when unfocused (TGGClient's defaults written)");
     }
     let mut extra = parse_extra_jvm_args(load_settings(state)["jvmArgs"].as_str().unwrap_or_default())
         .map_err(|e| fail(&app, state, &id, &format!("The extra Java arguments in Settings → Java and memory can't be used: {e}")))?;
@@ -2221,7 +2223,7 @@ async fn launch(app: &AppHandle, state: &AppState, id: &str, join: Option<&crate
         classpath.push(path.display().to_string());
     }
     // Recap's encoder (recap_natives.rs): fetched once from Maven Central (pinned SHA-256), then on the class path of every
-    // Fabric game; FFmpeg's natives unpack once into Flint's shared cache. Never fails the launch.
+    // Fabric game; FFmpeg's natives unpack once into TGGClient's shared cache. Never fails the launch.
     if let Some(recap) = recap {
         match recap {
             Ok(jars) => {
@@ -2326,11 +2328,11 @@ async fn launch(app: &AppHandle, state: &AppState, id: &str, join: Option<&crate
     }
     steps.step("arguments");
 
-    // Last look before Java starts, after everything else that touches the profile's files: Flint's runtime
+    // Last look before Java starts, after everything else that touches the profile's files: TGGClient's runtime
     // is in mods/, whole and for this version, exactly when the profile should have it.
     crate::runtime::verify(state, &profile).map_err(|e| fail(&app, state, &id, &e))?;
     steps.step("runtime verify");
-    // Which Flint Store the game shows cosmetics from (docs/STORE-INTEGRATION.md): public data only, no token. A game
+    // Which TGGClient Store the game shows cosmetics from (docs/STORE-INTEGRATION.md): public data only, no token. A game
     // without it uses its built-in Store, so a failure here never stops the launch.
     if let Err(error) = crate::store::handoff::write(state, &id) {
         eprintln!("[flint] couldn't write the Store handoff: {error}");
@@ -2345,7 +2347,7 @@ async fn launch(app: &AppHandle, state: &AppState, id: &str, join: Option<&crate
     // Where the time between Play and here went, as the launch log's first line (the game's output follows it).
     {
         use std::io::Write;
-        let _ = writeln!(log, "[Flint] Minecraft {} prepared in {}; Java start-up cache: {}", profile.game_version, steps.summary(), cache_plan.describe());
+        let _ = writeln!(log, "[TGGClient] Minecraft {} prepared in {}; Java start-up cache: {}", profile.game_version, steps.summary(), cache_plan.describe());
     }
     let log_err = log.try_clone().map_err(|e| e.to_string())?;
 
@@ -2366,7 +2368,7 @@ async fn launch(app: &AppHandle, state: &AppState, id: &str, join: Option<&crate
         command.creation_flags(0x0800_0000);
     }
     // The game link (see gamelink.rs): this game's own secret, in its environment only. Without the link the game's account
-    // card still works, saying accounts are switched in Flint.
+    // card still works, saying accounts are switched in TGGClient.
     let link_secret = match state.game_link.address(|| crate::gamelink::AppBackend { app: app.clone() }).await {
         Ok(address) => {
             let secret = state.game_link.registry.register(&id, &account.uuid);
@@ -2407,7 +2409,7 @@ async fn launch(app: &AppHandle, state: &AppState, id: &str, join: Option<&crate
     }
     drop(reservation);
     emit(&app, state, &id, json!({ "state": "running", "demo": demo }));
-    // Flint steps aside and the game's window opens as it was when the game last closed, once it shows (see gamewindow.rs).
+    // TGGClient steps aside and the game's window opens as it was when the game last closed, once it shows (see gamewindow.rs).
     let aside = std::sync::Arc::new(std::sync::Mutex::new(crate::gamewindow::SteppedAside::default()));
     {
         let (on_start, place) = window_choices;
@@ -2483,7 +2485,7 @@ async fn launch(app: &AppHandle, state: &AppState, id: &str, join: Option<&crate
             _ if handing_over => {}
             _ => emit(&app_handle, &state, &id, json!({ "state": "ready" })),
         }
-        // A Flint hidden in the tray comes back when its last game ends (a minimized one stays in the taskbar).
+        // A TGGClient hidden in the tray comes back when its last game ends (a minimized one stays in the taskbar).
         if !handing_over && crate::gamewindow::hidden_in_tray(&app_handle) && state.running.lock().unwrap().is_empty() {
             crate::gamewindow::bring_back(&app_handle);
         }
@@ -2533,7 +2535,7 @@ pub async fn qa_launch(app: &AppHandle, state: &AppState, id: &str) -> CmdResult
 }
 
 /// Starts the game again after Restart now (swap.rs), once the old one has ended: the same Minecraft, account and settings,
-/// with the mods as they are now (any still waiting to be removed left out), its window hidden by Flint's runtime until it
+/// with the mods as they are now (any still waiting to be removed left out), its window hidden by TGGClient's runtime until it
 /// is back where the player was (`FLINT_SWAP_STANDBY`), at normal priority, logging to its own files. Its end before it
 /// takes over is a failed restart, with the reason; after, it is the profile's game.
 pub async fn launch_standby(app: &AppHandle, state: &AppState, id: &str, generation: u64) -> CmdResult<()> {
@@ -2552,6 +2554,8 @@ pub async fn launch_standby(app: &AppHandle, state: &AppState, id: &str, generat
     let tuning = launch_tuning(state, &profile).await?;
     let (token, demo) = if account.qa {
         ("0".to_owned(), !qa_full_game(state))
+    } else if account.offline {
+        ("0".to_owned(), false)
     } else {
         (crate::auth::minecraft_token_explicit(app, state, &account.uuid).await?, false)
     };
@@ -2562,7 +2566,7 @@ pub async fn launch_standby(app: &AppHandle, state: &AppState, id: &str, generat
     let mut classpath: Vec<String> =
         installed.libraries.iter().filter(|l| l.native_extract.is_none() && seen.insert(l.path.clone())).map(|l| l.path.display().to_string()).collect();
     classpath.push(installed.client_jar.display().to_string());
-    // Launch attestation (integrity.rs): the Instant Swap standby game is a genuine Flint launch, so it carries it too.
+    // Launch attestation (integrity.rs): the Instant Swap standby game is a genuine TGGClient launch, so it carries it too.
     let attest = crate::integrity::prepare(&game_dir, id, &profile.game_version);
     for path in &attest.classpath {
         classpath.push(path.display().to_string());
@@ -2785,12 +2789,12 @@ pub fn emit_ready(app: &AppHandle, state: &AppState, id: &str) {
     emit(app, state, id, json!({ "state": "ready" }));
 }
 
-/// Readies a profile's own folder for a launch: Flint's in-game menu and its config (installed for supported profiles,
+/// Readies a profile's own folder for a launch: TGGClient's in-game menu and its config (installed for supported profiles,
 /// removed from all others), then Auto Sync, which records this profile's own changes and brings in what changed in
 /// other profiles where it fits (its own failures are logged and never stop the launch).
 async fn prepare_folder(app: &AppHandle, state: &AppState, profile: &Profile, steps: &Steps) -> CmdResult<crate::perfcore::LaunchTuning> {
     let tuning = launch_tuning(state, profile).await?;
-    crate::runtime::sync(state, profile, &tuning)?;
+    crate::runtime::sync(state, profile, &tuning).await?;
     steps.step("flint runtime");
     let profile = profile.clone();
     let _ = crate::data::blocking(app, move |state| crate::gamesettings::autosync::before_launch(state, &profile)).await;
@@ -2802,7 +2806,7 @@ async fn prepare_folder(app: &AppHandle, state: &AppState, profile: &Profile, st
 async fn launch_tuning(state: &AppState, profile: &Profile) -> CmdResult<crate::perfcore::LaunchTuning> {
     let version = vanilla_version(state, &profile.game_version).await?;
     let automatic = crate::perfcore::automatic_optimization_enabled(state);
-    // The Java the game will run on: Flint's own for the line (Java 25 before 26.x) unless a custom Java is set, whose
+    // The Java the game will run on: TGGClient's own for the line (Java 25 before 26.x) unless a custom Java is set, whose
     // version isn't known until it is checked (the version file's is assumed, and the launch drops what it can't take).
     let custom_java = load_settings(state)["javaPath"].as_str().is_some_and(|p| !p.trim().is_empty());
     let flint_java = launch_java(state, profile, &version).filter(|_| !custom_java);
@@ -2856,7 +2860,7 @@ mod tests {
 
     #[test]
     fn a_pinned_loader_older_than_the_runtime_needs_is_raised_to_its_minimum() {
-        // Fabulously Optimized 1.21.1 pins 0.19.3 (older builds 0.16.9), its 1.19 build 0.14.8: Fabric refused to start Flint.
+        // Fabulously Optimized 1.21.1 pins 0.19.3 (older builds 0.16.9), its 1.19 build 0.14.8: Fabric refused to start TGGClient.
         assert_eq!(loader_at_least_runtime("1.21.1", "0.16.9"), "0.19.5");
         assert_eq!(loader_at_least_runtime("1.21.1", "0.19.3"), "0.19.5");
         assert_eq!(loader_at_least_runtime("1.19", "0.14.8"), "0.19.5");
@@ -3045,7 +3049,7 @@ mod tests {
         // The URL is deliberately unusable: a matching cache must be served without any request.
         let manifest = runtime_manifest(&state, "https://example.invalid/m.json", Some(&sha), &cache).await.unwrap();
         assert!(manifest["files"].is_object());
-        // A cached copy that no longer matches the index is ignored, so Flint goes back to the
+        // A cached copy that no longer matches the index is ignored, so TGGClient goes back to the
         // (here refused) source instead of trusting it.
         std::fs::write(&cache, r#"{"files":{"tampered":{}}}"#).unwrap();
         assert!(runtime_manifest(&state, "https://example.invalid/m.json", Some(&sha), &cache).await.is_err());
@@ -3290,7 +3294,7 @@ mod tests {
         assert_eq!(jvm_args_with(&installed, JvmPolicy::Legacy, 2048, &[], &vars, Smooth, Some(21))[0], "-Xmx2048M", "the profile's heap, unchanged");
         // A Java from 23 on has only the generational mode (24 removed the flag).
         assert_eq!(jvm_args_with(&installed, JvmPolicy::Legacy, 4096, &[], &vars, Smooth, Some(25)), expect(&["-XX:+UseZGC"]));
-        // A collector the player chose wins: G1 keeps the official set, another leaves Flint's flags out (Java refuses two).
+        // A collector the player chose wins: G1 keeps the official set, another leaves TGGClient's flags out (Java refuses two).
         let g1_named = ["-XX:+UseG1GC".to_owned()];
         let mut with_g1 = expect(&g1);
         with_g1.insert(2 + g1.len(), "-XX:+UseG1GC".to_owned());
@@ -3332,7 +3336,7 @@ mod tests {
     }
 
     /// With the legacy policy (Automatic Optimization off, or a version that runs on Java older than
-    /// 25), a launch passes Java exactly what Flint 0.4.0 passed (its argument assembly is spelled
+    /// 25), a launch passes Java exactly what TGGClient 0.4.0 passed (its argument assembly is spelled
     /// out here, independent of perfcore). Compact headers add one flag after 0.4.0's G1 set and
     /// change nothing else.
     #[test]
@@ -3369,7 +3373,7 @@ mod tests {
         let logging = "-Dlog4j.configurationFile=/game/assets/log_configs/client-1.21.2.xml";
         let unbounded = HardwareInfo { memory_mb: Some(65536), logical_cpus: Some(16), performance_cores: Some(12), efficiency_cores: Some(4), arch: "aarch64".into(), os: "macos".into() };
 
-        // 26.3: the version JSON recommends its own JVM settings, which Flint uses as the official launcher does.
+        // 26.3: the version JSON recommends its own JVM settings, which TGGClient uses as the official launcher does.
         let mut jvm_26_3 = os_rules.as_array().unwrap().clone();
         jvm_26_3.extend(
             [
@@ -3397,7 +3401,7 @@ mod tests {
             "jvm": jvm_26_3,
             "game": []
         } });
-        // Mojang's set: its heap ceiling left to Flint's memory setting, ZGC where its rules allow it (G1 on Windows before
+        // Mojang's set: its heap ceiling left to TGGClient's memory setting, ZGC where its rules allow it (G1 on Windows before
         // 10.0.17134), whether Automatic Optimization is on or off.
         let modern = !windows || os_version().is_some_and(|v| version_cmp(v, "10.0.17134").is_ge());
         let old_windows = windows && os_version().is_some_and(|v| version_cmp(v, "10.0.17134").is_lt());
@@ -3560,7 +3564,7 @@ mod tests {
         let v26_3 = json!({ "javaVersion": { "component": "java-runtime-epsilon", "majorVersion": 25 } });
         assert_eq!(java_for(&v26_3, None), ("java-runtime-epsilon", Some(25), None));
         assert_eq!(java_for(&json!({}), None), ("jre-legacy", None, None), "no javaVersion: Java 8, as Mojang's launcher");
-        // As the official launcher: 1.21.x with Flint keeps its own Java 21. 1.8.9 with Flint's runtime needs Java 21: Mojang's
+        // As the official launcher: 1.21.x with TGGClient keeps its own Java 21. 1.8.9 with TGGClient's runtime needs Java 21: Mojang's
         // Java 21, and a custom Java must be 21 or newer.
         let v1_21_11 = json!({ "javaVersion": { "component": "java-runtime-delta", "majorVersion": 21 } });
         let fabric = |version: &str| -> crate::data::Profile { serde_json::from_value(json!({ "id": "p", "name": "P", "gameVersion": version, "loader": "fabric" })).unwrap() };

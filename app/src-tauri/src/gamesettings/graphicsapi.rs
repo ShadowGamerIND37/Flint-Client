@@ -1,12 +1,12 @@
 //! Graphics API before a launch (Minecraft 26.2 and newer, which have `preferredGraphicsBackend`).
 //!
-//! Flint starts these versions on Vulkan, which draws the same frames faster and steadier than OpenGL, and switches by
+//! TGGClient starts these versions on Vulkan, which draws the same frames faster and steadier than OpenGL, and switches by
 //! itself: a profile with a shader mod (Iris, Oculus) runs on OpenGL, because shader packs don't apply on Vulkan, and
 //! goes back to Vulkan once the shader mod is gone. A choice the player makes stays theirs: "Prefer OpenGL" (set in
-//! Flint's game settings or in the game) is never changed, and when Minecraft itself switches Vulkan back to Default
-//! after a start that didn't finish (a driver without Vulkan), Flint leaves it there instead of trying again.
+//! TGGClient's game settings or in the game) is never changed, and when Minecraft itself switches Vulkan back to Default
+//! after a start that didn't finish (a driver without Vulkan), TGGClient leaves it there instead of trying again.
 //!
-//! What Flint last chose is kept beside options.txt in `.flint-graphics` ("vulkan" or "opengl-shaders"), so its own
+//! What TGGClient last chose is kept beside options.txt in `.flint-graphics` ("vulkan" or "opengl-shaders"), so its own
 //! choices can be told apart from the player's.
 
 use super::options_txt::OptionsDoc;
@@ -17,8 +17,8 @@ const KEY: &str = "preferredGraphicsBackend";
 const MARKER: &str = ".flint-graphics";
 const FIRST_VERSION: &str = "26.2";
 
-/// What Flint writes now, if anything: `current` is options.txt's value without quotes (None when absent),
-/// `last` what Flint itself chose before.
+/// What TGGClient writes now, if anything: `current` is options.txt's value without quotes (None when absent),
+/// `last` what TGGClient itself chose before.
 pub(crate) fn decide(current: Option<&str>, shaders: bool, last: Option<&str>) -> Option<&'static str> {
     match (current, shaders) {
         // Shaders need OpenGL; a Default with shaders already is OpenGL, so nothing to write.
@@ -26,7 +26,7 @@ pub(crate) fn decide(current: Option<&str>, shaders: bool, last: Option<&str>) -
         (Some("opengl"), false) if last == Some("opengl-shaders") => Some("vulkan"),
         (Some("opengl"), _) | (Some("vulkan"), false) => None,
         (_, true) => None,
-        // Default after Flint chose Vulkan: Minecraft fell back (or the player picked Default). Leave it.
+        // Default after TGGClient chose Vulkan: Minecraft fell back (or the player picked Default). Leave it.
         (Some("default"), false) if last == Some("vulkan") => None,
         (_, false) => Some("vulkan"),
     }
@@ -47,7 +47,7 @@ pub fn before_launch(state: &AppState, game_dir: &Path, game_version: &str) {
     let mut doc = match std::fs::read(&path) {
         Ok(bytes) => match OptionsDoc::parse(&bytes) {
             Ok(doc) => doc,
-            Err(_) => return, // a file Flint can't read safely is left as it is
+            Err(_) => return, // a file TGGClient can't read safely is left as it is
         },
         Err(_) => match super::versions::resolve(&state.paths.game(), game_version).data_version {
             Some(data_version) => OptionsDoc::new_file(data_version),
@@ -85,7 +85,7 @@ mod tests {
     #[test]
     fn the_players_choice_and_minecrafts_fallback_are_kept() {
         assert_eq!(decide(Some("opengl"), false, None), None, "the player's OpenGL");
-        assert_eq!(decide(Some("opengl"), false, Some("vulkan")), None, "OpenGL picked after Flint chose Vulkan");
+        assert_eq!(decide(Some("opengl"), false, Some("vulkan")), None, "OpenGL picked after TGGClient chose Vulkan");
         assert_eq!(decide(Some("default"), false, Some("vulkan")), None, "Minecraft fell back after a failed start");
         assert_eq!(decide(Some("vulkan"), false, Some("vulkan")), None);
     }

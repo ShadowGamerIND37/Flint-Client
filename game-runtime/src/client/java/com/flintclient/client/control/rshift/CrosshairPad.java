@@ -22,7 +22,7 @@ import com.flintclient.client.ui.kit.Node;
  * Crosshair's drawing pad, over its page: the drawn crosshair's grid (57 by 57, the middle marked), drawn with the left mouse
  * button and erased with the right one (or Draw and Erase for the left), a stroke filling every square it passes over; the
  * live preview beside it at the game's size, Clear and Done. The first stroke makes Drawn the crosshair's style, so what you
- * draw is what you see in the game. Saved when a stroke ends. Flint's own menu input, so it works the same on every Minecraft
+ * draw is what you see in the game. Saved when a stroke ends. TGGClient's own menu input, so it works the same on every Minecraft
  * line (the old editor, a separate Minecraft screen, waited for mouse button 0, which Minecraft 26.3 no longer calls the left
  * button, and 1.8.9 had no editor at all).
  */

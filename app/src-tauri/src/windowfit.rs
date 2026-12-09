@@ -1,4 +1,4 @@
-//! The main window looks the same on every screen. Flint's interface is laid out for a 1440 × 900 window (in logical
+//! The main window looks the same on every screen. TGGClient's interface is laid out for a 1440 × 900 window (in logical
 //! pixels); a bigger window zooms the whole interface up evenly, by the smaller of its width and height ratios, so a
 //! maximized window on a 1920 × 1080 monitor and on a 2560 × 1440 one at 125% shows the same layout, only larger and
 //! sharper. A window at or below the design size isn't zoomed out: the pages already fit down to the minimum size.
@@ -24,7 +24,7 @@ const MAX_ZOOM: f64 = 2.0;
 const ZOOM_STEP: f64 = 0.02;
 
 /// A new window's size (logical pixels) for a monitor whose free area (without the taskbar or Dock) is `work_width`
-/// × `work_height` logical pixels: 78% of the width at 16:10, at most 90% of the height, never below Flint's minimum
+/// × `work_height` logical pixels: 78% of the width at 16:10, at most 90% of the height, never below TGGClient's minimum
 /// and never larger than the screen.
 pub fn default_size(work_width: f64, work_height: f64) -> (f64, f64) {
     let mut width = (work_width * SCREEN_SHARE).max(MIN_WIDTH);
@@ -97,7 +97,7 @@ mod tests {
         assert_eq!(default_size(1920.0, 1032.0), (1486.0, 929.0));
         // 2560 × 1440 at 125% (2048 × 1152 logical, taskbar 38 logical px): the same share of a larger screen.
         assert_eq!(default_size(2048.0, 1114.0), (1597.0, 998.0));
-        // A small laptop (1366 × 728 free): Flint's minimum, which still fits.
+        // A small laptop (1366 × 728 free): TGGClient's minimum, which still fits.
         assert_eq!(default_size(1366.0, 728.0), (1080.0, 660.0));
         // A screen smaller than the minimum: the window never outgrows it.
         let (w, h) = default_size(1024.0, 600.0);

@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Music Player's view of what's playing on this computer: what Windows' own media controls show (Spotify, Apple Music, a
- * browser...), read from the Flint app over the game link ({@link LauncherLink#media}); Flint never connects to a music
+ * browser...), read from the TGGClient app over the game link ({@link LauncherLink#media}); TGGClient never connects to a music
  * service. Asked once a second while the HUD shows the module ({@link #update} is called from its view), a little faster
  * just after a button was pressed; never otherwise. The position runs on between answers ({@link #positionMs}), so the bar
  * moves smoothly, and is set again only when the app says something else (a seek, a pause, a new song). The album art is
@@ -22,15 +22,15 @@ import org.jspecify.annotations.Nullable;
  * line runs it as it is.
  */
 public final class NowPlaying {
-	/** How often Flint is asked while the module shows. */
+	/** How often TGGClient is asked while the module shows. */
 	static final long POLL_NANOS = 1_000_000_000L;
 	/** Just after a button: sooner, for a while, so the new song or state shows at once. */
 	static final long AFTER_PRESS_NANOS = 300_000_000L;
 	static final long BURST_NANOS = 400_000_000L;
 	static final long BURST_FOR_NANOS = 2_000_000_000L;
-	/** The Flint app is closed (or isn't answering): asked again this much later. */
+	/** The TGGClient app is closed (or isn't answering): asked again this much later. */
 	static final long OFFLINE_NANOS = 5_000_000_000L;
-	/** This computer can't (not Windows), or the Flint app is from before Music Player. */
+	/** This computer can't (not Windows), or the TGGClient app is from before Music Player. */
 	static final long UNSUPPORTED_NANOS = 30_000_000_000L;
 	/** A reported position this far from where the bar is (ms) is a seek: the bar goes there; nearer, it runs on smoothly. */
 	static final long SNAP_MS = 1000;
@@ -43,7 +43,7 @@ public final class NowPlaying {
 	public static final int ART_MIN = 8;
 	public static final int ART_MAX = 256;
 
-	/** Where the music comes from: the Flint app over the game link, a QA stand-in, or a test's. Blocking calls. */
+	/** Where the music comes from: the TGGClient app over the game link, a QA stand-in, or a test's. Blocking calls. */
 	public interface Source {
 		LauncherLink.Media media(boolean musicOnly) throws IOException;
 
@@ -54,13 +54,13 @@ public final class NowPlaying {
 
 	/** What the module can show. */
 	public enum Status {
-		/** Minecraft wasn't started from the Flint app: nothing to ask. */
+		/** Minecraft wasn't started from the TGGClient app: nothing to ask. */
 		NO_LINK,
 		/** Not answered yet. */
 		LOADING,
-		/** The Flint app was closed. */
+		/** The TGGClient app was closed. */
 		OFFLINE,
-		/** This computer can't tell (not Windows), or the Flint app needs updating: {@link #reason()}. */
+		/** This computer can't tell (not Windows), or the TGGClient app needs updating: {@link #reason()}. */
 		UNSUPPORTED,
 		/** Nothing is playing. */
 		IDLE,
@@ -156,13 +156,13 @@ public final class NowPlaying {
 
 	private static volatile @Nullable NowPlaying shared;
 
-	/** The game's: the Flint app that started it (or the QA stand-in with {@code -Dflintqa.media=demo}). */
+	/** The game's: the TGGClient app that started it (or the QA stand-in with {@code -Dflintqa.media=demo}). */
 	public static NowPlaying get() {
 		NowPlaying now = shared;
 		if (now == null) {
 			Source source = DemoMedia.on() ? new DemoMedia() : link();
 			ThreadPoolExecutor worker = new ThreadPoolExecutor(1, 1, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<>(), task -> {
-				Thread thread = new Thread(task, "Flint music player");
+				Thread thread = new Thread(task, "TGGClient music player");
 				thread.setDaemon(true);
 				return thread;
 			});
@@ -275,9 +275,9 @@ public final class NowPlaying {
 				status = Status.OFFLINE;
 				nextPoll = now + OFFLINE_NANOS;
 			} else if ("bad request".equals(error.getMessage())) {
-				// A Flint app from before Music Player.
+				// A TGGClient app from before Music Player.
 				status = Status.UNSUPPORTED;
-				reason = "Update the Flint app to use Music Player";
+				reason = "Update the TGGClient app to use Music Player";
 				nextPoll = now + UNSUPPORTED_NANOS;
 			} else {
 				// Windows was busy for a moment: keep showing what was there and ask again soon.
@@ -339,8 +339,8 @@ public final class NowPlaying {
 
 	/**
 	 * Presses {@code action} (not {@link Action#SEEK}: see {@link #seek}). The button acts at once on the HUD (play/pause flips,
-	 * the position holds), Flint is told, and asked again shortly. A key works even before anything was shown (the HUD hidden
-	 * with F1): Flint presses the button of whatever plays. False only without the Flint app.
+	 * the position holds), TGGClient is told, and asked again shortly. A key works even before anything was shown (the HUD hidden
+	 * with F1): TGGClient presses the button of whatever plays. False only without the TGGClient app.
 	 */
 	public boolean press(Action action, long now) {
 		if (source == null || action == Action.SEEK) {

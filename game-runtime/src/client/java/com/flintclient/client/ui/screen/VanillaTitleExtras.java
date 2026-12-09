@@ -16,9 +16,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * What Flint adds to Minecraft's own title screen when the player picked it over Flint's menu: the menu switch in the top-left
+ * What TGGClient adds to Minecraft's own title screen when the player picked it over TGGClient's menu: the menu switch in the top-left
  * corner (to come back), and the "What's new" and "Daily rewards" cards at the bottom right, above Minecraft's copyright line.
- * Each is drawn in menu units, exactly as on Flint's menu and in the same place ({@link MenuLayout}), so they stay put while
+ * Each is drawn in menu units, exactly as on TGGClient's menu and in the same place ({@link MenuLayout}), so they stay put while
  * the menus blend into each other ({@link MenuBlend}).
  */
 public final class VanillaTitleExtras {
@@ -68,8 +68,8 @@ public final class VanillaTitleExtras {
 	}
 
 	/**
-	 * At the end of the screen's drawing: the tooltip one of the parts asked for (the switch's), drawn in menu units as Flint's
-	 * menu draws it. Without this it would wait for the next Flint screen and flash there.
+	 * At the end of the screen's drawing: the tooltip one of the parts asked for (the switch's), drawn in menu units as TGGClient's
+	 * menu draws it. Without this it would wait for the next TGGClient screen and flash there.
 	 */
 	public static void paintTooltip(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
 		float px = MenuScale.pixels();

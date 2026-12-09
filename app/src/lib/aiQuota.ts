@@ -1,5 +1,5 @@
 /**
- * Flint AI's search allowance as players see it. The server is the only authority: these helpers
+ * TGGClient AI's search allowance as players see it. The server is the only authority: these helpers
  * only phrase its numbers. Countdowns are durations the server computed with its own clock
  * (`resetInMs`), advanced locally with a monotonic timer, so a wrong system clock can't change them.
  */

@@ -12,7 +12,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint's tooltip: a small dark panel with Inter text, drawn above everything after the widgets. The
+ * TGGClient's tooltip: a small dark panel with Inter text, drawn above everything after the widgets. The
  * hovered (or keyboard-focused) control requests it during its own drawing; the screen draws the
  * request last. Placed beside controls on the left edge (when it fits there), below everything else (above when there is
  * no room below), and kept on screen; a line longer than {@link #MAX_W} or the screen wraps at word boundaries

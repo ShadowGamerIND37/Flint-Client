@@ -1,4 +1,4 @@
-# Building Flint Client
+# Building TGGClient
 
 ## Requirements
 

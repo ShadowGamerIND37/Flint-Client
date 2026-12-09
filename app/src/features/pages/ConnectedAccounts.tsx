@@ -25,7 +25,7 @@ import type { RowDef } from "./SettingsPage";
  * Settings → Accounts → Connected accounts: the active Minecraft account's Discord link (the Store's contract
  * docs/connections-rewards-api-v1.md, through src-tauri/src/store/community.rs). Discord is the only one.
  *
- * - Linking is Discord's own page in the system browser (Rust checks the address first). Flint never asks for a Discord
+ * - Linking is Discord's own page in the system browser (Rust checks the address first). TGGClient never asks for a Discord
  *   password, code or token, and never sends anything about Discord.
  * - Shown only when the Store has the feature (a Store without it answers `off`: no row at all, no error). With linking
  *   switched off, an existing link stays so it can be removed.
@@ -34,7 +34,7 @@ import type { RowDef } from "./SettingsPage";
 export function useConnectedAccountsRows(): RowDef[] {
   const t = useT();
   const account = useStoreSelect((s) => s.activeAccount);
-  const uuid = account && !account.qa ? account.uuid : null;
+  const uuid = account && !account.qa && !account.offline ? account.uuid : null;
   const [answer, setAnswer] = useState<ConnectionsView | null>(null);
   // Signed out of the Store: offered only when this Store has the feature on. Its public catalog is the only signal there
   // is without a session (lib/community.ts offerSignedOut).
@@ -92,7 +92,7 @@ export function useConnectedAccountsRows(): RowDef[] {
 export function useCreatorLinkRows(): RowDef[] {
   const t = useT();
   const account = useStoreSelect((s) => s.activeAccount);
-  const uuid = account && !account.qa ? account.uuid : null;
+  const uuid = account && !account.qa && !account.offline ? account.uuid : null;
   const name = account?.username ?? "";
   return useMemo<RowDef[]>(
     () =>
@@ -381,7 +381,7 @@ type Phase =
 const POLL_FAILURES = 5;
 
 /**
- * Connect Discord: the disclosure (the Store's exact words), then Discord's page in the browser while Flint waits for the
+ * Connect Discord: the disclosure (the Store's exact words), then Discord's page in the browser while TGGClient waits for the
  * Store's answer (every 2 s, at most 10 minutes, stopping at the first answer that isn't "waiting"), then the outcome.
  * Closing the dialog stops the polling.
  */
@@ -583,7 +583,7 @@ function Disclosure({ replacing }: { replacing: DiscordLink | null }) {
   );
 }
 
-/** Disconnect: says what ends (this account's Discord reward capes, by name when Flint has them) and what stays. */
+/** Disconnect: says what ends (this account's Discord reward capes, by name when TGGClient has them) and what stays. */
 function UnlinkDialog({
   open,
   uuid,

@@ -8,7 +8,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 
 /**
  * Shows or hides a Minecraft widget from outside its class. Up to 26.3 a widget's {@code visible} field is public; 26.4 made
- * it protected behind {@code isVisible()}/{@code setVisible(boolean)}. Flint reads and writes the field while it is public
+ * it protected behind {@code isVisible()}/{@code setVisible(boolean)}. TGGClient reads and writes the field while it is public
  * and, the first time the JVM refuses (a newer Minecraft), switches to the methods for the rest of the run. Any thread.
  */
 public final class WidgetVisibility {
@@ -73,7 +73,7 @@ public final class WidgetVisibility {
 	private static void warn(Throwable e) {
 		if (!warned) {
 			warned = true;
-			FlintClient.LOGGER.warn("Flint: can't show or hide a Minecraft widget on this version ({})", e.toString());
+			FlintClient.LOGGER.warn("TGGClient: can't show or hide a Minecraft widget on this version ({})", e.toString());
 		}
 	}
 }

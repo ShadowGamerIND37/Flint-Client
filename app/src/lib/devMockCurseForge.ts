@@ -1,6 +1,6 @@
 /*
  * The browser preview's CurseForge (src-tauri/src/curseforge.rs answers in these shapes): a few Fabric mods, packs and
- * shaders with `cf:` ids. `?cf=down` answers as when Flint's proxy isn't deployed (404/503), `?cf=busy` as when CurseForge
+ * shaders with `cf:` ids. `?cf=down` answers as when TGGClient's proxy isn't deployed (404/503), `?cf=busy` as when CurseForge
  * rate limits (429), `?cf=offline` as with no internet.
  */
 

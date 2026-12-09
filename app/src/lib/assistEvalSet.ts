@@ -1,7 +1,7 @@
 /**
- * Flint AI's evaluation set: real requests and the rules that judge each recommendation. Used
+ * TGGClient AI's evaluation set: real requests and the rules that judge each recommendation. Used
  * offline by `assistEval.test.ts` (recorded answers) and live by `scripts/live-assist.mjs --eval`
- * (staging gateway, Modrinth and Flint's resolver). A pick is relevant when it is a kind the
+ * (staging gateway, Modrinth and TGGClient's resolver). A pick is relevant when it is a kind the
  * request allows and its title, slug or Modrinth summary matches a rule for that kind.
  */
 import type { Category, Kind } from "./assistPlan.ts";
@@ -60,7 +60,7 @@ export type JudgedItem = { title: string; slug: string; description?: string | n
 
 /**
  * The verdict on one recommendation: relevant, or why it is wrong. Only picks are judged (what
- * Flint AI or the smart search chose), not the dependencies the resolver adds for them.
+ * TGGClient AI or the smart search chose), not the dependencies the resolver adds for them.
  */
 export function judge(c: EvalCase, item: JudgedItem): { ok: boolean; why: string } {
   const text = `${item.title} ${item.slug} ${item.description ?? ""}`;
@@ -76,7 +76,7 @@ export function judge(c: EvalCase, item: JudgedItem): { ok: boolean; why: string
   return rule.test(text) ? { ok: true, why: "" } : { ok: false, why: "not what was asked" };
 }
 
-/** Picks a plan recommends: the player's or Flint AI's, checked and installable (or already installed). */
+/** Picks a plan recommends: the player's or TGGClient AI's, checked and installable (or already installed). */
 export const isPick = (item: { source: string; status: string }) => (item.source === "user" || item.source === "assistant") && (item.status === "ok" || item.status === "installed");
 
 export const categoriesOf = (goals: { category: Category }[]) => [...new Set(goals.map((g) => g.category))];

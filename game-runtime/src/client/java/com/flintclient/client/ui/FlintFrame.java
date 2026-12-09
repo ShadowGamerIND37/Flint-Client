@@ -5,9 +5,9 @@ import com.flintclient.client.render.MaskAtlas;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Owns the once-per-frame work of Flint's drawing: ticking {@link Motion}'s frame time and starting the
- * {@link MaskAtlas} frame (which frees textures the previous frame replaced). Everything Flint draws in a
- * frame (the HUD, then a Flint screen) calls {@link #begin}; only the first call of a frame does the work,
+ * Owns the once-per-frame work of TGGClient's drawing: ticking {@link Motion}'s frame time and starting the
+ * {@link MaskAtlas} frame (which frees textures the previous frame replaced). Everything TGGClient draws in a
+ * frame (the HUD, then a TGGClient screen) calls {@link #begin}; only the first call of a frame does the work,
  * so a HUD and a screen in the same frame can't tick motion twice (which would zero the frame time) or
  * free a texture the HUD's draws, collected earlier in the frame, still use.
  *
@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
  * (Minecraft's panorama capture extracts frames without one).
  *
  * <p>HUD and screen together: the HUD calls {@code begin}, draws, then {@link #end()} so its new shapes
- * are uploaded before Minecraft draws the frame. A Flint screen drawn after it in the same frame calls
+ * are uploaded before Minecraft draws the frame. A TGGClient screen drawn after it in the same frame calls
  * {@code begin} again: that only resumes batching ({@link MaskAtlas#resumeFrame()}), and the screen's own
  * {@code endFrame} at its end uploads what it added. Ending twice is harmless ({@code endFrame} does
  * nothing outside a frame). Render thread only.
@@ -65,7 +65,7 @@ public final class FlintFrame {
 		frame++;
 	}
 
-	/** Starts Flint's drawing for this frame; only the first call in a frame ticks motion and starts the atlas frame. */
+	/** Starts TGGClient's drawing for this frame; only the first call in a frame ticks motion and starts the atlas frame. */
 	public static void begin(Object graphics) {
 		GATE.begin(frame, graphics);
 	}

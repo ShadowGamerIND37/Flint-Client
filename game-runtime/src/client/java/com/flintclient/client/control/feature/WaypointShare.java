@@ -6,17 +6,17 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Waypoints shared in chat. Sharing sends one readable line anyone can follow ("[Flint waypoint] Home at x 120, y 64, z -30
+ * Waypoints shared in chat. Sharing sends one readable line anyone can follow ("[TGGClient waypoint] Home at x 120, y 64, z -30
  * (Overworld)"); a line like it in chat gets a click to add it. Also understood: Xaero's minimap's shared form
  * ({@code xaero-waypoint:Name:N:x:y:z:...:Internal-overworld-waypoints}, read by its documented shape) and coordinates
  * written with their letters ("x: 120 y: 64 z: -30", "X 120 / Y 64 / Z -30") or as three numbers ("120, 64, -30").
- * The click runs a command Flint answers itself ({@link #COMMAND}); nothing is sent to the server. Version-neutral.
+ * The click runs a command TGGClient answers itself ({@link #COMMAND}); nothing is sent to the server. Version-neutral.
  */
 public final class WaypointShare {
-	/** The command a click in chat runs, answered by Flint on this computer. */
+	/** The command a click in chat runs, answered by TGGClient on this computer. */
 	public static final String COMMAND = "flintwaypoint";
 	private static final Pattern FLINT = Pattern.compile(
-		"\\[Flint waypoint] (.{1,32}?) at x (-?\\d{1,8}), y (-?\\d{1,4}), z (-?\\d{1,8})(?: \\(([^)]{1,40})\\))?");
+		"\\[TGGClient waypoint] (.{1,32}?) at x (-?\\d{1,8}), y (-?\\d{1,4}), z (-?\\d{1,8})(?: \\(([^)]{1,40})\\))?");
 	private static final Pattern XAERO = Pattern.compile(
 		"xaero-waypoint:([^:]{1,32}):[^:]{0,3}:(-?\\d{1,8}):(~|-?\\d{1,4}):(-?\\d{1,8}):\\d{1,2}:(?:true|false):\\d{1,3}:(?:Internal[-_])?([a-z_\\-]{1,40})");
 	private static final Pattern LETTERS = Pattern.compile(
@@ -32,7 +32,7 @@ public final class WaypointShare {
 
 	/** The line sharing {@code w} sends. */
 	public static String line(Waypoint w) {
-		return "[Flint waypoint] " + w.name().replace('(', '[').replace(')', ']') + " at x " + w.x() + ", y " + w.y() + ", z " + w.z() + " ("
+		return "[TGGClient waypoint] " + w.name().replace('(', '[').replace(')', ']') + " at x " + w.x() + ", y " + w.y() + ", z " + w.z() + " ("
 			+ dimensionName(w.dimension()) + ")";
 	}
 

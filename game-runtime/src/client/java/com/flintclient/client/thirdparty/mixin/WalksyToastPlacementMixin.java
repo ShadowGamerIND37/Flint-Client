@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
- * Walksy Lib, when installed: on Flint's main menu its toasts (drawn at the top right, below Minecraft's own) start below the
+ * Walksy Lib, when installed: on TGGClient's main menu its toasts (drawn at the top right, below Minecraft's own) start below the
  * menu's top bar instead of over the account and the icons. Elsewhere they stay where Walksy Lib puts them. Walksy Lib 2.x
  * draws them from {@code ToastRenderer.render(WLGraphics2D, float topInset)}; if a later release changes that, this does
  * nothing.

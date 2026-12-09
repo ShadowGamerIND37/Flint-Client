@@ -10,7 +10,7 @@
 //!   `<appData>/gdlauncher_carbon` (Linux `~/.local/share`), whose runtime folder is `GDL_RUNTIME_PATH`, the path in
 //!   `runtime_path_override`, or `data`. `instances/<folder>/instance.json` with `"_version":"1"`: `name`, `icon`
 //!   (relative), `last_played` (RFC 3339), `game_configuration.version` {release, modloaders [{type
-//!   Forge|Neoforge|Fabric|Quilt, version}]} (a bare string is a custom version Flint can't read). `.setup/` marks an
+//!   Forge|Neoforge|Fabric|Quilt, version}]} (a bare string is a custom version TGGClient can't read). `.setup/` marks an
 //!   unfinished install. The game folder is `<instance>/instance/`. Its `gdl_conf.db` holds sign-ins and is never opened.
 
 use super::{epoch_seconds, iso_seconds, loader_named, read_json, read_text, relative, sub_dirs, text, Adapter, Found};
@@ -143,10 +143,10 @@ fn carbon_instance(dir: &Path) -> Source {
                 }
             }
         }
-        _ => s.problem = Some("It runs a custom Minecraft version Flint can't read.".into()),
+        _ => s.problem = Some("It runs a custom Minecraft version TGGClient can't read.".into()),
     }
     if json["_version"].as_str() != Some("1") {
-        s.problem = Some("It was made by a GDLauncher version Flint can't read yet.".into());
+        s.problem = Some("It was made by a GDLauncher version TGGClient can't read yet.".into());
     } else if dir.join(".setup").exists() {
         s.problem = Some("It isn't fully installed in GDLauncher.".into());
     }

@@ -5,17 +5,17 @@ use std::net::{TcpStream, ToSocketAddrs};
 use std::time::Duration;
 use tauri::{AppHandle, Manager};
 
-/// Custom URL scheme that serves Flint's built-in diagnostic pages.
+/// Custom URL scheme that serves TGGClient's built-in diagnostic pages.
 pub const SCHEME: &str = "flint-diagnostic";
 
-const DEV_SERVER_PAGE: &str = r##"<!doctype html><html><head><meta charset="utf-8"><title>Flint Client (development build)</title>
+const DEV_SERVER_PAGE: &str = r##"<!doctype html><html><head><meta charset="utf-8"><title>TGGClient (development build)</title>
 <style>:root{color-scheme:dark}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0908;color:#fef3e2;font:15px/1.55 -apple-system,"Segoe UI",sans-serif}
 main{max-width:520px;padding:40px}h1{font-size:20px;font-weight:600;margin:18px 0 8px}p{margin:0 0 12px;color:rgba(254,243,226,.7)}
 code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(254,243,226,.08);padding:2px 6px;border-radius:5px;color:#fef3e2}</style></head>
 <body><main><svg width="36" height="36" viewBox="150 50 212 370" aria-hidden="true"><polygon points="256,60 351,228 256,312 161,228" fill="#B45309"/><polygon points="256,60 351,228 256,186" fill="#D97706"/><polygon points="239,172 318,284 239,410 194,284" fill="#FEF3E2"/></svg>
-<h1>This is a development build of Flint</h1>
+<h1>This is a development build of TGGClient</h1>
 <p>It loads its interface from the development server at <code>{{URL}}</code>, which isn't running.</p>
-<p>Start it with <code>npm run tauri dev</code> in the <code>app</code> folder, or use a packaged build. Your installed Flint Client is not affected.</p>
+<p>Start it with <code>npm run tauri dev</code> in the <code>app</code> folder, or use a packaged build. Your installed TGGClient is not affected.</p>
 </main></body></html>"##;
 
 /// Serves the diagnostic pages registered under `SCHEME`.
@@ -50,7 +50,7 @@ pub fn prepare_window(app: &AppHandle, selftest: bool) {
         // Self-tests exercise the backend only. Never show a window that could be mistaken for
         // the real app, and keep the test process out of the Dock.
         let _ = window.hide();
-        let _ = window.set_title("Flint Client (self-test)");
+        let _ = window.set_title("TGGClient (self-test)");
         #[cfg(target_os = "macos")]
         let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
         return;
@@ -59,7 +59,7 @@ pub fn prepare_window(app: &AppHandle, selftest: bool) {
         return;
     }
     let Some(dev_url) = app.config().build.dev_url.clone() else { return };
-    let _ = window.set_title("Flint Client (development build)");
+    let _ = window.set_title("TGGClient (development build)");
     std::thread::spawn(move || {
         if !reachable(&dev_url, Duration::from_millis(500)) {
             let _ = window.navigate(page_url("/dev-server"));

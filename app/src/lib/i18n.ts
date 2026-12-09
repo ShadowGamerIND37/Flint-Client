@@ -1,7 +1,7 @@
 /*
  * The launcher's interface language. English (locales/en.json) is bundled and backs every key; the other
  * catalogs load on demand, one chunk per language, and whatever a catalog doesn't translate shows in
- * English. Only Flint's own interface changes: Minecraft's language and mods' translations are never
+ * English. Only TGGClient's own interface changes: Minecraft's language and mods' translations are never
  * touched, and text the launcher backend sends (job stages, error details) stays English.
  *
  * Keys are dotted and grouped by area (`import.launchers.title`). A plural message has one key per
@@ -26,7 +26,7 @@ export type Catalog = Record<string, string>;
 
 export const LOCALES = ["en", "es", "pt-BR", "de", "fr", "it", "nl", "pl", "ru", "uk", "tr", "hi", "id", "vi", "ja", "ko", "zh-CN"] as const;
 export type Locale = (typeof LOCALES)[number];
-/** Settings → Language: "system" follows the computer's language when Flint has it, else English. */
+/** Settings → Language: "system" follows the computer's language when TGGClient has it, else English. */
 export type LanguageSetting = "system" | Locale;
 
 /** Each language as it names itself and in English; `region` only where the variant matters. */
@@ -82,7 +82,7 @@ const systemLanguages = (): readonly string[] =>
   typeof navigator === "undefined" ? [] : navigator.languages?.length ? navigator.languages : [navigator.language];
 
 /**
- * The language a setting means. "system" takes the first of the computer's languages Flint has,
+ * The language a setting means. "system" takes the first of the computer's languages TGGClient has,
  * matching the region when it can (any Portuguese gets Brazilian Portuguese, the only one there is).
  */
 export function resolveLanguage(setting: LanguageSetting, preferred: readonly string[] = systemLanguages()): Locale {

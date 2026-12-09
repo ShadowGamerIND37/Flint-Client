@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Hitbox (combat-hitbox's look): each hitbox F3+B shows is drawn by Flint instead of Minecraft, for the entities Minecraft
+ * Hitbox (combat-hitbox's look): each hitbox F3+B shows is drawn by TGGClient instead of Minecraft, for the entities Minecraft
  * picked (visible, on screen, not you in first person). The local server's own boxes (a debug-only switch) stay Minecraft's.
  */
 @Mixin(EntityHitboxDebugRenderer.class)

@@ -1,6 +1,6 @@
 /*
- * Adapted from Custom Fog by Setadokalo (MIT License; text in META-INF/licenses/MIT-CustomFog.txt). Changed for Flint: its
- * configs are Flint settings (worked out in control.feature.FogPlan), and its fog is written into Minecraft 26.x's fog data
+ * Adapted from Custom Fog by Setadokalo (MIT License; text in META-INF/licenses/MIT-CustomFog.txt). Changed for TGGClient: its
+ * configs are TGGClient settings (worked out in control.feature.FogPlan), and its fog is written into Minecraft 26.x's fog data
  * (environmental and render-distance fog) instead of the 1.21 shader's single start and end.
  */
 package com.flintclient.client.control.platform;

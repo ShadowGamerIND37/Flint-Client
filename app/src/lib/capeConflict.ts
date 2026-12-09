@@ -1,6 +1,6 @@
 /*
- * What wearing a Flint Store cape on the Store page says while a mod that shows its own capes is on in one of the
- * player's profiles (src-tauri/src/capemods.rs): which mods, in which profiles, that they can hide the Flint cape there
+ * What wearing a TGGClient Store cape on the Store page says while a mod that shows its own capes is on in one of the
+ * player's profiles (src-tauri/src/capemods.rs): which mods, in which profiles, that they can hide the TGGClient cape there
  * (they put their own in its place when their service has one for the player), and that turning them off brings it back.
  * The cape is worn all the same (it's the account's). Shown once per visit to the Store page for the same mods in the same
  * profiles.

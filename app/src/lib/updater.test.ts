@@ -88,7 +88,7 @@ test("updates are signed and come only over HTTPS", () => {
 });
 
 test("the update panel names a release by its title only: the first line of its notes, plain and short", () => {
-  const notes = "**Real elytra wings, smooth motion blur and instant cape changes**\nYour Flint cape now covers…\n• Cape design on elytra…";
+  const notes = "**Real elytra wings, smooth motion blur and instant cape changes**\nYour TGGClient cape now covers…\n• Cape design on elytra…";
   assert.equal(releaseName(notes), "Real elytra wings, smooth motion blur and instant cape changes");
   assert.equal(releaseName("\n\n  Faster Friends.  \nMore"), "Faster Friends");
   assert.equal(releaseName(""), null);

@@ -1,11 +1,11 @@
 /**
- * Flint's cosmetic kinds, the slot each is worn in, and the wardrobe category it is shown under: the one place in the
+ * TGGClient's cosmetic kinds, the slot each is worn in, and the wardrobe category it is shown under: the one place in the
  * interface that names them. The Store owns the names (cosmetics v2, FlintQA/release-104/cosmetics-contract-website.md,
  * its "Update 2": 8 kinds); a rename there is a one-line change here (and in src-tauri/src/store/kinds.rs,
  * Rust's copy of the same table).
  *
- * A kind Flint doesn't know yet (a newer Store) never breaks the wardrobe: it shows under "More", where it can be seen but
- * not worn from the launcher until Flint knows its slot.
+ * A kind TGGClient doesn't know yet (a newer Store) never breaks the wardrobe: it shows under "More", where it can be seen but
+ * not worn from the launcher until TGGClient knows its slot.
  */
 import type { IconName } from "../ui/Icon";
 import type { MessageKey } from "./i18n.ts";
@@ -35,7 +35,7 @@ export const EMOTE_SLOTS = 8;
 /** Names an older Store used (the v2 migration renames them); Rust reads them the same way. */
 const KIND_ALIASES: Record<string, CosmeticKind> = { back: "wings", head: "headwear" };
 
-/** The kind as Flint names it, or null for one Flint doesn't know. */
+/** The kind as TGGClient names it, or null for one TGGClient doesn't know. */
 export function kindOf(raw: string | null | undefined): CosmeticKind | null {
   if (!raw) return null;
   const kind = KIND_ALIASES[raw] ?? raw;
@@ -64,7 +64,7 @@ export const SLOT_LABELS: Record<StoreSlot, MessageKey> = {
 
 /**
  * The wardrobe's left column, in order: the Store's kinds (everything the Store has: owned and locked), then "Owned
- * cosmetics" (only what the account owns, by kind), then Outfits, Skin Changer and Badges. `more` (kinds Flint doesn't
+ * cosmetics" (only what the account owns, by kind), then Outfits, Skin Changer and Badges. `more` (kinds TGGClient doesn't
  * know) shows only when it has something.
  */
 export type CategoryId = "capes" | "wings" | "headwear" | "auras" | "pets" | "shields" | "gloves" | "emotes" | "owned" | "outfits" | "skins" | "badges" | "more";
@@ -100,7 +100,7 @@ export const CATEGORIES: Category[] = [
   { id: "more", label: "wardrobe.cat.more", icon: "box", group: "extra", empty: "wardrobe.empty.more" },
 ];
 
-/** The category an item is shown under: its kind's, or "More" for a kind Flint doesn't know. */
+/** The category an item is shown under: its kind's, or "More" for a kind TGGClient doesn't know. */
 export function categoryOf(item: { kind: string }): CategoryId {
   const kind = kindOf(item.kind);
   return CATEGORIES.find((c) => c.kind && c.kind === kind)?.id ?? "more";

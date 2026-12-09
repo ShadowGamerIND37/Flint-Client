@@ -1,9 +1,9 @@
-//! The Minecraft settings Flint shows and copies, and how each is stored in options.txt.
+//! The Minecraft settings TGGClient shows and copies, and how each is stored in options.txt.
 //!
 //! Every entry was checked against Minecraft 26.3's `Options` (key, range, default, how it is written) and,
 //! where an older version has it, is constructed the same way in the 1.19, 1.19.2, 1.21.1, 1.21.10, 1.21.11, 26.1 and
 //! 26.2 bytecode: availability in a family comes from the generated tables (`tables.rs`), never from this file,
-//! and a key whose definition differs in a family is treated as missing there. Settings that are machine-specific or that Flint can't change safely
+//! and a key whose definition differs in a family is treated as missing there. Settings that are machine-specific or that TGGClient can't change safely
 //! (`resourcePacks`, `soundDevice`, `fullscreenResolution`, `lastServer`, window overrides, tutorial and
 //! onboarding flags, `version`, ...) are not listed: they are always preserved, never shown and never synced.
 
@@ -25,7 +25,7 @@ pub enum Category {
     Language,
 }
 
-/// What a sync can copy: Minecraft's settings by category, and Flint's own files.
+/// What a sync can copy: Minecraft's settings by category, and TGGClient's own files.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[serde(rename_all = "camelCase")]
 pub enum SyncCategory {
@@ -43,7 +43,7 @@ pub enum SyncCategory {
 }
 
 impl SyncCategory {
-    /// The Minecraft category, or None for Flint's own files.
+    /// The Minecraft category, or None for TGGClient's own files.
     pub fn minecraft(self) -> Option<Category> {
         Some(match self {
             SyncCategory::Controls => Category::Controls,
@@ -208,9 +208,9 @@ impl Repr {
 pub enum Bind {
     /// One of Minecraft's own key mappings.
     Vanilla,
-    /// One of Flint's in-game menu keys.
-    Flint,
-    /// A key mapping another mod added (`key_` lines Flint doesn't know).
+    /// One of TGGClient's in-game menu keys.
+    TGGClient,
+    /// A key mapping another mod added (`key_` lines TGGClient doesn't know).
     Mod,
 }
 
@@ -348,7 +348,7 @@ static OPTIONS: &[OptionDef] = &[
     // Accessibility
     def("accessibility.textBackgroundOpacity", "textBackgroundOpacity", Category::Accessibility, ("Text background opacity", "How dark the background behind chat and other text is."), percent(&[]), "0.5", InGame::Live),
     OptionDef {
-        read_only: "Change this in Minecraft: it also turns the High Contrast resource pack on or off, which Flint doesn't manage.",
+        read_only: "Change this in Minecraft: it also turns the High Contrast resource pack on or off, which TGGClient doesn't manage.",
         ..def("accessibility.highContrast", "highContrast", Category::Accessibility, ("High contrast", "Enhances the contrast of interface elements."), ON_OFF, "false", InGame::ResourceReload)
     },
     def("accessibility.panoramaScrollSpeed", "panoramaScrollSpeed", Category::Accessibility, ("Panorama scroll speed", "How fast the title screen's background moves."), percent(&[]), "1.0", InGame::Live),
@@ -417,9 +417,9 @@ static PARTS: &[(&str, &str)] = &[
     ("hat", "Hat"),
 ];
 
-/// Flint's own key mappings (game-runtime ControlKeys.java), with their defaults in 26.3.
+/// TGGClient's own key mappings (game-runtime ControlKeys.java), with their defaults in 26.3.
 pub static FLINT_BINDS: &[(&str, &str, &str)] = &[
-    ("key.flintclient.control_center", "Open Flint Control Center", "key.keyboard.right.shift"),
+    ("key.flintclient.control_center", "Open TGGClient Control Center", "key.keyboard.right.shift"),
     ("key.flintclient.hud_editor", "Open HUD editor", "key.keyboard.unknown"),
 ];
 
@@ -443,11 +443,11 @@ impl Setting {
         }
     }
 
-    /// A key binding: Minecraft's, Flint's or a mod's, by its mapping name.
+    /// A key binding: Minecraft's, TGGClient's or a mod's, by its mapping name.
     pub fn bind(mapping: &str, bind: Bind, default: Option<String>) -> Setting {
         let label = match bind {
             Bind::Vanilla => lookup(MAPPING_LABELS, mapping).unwrap_or(mapping).to_owned(),
-            Bind::Flint => FLINT_BINDS.iter().find(|(m, ..)| *m == mapping).map(|(_, l, _)| *l).unwrap_or(mapping).to_owned(),
+            Bind::TGGClient => FLINT_BINDS.iter().find(|(m, ..)| *m == mapping).map(|(_, l, _)| *l).unwrap_or(mapping).to_owned(),
             Bind::Mod => mapping.to_owned(),
         };
         Setting {
@@ -457,7 +457,7 @@ impl Setting {
             label,
             description: match bind {
                 Bind::Vanilla => None,
-                Bind::Flint => Some("A Flint in-game menu key."),
+                Bind::TGGClient => Some("A TGGClient in-game menu key."),
                 Bind::Mod => Some("Added by a mod in this profile."),
             },
             repr: Repr::Key,
@@ -500,7 +500,7 @@ impl Setting {
         }
     }
 
-    /// Reads the stored text, or None when Flint can't be sure what Minecraft makes of it.
+    /// Reads the stored text, or None when TGGClient can't be sure what Minecraft makes of it.
     pub fn decode(&self, raw: &str) -> Option<Val> {
         let value = self.repr.codec().decode(raw)?;
         match (&self.repr, &value) {
@@ -645,7 +645,7 @@ impl Setting {
             return missing();
         }
         if family.changed_definitions.contains(&self.key.as_str()) {
-            return Err(format!("Works differently in Minecraft {}, so Flint leaves it alone there", family.id));
+            return Err(format!("Works differently in Minecraft {}, so TGGClient leaves it alone there", family.id));
         }
         Ok(())
     }
@@ -758,7 +758,7 @@ pub fn input_name(input: Input) -> &'static str {
     }
 }
 
-/// Every setting Flint knows, as it applies to `family` (or to the newest verified family when the
+/// Every setting TGGClient knows, as it applies to `family` (or to the newest verified family when the
 /// profile's own isn't verified). Key bindings of mods aren't included; they come from the file.
 pub fn catalogue(family: Option<&'static FamilyData>) -> Vec<Setting> {
     let family = family.unwrap_or(&FAMILIES[0]);
@@ -803,7 +803,7 @@ pub fn catalogue(family: Option<&'static FamilyData>) -> Vec<Setting> {
         }
     }
     out.extend(mappings.into_iter().map(|(mapping, default)| Setting::bind(mapping, Bind::Vanilla, Some(default.to_owned()))));
-    out.extend(FLINT_BINDS.iter().map(|(mapping, _, default)| Setting::bind(mapping, Bind::Flint, Some((*default).to_owned()))));
+    out.extend(FLINT_BINDS.iter().map(|(mapping, _, default)| Setting::bind(mapping, Bind::TGGClient, Some((*default).to_owned()))));
     out
 }
 
@@ -1155,7 +1155,7 @@ mod tests {
         assert_eq!(forward.default.as_deref(), Some("key.keyboard.w"));
         assert_eq!(forward.key, "key_key.forward");
         let flint = catalogue(None).into_iter().find(|s| s.id == "keybind.key.flintclient.control_center").unwrap();
-        assert_eq!(flint.bind, Some(Bind::Flint));
+        assert_eq!(flint.bind, Some(Bind::TGGClient));
         assert_eq!(flint.default.as_deref(), Some("key.keyboard.right.shift"));
     }
 
@@ -1175,7 +1175,7 @@ mod tests {
     fn the_bench_file_decodes_every_listed_setting() {
         let doc = super::super::options_txt::OptionsDoc::parse(crate::gamesettings::testkit::FIXTURE_26_3).unwrap();
         let f = family("26.3");
-        for s in catalogue(Some(f)).iter().filter(|s| s.available_in(f).is_ok() && s.bind != Some(Bind::Flint)) {
+        for s in catalogue(Some(f)).iter().filter(|s| s.available_in(f).is_ok() && s.bind != Some(Bind::TGGClient)) {
             let raw = doc.get(&s.key).unwrap_or_else(|| panic!("{} is missing from a file 26.3 wrote", s.key));
             let value = s.decode(raw).unwrap_or_else(|| panic!("{} = {raw} doesn't decode", s.key));
             if s.repr == Repr::Key {
@@ -1193,7 +1193,7 @@ mod tests {
             let doc = super::super::options_txt::OptionsDoc::parse(bytes).unwrap();
             let f = family(id);
             assert_eq!(doc.data_version(), Some(f.versions[0].1 as i64), "{id}");
-            for s in catalogue(Some(f)).iter().filter(|s| s.available_in(f).is_ok() && s.bind != Some(Bind::Flint)) {
+            for s in catalogue(Some(f)).iter().filter(|s| s.available_in(f).is_ok() && s.bind != Some(Bind::TGGClient)) {
                 let raw = doc.get(&s.key).unwrap_or_else(|| panic!("{} is missing from a file {id} wrote", s.key));
                 let value = s.decode(raw).unwrap_or_else(|| panic!("{} = {raw} doesn't decode in {id}", s.key));
                 if s.repr == Repr::Key {

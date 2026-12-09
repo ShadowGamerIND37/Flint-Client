@@ -1,12 +1,12 @@
-// Flint's self-update, on Tauri's official updater plugin: the release manifest is signed per platform, and
+// TGGClient's self-update, on Tauri's official updater plugin: the release manifest is signed per platform, and
 // every download is checked against the public key compiled into the app before anything is installed.
 //
 // One shared state for the whole launcher (the top-bar Update button and Settings → About read it):
-// - A quiet check a few seconds after start-up, then every few hours while Flint is open. A failed quiet
+// - A quiet check a few seconds after start-up, then every few hours while TGGClient is open. A failed quiet
 //   check (offline, server down, no build for this platform) leaves the launcher exactly as it was.
 // - "Check for updates" (Settings) is the manual check: it reports "You're up to date" or the error.
 // - Download shows real progress from the updater's byte events (no estimate).
-// - Installing replaces the app and restarts Flint, so it waits while Minecraft is running.
+// - Installing replaces the app and restarts TGGClient, so it waits while Minecraft is running.
 import { check, type DownloadEvent, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { useSyncExternalStore } from "react";
@@ -27,7 +27,7 @@ export type UpdateState =
 
 /** The first quiet check waits this long after start-up, so it never competes with the launcher loading. */
 export const FIRST_CHECK_DELAY_MS = 4_000;
-/** Quiet checks while Flint stays open. */
+/** Quiet checks while TGGClient stays open. */
 export const RECHECK_EVERY_MS = 6 * 60 * 60 * 1000;
 /** One check gives up after this long. */
 export const CHECK_TIMEOUT_MS = 15_000;
@@ -98,7 +98,7 @@ export async function checkForUpdates(manual = false): Promise<boolean> {
       set({ phase: "error", message: friendlyError(error), during: "check", version: null });
     } else {
       // A quiet check that fails changes nothing (offline start-up stays clean).
-      console.warn("Flint update check failed", error);
+      console.warn("TGGClient update check failed", error);
       set(before.phase === "checking" ? { phase: "idle" } : before);
     }
     // A reached-and-answered check is `true`; a transient failure (often the network isn't up yet at launch) is `false`,
@@ -135,7 +135,7 @@ export async function downloadUpdate(): Promise<void> {
 }
 
 /**
- * Installs the downloaded update and restarts Flint. Refused while Minecraft runs: replacing the app under
+ * Installs the downloaded update and restarts TGGClient. Refused while Minecraft runs: replacing the app under
  * a running game, or restarting it, would end the player's session.
  */
 export async function installAndRestart(gameRunning: boolean): Promise<void> {
@@ -156,7 +156,7 @@ export async function installAndRestart(gameRunning: boolean): Promise<void> {
 /**
  * The release's name for the update panel: the first line of its notes (the release's title), plain text, at most
  * {@link NAME_MAX} characters (cut at a word, with an ellipsis). Null when the notes have none. The panel shows only the
- * version and this name; the full notes live in News and on flintclient.com.
+ * version and this name; the full notes live in News and on the matching GitHub release.
  */
 export function releaseName(notes: string | null | undefined): string | null {
   const first = (notes ?? "")
@@ -183,7 +183,7 @@ if (import.meta.env?.DEV && !isTauri() && typeof window !== "undefined") {
   (window as unknown as { __flintPreviewUpdate?: typeof previewUpdate }).__flintPreviewUpdate = previewUpdate;
 }
 
-/** A downloaded update installs only while no game launched from Flint is starting or running. */
+/** A downloaded update installs only while no game launched from TGGClient is starting or running. */
 export function canInstallNow(current: UpdateState, gameRunning: boolean): boolean {
   return current.phase === "ready" && !gameRunning;
 }

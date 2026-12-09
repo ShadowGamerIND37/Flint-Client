@@ -1,11 +1,11 @@
 Natural Motion Blur 1.4.5 (Modrinth: naturalmotionblur) by Pasi, with contributors IMS212, Romain H and What42Pizza,
-LGPL-3.0. Flint's Motion Blur module adapts its velocity reprojection blur (the split around players and mobs, the camera's
+LGPL-3.0. TGGClient's Motion Blur module adapts its velocity reprojection blur (the split around players and mobs, the camera's
 turn and the movement through the world, third person and riding), frame blending, hybrid blending and accumulation (max
 and mix), its blur profiles and its refresh-rate scaling: control/fx/NmbTiming.java (the rules, on every Minecraft line),
 control/fx/MotionBlur.java and mixin/fx/MotionBlur*Mixin.java in each version's overlay, legacy189's mods/MotionBlur.java,
 and the shaders post/nmb_velocity, nmb_frame_blend and nmb_accumulate (and their gl/ and gl120/ versions for 1.21.1 and
 1.8.9). Its recording output (Spout/OBS), natives, config screen and Mod Menu page aren't included. The LGPL-3.0
-supplements the GPL-3.0, whose text is Flint's own LICENSE (Natural Motion Blur's jar ships the GPL-3.0 text too).
+supplements the GPL-3.0, whose text is TGGClient's own LICENSE (Natural Motion Blur's jar ships the GPL-3.0 text too).
 
                    GNU LESSER GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007

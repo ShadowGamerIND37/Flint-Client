@@ -1,5 +1,5 @@
 //! Changing values inside a mod's JSON settings file without rewriting the rest of it: the file keeps its
-//! own key order, spacing and any keys Flint doesn't change, exactly as the mod wrote them. Only values of
+//! own key order, spacing and any keys TGGClient doesn't change, exactly as the mod wrote them. Only values of
 //! keys the file already has are replaced (Auto Sync never adds or removes keys in a mod's file).
 
 use serde_json::Value as Json;

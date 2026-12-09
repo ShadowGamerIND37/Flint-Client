@@ -13,7 +13,7 @@ import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The {@code fontPreload} module: after each resource reload and each GUI scale change, every Flint text
+ * The {@code fontPreload} module: after each resource reload and each GUI scale change, every TGGClient text
  * role's TrueType file is read, its FreeType face created and its glyphs loaded on Minecraft's worker
  * threads, so the frame that first draws a role only builds the font set (glyph tables and texture pages,
  * which stay on the render thread, as today). A role asked for before a worker has started on it is made
@@ -93,7 +93,7 @@ public final class FontPreload {
 
 	/** Fonts are made on the render thread from now on; what was prepared is dropped (closed once its job ends). */
 	private static void turnOff(Throwable e) {
-		FlintClient.LOGGER.warn("Flint font preparation failed; it's off for the rest of this session", e);
+		FlintClient.LOGGER.warn("TGGClient font preparation failed; it's off for the rest of this session", e);
 		enabled = false;
 		try {
 			PREPARED.expire();
@@ -106,7 +106,7 @@ public final class FontPreload {
 	private static void prepare(int guiScale) {
 		// As Canvas and FlintFonts.forScale name the fonts: at least 1, larger than MAX_SCALE shares it.
 		int scale = Math.clamp(Math.max(1, guiScale), 1, FlintFonts.MAX_SCALE);
-		// Flint's main menu and its pages draw at their own size (MenuScale), often a fractional one: their faces too.
+		// TGGClient's main menu and its pages draw at their own size (MenuScale), often a fractional one: their faces too.
 		float menu = com.flintclient.client.ui.MenuScale.pixels();
 		Predicate<Identifier> exists = created;
 		int key = scale * 10_000 + Math.round(menu * 100.0F);
@@ -141,7 +141,7 @@ public final class FontPreload {
 
 	/**
 	 * Prepares {@code faces} too (a screen with sizes of its own, as the Right Shift window's), on workers like the menu
-	 * roles; a face already made, already being prepared, or not one of Flint's TrueType faces is left alone. Render thread.
+	 * roles; a face already made, already being prepared, or not one of TGGClient's TrueType faces is left alone. Render thread.
 	 */
 	public static void prepareFaces(Iterable<FontFace> faces) {
 		Predicate<Identifier> exists = created;
@@ -181,7 +181,7 @@ public final class FontPreload {
 		}
 	}
 
-	/** Whether {@code font} is one of Flint's TrueType fonts whose font set isn't made yet. */
+	/** Whether {@code font} is one of TGGClient's TrueType fonts whose font set isn't made yet. */
 	public static boolean unmade(com.flintclient.client.platform.FontRef font) {
 		Predicate<Identifier> exists = created;
 		if (exists == null || !(font.description() instanceof FontDescription.Resource resource)) {
@@ -266,7 +266,7 @@ public final class FontPreload {
 			case MADE_HERE -> "prepared on the render thread, no worker had started it";
 			case FAILED -> "preparing failed, loaded on the render thread";
 		};
-		FlintClient.LOGGER.info("Flint font {}: {} ns on the render thread ({})", id, nanos, how);
+		FlintClient.LOGGER.info("TGGClient font {}: {} ns on the render thread ({})", id, nanos, how);
 	}
 
 	/**
@@ -279,7 +279,7 @@ public final class FontPreload {
 			PREPARED.shutdown();
 			FALLBACKS.shutdown();
 		} catch (RuntimeException | LinkageError e) {
-			FlintClient.LOGGER.warn("Couldn't finish Flint's font preparations at shutdown", e);
+			FlintClient.LOGGER.warn("Couldn't finish TGGClient's font preparations at shutdown", e);
 		}
 	}
 }

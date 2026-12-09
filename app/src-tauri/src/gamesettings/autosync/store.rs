@@ -6,7 +6,7 @@
 //!   written last in every operation (and atomically), so an interrupted run leaves the old state or the new
 //!   one; content it points at (pack files in `library/`, mod settings in `mods/`) is content-addressed and
 //!   written before it.
-//! - `.flint-sync.json` holds, per entry, what Flint last read in that profile or wrote there ("last-seen"),
+//! - `.flint-sync.json` holds, per entry, what TGGClient last read in that profile or wrote there ("last-seen"),
 //!   the revision the profile has caught up to, and the entries waiting until they fit there. A profile
 //!   changed an entry when its current value differs from last-seen; timestamps are never trusted.
 //! - `generation` ties the two together: a profile's record names the store generation it was written
@@ -28,7 +28,7 @@ const MAX_NOTICES: usize = 5;
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Entry {
-    /// The origin's value: options.txt text, a Flint JSON document, a pack's file name (empty once the
+    /// The origin's value: options.txt text, a TGGClient JSON document, a pack's file name (empty once the
     /// origin deleted it), a selection list, or a mod settings file's SHA-256 (its bytes are in `mods/`).
     pub value: String,
     pub rev: u64,
@@ -177,7 +177,7 @@ impl State {
 pub enum Loaded {
     Missing,
     Ok(State),
-    /// Unreadable, or written by a newer Flint: kept aside, never overwritten in place.
+    /// Unreadable, or written by a newer TGGClient: kept aside, never overwritten in place.
     Damaged,
 }
 
@@ -250,7 +250,7 @@ pub struct ProfileSync {
     #[serde(default)]
     pub packs: BTreeMap<String, CachedPack>,
     /// The version family the profile was met as when this record was saved ("26.3", "1.21.11", "1.8.9"), or
-    /// "" when values couldn't be brought into it (a version Flint hadn't checked, or not installed yet).
+    /// "" when values couldn't be brought into it (a version TGGClient hadn't checked, or not installed yet).
     /// Missing in records saved before 1.21.x and 1.8.9 were checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub met_as: Option<String>,

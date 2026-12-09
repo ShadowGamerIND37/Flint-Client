@@ -37,7 +37,7 @@ public final class CapeCloth {
 	private static final float FORWARD = 0.215F * 16;
 	private static final float RISE = 0.119F * 16;
 	private static final float RISE_BACK = 0.02F * 16;
-	/** Sideways (strafing and turning) is Flint's: a gentle share of the forward response. */
+	/** Sideways (strafing and turning) is TGGClient's: a gentle share of the forward response. */
 	private static final float SIDEWAYS = FORWARD * 0.15F;
 	/** How far behind the wearer's back the top is from the body's turning axis, in blocks (for the swing as the body turns). */
 	private static final float TURN_RADIUS = 0.15F;

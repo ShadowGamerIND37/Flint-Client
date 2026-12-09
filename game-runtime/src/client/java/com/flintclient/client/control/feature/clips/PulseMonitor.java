@@ -32,7 +32,7 @@ public final class PulseMonitor implements AudioCapture {
 
 	private PulseMonitor(Consumer<short[]> sink) {
 		this.sink = sink;
-		thread = new Thread(this::run, "Flint Recap audio");
+		thread = new Thread(this::run, "TGGClient Recap audio");
 		thread.setDaemon(true);
 		thread.setPriority(Thread.NORM_PRIORITY + 1);
 	}
@@ -98,7 +98,7 @@ public final class PulseMonitor implements AudioCapture {
 			Memory error = new Memory(4);
 			error.setInt(0, 0);
 			stream = (Pointer) open.invoke(Pointer.class,
-				new Object[] {null, "Flint", PA_STREAM_RECORD, "@DEFAULT_MONITOR@", "Recap game sound", spec, null, attr, error});
+				new Object[] {null, "TGGClient", PA_STREAM_RECORD, "@DEFAULT_MONITOR@", "Recap game sound", spec, null, attr, error});
 			if (stream == null) {
 				failure = "the sound server refused the recording (" + error.getInt(0) + ")";
 				return;

@@ -14,7 +14,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Flint Performance Core settings for this launch, from {@code config/flint-performance.json} inside the
+ * TGGClient Performance Core settings for this launch, from {@code config/flint-performance.json} inside the
  * profile. The launcher writes the file before every launch; the runtime only reads it, once. A missing
  * file means defaults. An unusable one (corrupt JSON, a value of the wrong type, a newer schema) means
  * defaults and one warning. Keys the runtime doesn't use are ignored.
@@ -54,7 +54,7 @@ public final class PerfConfig {
 		try {
 			return parse(Files.readString(file, StandardCharsets.UTF_8));
 		} catch (IOException | RuntimeException e) {
-			FlintClient.LOGGER.warn("Couldn't use {} ({}); Flint Performance Core is using defaults", file, e.getMessage());
+			FlintClient.LOGGER.warn("Couldn't use {} ({}); TGGClient Performance Core is using defaults", file, e.getMessage());
 			return defaults("defaults (" + FILE_NAME + " unusable)");
 		}
 	}
@@ -137,12 +137,12 @@ public final class PerfConfig {
 		return frameStatsLog;
 	}
 
-	/** Developer log of Flint's live GPU textures at each world join and leave ({@code dev.gpuResources}). */
+	/** Developer log of TGGClient's live GPU textures at each world join and leave ({@code dev.gpuResources}). */
 	public boolean gpuResources() {
 		return gpuResources;
 	}
 
-	/** Developer log of render-thread time per Flint font set made ({@code dev.fontTiming}). */
+	/** Developer log of render-thread time per TGGClient font set made ({@code dev.fontTiming}). */
 	public boolean fontTiming() {
 		return fontTiming;
 	}

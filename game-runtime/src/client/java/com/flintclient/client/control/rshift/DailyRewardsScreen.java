@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Daily Rewards, a window of its own (not part of the Right Shift menu), laid out as a daily streak page: opened from the main menu's Daily Rewards card (and
- * on Minecraft 1.8.9 from its title screen), over Flint's artwork or the game, dimmed and blurred like Flint's other menus,
+ * on Minecraft 1.8.9 from its title screen), over TGGClient's artwork or the game, dimmed and blurred like TGGClient's other menus,
  * with slow motes of gold drifting up behind it. It fades and rises in over 180 ms and out over 120 ms; Escape or its close
  * button go back to where it was opened from. Same window on every Minecraft line (shared code, the Right Shift menu's look).
  * A fault while building, drawing or handling input closes it and is logged once.
@@ -134,11 +134,11 @@ public final class DailyRewardsScreen extends KitScreen {
 		}
 	}
 
-	/** A fault: logged once, and the window closes (the Right Shift menu and the rest of Flint carry on). */
+	/** A fault: logged once, and the window closes (the Right Shift menu and the rest of TGGClient carry on). */
 	private void broken(Throwable error) {
 		if (!failed) {
 			failed = true;
-			com.flintclient.client.FlintLog.LOGGER.warn("Flint: the Daily Rewards window failed and closed", error);
+			com.flintclient.client.FlintLog.LOGGER.warn("TGGClient: the Daily Rewards window failed and closed", error);
 		}
 	}
 

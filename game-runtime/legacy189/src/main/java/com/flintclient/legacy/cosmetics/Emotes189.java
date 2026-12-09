@@ -27,7 +27,7 @@ import org.lwjgl.input.Keyboard;
  * model's pose by {@code mixin/cosmetics/PlayerModelEmoteMixin}), in third person (a first-person view switches to the back
  * view while it plays, and back after) and wherever your player is drawn (the inventory doll, the wardrobe's preview).
  * Moving, jumping or sneaking stops it, as does its end. The wheel ({@link EmoteWheelScreen189}, the "Emote Wheel" key, B,
- * under Flint Client in Controls) offers the 8 slots: what the Cosmetics window put there, else your emotes from the Flint app,
+ * under TGGClient in Controls) offers the 8 slots: what the Cosmetics window put there, else your emotes from the TGGClient app,
  * else the dev emotes. Others on the server see it through the emote room ({@link EmoteRoom189}). Game thread.
  */
 public final class Emotes189 {
@@ -59,7 +59,7 @@ public final class Emotes189 {
 	private Emotes189() {
 	}
 
-	/** The "Emote Wheel" key (B), made on first use: Minecraft may read its options before Fabric starts Flint. */
+	/** The "Emote Wheel" key (B), made on first use: Minecraft may read its options before Fabric starts TGGClient. */
 	public static synchronized KeyBinding key() {
 		if (wheelKey == null) {
 			wheelKey = new KeyBinding("Emote Wheel", Keyboard.KEY_B, Flint.KEY_CATEGORY);
@@ -93,7 +93,7 @@ public final class Emotes189 {
 		wheelSet = true;
 	}
 
-	// ---------- the wheel's slots from the Flint app (your inventory's emotes) ----------
+	// ---------- the wheel's slots from the TGGClient app (your inventory's emotes) ----------
 
 	private static volatile SocialLink.@Nullable Cosmetics fromLink;
 	private static long askedAt = Long.MIN_VALUE / 4;
@@ -120,7 +120,7 @@ public final class Emotes189 {
 			} finally {
 				asking = false;
 			}
-		}, "Flint emote wheel");
+		}, "TGGClient emote wheel");
 		t.setDaemon(true);
 		t.start();
 	}
@@ -234,7 +234,7 @@ public final class Emotes189 {
 			return;
 		}
 		if (l.state() == ModelCosmetics.FAILED || System.nanoTime() - pendingSince > LOAD_WAIT_NANOS) {
-			Flint.LOG.warn("Flint emotes: {} can't be played: {}", l.item.id(), l.reason() == null ? "it didn't load in time" : l.reason());
+			Flint.LOG.warn("TGGClient emotes: {} can't be played: {}", l.item.id(), l.reason() == null ? "it didn't load in time" : l.reason());
 			pending = null;
 			return;
 		}

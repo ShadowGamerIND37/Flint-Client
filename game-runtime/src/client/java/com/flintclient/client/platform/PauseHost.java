@@ -15,10 +15,10 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What Flint's pause screen ({@code control.rshift.FlintPauseScreen}) asks of the game: Minecraft's own pause screen, laid out
- * out of sight, whose buttons Flint's press (Back to Game, Options, Advancements, Statistics, Open to LAN, Save and Quit or
+ * What TGGClient's pause screen ({@code control.rshift.FlintPauseScreen}) asks of the game: Minecraft's own pause screen, laid out
+ * out of sight, whose buttons TGGClient's press (Back to Game, Options, Advancements, Statistics, Open to LAN, Save and Quit or
  * Disconnect: exactly Minecraft's behaviour, its confirmations and other mods' hooks on them included), and the swap that shows
- * Flint's pause screen in place of Minecraft's while the player keeps it. Platform class (see {@link Clock}). Render thread.
+ * TGGClient's pause screen in place of Minecraft's while the player keeps it. Platform class (see {@link Clock}). Render thread.
  */
 public final class PauseHost {
 	/** Minecraft's pause buttons, by their text's key. */
@@ -38,12 +38,12 @@ public final class PauseHost {
 	private PauseHost() {
 	}
 
-	/** True while Minecraft's pause screen is being laid out out of sight (Flint's switch isn't added to it then). */
+	/** True while Minecraft's pause screen is being laid out out of sight (TGGClient's switch isn't added to it then). */
 	public static boolean probing() {
 		return probing;
 	}
 
-	/** Whether the player keeps Minecraft's own pause screen (the pause screen's switch; Flint's by default). */
+	/** Whether the player keeps Minecraft's own pause screen (the pause screen's switch; TGGClient's by default). */
 	public static boolean vanillaChosen() {
 		try {
 			return ControlState.settings().gameBool(GameOptions.VANILLA_PAUSE);
@@ -59,13 +59,13 @@ public final class PauseHost {
 				ControlState.saveAll();
 			}
 		} catch (RuntimeException | LinkageError e) {
-			FlintLog.LOGGER.warn("Flint: couldn't save the pause screen choice", e);
+			FlintLog.LOGGER.warn("TGGClient: couldn't save the pause screen choice", e);
 		}
 	}
 
 	/**
 	 * The screen to show in place of {@code screen} (from {@code Gui.setScreen}): Minecraft's own pause menu (the class itself,
-	 * with its buttons: not the F3 + Esc pause without a menu) becomes Flint's pause screen, which presses that one's buttons;
+	 * with its buttons: not the F3 + Esc pause without a menu) becomes TGGClient's pause screen, which presses that one's buttons;
 	 * anything else is shown as it is.
 	 */
 	public static @Nullable Object swap(@Nullable Object screen) {
@@ -88,18 +88,18 @@ public final class PauseHost {
 
 	private static boolean failed;
 
-	/** Flint's pause screen failed: Minecraft's own is shown for the rest of the session. */
+	/** TGGClient's pause screen failed: Minecraft's own is shown for the rest of the session. */
 	public static void fail(Throwable error) {
 		failed = true;
 		if (!warned) {
 			warned = true;
-			FlintLog.LOGGER.warn("Flint: its pause screen failed; showing Minecraft's", error);
+			FlintLog.LOGGER.warn("TGGClient: its pause screen failed; showing Minecraft's", error);
 		}
 	}
 
 	/**
-	 * Minecraft's pause menu laid out out of sight ({@link #prepare}) for Flint's pause screen to be readied over
-	 * ({@code control.rshift.MenuRehearsal}); null when Flint's isn't the one the player keeps. Render thread.
+	 * Minecraft's pause menu laid out out of sight ({@link #prepare}) for TGGClient's pause screen to be readied over
+	 * ({@code control.rshift.MenuRehearsal}); null when TGGClient's isn't the one the player keeps. Render thread.
 	 */
 	public static @Nullable Object rehearsalVanilla(boolean prepared) {
 		if (vanillaChosen() || failed) {
@@ -154,8 +154,8 @@ public final class PauseHost {
 	/**
 	 * Replay Mod puts its recording controls (Pause/Stop Recording) on the pause menu not as Minecraft widgets but through jGui:
 	 * at the menu's init it wraps the menu ({@code VanillaGuiScreen.wrap}) and draws its own screen over it while that menu is
-	 * the one shown. Flint's pause screen is shown instead, so jGui lets go of the wrapper when it opens: the wrapper's own
-	 * Minecraft screen is taken here, right after the menu's init, to be drawn and clicked on Flint's pause screen as itself.
+	 * the one shown. TGGClient's pause screen is shown instead, so jGui lets go of the wrapper when it opens: the wrapper's own
+	 * Minecraft screen is taken here, right after the menu's init, to be drawn and clicked on TGGClient's pause screen as itself.
 	 */
 	/** Replay Mod's wrapper class, or null without it: looked up once (a class not there costs a search of every jar each time). */
 	private static volatile @Nullable Class<?> jguiClass;
@@ -194,14 +194,14 @@ public final class PauseHost {
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
 			if (!layerWarned) {
 				layerWarned = true;
-				FlintLog.LOGGER.warn("Flint: couldn't read Replay Mod's pause menu controls", e);
+				FlintLog.LOGGER.warn("TGGClient: couldn't read Replay Mod's pause menu controls", e);
 			}
 		}
 	}
 
 	/**
 	 * Moves Minecraft's (hidden) Save and Quit button so its bottom centre is at ({@code centerX}, {@code bottomY}) GUI units:
-	 * Replay Mod lays its controls out under that button, so they come out under Flint's column, at their own size and in their
+	 * Replay Mod lays its controls out under that button, so they come out under TGGClient's column, at their own size and in their
 	 * own coordinates (their library clips to those).
 	 */
 	private static int lastAnchorX = Integer.MIN_VALUE;
@@ -219,7 +219,7 @@ public final class PauseHost {
 			if (now[0] != lastAnchorX || now[1] != lastAnchorY) {
 				lastAnchorX = now[0];
 				lastAnchorY = now[1];
-				FlintLog.LOGGER.info("Flint: Save and Quit (hidden) moved to {},{} {}x{} for the mod layer", now[0], now[1], now[2], now[3]);
+				FlintLog.LOGGER.info("TGGClient: Save and Quit (hidden) moved to {},{} {}x{} for the mod layer", now[0], now[1], now[2], now[3]);
 			}
 		}
 	}
@@ -276,7 +276,7 @@ public final class PauseHost {
 
 	/**
 	 * Every button other mods put on Minecraft's pause menu {@code vanilla} (Flashback, Replay Mod, Mod Menu, ...), in its order:
-	 * any visible button whose words aren't Minecraft's own (a {@code menu.}, {@code gui.} or {@code options.} key). Flint's pause
+	 * any visible button whose words aren't Minecraft's own (a {@code menu.}, {@code gui.} or {@code options.} key). TGGClient's pause
 	 * screen shows them as themselves and presses the real one ({@link #pressButton}).
 	 */
 	public static List<Object> modButtons(Object vanilla) {
@@ -290,13 +290,13 @@ public final class PauseHost {
 	}
 
 	/**
-	 * Controls never shown on Flint's pause screen (owner round 6), though Minecraft's own menu keeps them: Essential's (its own
-	 * menu draws over stand-ins labelled "&lt;essential_...&gt;"), Mod Menu's Mods button (Flint's grid icon opens Mod Menu's
+	 * Controls never shown on TGGClient's pause screen (owner round 6), though Minecraft's own menu keeps them: Essential's (its own
+	 * menu draws over stand-ins labelled "&lt;essential_...&gt;"), Mod Menu's Mods button (TGGClient's grid icon opens Mod Menu's
 	 * list), any control labelled with a raw "&lt;...&gt;" placeholder, and ukulib's head button (owner round 12).
 	 *
 	 * <p>ukulib (uku3lig's library for uku's Armor HUD, TotemCounter, ...) puts an unlabelled square button with a player's head
 	 * ({@code net.uku3lig.ukulib.utils.UkuButton}, from 26.2) in Minecraft's pause menu row of icons, opening its list of its mods'
-	 * settings. Here it showed as an empty square. Those settings stay in Mod Menu when it is installed (Flint's grid icon opens
+	 * settings. Here it showed as an empty square. Those settings stay in Mod Menu when it is installed (TGGClient's grid icon opens
 	 * it) and on Minecraft's own pause menu (the Original Pause Screen switch), where the button is kept.
 	 */
 	private static boolean foreign(AbstractWidget widget) {
@@ -319,7 +319,7 @@ public final class PauseHost {
 
 	/**
 	 * Mod Menu's own list of mods (its "Mods" screen), coming back to {@code parent}, when Mod Menu is installed: through its API
-	 * ({@code ModMenuApi.createModsScreen}), else its screen's class. Null without it, or when neither works (Flint's mods page then).
+	 * ({@code ModMenuApi.createModsScreen}), else its screen's class. Null without it, or when neither works (TGGClient's mods page then).
 	 */
 	public static @Nullable Object modMenuScreen(Object parent) {
 		if (!modMenuInstalled()) {
@@ -331,7 +331,7 @@ public final class PauseHost {
 			try {
 				return Class.forName("com.terraformersmc.modmenu.gui.ModsScreen").getConstructor(Screen.class).newInstance(parent);
 			} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-				FlintLog.LOGGER.warn("Flint: couldn't open Mod Menu's list of mods; Flint's mods page instead", e);
+				FlintLog.LOGGER.warn("TGGClient: couldn't open Mod Menu's list of mods; TGGClient's mods page instead", e);
 				return null;
 			}
 		}

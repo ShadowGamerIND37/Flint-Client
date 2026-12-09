@@ -32,19 +32,19 @@ import org.jspecify.annotations.Nullable;
 /**
  * What the Right Shift menu lists, in the reference menu's structure: its categories, its mods in its order, each mod's
  * sections and rows by the reference's names, and the five settings tabs (General, Social, Graphics, Performance,
- * Cosmetic). It comes from {@code assets/flintclient/rshift/catalog.json}; each row there names the Flint setting that
+ * Cosmetic). It comes from {@code assets/flintclient/rshift/catalog.json}; each row there names the TGGClient setting that
  * does the same thing, and is resolved here against {@link ModuleRegistry} and {@link ControlSettings}. A row without
- * one is something Flint doesn't have yet: the menu shows it, marked, with no control.
+ * one is something TGGClient doesn't have yet: the menu shows it, marked, with no control.
  *
- * <p>Every Flint setting appears exactly once: on the row it was mapped to, else in a "More in Flint" section of the mod
- * its module belongs to (or of the General tab, for Flint's own client settings). A Flint module that no reference mod
+ * <p>Every TGGClient setting appears exactly once: on the row it was mapped to, else in a "More in TGGClient" section of the mod
+ * its module belongs to (or of the General tab, for TGGClient's own client settings). A TGGClient module that no reference mod
  * covers keeps a card of its own after the reference's mods. {@code CatalogTest} holds the file to these rules.
  * Read once; no Minecraft classes, so it is unit-tested as it is.
  */
 public final class Catalog {
 	static final String RESOURCE = "/assets/flintclient/rshift/catalog.json";
-	/** Where a Flint module's leftover settings go on its mod's page. */
-	static final String MORE = "More in Flint";
+	/** Where a TGGClient module's leftover settings go on its mod's page. */
+	static final String MORE = "More in TGGClient";
 
 	/** The mod filter chips after "All", in the reference's order. */
 	public enum Category {
@@ -75,9 +75,9 @@ public final class Catalog {
 
 	/**
 	 * One row. {@code module} with {@code setting}: a module's setting; {@code module} alone: that module on or off;
-	 * {@code global}: one of Flint's client settings ({@link ControlSettings}) or one of Minecraft's own video options
+	 * {@code global}: one of TGGClient's client settings ({@link ControlSettings}) or one of Minecraft's own video options
 	 * ({@link VideoOptions}); {@code look}: a field of the HUD look ({@link Appearance}) of {@code module}, or of the profile
-	 * when there is no module; none of them: not in Flint yet. {@code action}: a button row ({@code global}, no setting: what
+	 * when there is no module; none of them: not in TGGClient yet. {@code action}: a button row ({@code global}, no setting: what
 	 * it does, {@link #ACTIONS}), or {@link #LINK} on a module row: a shortcut to a mod (its switch, and its page a click
 	 * away), which the mod's own card still switches too.
 	 */
@@ -126,8 +126,8 @@ public final class Catalog {
 	}
 
 	/**
-	 * A mod card. {@code module} is the Flint module its card switches on and off (null: Flint doesn't have it, so the card
-	 * has no switch); {@code extra} marks a Flint module that isn't in the reference's list.
+	 * A mod card. {@code module} is the TGGClient module its card switches on and off (null: TGGClient doesn't have it, so the card
+	 * has no switch); {@code extra} marks a TGGClient module that isn't in the reference's list.
 	 */
 	public record Mod(String key, String name, String description, Icon icon, Set<Category> categories, @Nullable ModuleDescriptor module,
 		List<Section> sections, boolean extra, @Nullable String unavailable) {
@@ -145,12 +145,12 @@ public final class Catalog {
 			return category == null || categories.contains(category);
 		}
 
-		/** The id favourites are saved under: the Flint module's (so favourites made before this menu carry over), else the mod's. */
+		/** The id favourites are saved under: the TGGClient module's (so favourites made before this menu carry over), else the mod's. */
 		public String favoriteKey() {
 			return module != null ? module.id() : "ref:" + key;
 		}
 
-		/** Where it goes in the list: the reference's own key ("armorstatus"), or a Flint module's name squeezed the same way. */
+		/** Where it goes in the list: the reference's own key ("armorstatus"), or a TGGClient module's name squeezed the same way. */
 		String sortKey() {
 			return extra ? name.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]", "") : key;
 		}
@@ -197,7 +197,7 @@ public final class Catalog {
 
 	/** The catalog, read from the jar the first time it's asked for. */
 	/**
-	 * What a Minecraft line runs, for the catalog to list. Every line but 1.8.9 runs every module and row Flint has (no engine is
+	 * What a Minecraft line runs, for the catalog to list. Every line but 1.8.9 runs every module and row TGGClient has (no engine is
 	 * set); 1.8.9 lists the mods it has a backend for, and of each only the rows that backend honours, so nothing on a page is
 	 * a switch that does nothing there.
 	 */
@@ -234,7 +234,7 @@ public final class Catalog {
 		if (c == null) {
 			try (InputStream in = Catalog.class.getResourceAsStream(RESOURCE)) {
 				if (in == null) {
-					throw new IllegalStateException("Flint's Right Shift catalog is missing from the jar: " + RESOURCE);
+					throw new IllegalStateException("TGGClient's Right Shift catalog is missing from the jar: " + RESOURCE);
 				}
 				c = read(new InputStreamReader(in, StandardCharsets.UTF_8));
 				if (engine != null) {
@@ -288,9 +288,9 @@ public final class Catalog {
 	static final List<SettingDescriptor<?>> ON_THEME_PAGE = List.of(ControlSettings.SOUNDS, ControlSettings.VOLUME, GameOptions.MENU_SOUND);
 
 	/**
-	 * Flint's client settings a catalog row can name as {@code global/<id>}. Not listed (their values are kept, nothing shows
+	 * TGGClient's client settings a catalog row can name as {@code global/<id>}. Not listed (their values are kept, nothing shows
 	 * them): Interface size and the older UI scaling slider (Menu size is the one size setting), High-contrast outlines and Follow Minecraft's
-	 * reduced motion (they changed only Flint's older screens), and Gameplay motion blur with its strength (the Motion Blur
+	 * reduced motion (they changed only TGGClient's older screens), and Gameplay motion blur with its strength (the Motion Blur
 	 * mod is the one switch for that effect; the row stays while an old setting has it on, so it can be turned off).
 	 */
 	static final List<SettingDescriptor<?>> GLOBALS = List.of(ControlSettings.SOUNDS, ControlSettings.VOLUME, ControlSettings.ANIMATIONS,
@@ -389,7 +389,7 @@ public final class Catalog {
 					return new Row(label, kind, null, g, true);
 				}
 			}
-			throw new IllegalArgumentException("no Flint client setting " + id);
+			throw new IllegalArgumentException("no TGGClient setting " + id);
 		}
 		if (owner.equals("minecraft")) {
 			SettingDescriptor<?> option = VideoOptions.byId(id);
@@ -419,13 +419,13 @@ public final class Catalog {
 	}
 
 	/**
-	 * Adds what the file leaves implicit: each Flint module's settings that no row names (under "More in Flint" on the mod
-	 * that has that module), Flint's own client settings on the General tab, and a card for every Flint module no
+	 * Adds what the file leaves implicit: each TGGClient module's settings that no row names (under "More in TGGClient" on the mod
+	 * that has that module), TGGClient's own client settings on the General tab, and a card for every TGGClient module no
 	 * reference mod covers. The cards the file marks {@code "last"} (Music Player) go after all the others, in the file's
 	 * order.
 	 */
 	private static Catalog complete(List<Mod> given, List<Page> pages, Map<String, Icon> icons, Set<String> last) {
-		// A mod Flint doesn't have is a preview of what's coming, so none of its rows work there: a Flint setting one names
+		// A mod TGGClient doesn't have is a preview of what's coming, so none of its rows work there: a TGGClient setting one names
 		// stays on its own module's card instead (Animations names Hurt Cam's strength and Damage Tint's switch).
 		List<Mod> mods = new ArrayList<>(given.size());
 		for (Mod m : given) {
@@ -484,7 +484,7 @@ public final class Catalog {
 			if (module.category() == com.flintclient.client.control.model.Category.COMBAT) {
 				categories.add(Category.PVP);
 			}
-			// A module Flint keeps switched off (it needs another company's permission) gets no card.
+			// A module TGGClient keeps switched off (it needs another company's permission) gets no card.
 			if (!module.status().usable()) {
 				continue;
 			}
@@ -500,7 +500,7 @@ public final class Catalog {
 				clientRows.add(new Row(g.label(), kindOf(g), null, g, true));
 			}
 		}
-		// The reference lists mods alphabetically by key; Flint's own modules slot in among them. A card marked "last" closes the
+		// The reference lists mods alphabetically by key; TGGClient's own modules slot in among them. A card marked "last" closes the
 		// list (as the reference's Media Player does).
 		done.sort(java.util.Comparator.comparing(Mod::sortKey));
 		for (String key : last) {
@@ -533,13 +533,13 @@ public final class Catalog {
 				}
 			}
 			clientRows.addAll(0, menuKey);
-			// The Flint mark on nametags (and showing yours to others) is one of Flint's own touches: in plain view, not in the folded extras.
+			// The TGGClient mark on nametags (and showing yours to others) is one of TGGClient's own touches: in plain view, not in the folded extras.
 			List<Row> nametags = new ArrayList<>();
 			clientRows.removeIf(row -> (row.setting() == GameOptions.FLINT_BADGE || row.setting() == GameOptions.SHARE_PRESENCE) && nametags.add(row));
 			if (!nametags.isEmpty()) {
 				sections.add(new Section("Nametags", nametags));
 			}
-			// What players equipped in the Flint Store (in the launcher): beside the marks, also in plain view.
+			// What players equipped in the TGGClient Store (in the launcher): beside the marks, also in plain view.
 			List<Row> cosmetics = new ArrayList<>();
 			clientRows.removeIf(row -> (row.setting() == GameOptions.STORE_CAPES || row.setting() == GameOptions.CAPE_ELYTRA) && cosmetics.add(row));
 			if (!cosmetics.isEmpty()) {
@@ -553,8 +553,8 @@ public final class Catalog {
 			}
 			pagesDone.set(0, new Page(general.key(), general.name(), sections, general.unavailable()));
 		}
-		// A mod Flint can't offer at all (it needs another company's service) isn't listed; a working mod or tab lists only
-		// the rows Flint runs, so nothing on a page is a placeholder.
+		// A mod TGGClient can't offer at all (it needs another company's service) isn't listed; a working mod or tab lists only
+		// the rows TGGClient runs, so nothing on a page is a placeholder.
 		done.removeIf(m -> m.unavailable() != null);
 		done.replaceAll(m -> m.module() == null ? m : new Mod(m.key(), m.name(), m.description(), m.icon(), m.categories(), m.module(),
 			working(m.sections()), m.extra(), null));
@@ -573,7 +573,7 @@ public final class Catalog {
 		}
 		List<Page> pages = new ArrayList<>();
 		for (Page p : pages()) {
-			// A page Flint can't offer stays as it is (the window leaves it out on every line).
+			// A page TGGClient can't offer stays as it is (the window leaves it out on every line).
 			List<Section> sections = p.unavailable() != null ? p.sections() : shown(p.sections(), e);
 			if (!sections.isEmpty()) {
 				pages.add(new Page(p.key(), p.name(), sections, p.unavailable()));
@@ -599,7 +599,7 @@ public final class Catalog {
 		return out;
 	}
 
-	/** {@code sections} with only the rows Flint runs, leaving out a section that has none. */
+	/** {@code sections} with only the rows TGGClient runs, leaving out a section that has none. */
 	private static List<Section> working(List<Section> sections) {
 		List<Section> out = new ArrayList<>(sections.size());
 		for (Section s : sections) {
@@ -638,7 +638,7 @@ public final class Catalog {
 			&& (field == Appearance.TEXT_COLOR || field == Appearance.ACCENT_COLOR || field == Appearance.SHOW_LABEL);
 	}
 
-	/** {@code mod} with none of its rows bound to Flint. */
+	/** {@code mod} with none of its rows bound to TGGClient. */
 	private static Mod preview(Mod mod) {
 		List<Section> sections = new ArrayList<>(mod.sections().size());
 		for (Section s : mod.sections()) {
@@ -651,7 +651,7 @@ public final class Catalog {
 		return new Mod(mod.key(), mod.name(), mod.description(), mod.icon(), mod.categories(), null, sections, mod.extra(), mod.unavailable());
 	}
 
-	/** Flint's sections a page folds until opened: the fine detail most players never change. */
+	/** TGGClient's sections a page folds until opened: the fine detail most players never change. */
 	private static final Set<String> FOLDED = Set.of("Advanced", "Background and Border", "Look");
 
 	/**
@@ -679,7 +679,7 @@ public final class Catalog {
 		return out;
 	}
 
-	/** A Flint label in the reference's Title Case ("Background and Border"); words already capitalized are kept. */
+	/** A TGGClient label in the reference's Title Case ("Background and Border"); words already capitalized are kept. */
 	static String titleCase(String label) {
 		StringBuilder out = new StringBuilder(label.length());
 		boolean first = true;
@@ -698,7 +698,7 @@ public final class Catalog {
 		"with");
 
 	/**
-	 * {@code module}'s settings no row names, in its own sections, titled "More in Flint · <section>". A module whose page is its
+	 * {@code module}'s settings no row names, in its own sections, titled "More in TGGClient · <section>". A module whose page is its
 	 * own panel ({@link ModuleDescriptor#ownPage}, Item Customizer) shows the rest itself: only its Mod section comes as rows.
 	 */
 	private static List<Section> leftovers(ModuleDescriptor module, Set<SettingDescriptor<?>> named) {
@@ -720,7 +720,7 @@ public final class Catalog {
 		return rest;
 	}
 
-	/** The catalog's word for how a Flint setting is edited. */
+	/** The catalog's word for how a TGGClient setting is edited. */
 	static String kindOf(SettingDescriptor<?> setting) {
 		// (instanceof, not a switch with patterns: the shared sources build for Java 17 too, Minecraft 1.19.x)
 		if (setting instanceof com.flintclient.client.control.model.BoolSetting) {

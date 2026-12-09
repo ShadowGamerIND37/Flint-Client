@@ -1,5 +1,5 @@
 CleanView by NotZeox (MIT, as its fabric.mod.json states; the jar carries no licence text, so this is the standard MIT
-text). Flint's Particle Changer first-person visibility (control/platform/Mc263CleanView.java) adapts its particle filter.
+text). TGGClient's Particle Changer first-person visibility (control/platform/Mc263CleanView.java) adapts its particle filter.
 
 MIT License
 

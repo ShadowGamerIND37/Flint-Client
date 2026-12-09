@@ -29,7 +29,7 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Pack Organizer's page body: every installed resource pack, grouped in Flint's folders (then Unsorted), with a search,
+ * Pack Organizer's page body: every installed resource pack, grouped in TGGClient's folders (then Unsorted), with a search,
  * a way to make, rename and delete folders, each pack's folder, and its on/off switch. Switches only mark a change; Apply
  * turns the packs on or off through Minecraft (which reloads resources), Discard forgets the changes. Folders are labels
  * ({@link PackFolders}): moving a pack between them changes nothing in Minecraft.

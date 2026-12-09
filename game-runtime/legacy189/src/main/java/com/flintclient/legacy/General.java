@@ -9,13 +9,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.KeyBinding;
 
 /**
- * Flint's own settings on 1.8.9 (the menu's Settings tab): the shared client settings 1.8.9 has, on the catalog's General page
- * rows: the menu's key (kept in step with Minecraft's Controls, where it is listed under Flint Client), the menu's size, the
- * menu clock's 24-hour time, whether mods' own toggle keys work, whether Flint Store capes are drawn, Flint's main menu or
+ * TGGClient's own settings on 1.8.9 (the menu's Settings tab): the shared client settings 1.8.9 has, on the catalog's General page
+ * rows: the menu's key (kept in step with Minecraft's Controls, where it is listed under TGGClient), the menu's size, the
+ * menu clock's 24-hour time, whether mods' own toggle keys work, whether TGGClient Store capes are drawn, TGGClient's main menu or
  * Minecraft's, whether leaving a server asks first, Smooth screen sharing and Borderless fullscreen.
  */
 public final class General extends Module {
-	/** As on every line, the menu's key is Minecraft's own binding (in Controls, under Flint Client), shown here by its key name. */
+	/** As on every line, the menu's key is Minecraft's own binding (in Controls, under TGGClient), shown here by its key name. */
 	public final Setting.Key menuKey = bind(new Setting.Key(bindingSlot(), GameOptions.MENU_KEY));
 	/** General › Menu size (Small, Medium, Large), as on every line: the shared menu reads it ({@code MenuStyle}). */
 	public final Setting.Choice menuSize = bind(new Setting.Choice(Slot.game(GameOptions.MENU_SIZE), GameOptions.MENU_SIZE));
@@ -24,13 +24,13 @@ public final class General extends Module {
 	public final Setting.Int menuBlur = bind(new Setting.Int(Slot.game(GameOptions.MENU_BLUR), GameOptions.MENU_BLUR));
 	public final Setting.Bool clock24h = bind(new Setting.Bool(Slot.game(GameOptions.CLOCK_24H), GameOptions.CLOCK_24H));
 	public final Setting.Bool modKeys = bind(new Setting.Bool(Slot.game(GameOptions.MOD_KEYS), GameOptions.MOD_KEYS));
-	/** Capes equipped in the Flint Store (StoreCapes189): the same switch as on every line. */
+	/** Capes equipped in the TGGClient Store (StoreCapes189): the same switch as on every line. */
 	public final Setting.Bool storeCapes = bind(new Setting.Bool(Slot.game(GameOptions.STORE_CAPES), GameOptions.STORE_CAPES));
-	/** Minecraft's own title screen instead of Flint's main menu (the menu's switch sets the same value), as on every line. */
+	/** Minecraft's own title screen instead of TGGClient's main menu (the menu's switch sets the same value), as on every line. */
 	public final Setting.Bool vanillaMainMenu = bind(new Setting.Bool(Slot.game(GameOptions.VANILLA_MAIN_MENU), GameOptions.VANILLA_MAIN_MENU));
-	/** Minecraft's own pause menu instead of Flint's pause screen (the pause screen's switch sets the same value), as on every line. */
+	/** Minecraft's own pause menu instead of TGGClient's pause screen (the pause screen's switch sets the same value), as on every line. */
 	public final Setting.Bool vanillaPause = bind(new Setting.Bool(Slot.game(GameOptions.VANILLA_PAUSE), GameOptions.VANILLA_PAUSE));
-	/** The Flint logo at the bottom right of Minecraft's own screens ({@code Watermark189}), as on every line. */
+	/** The TGGClient logo at the bottom right of Minecraft's own screens ({@code Watermark189}), as on every line. */
 	public final Setting.Bool watermark = bind(new Setting.Bool(Slot.game(GameOptions.WATERMARK), GameOptions.WATERMARK));
 	/** The pause menu's Disconnect asks first on a server ({@code mixin.GameMenuScreenMixin}), as on every line. */
 	public final Setting.Bool leaveConfirm = bind(new Setting.Bool(Slot.game(GameOptions.LEAVE_CONFIRM), GameOptions.LEAVE_CONFIRM));
@@ -44,7 +44,7 @@ public final class General extends Module {
 	public final Setting.Bool friendNotices = bind(new Setting.Bool(Slot.game(GameOptions.FRIEND_NOTICES), GameOptions.FRIEND_NOTICES));
 
 	General() {
-		super("general", "hud_editor", "Settings", "Flint's keys and how large its menu is");
+		super("general", "hud_editor", "Settings", "TGGClient's keys and how large its menu is");
 	}
 
 	private static Slot bindingSlot() {

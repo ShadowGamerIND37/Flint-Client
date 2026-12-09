@@ -192,7 +192,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Settings → Minecraft → Flint FPS mods: the mods a new profile starts with, dimmed while the switch is off. */
+/* Settings → Minecraft → TGGClient FPS mods: the mods a new profile starts with, dimmed while the switch is off. */
 .perf-mods {
   display: flex;
   flex-wrap: wrap;
@@ -1064,7 +1064,7 @@
   font-size: 12.5px;
 }
 
-/* Settings → Storage. The categories' colours: one fixed order, checked for colour-blind separation on Flint's dark
+/* Settings → Storage. The categories' colours: one fixed order, checked for colour-blind separation on TGGClient's dark
    surfaces (every theme is dark), with a 2px gap between segments and a legend that names each one. */
 .page-body.settings {
   --storage-game: #3987e5;

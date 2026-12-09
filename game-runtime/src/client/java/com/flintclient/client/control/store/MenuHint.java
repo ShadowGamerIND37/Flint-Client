@@ -13,13 +13,13 @@ import java.nio.file.StandardCopyOption;
 import org.jspecify.annotations.Nullable;
 
 /**
- * When the in-game "RShift · Flint menu" hint shows, the same on every line (26.x to 1.8.9): only until the player has opened
+ * When the in-game "RShift · TGGClient menu" hint shows, the same on every line (26.x to 1.8.9): only until the player has opened
  * the Right Shift menu once, and on at most {@link #MAX_SHOWS} launches, whichever comes first; never again after that. At most
  * once a session, on the first tick with the player in a world and nothing on screen, and only while the menu key is bound.
  *
  * <p>What it remembers is kept twice: in the profile's own settings ({@code control-center.json}, {@code onboarding}) and, for a
- * game the Flint app started from one of its profiles ({@code <Flint data>/profiles/<profile>}), once for every profile in
- * {@code <Flint data>/game-onboarding.json}, so a new profile or another Minecraft version doesn't show it again. The two are
+ * game the TGGClient app started from one of its profiles ({@code <TGGClient data>/profiles/<profile>}), once for every profile in
+ * {@code <TGGClient data>/game-onboarding.json}, so a new profile or another Minecraft version doesn't show it again. The two are
  * merged (the larger count; opened in either is opened). A QA game keeps it to its own folder unless
  * {@code -Dflint.onboardingFile} names a file. Platform-free; render thread.
  */
@@ -55,7 +55,7 @@ public final class MenuHint {
 					opened |= Boolean.TRUE.equals(JsonFields.bool(saved, "menuOpened"));
 				}
 			} catch (RuntimeException e) {
-				FlintLog.LOGGER.debug("Flint: couldn't read {}", file, e);
+				FlintLog.LOGGER.debug("TGGClient: couldn't read {}", file, e);
 			}
 		}
 	}
@@ -127,7 +127,7 @@ public final class MenuHint {
 				// open the menu, so waiting for a close could show it again every launch.
 				profile.save();
 			} catch (RuntimeException e) {
-				FlintLog.LOGGER.debug("Flint: couldn't save the menu hint's state", e);
+				FlintLog.LOGGER.debug("TGGClient: couldn't save the menu hint's state", e);
 			}
 		}
 		Path file = shared;
@@ -138,7 +138,7 @@ public final class MenuHint {
 
 	/**
 	 * The file every profile shares for a game in {@code configDir}: {@code -Dflint.onboardingFile} when set; none for a QA game;
-	 * else {@code <Flint data>/game-onboarding.json} when the game's folder is one of the Flint app's profiles; else none.
+	 * else {@code <TGGClient data>/game-onboarding.json} when the game's folder is one of the TGGClient app's profiles; else none.
 	 */
 	static @Nullable Path sharedFile(Path configDir) {
 		String named = System.getProperty("flint.onboardingFile");
@@ -151,7 +151,7 @@ public final class MenuHint {
 		return sharedFileFor(configDir);
 	}
 
-	/** {@code <Flint data>/game-onboarding.json} for {@code <Flint data>/profiles/<profile>/config}; null otherwise. */
+	/** {@code <TGGClient data>/game-onboarding.json} for {@code <TGGClient data>/profiles/<profile>/config}; null otherwise. */
 	static @Nullable Path sharedFileFor(Path configDir) {
 		Path game = configDir.toAbsolutePath().normalize().getParent();
 		Path profiles = game == null ? null : game.getParent();
@@ -202,7 +202,7 @@ public final class MenuHint {
 				Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
 			}
 		} catch (IOException | RuntimeException e) {
-			FlintLog.LOGGER.debug("Flint: couldn't write {}", file, e);
+			FlintLog.LOGGER.debug("TGGClient: couldn't write {}", file, e);
 		}
 	}
 }

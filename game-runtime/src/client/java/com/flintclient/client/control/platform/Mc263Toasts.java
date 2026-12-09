@@ -22,13 +22,13 @@ import org.joml.Matrix3x2fStack;
  * Toast Control (ToastControl's rules), called from {@code ToastManagerMixin} and {@code ToastInstanceMixin}: which toasts
  * are blocked (by kind, all vanilla or all modded ones, by class, or every one), how many show at once, how long each must
  * stay, whether they slide, which side they come from (or down from the top, the newest first) and the offsets; the clear
- * key empties the screen and the queue. Flint adds the toast's own sound and a scale. The music "Now playing" toast is
+ * key empties the screen and the queue. TGGClient adds the toast's own sound and a scale. The music "Now playing" toast is
  * Minecraft's own setting and is left alone. Fault-isolated.
  */
 public final class Mc263Toasts {
 	private static final int TOASTS = Mods.index(ToastControl.ID);
 	private static final HookGuard GUARD = new HookGuard("toasts",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	/** ToastControl stacks toasts 32 units apart, whatever their height. */
 	private static final int SLOT_HEIGHT = 32;
 	/** The blocked classes as last read, and the text they were read from. */
@@ -125,7 +125,7 @@ public final class Mc263Toasts {
 	 * Moves the pose for a toast the way ToastControl places it, in place of Minecraft's translate to
 	 * {@code (vanillaX, vanillaY)}: from the right (or the left), sliding in unless No slide, at its slot 32 units apart, or
 	 * down from the top at its place among the toasts showing ({@code newer} of them came after it); then the offsets, and
-	 * Flint's scale about the screen's side. On Flint's main menu every toast starts below its top bar (the account and the
+	 * TGGClient's scale about the screen's side. On TGGClient's main menu every toast starts below its top bar (the account and the
 	 * icons at the top right, where toasts slide in).
 	 */
 	public static void place(Matrix3x2fStack pose, Toast toast, int slot, float portion, int screenWidth, int newer, float vanillaX, float vanillaY) {

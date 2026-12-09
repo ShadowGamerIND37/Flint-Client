@@ -4,12 +4,12 @@ import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Right Shift menu's theme: one of the Flint app's own looks (Orange, Flint's own, then the launcher's themes, with its colours)
- * and the menu's font. Saved in Flint's settings (the same in every profile); the menu derives every colour it draws from
+ * The Right Shift menu's theme: one of the TGGClient app's own looks (Orange, TGGClient's own, then the launcher's themes, with its colours)
+ * and the menu's font. Saved in TGGClient's settings (the same in every profile); the menu derives every colour it draws from
  * the look (see {@code MenuStyle}). Version-neutral; immutable.
  *
- * @param look the colours: Flint (Dawn's slate black, white and orange, Flint's own), or one of the launcher's themes
- * @param font every Flint screen's typeface: Flint's own, or Minecraft's own font (the Flint app's font setting)
+ * @param look the colours: TGGClient (Dawn's slate black, white and orange, TGGClient's own), or one of the launcher's themes
+ * @param font every TGGClient screen's typeface: TGGClient's own, or Minecraft's own font (the TGGClient app's font setting)
  */
 public record MenuTheme(Look look, Font font) {
 	/** The launcher's themes, colour for colour (app/src/styles/tokens.css). */
@@ -45,7 +45,7 @@ public record MenuTheme(Look look, Font font) {
 		/** The id Obsidian was saved under; read as {@link #ICE_CREAM}, which replaced it. */
 		private static final String REMOVED_OBSIDIAN = "obsidian";
 
-		/** The id of the Ember look that was removed (it matched Flint's own); read as {@link #FLINT}. */
+		/** The id of the Ember look that was removed (it matched TGGClient's own); read as {@link #FLINT}. */
 		private static final String REMOVED_EMBER = "ember";
 
 		private final String label;
@@ -104,13 +104,13 @@ public record MenuTheme(Look look, Font font) {
 			return (((background >> 16) & 255) + ((background >> 8) & 255) + (background & 255)) > 3 * 128;
 		}
 
-		/** The name the Flint app gives this theme (its Settings › Appearance; {@code ember} for Flint's own). */
+		/** The name the TGGClient app gives this theme (its Settings › Appearance; {@code ember} for TGGClient's own). */
 		public String launcherId() {
 			return this == FLINT ? REMOVED_EMBER : id();
 		}
 
 		/**
-		 * The look for a theme the Flint app names ({@code ember}, {@code icecream}, {@code moss}, {@code bloodstone}, {@code dusk}, {@code aurora},
+		 * The look for a theme the TGGClient app names ({@code ember}, {@code icecream}, {@code moss}, {@code bloodstone}, {@code dusk}, {@code aurora},
 		 * and the older names it reads as Obsidian); null for one this game doesn't know (a newer app's), which leaves the look as it is.
 		 */
 		public static @Nullable Look forLauncher(@Nullable String launcherId) {
@@ -141,14 +141,14 @@ public record MenuTheme(Look look, Font font) {
 	}
 
 	/**
-	 * The typeface saved with the theme by earlier builds (the ids are the Flint app's). Read and written so a saved file keeps
-	 * it, but the game no longer draws in it: inside the game every Flint screen is in Minecraft's own font (control.ThemeSync).
+	 * The typeface saved with the theme by earlier builds (the ids are the TGGClient app's). Read and written so a saved file keeps
+	 * it, but the game no longer draws in it: inside the game every TGGClient screen is in Minecraft's own font (control.ThemeSync).
 	 */
 	public enum Font implements Labelled {
-		/** The app's "Flint Default". */
+		/** The app's "TGGClient Default". */
 		DEFAULT("Default"),
 		MINECRAFT("Minecraft"),
-		/** The app's "Gothic": Grenze Gotisch, a premium blackletter display face (render.UiFont draws it as one of Flint's own faces). */
+		/** The app's "Gothic": Grenze Gotisch, a premium blackletter display face (render.UiFont draws it as one of TGGClient's own faces). */
 		GOTHIC("Gothic");
 
 		private final String label;
@@ -175,13 +175,13 @@ public record MenuTheme(Look look, Font font) {
 			return null;
 		}
 
-		/** The font the Flint app names ({@code default}, {@code minecraft}); null for one this game doesn't know (a newer app's). */
+		/** The font the TGGClient app names ({@code default}, {@code minecraft}); null for one this game doesn't know (a newer app's). */
 		public static @Nullable Font forLauncher(@Nullable String launcherId) {
 			return launcherId == null ? null : byId(launcherId.trim().toLowerCase(Locale.ROOT));
 		}
 	}
 
-	/** Flint's own look: Dawn's slate black, white and orange. */
+	/** TGGClient's own look: Dawn's slate black, white and orange. */
 	public static final MenuTheme FLINT = new MenuTheme(Look.FLINT, Font.DEFAULT);
 
 	public MenuTheme {
@@ -206,7 +206,7 @@ public record MenuTheme(Look look, Font font) {
 		return look.accent;
 	}
 
-	/** A theme read from its saved parts; anything missing or unknown falls back to Flint's own. */
+	/** A theme read from its saved parts; anything missing or unknown falls back to TGGClient's own. */
 	public static MenuTheme read(@Nullable String lookId, @Nullable String fontId) {
 		Look look = Look.byId(lookId);
 		Font font = Font.byId(fontId);

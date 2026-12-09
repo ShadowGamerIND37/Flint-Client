@@ -6,7 +6,7 @@ import net.minecraft.util.StringUtil;
 import net.minecraft.util.Util;
 
 /**
- * What Flint's screens ask of the game beyond drawing and input: background work and the render thread, the clipboard,
+ * What TGGClient's screens ask of the game beyond drawing and input: background work and the render thread, the clipboard,
  * the click sound, the reduced-motion signal, the Shift key. Platform class (see {@link Clock}).
  */
 public final class Services {
@@ -18,7 +18,7 @@ public final class Services {
 		Util.backgroundExecutor().execute(task);
 	}
 	/**
-	 * Runs {@code task} on Flint's own warm-up thread: one daemon thread at the lowest priority, so work made ahead of use (the
+	 * Runs {@code task} on TGGClient's own warm-up thread: one daemon thread at the lowest priority, so work made ahead of use (the
 	 * Right Shift menu's classes, icons, sounds and glyphs, readied when the title screen shows) never takes a core from the
 	 * game's own workers while a world is created, opened or joined right after (on a two-core PC they shared Minecraft's
 	 * worker pool with world generation). It runs when the game leaves a core free; what isn't made by first use is made then.
@@ -28,7 +28,7 @@ public final class Services {
 	}
 
 	private static final java.util.concurrent.ExecutorService WARM_UP = java.util.concurrent.Executors.newSingleThreadExecutor(task -> {
-		Thread thread = new Thread(task, "Flint warm-up");
+		Thread thread = new Thread(task, "TGGClient warm-up");
 		thread.setDaemon(true);
 		thread.setPriority(Thread.MIN_PRIORITY);
 		return thread;
@@ -96,7 +96,7 @@ public final class Services {
 		return left;
 	}
 
-	/** How many of Flint's font sets were made without a finished preparation so far (each one a 10-20 ms frame). */
+	/** How many of TGGClient's font sets were made without a finished preparation so far (each one a 10-20 ms frame). */
 	public static int fontsMadeUnprepared() {
 		return com.flintclient.client.render.FontPreload.unpreparedMakes();
 	}
@@ -113,7 +113,7 @@ public final class Services {
 
 	/**
 	 * Minecraft has no "reduce motion" setting; a panorama speed of 0 (Accessibility settings) is the closest signal, so
-	 * Flint then switches transitions off and shows everything immediately.
+	 * TGGClient then switches transitions off and shows everything immediately.
 	 */
 	public static boolean reducedMotion() {
 		Minecraft minecraft = Minecraft.getInstance();

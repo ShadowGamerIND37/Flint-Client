@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The chat with one friend in the Friends window, as the app's: their face, name and status with Pin, Send a gift and Remove
- * at the top; the messages (the latest from Flint, older ones a page at a time, newest at the bottom, staying there unless the
+ * at the top; the messages (the latest from TGGClient, older ones a page at a time, newest at the bottom, staying there unless the
  * player scrolled up); and the line to write in. A message goes out with an id of its own, the same on every retry, so a
  * retry after a lost answer is never stored twice; one that didn't go stays, marked, to retry. Before anything that looks
  * private goes out (a password, an email, a card number… {@link PrivateText}) the chat asks first, as the app does; what was
@@ -79,7 +79,7 @@ final class FriendsChat extends Node {
 	private final Label emptyTitle = new Label(Type.EMPTY, "Pick a friend to chat");
 	private final Lines emptyBody = new Lines(Type.EMPTY_NOTE, "Your conversations show up here.");
 	private final Label privateTitle = new Label(Type.ROW_LABEL, "This looks private");
-	/** "Alex is typing…": a strip above the composer (room kept for it, so nothing moves when it shows), as the Flint app's. */
+	/** "Alex is typing…": a strip above the composer (room kept for it, so nothing moves when it shows), as the TGGClient app's. */
 	private final Label typingLabel = new Label(Type.ROW_NOTE, "");
 	/** When the shown friend was last in an answer's typing list (ms), and the answer that was read from. */
 	private long typingSeenAt = Long.MIN_VALUE / 2;
@@ -87,7 +87,7 @@ final class FriendsChat extends Node {
 	/** How much of the strip shows (eased). */
 	private float typingShown;
 	private final Lines privateBody = new Lines(Type.ROW_NOTE,
-		"Never send passwords, emails, usernames for other sites or card details, not even to friends. Flint staff will never ask for them.");
+		"Never send passwords, emails, usernames for other sites or card details, not even to friends. TGGClient staff will never ask for them.");
 	private final Parts.Square pin;
 	private final Parts.Square gift;
 	private final Parts.Square remove;
@@ -190,7 +190,7 @@ final class FriendsChat extends Node {
 
 	// ---------- each tick ----------
 
-	/** The latest page once (when Flint has none for this chat yet), and their messages marked read. */
+	/** The latest page once (when TGGClient has none for this chat yet), and their messages marked read. */
 	void step() {
 		Friend f = current();
 		if (f != null) {
@@ -229,7 +229,7 @@ final class FriendsChat extends Node {
 		}
 	}
 
-	/** Every message known for this chat, by id: older pages, Flint's latest, and sends Flint confirmed. */
+	/** Every message known for this chat, by id: older pages, TGGClient's latest, and sends TGGClient confirmed. */
 	private List<Message> merged() {
 		TreeMap<Long, Message> all = new TreeMap<>(older);
 		Chat chat = chat();
@@ -359,7 +359,7 @@ final class FriendsChat extends Node {
 		}, code -> page.say(SocialParts.errorText(code), true));
 	}
 
-	/** The Flint Store's cosmetics, set up as a gift for this friend (Minecraft asks before the browser opens). */
+	/** The TGGClient Store's cosmetics, set up as a gift for this friend (Minecraft asks before the browser opens). */
 	private void sendGift() {
 		Friend f = current();
 		if (f != null) {
@@ -567,7 +567,7 @@ final class FriendsChat extends Node {
 		paintTyping(c, f);
 	}
 
-	/** "Name is typing…" in the strip above the composer while the friend types (faded in and out), as the Flint app shows it. */
+	/** "Name is typing…" in the strip above the composer while the friend types (faded in and out), as the TGGClient app shows it. */
 	private void paintTyping(Canvas c, Friend f) {
 		Friends now = page.friends();
 		long clock = System.currentTimeMillis();

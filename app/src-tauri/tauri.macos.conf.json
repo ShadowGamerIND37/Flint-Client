@@ -3,7 +3,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Flint Client",
+        "title": "TGGClient",
         "width": 1440,
         "height": 900,
         "minWidth": 1080,

@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Minecraft 26.3's side of the Control Center platform: reads of state Minecraft already keeps, Flint's
+ * Minecraft 26.3's side of the Control Center platform: reads of state Minecraft already keeps, TGGClient's
  * key bindings and sounds, plus helpers that need Minecraft's own types. The state reads are field reads
  * and allocate nothing, so per-frame code can use them; the key names build text and belong in caches.
  * Render thread only.
@@ -23,7 +23,7 @@ public final class Mc263ControlPlatform implements ControlPlatform {
 	private final Supplier<@Nullable ControlKeys> keys;
 
 	/**
-	 * {@code keys} answers Flint's key bindings once they exist: null before options load, and for the whole
+	 * {@code keys} answers TGGClient's key bindings once they exist: null before options load, and for the whole
 	 * session if they couldn't be created. Asking {@link ControlKeys} itself after its static initialiser has
 	 * failed would throw an {@code Error} that no hook guard catches.
 	 */
@@ -119,7 +119,7 @@ public final class Mc263ControlPlatform implements ControlPlatform {
 		Minecraft.getInstance().getNarrator().saySystemNow(text);
 	}
 
-	// Without Flint's key bindings no key opens anything, so Minecraft's own word for that is the honest name.
+	// Without TGGClient's key bindings no key opens anything, so Minecraft's own word for that is the honest name.
 	private static String notBound() {
 		return InputConstants.UNKNOWN.getDisplayName().getString();
 	}

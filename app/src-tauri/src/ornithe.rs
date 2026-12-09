@@ -1,4 +1,4 @@
-//! Mods for Flint's Minecraft 1.8.9, which runs the official Fabric Loader with Ornithe's (Calamus, generation 2)
+//! Mods for TGGClient's Minecraft 1.8.9, which runs the official Fabric Loader with Ornithe's (Calamus, generation 2)
 //! intermediary (see `game.rs`, `LoaderSource::Ornithe`).
 //!
 //! Two different projects make Fabric mods for 1.8.9, and their jars can't stand in for each other: a mod's bytecode and
@@ -10,7 +10,7 @@
 //!   intermediary, but with Legacy Fabric's own numbering. Modrinth tags these `legacy-fabric`, and very often `fabric` as
 //!   well; their library is Legacy Fabric API (`legacy-fabric-api`, modules `legacy-fabric-*`).
 //!
-//! So on 1.8.9 Modrinth's `fabric` tag means Legacy Fabric, and Flint asks Modrinth for `ornithe` builds only. Legacy Fabric
+//! So on 1.8.9 Modrinth's `fabric` tag means Legacy Fabric, and TGGClient asks Modrinth for `ornithe` builds only. Legacy Fabric
 //! API itself has had an Ornithe build since 1.14 (2026-03: tagged `ornithe`, depends on `osl`), so depending on
 //! `legacy-fabric-api` alone doesn't make a mod a Legacy Fabric one. A jar's own names decide (see `inspect`).
 //!
@@ -192,7 +192,7 @@ pub fn evidence<R: Read + Seek>(reader: R) -> Option<Evidence> {
     Some(out)
 }
 
-/// Whether a mod jar can load on Flint's 1.8.9 (Fabric Loader with Ornithe's intermediary); the reason when it can't.
+/// Whether a mod jar can load on TGGClient's 1.8.9 (Fabric Loader with Ornithe's intermediary); the reason when it can't.
 ///
 /// - Not a Fabric mod (a Forge jar, or a Quilt-only one): Fabric Loader never loads it.
 /// - Ornithe's names in its code: an Ornithe build (even when it also uses Legacy Fabric API's Ornithe build).
@@ -203,21 +203,21 @@ pub fn verdict(evidence: &Evidence, title: &str) -> Result<(), String> {
     let title = if title.trim().is_empty() { evidence.name.as_deref().unwrap_or("This mod") } else { title };
     if !evidence.fabric_mod {
         return Err(if evidence.quilt_only {
-            format!("{title} is a Quilt-only build. Flint's Minecraft 1.8.9 runs Fabric (from Ornithe), which can't load it.")
+            format!("{title} is a Quilt-only build. TGGClient's Minecraft 1.8.9 runs Fabric (from Ornithe), which can't load it.")
         } else {
-            format!("{title} isn't a Fabric mod, so Flint's Minecraft 1.8.9 (Fabric from Ornithe) can't load it.")
+            format!("{title} isn't a Fabric mod, so TGGClient's Minecraft 1.8.9 (Fabric from Ornithe) can't load it.")
         });
     }
     let legacy = evidence.legacy_names || (evidence.legacy_api && !evidence.osl);
     if legacy && !evidence.ornithe_names {
         return Err(format!(
-            "{title} is built for Legacy Fabric. Flint's Minecraft 1.8.9 runs Fabric from Ornithe, which can't load Legacy Fabric mods (they name Minecraft's code differently), so it would break the game. Look for the mod's Ornithe build instead."
+            "{title} is built for Legacy Fabric. TGGClient's Minecraft 1.8.9 runs Fabric from Ornithe, which can't load Legacy Fabric mods (they name Minecraft's code differently), so it would break the game. Look for the mod's Ornithe build instead."
         ));
     }
     Ok(())
 }
 
-/// Checks a downloaded mod jar for Flint's 1.8.9 (see `verdict`).
+/// Checks a downloaded mod jar for TGGClient's 1.8.9 (see `verdict`).
 pub fn check_jar(path: &Path, title: &str) -> Result<(), String> {
     inspect_jar(path, title).map(|_| ())
 }
@@ -279,7 +279,7 @@ pub fn check_mods_dir(dir: &Path) -> Result<(), String> {
     names.sort();
     for name in names {
         let title = name.trim_end_matches(".jar").to_owned();
-        check_jar(&dir.join(&name), &title).map_err(|why| format!("This modpack can't run on Flint's Minecraft 1.8.9: {why}"))?;
+        check_jar(&dir.join(&name), &title).map_err(|why| format!("This modpack can't run on TGGClient's Minecraft 1.8.9: {why}"))?;
     }
     Ok(())
 }

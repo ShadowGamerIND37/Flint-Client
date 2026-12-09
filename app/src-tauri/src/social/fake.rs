@@ -1,7 +1,7 @@
 //! Test only: a fake Friends server (Supabase PostgREST RPC, the contract in `social.rs`) and a fake Mojang session server
 //! (`join`) on one loopback port. Mojang is simulated as it behaves for this: `join` accepts an access token only for the
 //! profile it belongs to and remembers who joined which server id; `flint_social_signin` accepts only that player.
-//! The Flint Store's Friends routes are on the same port: `POST /api/v1/social/<action>/` (the same RPC, then what the
+//! The TGGClient Store's Friends routes are on the same port: `POST /api/v1/social/<action>/` (the same RPC, then what the
 //! Store tells each player) and the live hub `GET /api/v1/social/live/?uuid=…` (a websocket, `live`).
 use crate::core::random_hex;
 use serde_json::{json, Value};
@@ -846,7 +846,7 @@ impl Fake {
         format!("http://127.0.0.1:{}", self.addr.port())
     }
 
-    /// The fake as the Flint Store.
+    /// The fake as the TGGClient Store.
     pub fn store(&self) -> crate::store::Endpoints {
         crate::store::Endpoints { store: Url::parse(&format!("{}/", self.url())).unwrap(), mojang: Url::parse(&self.url()).unwrap(), access: None }
     }

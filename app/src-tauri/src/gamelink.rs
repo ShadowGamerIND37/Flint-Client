@@ -1,34 +1,34 @@
-//! The game link: a small channel between Flint and the games it started, so the main menu's account card can list
-//! Flint's Minecraft accounts, switch the running game to another one and add one, while every account and token stays
-//! owned by Flint.
+//! The game link: a small channel between TGGClient and the games it started, so the main menu's account card can list
+//! TGGClient's Minecraft accounts, switch the running game to another one and add one, while every account and token stays
+//! owned by TGGClient.
 //!
 //! - Loopback only: one listener on `127.0.0.1` at a port the system picks, started with the first game.
 //! - Each launch gets its own random 256-bit secret, handed to that game alone in its environment
 //!   ([`ENV_ADDRESS`], [`ENV_SECRET`]): readable by that process and the same OS user only, never on a command line, in a
-//!   file or in a log. Flint keeps only its SHA-256 and forgets it when the game ends. A request without a live secret gets
+//!   file or in a log. TGGClient keeps only its SHA-256 and forgets it when the game ends. A request without a live secret gets
 //!   "unauthorized" and nothing else.
 //! - The protocol: one connection per request, one JSON line each way (`{"v":1,"secret":…,"op":…}` → `{"ok":…}`),
 //!   requests at most 16 KiB, read within 5 seconds. Nothing in it speaks HTTP, so a web page can't drive it either.
 //! - Operations: `accounts` (the list: names and ids, no tokens), `session` (a fresh Minecraft session for one account,
-//!   renewed as needed: the only answer with a token), `activate` (Flint's active account), `addAccount` / `cancelAdd`
-//!   (Flint's own Microsoft sign-in, as the app's Add account does), `removeAccount` (signs an account out of Flint, as the
+//!   renewed as needed: the only answer with a token), `activate` (TGGClient's active account), `addAccount` / `cancelAdd`
+//!   (TGGClient's own Microsoft sign-in, as the app's Add account does), `removeAccount` (signs an account out of TGGClient, as the
 //!   app's account menu does; never the one the game plays as).
 //! - Music Player (`media.rs`): `media` (what's playing on this computer as Windows' media controls show it: title, artist,
 //!   app, position, length, which buttons work, the album art's version; `musicOnly` leaves browsers out), `mediaArt` (that
 //!   art at the `size` the game draws it, 8 to 256 px square, as base64 RGBA), `mediaControl` (`action`: `toggle`, `next`,
 //!   `previous` or `seek` to `positionMs`). Nothing in them is private to the player beyond what Windows itself shows.
 //! - Friends (`social/game.rs`): `friends` (the Friends page's state for the account the game plays as, `playing`, only when
-//!   that is Flint's active account, else `account`; trimmed for the game, with the chat it has open, `chat`) and
+//!   that is TGGClient's active account, else `account`; trimmed for the game, with the chat it has open, `chat`) and
 //!   `friendsAction` (`action`: the page's own actions, `{"kind": "send", …}`, run by the same code). The Friends session
-//!   stays Flint's. Every `friends` answer has the state's `revision`; a game that sends it back as `since`, with `waitMs`
-//!   (at most 25 s), is answered as soon as the state differs, so a message pushed to Flint reaches the game at once. At
+//!   stays TGGClient's. Every `friends` answer has the state's `revision`; a game that sends it back as `since`, with `waitMs`
+//!   (at most 25 s), is answered as soon as the state differs, so a message pushed to TGGClient reaches the game at once. At
 //!   most [`MAX_WAITS`] wait at a time (more are answered at once), and one whose game hung up is let go.
-//! - Cosmetics (`store/game.rs`): `cosmetics` (the items the account the game plays as owns in the Flint Store and what it
-//!   wears, from the Store session Flint has; none: an error saying to sign in to the Store in the app), `equip` (`slot`,
+//! - Cosmetics (`store/game.rs`): `cosmetics` (the items the account the game plays as owns in the TGGClient Store and what it
+//!   wears, from the Store session TGGClient has; none: an error saying to sign in to the Store in the app), `equip` (`slot`,
 //!   `id` or none: what the app's Store page sends, after which every running game hears of it) and `cosmeticArt` (an owned
-//!   item's picture, the PNG the Store hashed, as base64). The Store session stays Flint's.
+//!   item's picture, the PNG the Store hashed, as base64). The Store session stays TGGClient's.
 //! - 3D cosmetics' files: `modelFile` (`id`, `part`: geometry, texture, animation or thumbnail), the file of an item the
-//!   account owns or one the Store lists (another player's emote), as the bytes Flint checked against the Store's SHA-256 and
+//!   account owns or one the Store lists (another player's emote), as the bytes TGGClient checked against the Store's SHA-256 and
 //!   size (base64). The game never learns an address or a hash.
 //! - Emote room (`social/emote_room.rs`): `emoteRoom` (`server`: the address the game joined after Minecraft's SRV lookup,
 //!   or none when it left; singleplayer and LAN are never sent a room), `emoteSend` (`kind` `emote` with `cosmeticId`, or
@@ -40,10 +40,10 @@
 //!   `partnerArt` (a listed picture by checksum, from the launcher's checked cache; a WebP as a PNG) and `partnerJoin` (a
 //!   listing's server checked as the launcher's Play checks it, after DNS; the game joins it itself). The feed is public: no
 //!   account is named.
-//! - Community (`store/community_game.rs`): `community` (the Flint Discord's rewards, the account's linked Discord and its
+//! - Community (`store/community_game.rs`): `community` (the TGGClient Discord's rewards, the account's linked Discord and its
 //!   standing, and the invite to open, for the account the game plays as), `rewardArt` (a listed reward's picture, public)
 //!   and `discordLink` (starts linking Discord with the account's Store session and answers Discord's page, checked, for the
-//!   game to open: it is in front). The Store session stays Flint's.
+//!   game to open: it is in front). The Store session stays TGGClient's.
 //! - Showcase (`showcase/game.rs`): `showcase` (the slides the Store's admin panel runs on the in-game main menu, open now,
 //!   checked; none when the Store has no showcase) and `showcaseArt` (a listed slide's picture by its id, downloaded without
 //!   redirects; a WebP as a PNG). Public: no account is named.
@@ -52,7 +52,7 @@
 //!   collections; the newest 8 items until it has them), `creators`, `creator` (`handle`), `storeArt` (a banner's or
 //!   creator's picture by an opaque id: the game never gets an address), `storeBuy` (`id`, `expectedPrice`: a Merit purchase
 //!   with a fresh idempotency key; a refusal answers `ok: false` with the Store's code and its fields) and `giftLink` (`id`,
-//!   `to`: the Store page that gifts it; `open`: Flint opens it). Only for the account the game plays as; the session stays Flint's.
+//!   `to`: the Store page that gifts it; `open`: TGGClient opens it). Only for the account the game plays as; the session stays TGGClient's.
 //! - Library (`content/ingame.rs`):`libraryState` (the game's own profile: how many mods, resource packs and shader packs it
 //!   has), `librarySearch` (`source` modrinth|curseforge, `kind` mod|resourcepack|shader, `query`, `offset`, `sort`: only
 //!   content that fits the profile, each hit marked with what the profile has), `libraryPlan` and `libraryInstall` (`kind`,
@@ -62,17 +62,17 @@
 //!   (a hit's icon by its address, from Modrinth's or CurseForge's picture host only). Always the profile the game was
 //!   launched for: a game can't name another.
 //! - Theme: `theme` (the app's theme, Settings › Appearance: `ember`, `icecream`, `moss`, `bloodstone`, `dusk` or `aurora`), which a game
-//!   asks every few seconds while one of Flint's menus is open so a change in the app shows there at once, and `setTheme`
+//!   asks every few seconds while one of TGGClient's menus is open so a change in the app shows there at once, and `setTheme`
 //!   (`theme`: one of those), a theme the player picked on the in-game Theme page, saved as the app's and shown in its window
 //!   at once (`theme-changed`). One theme everywhere.
 //! - Skin changer (`skin_library.rs`): `skinsList` (the skins added for the account the game plays as), `skinAdd`
 //!   (`username` or `url`: added to that list, never applied), `skinArt` (a listed skin's PNG, base64), `skinApply` (`id`,
 //!   `variant` classic or slim: uploads it with Minecraft's skin endpoint, as the launcher's Apply does) and `skinRemove`.
-//!   Only for the account the game plays as; the sign-in stays Flint's.
-//! - Add account: the game is in front, and on Windows a background process (Flint, minimised) can't bring a window
-//!   forward, so a page Flint opened would stay behind the game (or only flash in the taskbar). A game that says it `opens`
-//!   the page gets Microsoft's sign-in address back and opens it itself (as Minecraft opens a chat link); Flint still runs the
-//!   loopback redirect and the token exchange. A game that doesn't say so has Flint open it, as before.
+//!   Only for the account the game plays as; the sign-in stays TGGClient's.
+//! - Add account: the game is in front, and on Windows a background process (TGGClient, minimised) can't bring a window
+//!   forward, so a page TGGClient opened would stay behind the game (or only flash in the taskbar). A game that says it `opens`
+//!   the page gets Microsoft's sign-in address back and opens it itself (as Minecraft opens a chat link); TGGClient still runs the
+//!   loopback redirect and the token exchange. A game that doesn't say so has TGGClient open it, as before.
 //! - Tokens are never logged here: requests and answers aren't printed, and errors carry messages, not payloads.
 use crate::core::CmdResult;
 use crate::media::{ArtReply, MediaAction, MediaReply};
@@ -87,7 +87,7 @@ use std::time::Duration;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{TcpListener, TcpStream};
 
-/// The environment variables a game started by Flint finds the link in.
+/// The environment variables a game started by TGGClient finds the link in.
 pub const ENV_ADDRESS: &str = "FLINT_LAUNCHER_LINK";
 pub const ENV_SECRET: &str = "FLINT_LAUNCHER_LINK_SECRET";
 /// The protocol version a request must name.
@@ -98,7 +98,7 @@ const READ_TIMEOUT: Duration = Duration::from_secs(5);
 const WORK_TIMEOUT: Duration = Duration::from_secs(90);
 /// What's playing and its buttons: Windows answers in milliseconds; the game asks again soon anyway.
 const MEDIA_TIMEOUT: Duration = Duration::from_secs(4);
-/// A Friends action may sign in first (Flint's server, Mojang, then the action itself).
+/// A Friends action may sign in first (TGGClient's server, Mojang, then the action itself).
 const FRIENDS_TIMEOUT: Duration = Duration::from_secs(45);
 /// The Store: an inventory, or an equip and the inventory after it, or a texture.
 const STORE_TIMEOUT: Duration = Duration::from_secs(40);
@@ -145,7 +145,7 @@ pub struct LinkAccount {
     pub offline: bool,
 }
 
-/// Where Flint's own sign-in started from a game stands.
+/// Where TGGClient's own sign-in started from a game stands.
 #[derive(Serialize, Clone, Debug, PartialEq, Default)]
 #[serde(rename_all = "camelCase", tag = "state")]
 pub enum SignIn {
@@ -186,16 +186,16 @@ pub struct AddReply {
     pub url: Option<String>,
 }
 
-/// What the link asks of Flint. The app's implementation is [`AppBackend`]; tests use a fake.
+/// What the link asks of TGGClient. The app's implementation is [`AppBackend`]; tests use a fake.
 pub trait Backend: Send + Sync + 'static {
     fn accounts(&self) -> AccountsReply;
     fn session(&self, uuid: String) -> impl std::future::Future<Output = CmdResult<GameSession>> + Send;
     fn activate(&self, uuid: &str) -> CmdResult<()>;
-    /// Starts Flint's Microsoft sign-in (`opens`: the game opens the page itself, so Flint doesn't); not started when one from
+    /// Starts TGGClient's Microsoft sign-in (`opens`: the game opens the page itself, so TGGClient doesn't); not started when one from
     /// a game is already waiting.
     fn add_account(&self, opens: bool) -> impl std::future::Future<Output = CmdResult<AddReply>> + Send;
     fn cancel_add(&self);
-    /// Signs `uuid` out of Flint; refused for `playing`, the account the asking game plays as.
+    /// Signs `uuid` out of TGGClient; refused for `playing`, the account the asking game plays as.
     fn remove_account(&self, uuid: &str, playing: Option<&str>) -> CmdResult<()>;
     /// What's playing on this computer (`media.rs`); Err when Windows didn't answer this time.
     fn media(&self, music_only: bool) -> impl std::future::Future<Output = CmdResult<MediaReply>> + Send;
@@ -204,7 +204,7 @@ pub trait Backend: Send + Sync + 'static {
     /// Presses a button of what's playing.
     fn media_control(&self, action: MediaAction, position_ms: Option<u64>, music_only: bool)
         -> impl std::future::Future<Output = CmdResult<()>> + Send;
-    /// Friends for a game playing as `playing` (32 lowercase hex), with its open chat; `account` when Flint's active account
+    /// Friends for a game playing as `playing` (32 lowercase hex), with its open chat; `account` when TGGClient's active account
     /// is another one. With `wait` (the revision the game has, how long it may wait): once the state differs from it.
     fn friends(&self, playing: String, chat: Option<String>, wait: Option<(u64, Duration)>) -> impl std::future::Future<Output = CmdResult<Value>> + Send;
     /// A Friends action for a game playing as `playing`.
@@ -257,7 +257,7 @@ pub trait Backend: Send + Sync + 'static {
     fn store_buy(&self, _playing: String, _id: String, _expected_price: Option<i64>) -> impl std::future::Future<Output = CmdResult<Value>> + Send {
         async { Err("unavailable".into()) }
     }
-    /// The Store page that gifts `id` (to `to`), opened by Flint when `open` (`{"url", "opened"}`).
+    /// The Store page that gifts `id` (to `to`), opened by TGGClient when `open` (`{"url", "opened"}`).
     fn gift_link(&self, _id: String, _to: Option<String>, _open: bool) -> impl std::future::Future<Output = CmdResult<Value>> + Send {
         async { Err("unavailable".into()) }
     }
@@ -406,7 +406,7 @@ enum Op {
     Session { uuid: String },
     Activate { uuid: String },
     AddAccount {
-        /// The game opens Microsoft's page itself (it is in front); older games leave it to Flint.
+        /// The game opens Microsoft's page itself (it is in front); older games leave it to TGGClient.
         #[serde(default)]
         opens: bool,
     },
@@ -526,7 +526,7 @@ enum Op {
         /// The friend (a Minecraft UUID); none: the item's page, whose Gift button picks one.
         #[serde(default)]
         to: Option<String>,
-        /// Flint opens it in the browser too (the game then doesn't).
+        /// TGGClient opens it in the browser too (the game then doesn't).
         #[serde(default)]
         open: bool,
     },
@@ -662,12 +662,12 @@ fn cape_slot() -> String {
     "cape".into()
 }
 
-/// An account as a game names it, in Flint's form (32 lowercase hex); None for anything else.
+/// An account as a game names it, in TGGClient's form (32 lowercase hex); None for anything else.
 fn account_id(text: &str) -> Option<String> {
     crate::store::canonical(text)
 }
 
-/// A call to Flint's Friends or Store with its time limit; running out answers `timeout`.
+/// A call to TGGClient's Friends or Store with its time limit; running out answers `timeout`.
 async fn limited(limit: Duration, work: impl std::future::Future<Output = CmdResult<Value>>) -> CmdResult<Value> {
     tokio::time::timeout(limit, work).await.unwrap_or_else(|_| Err("timeout".into()))
 }
@@ -691,7 +691,7 @@ pub struct Registry {
 struct Game {
     digest: [u8; 32],
     profile: String,
-    /// 32 lowercase hex (Flint's form), or empty when the launch account had no usable id.
+    /// 32 lowercase hex (TGGClient's form), or empty when the launch account had no usable id.
     account: String,
 }
 
@@ -752,7 +752,7 @@ impl Registry {
     }
 }
 
-/// Flint's side of the link: the registry and, once the first game starts, the listener's address.
+/// TGGClient's side of the link: the registry and, once the first game starts, the listener's address.
 #[derive(Default)]
 pub struct GameLink {
     pub registry: Arc<Registry>,
@@ -834,7 +834,7 @@ async fn answer<B: Backend>(line: &str, registry: &Registry, backend: &B, gone: 
     if request.v != PROTOCOL {
         return failure("unsupported version");
     }
-    // Friends and Store cosmetics: only for the account this game is signed in as. Another account it names (one of Flint's
+    // Friends and Store cosmetics: only for the account this game is signed in as. Another account it names (one of TGGClient's
     // others, or anyone's) is answered `account` before Friends or the Store hear of it.
     let signed_in = registry.account(&request.secret);
     let own = |playing: &str| -> Option<String> { account_id(playing).filter(|p| signed_in.as_deref() == Some(p.as_str())) };
@@ -846,7 +846,7 @@ async fn answer<B: Backend>(line: &str, registry: &Registry, backend: &B, gone: 
                 Ok(serde_json::to_value(session).unwrap_or_default())
             }
             Ok(Err(error)) => Err(error),
-            Err(_) => Err("Flint took too long to renew the sign-in. Try again.".into()),
+            Err(_) => Err("TGGClient took too long to renew the sign-in. Try again.".into()),
         },
         Op::Activate { uuid } => backend.activate(&uuid).map(|_| json!({})),
         Op::AddAccount { opens } => backend.add_account(opens).await.map(|reply| serde_json::to_value(reply).unwrap_or_default()),
@@ -1111,7 +1111,7 @@ async fn answer<B: Backend>(line: &str, registry: &Registry, backend: &B, gone: 
     }
 }
 
-/// The app's backend: Flint's accounts file, its token store and its sign-in.
+/// The app's backend: TGGClient's accounts file, its token store and its sign-in.
 pub struct AppBackend {
     pub app: tauri::AppHandle,
 }
@@ -1157,7 +1157,7 @@ impl Backend for AppBackend {
             accounts: file
                 .accounts
                 .into_iter()
-                .map(|a| LinkAccount { uuid: a.uuid, username: a.username, offline: a.qa })
+                .map(|a| LinkAccount { uuid: a.uuid, username: a.username, offline: a.qa || a.offline })
                 .collect(),
             sign_in,
         }
@@ -1210,7 +1210,7 @@ impl Backend for AppBackend {
             let task = app.clone();
             tauri::async_runtime::spawn(async move {
                 let state = tauri::Manager::state::<crate::core::AppState>(&task);
-                // Flint's active account stays the game's: the game switches to the new account itself, then says so.
+                // TGGClient's active account stays the game's: the game switches to the new account itself, then says so.
                 let result = crate::auth::finish_sign_in(&task, &state, pending, false).await;
                 *status.lock().unwrap() = match &result {
                     Ok(account) => SignIn::Done { uuid: account.uuid.clone(), username: account.username.clone() },
@@ -1712,7 +1712,7 @@ mod tests {
     const ART_SHA: &str = "9b4b11fb5dd783d98f9c752ca00cd0b923f1e495bf3e6ae03c5b9b8bf6cf6f33";
     const REWARD: &str = "00000000-0000-4000-8000-0000000000a1";
 
-    /// The account the fake's games play as (Flint's active one), and another of Flint's.
+    /// The account the fake's games play as (TGGClient's active one), and another of TGGClient's.
     const PLAYING: &str = "8667ba71b85a4004af54457a9734eed7";
     const PLAYING_DASHED: &str = "8667ba71-b85a-4004-af54-457a9734eed7";
     const FRIEND: &str = "ec561538f3fd461daff5086b22154bce";
@@ -1994,7 +1994,7 @@ mod tests {
 
         let asked = fake.asked.lock().unwrap().clone();
         assert!(!asked.iter().any(|a| a.contains(&FRIEND[..8]) && !a.starts_with("giftLink")), "nothing ran for another account: {asked:?}");
-        assert!(asked.contains(&format!("giftLink {} {FRIEND} false", &CAPE[..8])), "the friend in Flint's form: {asked:?}");
+        assert!(asked.contains(&format!("giftLink {} {FRIEND} false", &CAPE[..8])), "the friend in TGGClient's form: {asked:?}");
         assert_eq!(asked.iter().filter(|a| a.starts_with("storeBuy")).count(), 2);
     }
 
@@ -2068,7 +2068,7 @@ mod tests {
         assert_eq!(ask(address, &secret, json!({ "op": "activate", "uuid": "zz" })).await["ok"], false);
         let page = "https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize?x";
         assert_eq!(ask(address, &secret, json!({ "op": "addAccount" })).await, json!({ "ok": true, "started": true, "url": page }));
-        assert_eq!(fake.opened_by_game.load(Ordering::SeqCst), 0, "an older game leaves the page to Flint");
+        assert_eq!(fake.opened_by_game.load(Ordering::SeqCst), 0, "an older game leaves the page to TGGClient");
         assert_eq!(
             ask(address, &secret, json!({ "op": "addAccount", "opens": true })).await,
             json!({ "ok": true, "started": false, "url": page }),
@@ -2151,7 +2151,7 @@ mod tests {
         let (address, registry, fake) = link().await;
         let game = registry.register("p", PLAYING);
         let other_game = registry.register("q", FRIEND);
-        // Naming another of Flint's accounts (or anyone's) gets nothing from Friends or the Store.
+        // Naming another of TGGClient's accounts (or anyone's) gets nothing from Friends or the Store.
         for op in [
             json!({ "op": "friends", "playing": FRIEND }),
             json!({ "op": "friendsAction", "playing": FRIEND, "action": { "kind": "settings", "status": "busy" } }),
@@ -2560,7 +2560,7 @@ mod tests {
         let applied = ask(address, &secret, json!({ "op": "skinApply", "playing": PLAYING, "id": SKIN, "variant": "slim" })).await;
         assert_eq!(applied["variant"], "slim");
         assert_eq!(ask(address, &secret, json!({ "op": "skinRemove", "playing": PLAYING, "id": SKIN })).await["ok"], true);
-        // Malformed asks never reach Flint, nor another account's.
+        // Malformed asks never reach TGGClient, nor another account's.
         for bad in [
             json!({ "op": "skinAdd", "playing": PLAYING }),
             json!({ "op": "skinAdd", "playing": PLAYING, "username": "a", "url": "https://example.com/s.png" }),

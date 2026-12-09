@@ -4,7 +4,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The look shared by Flint's one-line counters (FPS, CPS, Ping, Playtime, Memory, Reach...): a display mode (in a box,
+ * The look shared by TGGClient's one-line counters (FPS, CPS, Ping, Playtime, Memory, Reach...): a display mode (in a box,
  * between brackets, or just text), the box (fill, Static or Dynamic width, height, border, corners, alignment) and the
  * text (colour, shadow). Each module makes its own instance, as a setting belongs to exactly one module; the ids are
  * the same in every module, so files read alike. What the settings page shows is exactly what the HUD draws

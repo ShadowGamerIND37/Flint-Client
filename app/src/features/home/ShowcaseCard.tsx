@@ -6,7 +6,7 @@ import { onWindowMinimized } from "../../lib/windowFocus";
 import { Icon } from "../../ui/Icon";
 
 /**
- * Home's small sponsored card: Flint's own slides (sponsors, partners, promotions) from Flint Admin, 3:1, under the side
+ * Home's small sponsored card: TGGClient's own slides (sponsors, partners, promotions) from TGGClient Admin, 3:1, under the side
  * column's other cards. Labelled "Sponsored" so players always know what it is. Rotates with a thin progress line, pauses
  * while the pointer or keyboard is on it (and while Home isn't shown), fades between slides (no animation with reduced
  * motion), and a click opens the slide's link in the system browser. With no slides, or none whose picture loaded, nothing

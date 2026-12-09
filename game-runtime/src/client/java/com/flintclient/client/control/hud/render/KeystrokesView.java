@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Key size, the gap between keys and the corner radius are the module's own; each key is its own panel in the
  * module's style, with no panel around the whole module. Labels are rebuilt only when a binding or the language
- * changes. The arrows are one arrow glyph turned (Flint's typeface has only the up and down arrows), or Minecraft's
+ * changes. The arrows are one arrow glyph turned (TGGClient's typeface has only the up and down arrows), or Minecraft's
  * own arrows in the Classic style.
  */
 final class KeystrokesView extends ModuleView {

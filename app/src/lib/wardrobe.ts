@@ -31,7 +31,7 @@ export function categoryInfo(inventory: StoreInventory | null | undefined, liste
   return info;
 }
 
-/** The categories the sidebar shows: every one but "More", which shows only when a newer Store sent a kind Flint doesn't know. */
+/** The categories the sidebar shows: every one but "More", which shows only when a newer Store sent a kind TGGClient doesn't know. */
 export function shownCategories(info: Record<CategoryId, CategoryInfo>): CategoryId[] {
   return CATEGORIES.map((c) => c.id).filter((id) => id !== "more" || info.more.count > 0);
 }

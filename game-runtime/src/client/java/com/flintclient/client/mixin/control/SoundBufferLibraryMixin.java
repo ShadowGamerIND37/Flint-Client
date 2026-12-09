@@ -15,10 +15,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Supplies the samples of Flint's generated interface sounds ({@code UiSounds}) where Minecraft would decode
+ * Supplies the samples of TGGClient's generated interface sounds ({@code UiSounds}) where Minecraft would decode
  * an Ogg file. The buffer goes into Minecraft's own cache, so later plays reuse it and the engine frees it
  * with the rest (on a sound reload or device change), after which the next play makes a fresh one. Other
- * namespaces, and Flint files that aren't generated sounds, go on to vanilla untouched, as does every file
+ * namespaces, and TGGClient files that aren't generated sounds, go on to vanilla untouched, as does every file
  * once the sounds have failed ({@link ControlCenter#soundBuffer} guards them). Runs when a sound starts
  * playing, never per frame.
  */

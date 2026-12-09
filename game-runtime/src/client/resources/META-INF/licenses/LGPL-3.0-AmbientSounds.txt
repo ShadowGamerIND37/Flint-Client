@@ -1,8 +1,8 @@
-Ambient Sounds in Flint is adapted from AmbientSounds 6.3.11 (https://github.com/CreativeMD/AmbientSounds),
+Ambient Sounds in TGGClient is adapted from AmbientSounds 6.3.11 (https://github.com/CreativeMD/AmbientSounds),
 Copyright CreativeMD and AriaFreeze, licensed under the GNU Lesser General Public License version 3 (below), which
 builds on the GNU GPL version 3 (in GPL-3.0-SoundPhysicsRemastered.txt). Adapted: the engine code and its data
 (dimensions, regions, sound categories, features, block groups) in assets/flintclient/ambientsounds. The mod's audio
-recordings are not included; Flint's engine plays Minecraft's own sounds.
+recordings are not included; TGGClient's engine plays Minecraft's own sounds.
 
                    GNU LESSER GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007

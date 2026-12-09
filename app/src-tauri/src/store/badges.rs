@@ -1,10 +1,10 @@
-//! Badges: the role marks a Flint account owns (`GET /api/v1/me/` `badges`, always "default" first, then rank order) and
+//! Badges: the role marks a TGGClient account owns (`GET /api/v1/me/` `badges`, always "default" first, then rank order) and
 //! the one other players see (`badge`), chosen with `PUT /api/v1/me/badge/` `{"tag": …}`. Presence then hands the chosen
 //! one to other players. A Store that doesn't send the fields yet answers [`Badges`] `known: false`: the launcher shows the
-//! Flint mark only and the game keeps its own choice, as before.
+//! TGGClient mark only and the game keeps its own choice, as before.
 use super::*;
 
-/// Every mark the Store may name, in its rank order ("default" first). A name Flint doesn't know is left out.
+/// Every mark the Store may name, in its rank order ("default" first). A name TGGClient doesn't know is left out.
 pub const TAGS: [&str; 9] = ["default", "owner", "co_owner", "developer", "staff", "content_creator", "trial_creator", "vip", "special"];
 
 pub const SLOW_DOWN: &str = "You're changing your badge too often. Wait a minute and try again.";
@@ -12,7 +12,7 @@ pub const SLOW_DOWN: &str = "You're changing your badge too often. Wait a minute
 #[derive(Serialize, Debug, Clone, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Badges {
-    /// Whether the Store sent badges at all (false: today's Store; only the Flint mark is shown).
+    /// Whether the Store sent badges at all (false: today's Store; only the TGGClient mark is shown).
     pub known: bool,
     /// The marks owned, "default" first, in the Store's rank order.
     pub badges: Vec<String>,
@@ -26,7 +26,7 @@ impl Badges {
     }
 }
 
-/// `badges`/`badge` of a `/me` (or `PUT /me/badge/`) answer, checked: only names Flint knows, "default" always first and
+/// `badges`/`badge` of a `/me` (or `PUT /me/badge/`) answer, checked: only names TGGClient knows, "default" always first and
 /// once, and a chosen badge that is one of them (else "default"). None when the answer has no `badges` list.
 pub fn parse(body: &Value) -> Option<Badges> {
     let list = body.get("badges")?.as_array()?;
@@ -44,8 +44,8 @@ pub fn parse(body: &Value) -> Option<Badges> {
 fn badge_failure(state: &AppState, uuid: &str, failure: Failure) -> String {
     match &failure {
         Failure::Refused { status: 429, .. } => SLOW_DOWN.into(),
-        Failure::Refused { code, .. } if code == "not_owned" => "That badge isn't yours (any more). Flint decides which badges you have.".into(),
-        Failure::Refused { code, .. } if code == "invalid_tag" => "Flint doesn't know that badge. Update Flint and try again.".into(),
+        Failure::Refused { code, .. } if code == "not_owned" => "That badge isn't yours (any more). TGGClient decides which badges you have.".into(),
+        Failure::Refused { code, .. } if code == "invalid_tag" => "TGGClient doesn't know that badge. Update TGGClient and try again.".into(),
         _ => action_failure(state, uuid, failure),
     }
 }
@@ -61,7 +61,7 @@ pub async fn list(state: &AppState, uuid: &str) -> CmdResult<Badges> {
 /// what is shown afterwards.
 pub async fn set(state: &AppState, uuid: &str, tag: &str) -> CmdResult<Badges> {
     if !TAGS.contains(&tag) {
-        return Err("Flint doesn't know that badge. Update Flint and try again.".into());
+        return Err("TGGClient doesn't know that badge. Update TGGClient and try again.".into());
     }
     let session = session_for_action(state, uuid)?;
     let answer = call(state, Method::PUT, "/api/v1/me/badge/", Some(&session.token), Some(json!({ "tag": tag })), None)

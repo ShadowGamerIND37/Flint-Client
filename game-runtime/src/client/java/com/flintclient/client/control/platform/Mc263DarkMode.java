@@ -13,12 +13,12 @@ import net.minecraft.resources.Identifier;
 /**
  * Minecraft 26.3's side of Dark Mode: Minecraft's own menu pictures (buttons, fields, sliders, inventories, menu
  * backgrounds) drawn in the chosen shade instead of their light grey, buttons under the pointer in the accent, the
- * inventory titles in a light grey to read on it, and the hotbar too if wanted. Flint's own screens and the rest of the HUD
+ * inventory titles in a light grey to read on it, and the hotbar too if wanted. TGGClient's own screens and the rest of the HUD
  * are left alone. Its key turns it on and off. Fault-isolated; nothing is allocated per picture.
  */
 public final class Mc263DarkMode {
 	private static final HookGuard GUARD = new HookGuard("dark mode",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int DARK = Mods.index(DarkMode.ID);
 	/** Minecraft's menu grey (#C6C6C6): the shade replaces it, so pictures are scaled by shade / this. */
 	private static final float GREY = 198.0F;

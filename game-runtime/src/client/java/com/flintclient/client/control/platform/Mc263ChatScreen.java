@@ -30,9 +30,9 @@ import org.jspecify.annotations.Nullable;
 public final class Mc263ChatScreen {
 	private static final int CHAT = Mods.index(UtilityMods.Chat.ID);
 	private static final HookGuard GUARD = new HookGuard("chat screen", (path, error) -> FlintClient.LOGGER.warn(
-		"Flint: the {} hook failed; it's off for this session", path, error));
+		"TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final String[] TABS = {"All", "Chat", "Server", "Private", ""};
-	/** Flint's orange (the theme's accent on another theme), for the tab showing and the search box in use. */
+	/** TGGClient's orange (the theme's accent on another theme), for the tab showing and the search box in use. */
 	private static final int EMBER_ACCENT = 0xFFFF8139;
 	private static final int ROW_HEIGHT = 11;
 	private static final int SEARCH_WIDTH = 110;

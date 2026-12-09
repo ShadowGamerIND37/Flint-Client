@@ -11,7 +11,7 @@ class WaypointShareTest {
 	void aSharedLineReadsBack() {
 		Waypoint home = new Waypoint("Home (old)", 120, 64, -30, "minecraft:the_nether", 0xFF8139, true);
 		String line = WaypointShare.line(home);
-		assertEquals("[Flint waypoint] Home [old] at x 120, y 64, z -30 (Nether)", line);
+		assertEquals("[TGGClient waypoint] Home [old] at x 120, y 64, z -30 (Nether)", line);
 		WaypointShare.Found found = WaypointShare.find("<Steve> " + line, false);
 		assertNotNull(found);
 		assertEquals("Home [old]", found.name());

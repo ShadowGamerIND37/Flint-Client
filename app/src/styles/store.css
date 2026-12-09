@@ -1,6 +1,6 @@
 /*
  * The Store page (features/pages/StorePage.tsx, features/store), laid out as a wardrobe: a header (title, Merit, Orders,
- * Open Flint Store, "⋯"), then a sticky 3D stage on the left beside the slot tabs and one grid of equal tiles. Orders and
+ * Open TGGClient Store, "⋯"), then a sticky 3D stage on the left beside the slot tabs and one grid of equal tiles. Orders and
  * Merit open in a side panel (.store-drawer). Before there is anything of the account's: one hero card.
  *
  * One system: the gaps are 8, 12, 16 and 20 px (the --space scale), every surface is the same card (--surface-1, a 1 px
@@ -71,7 +71,7 @@
   gap: var(--space-2);
 }
 
-/* "Test Store": only when Flint isn't connected to the live Store. */
+/* "Test Store": only when TGGClient isn't connected to the live Store. */
 .store-test-chip {
   display: inline-flex;
   align-items: center;
@@ -1418,7 +1418,7 @@ button.store-tile:hover:not([aria-disabled="true"]) .store-art-cape {
   }
 }
 
-/* Smaller than Flint's own minimum window, or zoomed in: the stage goes above the items. */
+/* Smaller than TGGClient's own minimum window, or zoomed in: the stage goes above the items. */
 @media (max-width: 860px) {
   .store-main {
     grid-template-columns: minmax(0, 1fr);

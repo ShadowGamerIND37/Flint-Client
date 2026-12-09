@@ -11,7 +11,7 @@ import com.flintclient.client.render.FontFace;
 
 /**
  * The HUD's typeface: Minecraft's own font ({@link #VANILLA}) in every style and role, drawn at a whole number of
- * pixels per font pixel so it stays pixel-crisp, as the owner asked for all of Flint's in-game text. The styles
+ * pixels per font pixel so it stays pixel-crisp, as the owner asked for all of TGGClient's in-game text. The styles
  * differ in their panels and shadows ({@link HudStyle}), not their letters. Indexed per style, role and size step so
  * callers keep one face per slot. Render thread.
  */
@@ -27,10 +27,10 @@ final class HudFaces {
 	static final FontFace VANILLA = new VanillaFace();
 
 	/**
-	 * The HUD's faces in Flint's one font setting ({@link UiFont}, the Flint app's Settings › Appearance › Font), one per style
+	 * The HUD's faces in TGGClient's one font setting ({@link UiFont}, the TGGClient app's Settings › Appearance › Font), one per style
 	 * (its texts differ: "FPS", "FPS:", "fps"), so a change of font there changes every HUD module at once. A {@link ScaledFont}
-	 * of Flint's UI face sized so its capitals are 7 units, as Minecraft's: with the Minecraft font chosen it is drawn as
-	 * Minecraft's font at the HUD's own pixel scale (pixel for pixel as before), with Flint's or the gothic face it is that face
+	 * of TGGClient's UI face sized so its capitals are 7 units, as Minecraft's: with the Minecraft font chosen it is drawn as
+	 * Minecraft's font at the HUD's own pixel scale (pixel for pixel as before), with TGGClient's or the gothic face it is that face
 	 * at the same cap height ({@code PixelFace#shown}, {@code TextLine}). {@link HudPen} draws every HUD text in these.
 	 */
 	static final int UI = COUNT;
@@ -41,7 +41,7 @@ final class HudFaces {
 	private static final FontFace[] FACES = new FontFace[COUNT];
 	private static DigitRun vanillaDigits;
 	private static FontFace uiFace;
-	/** The UI face's digits per family (Flint's, gothic): a run caches its glyphs per scale in the family it was made in. */
+	/** The UI face's digits per family (TGGClient's, gothic): a run caches its glyphs per scale in the family it was made in. */
 	private static DigitRun uiDigits;
 	private static DigitRun gothicDigits;
 

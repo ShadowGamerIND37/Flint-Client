@@ -1,5 +1,5 @@
 /**
- * Animated Flint Store capes: the timing and layout the launcher's previews play them by. The manifest is the Store's
+ * Animated TGGClient Store capes: the timing and layout the launcher's previews play them by. The manifest is the Store's
  * `asset.animation` (Store docs/LAUNCHER-API.md "Animated capes"), checked in Rust (src-tauri/src/store/anim.rs) and handed
  * over without strip addresses or hashes; the strips themselves come checked from `api.storeCapeStrip`.
  *

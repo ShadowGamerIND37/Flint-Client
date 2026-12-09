@@ -63,7 +63,7 @@ fn profile(root: &Path, dir: &Path, state: &Value) -> Source {
             s.id = Some(folder.clone());
             s.problem = Some(match other {
                 Some(Err(e)) => e,
-                _ => "Its profile.json isn't one Flint can read.".into(),
+                _ => "Its profile.json isn't one TGGClient can read.".into(),
             });
             return s;
         }

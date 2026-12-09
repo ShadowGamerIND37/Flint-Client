@@ -23,7 +23,7 @@ pub enum Kind {
     Not(String),
 }
 
-const NOT_A_PACK: &str = "This zip isn't a resource pack (no pack.mcmeta at its top) or a shader pack (no shaders folder at its top), so Flint can't tell where it goes.";
+const NOT_A_PACK: &str = "This zip isn't a resource pack (no pack.mcmeta at its top) or a shader pack (no shaders folder at its top), so TGGClient can't tell where it goes.";
 
 /// What a zip with these entry names is (names as the central directory lists them).
 pub fn classify_names<'a>(names: impl IntoIterator<Item = &'a str>) -> Kind {
@@ -65,9 +65,9 @@ pub fn classify_names<'a>(names: impl IntoIterator<Item = &'a str>) -> Kind {
 
 /// What a zip file is, from its central directory alone.
 pub fn classify_zip(path: &Path) -> Kind {
-    let Ok(file) = std::fs::File::open(path) else { return Kind::Not("Flint couldn't read this file. Check that it still exists and try again.".into()) };
+    let Ok(file) = std::fs::File::open(path) else { return Kind::Not("TGGClient couldn't read this file. Check that it still exists and try again.".into()) };
     let Ok(archive) = zip::ZipArchive::new(std::io::BufReader::new(file)) else {
-        return Kind::Not("This zip is damaged or only partly downloaded, so Flint couldn't read it.".into());
+        return Kind::Not("This zip is damaged or only partly downloaded, so TGGClient couldn't read it.".into());
     };
     if archive.len() > MAX_ZIP_ENTRIES {
         return Kind::Not("This zip holds too many files to be a pack.".into());
@@ -110,7 +110,7 @@ fn tree(dir: &Path) -> Result<Vec<(PathBuf, u64)>, String> {
     let mut total = 0u64;
     let mut stack = vec![PathBuf::new()];
     while let Some(rel) = stack.pop() {
-        let entries = std::fs::read_dir(dir.join(&rel)).map_err(|e| format!("Flint couldn't read the folder: {e}"))?;
+        let entries = std::fs::read_dir(dir.join(&rel)).map_err(|e| format!("TGGClient couldn't read the folder: {e}"))?;
         for entry in entries.flatten() {
             let Ok(kind) = entry.file_type() else { continue };
             let path = rel.join(entry.file_name());
@@ -157,10 +157,10 @@ fn already_in(dir: &Path, source: &Path, name: &str, files: Option<&[(PathBuf, u
 /// Copies a pack (a .zip or a folder already classified as `kind`) into `dir`.
 pub fn add_pack(source: &Path, kind_name: &'static str, dir: &Path) -> Added {
     let refuse = |why: String| Added { kind: kind_name, ..added(source, "refused", Some(why)) };
-    let Ok(meta) = std::fs::symlink_metadata(source) else { return refuse("Flint couldn't read this file. Check that it still exists and try again.".into()) };
+    let Ok(meta) = std::fs::symlink_metadata(source) else { return refuse("TGGClient couldn't read this file. Check that it still exists and try again.".into()) };
     let folder = meta.is_dir();
     let Some(name) = source.file_name().and_then(|n| n.to_str()).and_then(|n| pack_name(n, !folder)) else {
-        return refuse("Flint can't use this name for a pack. Rename it and try again.".into());
+        return refuse("TGGClient can't use this name for a pack. Rename it and try again.".into());
     };
     let files = if folder {
         match tree(source) {
@@ -169,7 +169,7 @@ pub fn add_pack(source: &Path, kind_name: &'static str, dir: &Path) -> Added {
         }
     } else {
         if !meta.is_file() {
-            return refuse("Flint couldn't read this file. Check that it still exists and try again.".into());
+            return refuse("TGGClient couldn't read this file. Check that it still exists and try again.".into());
         }
         if meta.len() > MAX_PACK {
             return refuse("It is larger than 1 GB, which is too big for a pack.".into());

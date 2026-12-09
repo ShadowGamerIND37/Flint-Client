@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Launches an installed Flint Client and samples CPU and memory of the app plus
+# Launches an installed TGGClient and samples CPU and memory of the app plus
 # the WebKit helper processes it spawns (identified as helpers that did not exist before launch).
 # Usage: scripts/perf-sample.sh "<path to .app>" <seconds> [interval]
 # Output columns: elapsed_s  app_cpu%  web_cpu%  gpu_cpu%  app_MB  web_MB  gpu_MB

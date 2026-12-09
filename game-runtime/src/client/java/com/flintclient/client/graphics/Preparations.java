@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Things made ahead of use on worker threads (Flint's font providers, see render/FontPreload), for one GUI
+ * Things made ahead of use on worker threads (TGGClient's font providers, see render/FontPreload), for one GUI
  * scale at a time, until the render thread takes them or they go stale.
  *
  * <p>Each job runs at most once, on whichever thread claims it first: a worker, or the render thread when
@@ -172,7 +172,7 @@ public final class Preparations<K, V extends AutoCloseable> {
 			} catch (ExecutionException | CancellationException e) {
 				// A failed job made nothing to close.
 			} catch (TimeoutException e) {
-				FlintClient.LOGGER.warn("Flint font preparations didn't finish within {} s of shutdown", SHUTDOWN_WAIT_SECONDS);
+				FlintClient.LOGGER.warn("TGGClient font preparations didn't finish within {} s of shutdown", SHUTDOWN_WAIT_SECONDS);
 				break;
 			} catch (InterruptedException e) {
 				Thread.currentThread().interrupt();
@@ -189,7 +189,7 @@ public final class Preparations<K, V extends AutoCloseable> {
 		try {
 			value.close();
 		} catch (Exception e) {
-			FlintClient.LOGGER.warn("Couldn't close a stale Flint preparation", e);
+			FlintClient.LOGGER.warn("Couldn't close a stale TGGClient preparation", e);
 		}
 	}
 

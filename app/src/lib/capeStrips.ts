@@ -1,5 +1,5 @@
 /**
- * An animated Flint cape's strips: fetched, decoded to ImageBitmaps and freed. Kept apart from capeTexture.ts (which needs
+ * An animated TGGClient cape's strips: fetched, decoded to ImageBitmaps and freed. Kept apart from capeTexture.ts (which needs
  * three.js) so the eager start-up path (Home's displayed cape, lib/displayedCape.ts) never pulls three.js into the first
  * bundle; the 3D previews load it with their own chunks.
  */
@@ -26,7 +26,7 @@ export async function decodeStrip(bytes: ArrayBuffer, manifest: CapeAnimation, i
     }
     const whole = await createImageBitmap(blob, BITMAP);
     try {
-      if (whole.width !== width || whole.height !== height) throw new Error("This cape's animation isn't the size the Flint Store listed.");
+      if (whole.width !== width || whole.height !== height) throw new Error("This cape's animation isn't the size the TGGClient Store listed.");
       const canvas = document.createElement("canvas");
       canvas.width = half.resizeWidth;
       canvas.height = half.resizeHeight;
@@ -42,7 +42,7 @@ export async function decodeStrip(bytes: ArrayBuffer, manifest: CapeAnimation, i
   const bitmap = await createImageBitmap(blob, BITMAP);
   if (bitmap.width !== width || bitmap.height !== height) {
     bitmap.close();
-    throw new Error("This cape's animation isn't the size the Flint Store listed.");
+    throw new Error("This cape's animation isn't the size the TGGClient Store listed.");
   }
   return bitmap;
 }

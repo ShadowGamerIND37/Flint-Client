@@ -37,7 +37,7 @@ public final class Mc263Hotbar {
 	/** From the first heart row's bottom to the held item's name: hearts, armor and the gap Minecraft leaves. */
 	private static final float STATUS_HEIGHT = 29;
 	private static final HookGuard GUARD = new HookGuard("hotbar size",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 
 	/** {@link #place}'s answer. */
 	public static float scale = 1;

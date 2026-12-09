@@ -28,12 +28,12 @@ import org.jspecify.annotations.Nullable;
 /**
  * Minecraft 26.3's side of the third batch's world looks: Shield Status (the tint your held shield is drawn with), Glint
  * (Minecraft's two glint textures swapped for recoloured, cleared or cycling ones; shiny potions), Mob Overlay (Minecraft's
- * own glowing outline in Flint's colour and thickness, or a translucent fill over each mob). Loot Beams is
+ * own glowing outline in TGGClient's colour and thickness, or a translucent fill over each mob). Loot Beams is
  * {@link Mc263LootBeams}. Fault-isolated.
  */
 public final class Mc263LookMods {
 	private static final HookGuard GUARD = new HookGuard("world looks",
-		(path, error) -> FlintClient.LOGGER.warn("Flint: the {} hook failed; it's off for this session", path, error));
+		(path, error) -> FlintClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int SHIELD = Mods.index(ShieldStatus.ID);
 	private static final int GLINT = Mods.index(Glint.ID);
 	private static final int MOBS = Mods.index(MobOverlay.ID);
@@ -102,7 +102,7 @@ public final class Mc263LookMods {
 
 	// ---------- Glint ----------
 
-	/** A glint texture Flint drew: repeating and smoothed, as Minecraft's own glint is. */
+	/** A glint texture TGGClient drew: repeating and smoothed, as Minecraft's own glint is. */
 	private static final class GlintTexture extends DynamicTexture {
 		GlintTexture(Identifier id, NativeImage image) {
 			super(id::toString, image);
@@ -188,7 +188,7 @@ public final class Mc263LookMods {
 				originals[which] = NativeImage.read(in);
 			}
 		} catch (Exception e) {
-			FlintClient.LOGGER.warn("Flint: couldn't read {}", id, e);
+			FlintClient.LOGGER.warn("TGGClient: couldn't read {}", id, e);
 		}
 		return originals[which];
 	}

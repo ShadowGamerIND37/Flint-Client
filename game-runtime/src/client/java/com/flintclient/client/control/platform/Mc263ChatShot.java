@@ -29,12 +29,12 @@ import org.jspecify.annotations.Nullable;
 public final class Mc263ChatShot {
 	private static final int CHAT = Mods.index(UtilityMods.Chat.ID);
 	private static final HookGuard GUARD = new HookGuard("chat screenshot", (path, error) -> FlintClient.LOGGER.warn(
-		"Flint: the {} hook failed; it's off for this session", path, error));
+		"TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final DateTimeFormatter NAME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss", Locale.ROOT);
 	/** A request the chat never drew (closed straight away) is dropped after this long. */
 	private static final long GIVE_UP_MS = 1500;
 	private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(runnable -> {
-		Thread thread = new Thread(runnable, "Flint chat screenshot");
+		Thread thread = new Thread(runnable, "TGGClient chat screenshot");
 		thread.setDaemon(true);
 		return thread;
 	});
@@ -143,7 +143,7 @@ public final class Mc263ChatShot {
 			float y0 = BOX[1];
 			float x1 = BOX[2];
 			float y1 = BOX[3];
-			// Frame pixels per GUI pixel: the GUI scale (Flint's half steps included), not the frame over the GUI's rounded size.
+			// Frame pixels per GUI pixel: the GUI scale (TGGClient's half steps included), not the frame over the GUI's rounded size.
 			double fractional = com.flintclient.client.platform.GuiScaleState.fractional();
 			double guiScale = fractional > 0 ? fractional : mc.getWindow().getGuiScale();
 			int destination = Mods.state(CHAT).option(UtilityMods.Chat.SHOT_TO);
@@ -215,7 +215,7 @@ public final class Mc263ChatShot {
 				said = saved != null ? "Message saved to screenshots" : "Couldn't save the message";
 			}
 		} catch (Exception | LinkageError e) {
-			FlintClient.LOGGER.warn("Flint: couldn't take the message's picture", e);
+			FlintClient.LOGGER.warn("TGGClient: couldn't take the message's picture", e);
 			said = "Couldn't take the message's picture";
 		}
 		Mc263NoticeToast.show(said);
@@ -235,7 +235,7 @@ public final class Mc263ChatShot {
 			}
 			return javax.imageio.ImageIO.write(image, "png", file) ? file : null;
 		} catch (Exception | LinkageError e) {
-			FlintClient.LOGGER.warn("Flint: couldn't save the message's picture", e);
+			FlintClient.LOGGER.warn("TGGClient: couldn't save the message's picture", e);
 			return null;
 		}
 	}

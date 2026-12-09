@@ -3,7 +3,7 @@
 //! - Instances folder (support.curseforge.com, "Getting started"): `%USERPROFILE%\curseforge\minecraft\Instances` on
 //!   Windows, `~/Documents/curseforge/minecraft/Instances` on macOS; older `Documents\curseforge`, `Documents\Curse` and
 //!   `Documents\Twitch` folders are probed too (the Modrinth App's importer falls back to the first). The player can
-//!   move it in CurseForge's settings, which Flint can't read: then they choose the folder.
+//!   move it in CurseForge's settings, which TGGClient can't read: then they choose the folder.
 //! - Each instance folder holds `minecraftinstance.json` (the check every other importer uses). Keys are read in any
 //!   letter case (2017 files wrote `Name`): `name`, `gameVersion`, `baseModLoader` (null for Vanilla; `name`
 //!   `forge-47.2.0` / `neoforge-21.1.200` / `fabric-0.16.9-1.20.4` / `quilt-0.25.0-1.20.6`, `forgeVersion` (the loader's

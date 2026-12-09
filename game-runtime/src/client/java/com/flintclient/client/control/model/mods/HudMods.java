@@ -107,7 +107,7 @@ public final class HudMods {
 		public static final BoolSetting OVERLAY = new BoolSetting("overlay", "Saturation overlay",
 			"Your current saturation level, outlined on the hunger bar", true);
 		public static final RgbSetting COLOR = new RgbSetting("color", "Saturation color",
-			"The colour of the outlines it is switched on for (off: AppleSkin's gold); Flint's look is red", 0xFF0000);
+			"The colour of the outlines it is switched on for (off: AppleSkin's gold); TGGClient's look is red", 0xFF0000);
 		public static final BoolSetting COLOR_OVERLAY = new BoolSetting("colorOverlay", "Color the overlay",
 			"The saturation overlay in Saturation color", true);
 		public static final BoolSetting COLOR_GAIN = new BoolSetting("colorGain", "Color the gain overlay",
@@ -144,7 +144,7 @@ public final class HudMods {
 			.section("Health Gain", HEALTH_GAIN, NATURAL_REGEN)
 			.section(STYLE.section("Style")).section(STYLE.detailSection()).style(STYLE)
 			.hud(HudPlacement.of(Anchor.TOP, 0, 55)).needs(Requirement.WORLD)
-			.note("AppleSkin's overlays, with its look and timing. In single player and on your own LAN world Flint reads your "
+			.note("AppleSkin's overlays, with its look and timing. In single player and on your own LAN world TGGClient reads your "
 				+ "saturation and exhaustion from the game you host, as AppleSkin's server half sends them; on a server, saturation is "
 				+ "what the server sends and exhaustion stays at zero (servers don't send it). A food's values are the ones the game knows "
 				+ "for it; food that makes you sick shows in the hunger colours, and a golden apple's regeneration counts in its health "

@@ -17,7 +17,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Friends and the Flint Store for the game, through the game link to the Flint app that started it ({@link LauncherLink},
+ * Friends and the TGGClient Store for the game, through the game link to the TGGClient app that started it ({@link LauncherLink},
  * the launcher's {@code social/game.rs} and {@code store/game.rs}): the Friends page's state and actions, the account's Store
  * items, wearing one, and an item's picture. The sessions stay the launcher's: the game sends only what it plays as
  * ({@code playing}) and what the player did.
@@ -27,9 +27,9 @@ import org.jspecify.annotations.Nullable;
  * render thread. Platform-free (Gson and sockets).
  */
 public final class SocialLink implements FriendsClient.Source {
-	/** A list or a poll: Flint answers from memory. */
+	/** A list or a poll: TGGClient answers from memory. */
 	private static final int QUICK_MILLIS = 6000;
-	/** The longest Flint holds a poll (it allows 25 s). */
+	/** The longest TGGClient holds a poll (it allows 25 s). */
 	static final int MAX_WAIT_MILLIS = 25_000;
 	/** An action may sign in first (the launcher allows 45 s). */
 	private static final int ACTION_MILLIS = 50_000;
@@ -71,7 +71,7 @@ public final class SocialLink implements FriendsClient.Source {
 		this.link = link;
 	}
 
-	/** This game's link, or null when Flint didn't start it. */
+	/** This game's link, or null when TGGClient didn't start it. */
 	public static @Nullable SocialLink get() {
 		LauncherLink link = LauncherLink.get();
 		return link == null ? null : new SocialLink(link);
@@ -100,7 +100,7 @@ public final class SocialLink implements FriendsClient.Source {
 		}
 	}
 
-	/** A friend request; {@code id} goes back to Flint exactly as it came (a number or a short string). */
+	/** A friend request; {@code id} goes back to TGGClient exactly as it came (a number or a short string). */
 	public record Request(JsonPrimitive id, String uuid, String name, long at) {
 		public String key() {
 			return id.getAsString();
@@ -110,7 +110,7 @@ public final class SocialLink implements FriendsClient.Source {
 	public record Message(long id, String from, String to, String body, boolean sensitive, long at, boolean read) {
 	}
 
-	/** The chat the game has open: the latest messages (oldest first); {@code more}: Flint has older ones. */
+	/** The chat the game has open: the latest messages (oldest first); {@code more}: TGGClient has older ones. */
 	public record Chat(String with, List<Message> messages, boolean loaded, boolean more) {
 	}
 
@@ -155,23 +155,23 @@ public final class SocialLink implements FriendsClient.Source {
 	public record Page(List<Message> messages, boolean complete) {
 	}
 
-	/** A Friends state and Flint's revision of it (-1: a Flint that can't hold a request until it changes). */
+	/** A Friends state and TGGClient's revision of it (-1: a TGGClient that can't hold a request until it changes). */
 	public record Held(Friends friends, long revision) {
 	}
 
 	/**
 	 * One Store item the account owns; {@code art}: its picture's version, or -1 when it has none; {@code animation}: an
 	 * animated cape's manifest as the Store wrote it (read with {@code CapeAnimation.parse}), or null for a still one (and from
-	 * a Flint app before 1.0.3).
+	 * a TGGClient app before 1.0.3).
 	 */
 	/**
-	 * {@code unlock}: how an item the account doesn't own unlocks when it is a community reward (the Flint app passes the
+	 * {@code unlock}: how an item the account doesn't own unlocks when it is a community reward (the TGGClient app passes the
 	 * community catalog's {@code requirement.type}: {@code discord_member}, {@code discord_booster}, {@code first_launch}…);
 	 * null for one for sale.
 	 */
 	/**
 	 * {@code priceMinor} and {@code currency}: a locked item's real-money price in the Store's catalog (minor units of the ISO
-	 * 4217 {@code currency}: 499 USD is $4.99), or -1 and null when the Store sells it for no money (and from a Flint app before
+	 * 4217 {@code currency}: 499 USD is $4.99), or -1 and null when the Store sells it for no money (and from a TGGClient app before
 	 * 1.0.5); {@code price} is its Merit price (-1: none).
 	 */
 	public record Item(String id, String name, String kind, boolean gift, @Nullable String giftFrom, boolean test, long art,
@@ -217,7 +217,7 @@ public final class SocialLink implements FriendsClient.Source {
 
 	/**
 	 * {@code version}: the Store's inventory version this list is (it only grows: a list of a lower version than one shown is
-	 * older), or -1 from a Flint app that doesn't say.
+	 * older), or -1 from a TGGClient app that doesn't say.
 	 */
 	public record Cosmetics(String storeUrl, List<Item> items, Map<String, String> equipped, boolean stale, @Nullable String problem,
 		long version, List<Item> shop, @Nullable List<String> emotes) {
@@ -231,7 +231,7 @@ public final class SocialLink implements FriendsClient.Source {
 	}
 
 	/**
-	 * The account's badges as the Flint app has them (the website's {@code /me}): {@code badges} the marks it owns by name
+	 * The account's badges as the TGGClient app has them (the website's {@code /me}): {@code badges} the marks it owns by name
 	 * ("default" first), {@code badge} the one other players see. Both null when the app or the Store has no list (then the
 	 * game works its marks out itself).
 	 */
@@ -246,9 +246,9 @@ public final class SocialLink implements FriendsClient.Source {
 	}
 
 	/**
-	 * {@link #friends(String, String)}, which Flint holds until its state is no longer revision {@code since} (a pushed
+	 * {@link #friends(String, String)}, which TGGClient holds until its state is no longer revision {@code since} (a pushed
 	 * message, a request, a sync), for at most {@code waitMillis}, so the game hears of a change at once. {@code since} -1:
-	 * answered at once. {@code call} cuts it short. A Flint from before 1.0.4 answers at once with no revision (-1).
+	 * answered at once. {@code call} cuts it short. A TGGClient from before 1.0.4 answers at once with no revision (-1).
 	 */
 	@Override
 	public Held friends(String playing, @Nullable String chat, long since, int waitMillis, LauncherLink.@Nullable Call call) throws LinkException {
@@ -266,7 +266,7 @@ public final class SocialLink implements FriendsClient.Source {
 		return new Held(readFriends(reply, chat), revision(reply));
 	}
 
-	/** Flint's state revision in an answer; -1 when there is none (a Flint that can't hold a request). */
+	/** TGGClient's state revision in an answer; -1 when there is none (a TGGClient that can't hold a request). */
 	public static long revision(JsonObject reply) {
 		JsonElement value = reply.get("revision");
 		if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
@@ -279,7 +279,7 @@ public final class SocialLink implements FriendsClient.Source {
 		}
 	}
 
-	/** Runs one of the page's actions ({@code {"kind": "send", …}}) and returns Flint's answer. */
+	/** Runs one of the page's actions ({@code {"kind": "send", …}}) and returns TGGClient's answer. */
 	public JsonObject act(String playing, JsonObject action) throws LinkException {
 		JsonObject fields = new JsonObject();
 		fields.addProperty("playing", playing);
@@ -411,12 +411,12 @@ public final class SocialLink implements FriendsClient.Source {
 		return List.copyOf(players);
 	}
 
-	/** Retry: Flint signs in now if needed, then syncs. */
+	/** Retry: TGGClient signs in now if needed, then syncs. */
 	public void connect(String playing) throws LinkException {
 		act(playing, action("connect"));
 	}
 
-	// ---------- the Flint Store ----------
+	// ---------- the TGGClient Store ----------
 
 	/** The account's Store items and what it wears; an error (to show as it is) when it isn't signed in to the Store. */
 	public Cosmetics cosmetics(String playing) throws LinkException {
@@ -425,8 +425,8 @@ public final class SocialLink implements FriendsClient.Source {
 		return readCosmetics(link.request("cosmetics", fields, STORE_MILLIS, MAX_STORE_REPLY));
 	}
 
-	// ---------- the in-game Flint Store (gamelink ops wallet, storeCatalog, storeHome, creators, creator, storeArt, storeBuy,
-	// giftLink); each answers an error while the Flint app has no such op, and the Store screen shows what it can without it ----------
+	// ---------- the in-game TGGClient Store (gamelink ops wallet, storeCatalog, storeHome, creators, creator, storeArt, storeBuy,
+	// giftLink); each answers an error while the TGGClient app has no such op, and the Store screen shows what it can without it ----------
 
 	/** A Store creator: handle, name, accent (0: none), bio, social link labels, item count, avatar and banner art ids, item ids. */
 	public record Creator(String handle, String name, int accent, String bio, List<String> links, long items, @Nullable String avatar,
@@ -457,7 +457,7 @@ public final class SocialLink implements FriendsClient.Source {
 	public record Bought(long balance) {
 	}
 
-	/** The account's Merit balance (as the Flint app shows it). */
+	/** The account's Merit balance (as the TGGClient app shows it). */
 	public long wallet(String playing) throws LinkException {
 		JsonObject fields = new JsonObject();
 		fields.addProperty("playing", playing);
@@ -537,7 +537,7 @@ public final class SocialLink implements FriendsClient.Source {
 	public record Partners(boolean available, List<Creator> list) {
 	}
 
-	/** The Flint Store's creators (its partners). */
+	/** The TGGClient Store's creators (its partners). */
 	public Partners creators() throws LinkException {
 		JsonObject reply = link.request("creators", new JsonObject(), STORE_MILLIS, MAX_FRIENDS_REPLY);
 		List<Creator> list = new ArrayList<>();
@@ -571,7 +571,7 @@ public final class SocialLink implements FriendsClient.Source {
 	public record StoreArt(String type, byte[] bytes) {
 	}
 
-	/** A Store picture (a creator's avatar or banner, a home banner), fetched and checked by the Flint app. */
+	/** A Store picture (a creator's avatar or banner, a home banner), fetched and checked by the TGGClient app. */
 	public StoreArt storeArt(String id) throws LinkException {
 		JsonObject fields = new JsonObject();
 		fields.addProperty("id", id);
@@ -583,12 +583,12 @@ public final class SocialLink implements FriendsClient.Source {
 			type = "png";
 		}
 		if (data == null || data.length() > MAX_ART_BYTES * 4 / 3 + 8 || type == null || !type.matches("png|jpeg|jpg")) {
-			throw new LinkException("Flint sent a picture this game can't read.", false);
+			throw new LinkException("TGGClient sent a picture this game can't read.", false);
 		}
 		try {
 			return new StoreArt("jpg".equals(type) ? "jpeg" : type, Base64.getDecoder().decode(data));
 		} catch (IllegalArgumentException e) {
-			throw new LinkException("Flint sent a picture this game can't read.", false);
+			throw new LinkException("TGGClient sent a picture this game can't read.", false);
 		}
 	}
 
@@ -667,14 +667,14 @@ public final class SocialLink implements FriendsClient.Source {
 		return readCosmetics(link.request("equip", fields, STORE_MILLIS, MAX_STORE_REPLY));
 	}
 
-	/** The account's badges and the one others see (the Flint app's {@code /me}); a list of nulls when it has none. */
+	/** The account's badges and the one others see (the TGGClient app's {@code /me}); a list of nulls when it has none. */
 	public Badges badges(String playing) throws LinkException {
 		JsonObject fields = new JsonObject();
 		fields.addProperty("playing", playing);
 		return readBadges(link.request("badges", fields, STORE_MILLIS, MAX_FRIENDS_REPLY));
 	}
 
-	/** Asks the Flint app to save {@code tag} (one of {@link #badges}) as the badge others see; the Store's answer. */
+	/** Asks the TGGClient app to save {@code tag} (one of {@link #badges}) as the badge others see; the Store's answer. */
 	public Badges badgeSet(String playing, String tag) throws LinkException {
 		JsonObject fields = new JsonObject();
 		fields.addProperty("playing", playing);
@@ -708,7 +708,7 @@ public final class SocialLink implements FriendsClient.Source {
 	}
 
 	/**
-	 * Puts these emotes on the wheel ({@code slots}: 8 places, an emote id or "" for empty); the items after it. A Flint app
+	 * Puts these emotes on the wheel ({@code slots}: 8 places, an emote id or "" for empty); the items after it. A TGGClient app
 	 * without the wheel answers "bad request".
 	 */
 	public Cosmetics emotes(String playing, List<String> slots) throws LinkException {
@@ -803,7 +803,7 @@ public final class SocialLink implements FriendsClient.Source {
 
 	/**
 	 * A file ({@code part}: geometry, texture, animation, thumbnail) of a 3D cosmetic {@code playing} owns or the Store lists,
-	 * as the bytes Flint checked against the Store's SHA-256 and size.
+	 * as the bytes TGGClient checked against the Store's SHA-256 and size.
 	 */
 	public byte[] modelFile(String playing, String id, String part) throws LinkException {
 		JsonObject fields = new JsonObject();
@@ -812,18 +812,18 @@ public final class SocialLink implements FriendsClient.Source {
 		fields.addProperty("part", part);
 		String data = string(link.request("modelFile", fields, STORE_MILLIS, MAX_MODEL_REPLY), "base64");
 		if (data == null) {
-			throw new LinkException("Flint sent a file this game can't read.", false);
+			throw new LinkException("TGGClient sent a file this game can't read.", false);
 		}
 		try {
 			return java.util.Base64.getDecoder().decode(data);
 		} catch (IllegalArgumentException e) {
-			throw new LinkException("Flint sent a file this game can't read.", false);
+			throw new LinkException("TGGClient sent a file this game can't read.", false);
 		}
 	}
 
 	/**
 	 * The game playing as {@code playing} joined {@code server} (the address after Minecraft's SRV lookup, {@code host:port}),
-	 * or left it ({@code null}): Flint opens or closes the server's emote room.
+	 * or left it ({@code null}): TGGClient opens or closes the server's emote room.
 	 */
 	public JsonObject emoteRoom(String playing, @Nullable String server) throws LinkException {
 		JsonObject fields = new JsonObject();
@@ -937,7 +937,7 @@ public final class SocialLink implements FriendsClient.Source {
 		return List.copyOf(requests);
 	}
 
-	/** A request id as Flint sends it back: a whole number, or 1–64 letters, digits and dashes. */
+	/** A request id as TGGClient sends it back: a whole number, or 1–64 letters, digits and dashes. */
 	static @Nullable JsonPrimitive requestId(@Nullable JsonElement id) {
 		if (id == null || !id.isJsonPrimitive()) {
 			return null;
@@ -988,7 +988,7 @@ public final class SocialLink implements FriendsClient.Source {
 		}
 		String problem = string(reply, "problem");
 		String store = string(reply, "storeUrl");
-		// The emote wheel: 8 places, each an owned emote (else empty); null from a Flint app without it.
+		// The emote wheel: 8 places, each an owned emote (else empty); null from a TGGClient app without it.
 		List<String> emotes = null;
 		JsonElement wheel = reply.get("emotes");
 		if (wheel != null && wheel.isJsonArray()) {
@@ -1031,7 +1031,7 @@ public final class SocialLink implements FriendsClient.Source {
 				JsonElement price = entry.get("priceCoins");
 				long added = Math.max(0, number(entry, "addedAt"));
 				String unlock = owned ? null : string(entry, "unlock");
-				// The Store's slug: its item page (/cosmetics/<slug>/) is where "Get it in the Flint Store" goes.
+				// The Store's slug: its item page (/cosmetics/<slug>/) is where "Get it in the TGGClient Store" goes.
 				String slug = string(entry, "slug");
 				String granted = string(entry, "grantedAt");
 				JsonElement minorJson = entry.get("priceMinor");
@@ -1054,7 +1054,7 @@ public final class SocialLink implements FriendsClient.Source {
 					added, model != null && model.isJsonObject() ? model.getAsJsonObject() : null,
 					unlock != null && unlock.matches("[a-z_]{1,32}") ? unlock : null,
 					slug != null && slug.matches("[a-z0-9][a-z0-9-]{0,79}") ? slug : null,
-					// The real-money price (a Flint app from 1.0.5 on), read leniently: both or neither, only for what isn't owned.
+					// The real-money price (a TGGClient app from 1.0.5 on), read leniently: both or neither, only for what isn't owned.
 					!owned && currency != null ? minor : -1, owned ? null : currency));
 			}
 		}
@@ -1064,23 +1064,23 @@ public final class SocialLink implements FriendsClient.Source {
 	static byte[] readArt(JsonObject reply) throws LinkException {
 		String png = string(reply, "png");
 		if (png == null || png.length() > MAX_ART_BYTES * 4 / 3 + 8) {
-			throw new LinkException("Flint sent a picture this game can't read.", false);
+			throw new LinkException("TGGClient sent a picture this game can't read.", false);
 		}
 		byte[] bytes;
 		try {
 			bytes = Base64.getDecoder().decode(png);
 		} catch (IllegalArgumentException e) {
-			throw new LinkException("Flint sent a picture this game can't read.", false);
+			throw new LinkException("TGGClient sent a picture this game can't read.", false);
 		}
 		if (bytes.length < 8 || bytes.length > MAX_ART_BYTES || (bytes[0] & 0xFF) != 0x89 || bytes[1] != 'P' || bytes[2] != 'N' || bytes[3] != 'G') {
-			throw new LinkException("Flint sent a picture this game can't read.", false);
+			throw new LinkException("TGGClient sent a picture this game can't read.", false);
 		}
 		return bytes;
 	}
 
 	// ---------- small checks ----------
 
-	/** A Minecraft UUID in Flint's form (32 lowercase hex), from either spelling; null for anything else. */
+	/** A Minecraft UUID in TGGClient's form (32 lowercase hex), from either spelling; null for anything else. */
 	public static @Nullable String canonical(@Nullable String uuid) {
 		if (uuid == null || uuid.length() > 36) {
 			return null;
@@ -1094,7 +1094,7 @@ public final class SocialLink implements FriendsClient.Source {
 		return id != null && id.matches("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}") ? id.toLowerCase(Locale.ROOT) : null;
 	}
 
-	/** An error as Flint codes it ({@code not_on_flint}, {@code offline}…): letters, digits and underscores, short. */
+	/** An error as TGGClient codes it ({@code not_on_flint}, {@code offline}…): letters, digits and underscores, short. */
 	public static String code(String error) {
 		StringBuilder out = new StringBuilder();
 		for (int i = 0; i < error.length() && out.length() < 40; i++) {

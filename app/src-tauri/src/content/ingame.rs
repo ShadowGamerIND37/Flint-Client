@@ -624,7 +624,7 @@ pub fn art_dir(state: &AppState) -> PathBuf {
 
 /// An icon's bytes from its picture host (checked by [`art_url`] before).
 async fn download_art(url: String) -> Result<Vec<u8>, String> {
-    let failed = || "Flint couldn't get this picture.".to_owned();
+    let failed = || "TGGClient couldn't get this picture.".to_owned();
     let response = art_client().get(&url).timeout(Duration::from_secs(15)).send().await.map_err(|_| failed())?;
     if !response.status().is_success() {
         return Err(failed());
@@ -665,7 +665,7 @@ where
             }
         }
         let raw = {
-            let _permit = art_permits().acquire().await.map_err(|_| "Flint couldn't get this picture.".to_owned())?;
+            let _permit = art_permits().acquire().await.map_err(|_| "TGGClient couldn't get this picture.".to_owned())?;
             fetch(url.clone()).await?
         };
         let (kind, bytes) = tokio::task::spawn_blocking(move || for_game(raw)).await.ok().flatten().ok_or("unsupported picture")?;

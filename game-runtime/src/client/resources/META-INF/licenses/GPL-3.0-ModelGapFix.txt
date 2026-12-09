@@ -1,7 +1,7 @@
-Model Gap Fix in Flint is adapted from Model Gap Fix 1.12 (https://github.com/MehVahdJukaar/modelfix-multi) by
-MehVahdJukaar, licensed under the GNU General Public License version 3 (below). Flint's adaptation, covered by the same
+Model Gap Fix in TGGClient is adapted from Model Gap Fix 1.12 (https://github.com/MehVahdJukaar/modelfix-multi) by
+MehVahdJukaar, licensed under the GNU General Public License version 3 (below). TGGClient's adaptation, covered by the same
 licence: control/platform/Mc263ModelFix.java, and on Minecraft 1.21.10 mixin/feature/ModelGapFixMixin.java,
-mixin/feature/ModelGapSpriteMixin.java and control/platform/ModelGapSpans.java. Its settings live in Flint's settings model.
+mixin/feature/ModelGapSpriteMixin.java and control/platform/ModelGapSpans.java. Its settings live in TGGClient's settings model.
 
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007

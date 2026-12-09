@@ -15,7 +15,7 @@ public final class GpuPriority {
 	/** D3DKMT_SCHEDULINGPRIORITYCLASS. */
 	static final int BELOW_NORMAL = 1;
 	static final int NORMAL = 2;
-	/** The class Flint last set, or -1 while it has set none (the game's normal one). */
+	/** The class TGGClient last set, or -1 while it has set none (the game's normal one). */
 	private static int applied = -1;
 	private static boolean refused;
 
@@ -34,11 +34,11 @@ public final class GpuPriority {
 		}
 		if (!WinNative.gpuPriority(wanted)) {
 			refused = true;
-			FlintLog.LOGGER.warn("Flint: Windows didn't take the GPU priority; Smooth screen sharing has no effect");
+			FlintLog.LOGGER.warn("TGGClient: Windows didn't take the GPU priority; Smooth screen sharing has no effect");
 			return false;
 		}
 		applied = wanted;
-		FlintLog.LOGGER.info("Flint: GPU priority {} (Smooth screen sharing)", yield ? "below normal" : "normal");
+		FlintLog.LOGGER.info("TGGClient: GPU priority {} (Smooth screen sharing)", yield ? "below normal" : "normal");
 		return true;
 	}
 

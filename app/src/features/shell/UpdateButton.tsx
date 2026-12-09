@@ -5,7 +5,7 @@ import { useStoreSelect } from "../../lib/store";
 import { canInstallNow, downloadUpdate, installAndRestart, megabytes, progressLabel, releaseName, retryUpdate, useUpdates } from "../../lib/updater";
 import { Button, Progress, Spinner } from "../../ui/controls";
 import { Icon } from "../../ui/Icon";
-import { FlintMark } from "../../ui/Logo";
+import { TGGMark } from "../../ui/Logo";
 import { Popover } from "../../ui/overlays";
 
 /** The release's full notes, tucked below the button as a collapsed "See what's new": the update is one click; the
@@ -27,10 +27,10 @@ function WhatsNew({ notes }: { notes: string }) {
 }
 
 /**
- * The top bar's Update action, beside the account chip. Nothing shows while Flint is current (or while a quiet check
+ * The top bar's Update action, beside the account chip. Nothing shows while TGGClient is current (or while a quiet check
  * runs); once a newer version is published it appears as a compact "Update" chip. Its panel is short on purpose (owner,
  * 1.0.4): the version, the release's name and one Update button. The full notes are in News and on flintclient.com.
- * Update downloads with real progress, checks the signature, then restarts Flint into the new version by itself, unless
+ * Update downloads with real progress, checks the signature, then restarts TGGClient into the new version by itself, unless
  * Minecraft is running: then it waits, so a game is never cut short.
  */
 export function UpdateButton() {
@@ -40,7 +40,7 @@ export function UpdateButton() {
   const [open, setOpen] = useState(false);
   // The release's name is known while the update is "available"; it stays shown through download and install.
   const [name, setName] = useState<string | null>(null);
-  // Update was pressed here: once the download is ready, Flint restarts into it by itself (when no game runs).
+  // Update was pressed here: once the download is ready, TGGClient restarts into it by itself (when no game runs).
   const [auto, setAuto] = useState(false);
   const anchor = useRef<HTMLButtonElement>(null);
 
@@ -103,10 +103,10 @@ export function UpdateButton() {
             </Button>
             <div className="update-meta">
               <span className="update-mark is-sm" aria-hidden="true">
-                <FlintMark size={16} />
+                <TGGMark size={16} />
               </span>
               <span className="update-meta-text">
-                <strong>Flint {update.version}</strong>
+                <strong>TGGClient {update.version}</strong>
                 {name && <span title={name}>{name}</span>}
               </span>
             </div>
@@ -116,10 +116,10 @@ export function UpdateButton() {
           <>
             <div className="update-card">
               <span className="update-mark" aria-hidden="true">
-                <FlintMark size={22} />
+                <TGGMark size={22} />
               </span>
               <span className="update-title">
-                <strong>Flint {version}</strong>
+                <strong>TGGClient {version}</strong>
                 {name && <span title={name}>{name}</span>}
               </span>
             </div>

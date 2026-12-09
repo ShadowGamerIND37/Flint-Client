@@ -7,7 +7,7 @@ package com.flintclient.client.control.model;
  * @param inWorld a level is loaded
  * @param multiplayer connected to a server (not singleplayer)
  * @param latencyKnown the server has reported this player's latency
- * @param networkCoreRunning Flint Network Core is running this session
+ * @param networkCoreRunning TGGClient Network Core is running this session
  */
 public record ControlContext(boolean inWorld, boolean multiplayer, boolean latencyKnown, boolean networkCoreRunning) {
 	/**

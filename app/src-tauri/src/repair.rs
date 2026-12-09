@@ -1,18 +1,18 @@
 //! Repair: why a profile didn't start, and the fix for it, applied.
 //!
-//! Diagnose: the last start's own words (Flint's launch log, which holds the game's console, Minecraft's latest.log, the
+//! Diagnose: the last start's own words (TGGClient's launch log, which holds the game's console, Minecraft's latest.log, the
 //! newest crash report, and the message Home showed), read for Fabric Loader's dependency messages (the format of its
-//! `Messages.properties`: "Mod 'Flint Client' (flintclient) 1.0.4 requires version 0.19.5 or later of fabricloader, but
+//! `Messages.properties`: "Mod 'TGGClient' (flintclient) 1.0.4 requires version 0.19.5 or later of fabricloader, but
 //! only the wrong version is present: 0.19.2!"), Mixin and crash-report names of a mod, and Java, memory and damaged-file
 //! errors; and a quick check of every mod's `fabric.mod.json` (`depends`, `breaks`) against the loader, Minecraft, the
-//! other mods and Flint's own runtime. Both become actions ([plan]): change the loader version (the same switch as Edit
+//! other mods and TGGClient's own runtime. Both become actions ([plan]): change the loader version (the same switch as Edit
 //! profile, loader.rs), install a missing mod, update a mod made for another Minecraft version or one that crashed (Update's
-//! own transaction), switch off what can't be fixed or clashes, adjust memory, use Flint's own (Mojang's) Java, re-check
+//! own transaction), switch off what can't be fixed or clashes, adjust memory, use TGGClient's own (Mojang's) Java, re-check
 //! the game's files. Then the check runs again, and what is left is said plainly.
 //!
-//! Prism Launcher and the Modrinth App show Fabric's message and leave the fix to the player; Flint applies it, says what
+//! Prism Launcher and the Modrinth App show Fabric's message and leave the fix to the player; TGGClient applies it, says what
 //! it did, and each change can be undone. Deterministic rules only: nothing here guesses. A failure the rules can't read is
-//! shown as the log says it, with View logs and Ask Flint AI (the player confirms anything Flint AI suggests).
+//! shown as the log says it, with View logs and Ask TGGClient AI (the player confirms anything TGGClient AI suggests).
 
 use crate::core::*;
 use crate::data::{find_profile, load_settings, update_profile, Profile};
@@ -56,7 +56,7 @@ fn mod_ref(text: &str) -> (String, Option<String>) {
 }
 
 /// One of Fabric's `resolution.depends.*` / `resolution.breaks.*` lines, as it logs them ("\t - Mod 'X' (x) 1.0
-/// requires …") or as Flint shows them on Home ("X requires …").
+/// requires …") or as TGGClient shows them on Home ("X requires …").
 fn fabric_line(line: &str) -> Option<Clue> {
     let line = line.trim().trim_start_matches("- ").trim();
     let line = line.strip_prefix("Fabric couldn't start this profile: ").unwrap_or(line);
@@ -65,7 +65,7 @@ fn fabric_line(line: &str) -> Option<Clue> {
         (None, Some(b)) => (&line[..b], &line[b + " is incompatible with ".len()..], true),
         _ => return None,
     };
-    // "Mod 'Flint Client' (flintclient) 1.0.4": the name, the id, and the version after them.
+    // "Mod 'TGGClient' (flintclient) 1.0.4": the name, the id, and the version after them.
     let (mod_name, mod_id) = if subject.trim_start().starts_with("Mod '") {
         let (name, id) = mod_ref(subject);
         (name, id)
@@ -89,7 +89,7 @@ fn fabric_line(line: &str) -> Option<Clue> {
     Some(Clue::Requires { mod_name, mod_id, dep, wants: fabricver::from_fabric_words(words), present })
 }
 
-/// The mod ids a Mixin failure or a crash report names (not Minecraft, Java, Fabric Loader or Flint's runtime).
+/// The mod ids a Mixin failure or a crash report names (not Minecraft, Java, Fabric Loader or TGGClient's runtime).
 fn crash_mods(text: &str) -> Vec<String> {
     const NOT_A_MOD: [&str; 6] = ["minecraft", "java", "fabricloader", "flintclient", "mixinextras", "none"];
     let id_at = |s: &str| -> Option<String> {
@@ -192,7 +192,7 @@ pub fn read_clues(text: &str) -> Vec<Clue> {
     clues
 }
 
-/// The last start's words: Home's message and details, Flint's launch log (the game's console), latest.log and the newest
+/// The last start's words: Home's message and details, TGGClient's launch log (the game's console), latest.log and the newest
 /// crash report written since that launch.
 fn last_start_text(state: &AppState, id: &str) -> (String, Option<(String, String)>) {
     let dir = state.paths.profile_dir(id);
@@ -233,11 +233,11 @@ pub struct Input {
     pub loader: Option<String>,
     /// The loader versions the game version can have, newest first (empty when the meta couldn't be reached).
     pub loader_list: Vec<(String, bool)>,
-    /// What Flint's runtime asks of the loader.
+    /// What TGGClient's runtime asks of the loader.
     pub flint: Option<Value>,
-    /// The mods Fabric would load, Flint's runtime left out.
+    /// The mods Fabric would load, TGGClient's runtime left out.
     pub mods: Vec<ModJar>,
-    /// Mods Flint added as its performance set (file names): the first to go in a clash with the player's own.
+    /// Mods TGGClient added as its performance set (file names): the first to go in a clash with the player's own.
     pub flint_added: Vec<String>,
     pub clues: Vec<Clue>,
     /// The heap the game starts with, the profile's own setting, the most this computer allows and the suggested size.
@@ -258,7 +258,7 @@ pub enum Action {
     UseVersion { file: String, name: String, for_file: String, for_name: String, reason: String },
     Install { id: String, needed_by: String },
     Memory { from: u64, to: u64, reason: String },
-    /// Settings has a custom Java the game can't run on: Flint's own (Mojang's Java for this version) instead.
+    /// Settings has a custom Java the game can't run on: TGGClient's own (Mojang's Java for this version) instead.
     UseFlintJava { path: String },
     /// Re-check and put back the game's files (Minecraft, libraries, Java), hashing every one.
     CheckFiles,
@@ -337,7 +337,7 @@ pub fn plan(input: &Input) -> (Vec<Action>, Vec<String>) {
         push_disable(&mut actions, &mut gone, &m.file, &m.name, format!("{} is too old for Fabric Loader {line} (it crashes at start)", m.version));
     }
 
-    // 2. Clashes (`breaks` that match a present mod): the player's own mod stays over Flint's performance set; otherwise
+    // 2. Clashes (`breaks` that match a present mod): the player's own mod stays over TGGClient's performance set; otherwise
     //    the mod that says it doesn't work goes, unless other mods need it.
     let mut clashes: Vec<(String, String, String)> = Vec::new();
     for m in mods.iter().filter(|m| !gone.contains(&m.file)) {
@@ -432,7 +432,7 @@ pub fn plan(input: &Input) -> (Vec<Action>, Vec<String>) {
                     let wanted = wants.as_ref().map(|w| fabricver::describe(&json!(w))).unwrap_or_else(|| "another version".into());
                     update(&mut actions, m, format!("made for {what} {wanted}"), Some((m.file.clone(), m.name.clone())));
                 } else if mod_id.as_deref() == Some("flintclient") || mod_name == loader::FLINT {
-                    unresolved.push(format!("Flint Client's in-game menu needs {} {}. Turn off “Flint main menu in Minecraft” in Settings → Minecraft, or use another Minecraft version.", if dep == "java" { "Java" } else { "Minecraft" }, wants.as_deref().unwrap_or("another version")));
+                    unresolved.push(format!("TGGClient's in-game menu needs {} {}. Turn off “TGGClient main menu in Minecraft” in Settings → Minecraft, or use another Minecraft version.", if dep == "java" { "Java" } else { "Minecraft" }, wants.as_deref().unwrap_or("another version")));
                 }
             }
             Clue::CrashIn { mod_id } => {
@@ -444,7 +444,7 @@ pub fn plan(input: &Input) -> (Vec<Action>, Vec<String>) {
         }
     }
 
-    // 4. The loader: every requirement (Flint's runtime, the mods that stay, and Fabric's own message) must hold.
+    // 4. The loader: every requirement (TGGClient's runtime, the mods that stay, and Fabric's own message) must hold.
     let staying: Vec<ModJar> = mods.iter().filter(|m| !gone.contains(&m.file) && !updating.contains(&m.file)).cloned().collect();
     let mut reqs: Vec<Requirement> = loader::requirements_from(input.flint.clone(), &staying);
     for clue in &input.clues {
@@ -586,7 +586,7 @@ async fn repair(app: &AppHandle, id: &str) -> CmdResult<Value> {
 
     step(app, id, "fix");
     let mut fixed: Vec<Fix> = Vec::new();
-    // Mods Flint installed whose file went missing (Play stops on them before Java starts): put back first.
+    // Mods TGGClient installed whose file went missing (Play stops on them before Java starts): put back first.
     if fabric {
         match crate::content::reinstall_missing_for_repair(app, &state, id).await {
             Ok(back) => fixed.extend(back.into_iter().map(|title| Fix { kind: "installed", name: title, from: None, to: None, reason: Some("its file was missing from the mods folder".into()), undo: None })),
@@ -788,7 +788,7 @@ pub async fn profile_repair_undo(app: AppHandle, state: State<'_, AppState>, id:
 mod tests {
     use super::*;
 
-    /// The owner's case: a 1.21.11 profile on Fabric Loader 0.19.2, word for word as Fabric 0.19.2 logged it in Flint's QA
+    /// The owner's case: a 1.21.11 profile on Fabric Loader 0.19.2, word for word as Fabric 0.19.2 logged it in TGGClient's QA
     /// run (FlintQA/repair-105, 2026-11-14).
     const OWNER_LOG: &str = "[13:44:02] [main/INFO]: Immediate reason: [HARD_DEP_NO_CANDIDATE flintclient 1.0.4 {depends fabricloader @ [>=0.19.5]}, ROOT_FORCELOAD_SINGLE flintclient 1.0.4]
 [13:44:02] [main/INFO]: Reason: [HARD_DEP flintclient 1.0.4 {depends fabricloader @ [>=0.19.5]}]
@@ -796,10 +796,10 @@ mod tests {
 [13:44:02] [main/ERROR]: Incompatible mods found!
 net.fabricmc.loader.impl.FormattedException: Some of your mods are incompatible with the game or each other!
 A potential solution has been determined, this may resolve your problem:
-	 - Replace mod 'Flint Client' (flintclient) 1.0.4 with any version that is compatible with:
+	 - Replace mod 'TGGClient' (flintclient) 1.0.4 with any version that is compatible with:
 		 - fabricloader 0.19.2
 More details:
-	 - Mod 'Flint Client' (flintclient) 1.0.4 requires version 0.19.5 or later of mod 'Fabric Loader' (fabricloader), but only the wrong version is present: 0.19.2!
+	 - Mod 'TGGClient' (flintclient) 1.0.4 requires version 0.19.5 or later of mod 'Fabric Loader' (fabricloader), but only the wrong version is present: 0.19.2!
 	at net.fabricmc.loader.impl.FormattedException.ofLocalized(FormattedException.java:51)
 ";
 
@@ -828,23 +828,23 @@ More details:
         let clues = read_clues(OWNER_LOG);
         assert_eq!(
             clues,
-            [Clue::Requires { mod_name: "Flint Client".into(), mod_id: Some("flintclient".into()), dep: "fabricloader".into(), wants: Some(">=0.19.5".into()), present: Some("0.19.2".into()) }]
+            [Clue::Requires { mod_name: "TGGClient".into(), mod_id: Some("flintclient".into()), dep: "fabricloader".into(), wants: Some(">=0.19.5".into()), present: Some("0.19.2".into()) }]
         );
         // As Home showed it (diagnostics::summarize) and as the owner quoted it.
-        let home = "Fabric couldn't start this profile: Flint Client requires version 0.19.5 or later of fabricloader, but only the wrong version is present: 0.19.2.";
-        assert!(matches!(&read_clues(home)[0], Clue::Requires { mod_name, dep, wants: Some(w), .. } if mod_name == "Flint Client" && dep == "fabricloader" && w == ">=0.19.5"));
-        assert!(matches!(&read_clues("Flint Client requires version 0.19.5 or later of fabricloader…")[0], Clue::Requires { dep, .. } if dep == "fabricloader"));
+        let home = "Fabric couldn't start this profile: TGGClient requires version 0.19.5 or later of fabricloader, but only the wrong version is present: 0.19.2.";
+        assert!(matches!(&read_clues(home)[0], Clue::Requires { mod_name, dep, wants: Some(w), .. } if mod_name == "TGGClient" && dep == "fabricloader" && w == ">=0.19.5"));
+        assert!(matches!(&read_clues("TGGClient requires version 0.19.5 or later of fabricloader…")[0], Clue::Requires { dep, .. } if dep == "fabricloader"));
     }
 
     #[test]
     fn the_owners_case_moves_the_loader_to_the_newest_stable_that_fits() {
         let (actions, left) = plan(&profile(vec![], read_clues(OWNER_LOG)));
-        assert_eq!(actions, [Action::SetLoader { from: Some("0.19.2".into()), to: "0.19.5".into(), reason: "Flint Client needs 0.19.5 or newer".into() }]);
+        assert_eq!(actions, [Action::SetLoader { from: Some("0.19.2".into()), to: "0.19.5".into(), reason: "TGGClient needs 0.19.5 or newer".into() }]);
         assert!(left.is_empty());
         // Even without the log (a nested jar's requirement only Fabric saw), the static check alone finds it.
         let (actions, _) = plan(&profile(vec![], vec![]));
         assert!(matches!(&actions[0], Action::SetLoader { to, .. } if to == "0.19.5"));
-        // And 1.8.9 (Ornithe, Flint needs 0.20.1): no listed version fits, so nothing is guessed.
+        // And 1.8.9 (Ornithe, TGGClient needs 0.20.1): no listed version fits, so nothing is guessed.
         let mut old = profile(vec![], vec![]);
         old.flint = Some(json!(">=0.20.1"));
         let (actions, left) = plan(&old);
@@ -932,7 +932,7 @@ More details:
         p.loader = Some("0.19.5".into());
         p.flint_added = vec!["sodium.jar".into()];
         let (actions, _) = plan(&p);
-        // Sodium came with Flint's performance set and clashes with the player's OptiFabric: Sodium goes, and then nothing
+        // Sodium came with TGGClient's performance set and clashes with the player's OptiFabric: Sodium goes, and then nothing
         // asks Sodium Extra's question any more but its missing Sodium, which an install would bring back, so the
         // player's choice stands as the plan's: OptiFabric stays.
         assert!(actions.iter().any(|a| matches!(a, Action::Disable { file, .. } if file == "sodium.jar")), "{actions:?}");
@@ -969,7 +969,7 @@ More details:
 
     #[test]
     fn old_not_enough_crashes_is_switched_off() {
-        // QA r21m-119-compat-many-1: Fabulously Optimized 4.0.0-beta.12 for 1.19 pins Loader 0.14.8, Flint starts 0.19.5, and
+        // QA r21m-119-compat-many-1: Fabulously Optimized 4.0.0-beta.12 for 1.19 pins Loader 0.14.8, TGGClient starts 0.19.5, and
         // NEC 4.1.6+1.19 crashes at start (its game log as Repair reads it).
         let log = "[main/ERROR]: Minecraft has crashed!
 net.fabricmc.loader.impl.FormattedException: java.lang.NoClassDefFoundError: net/fabricmc/mapping/reader/v2/TinyVisitor

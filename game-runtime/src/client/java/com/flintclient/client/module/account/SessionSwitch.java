@@ -88,7 +88,7 @@ public final class SessionSwitch {
 			: ProfileKeyPairManager.create(api, user, minecraft.gameDirectory.toPath()));
 		game.flint$setReportingContext(ReportingContext.create(ReportEnvironment.local(), api));
 		game.flint$setRealmsDataFetcher(new RealmsDataFetcher(McCompat.realmsClient(minecraft)));
-		FlintClient.LOGGER.info("Flint: switched account to {}", user.getName());
+		FlintClient.LOGGER.info("TGGClient: switched account to {}", user.getName());
 	}
 
 	/** Realms keeps one client per run (from 1.21.10) with the user it was made for: dropped, so the next one is the new user's. */
@@ -99,13 +99,13 @@ public final class SessionSwitch {
 					field.setAccessible(true);
 					field.set(null, null);
 				} catch (ReflectiveOperationException | RuntimeException e) {
-					FlintClient.LOGGER.warn("Flint: Realms keeps the previous account until the next start", e);
+					FlintClient.LOGGER.warn("TGGClient: Realms keeps the previous account until the next start", e);
 				}
 			}
 		}
 	}
 
-	/** A UUID from Flint's form (32 hex digits) or Minecraft's (with dashes). */
+	/** A UUID from TGGClient's form (32 hex digits) or Minecraft's (with dashes). */
 	static UUID uuid(String text) {
 		String hex = text.replace("-", "");
 		if (hex.length() != 32) {

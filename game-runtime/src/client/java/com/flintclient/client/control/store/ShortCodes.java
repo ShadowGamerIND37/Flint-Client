@@ -5,7 +5,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Short profile codes: 6 characters such as {@code K7QX3M}, from an alphabet without the look-alikes 0/O and 1/I/L, so a
- * code read out loud or typed from a screenshot comes out right. The profile itself is kept by Flint's servers
+ * code read out loud or typed from a screenshot comes out right. The profile itself is kept by TGGClient's servers
  * ({@link ProfileShareClient}); the long {@code FLINT-...} codes ({@link ShareCodes}) hold the whole profile and keep
  * working. Version-neutral.
  */

@@ -19,17 +19,17 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The game's end of Flint's game link (the launcher's {@code gamelink.rs}): a loopback channel to the Flint app that started
- * this game, so the main menu's account card can list Flint's accounts, switch to one and add one. Accounts and their
- * tokens stay Flint's: the game only ever holds the session of the account it plays as, as Minecraft always does.
+ * The game's end of TGGClient's game link (the launcher's {@code gamelink.rs}): a loopback channel to the TGGClient app that started
+ * this game, so the main menu's account card can list TGGClient's accounts, switch to one and add one. Accounts and their
+ * tokens stay TGGClient's: the game only ever holds the session of the account it plays as, as Minecraft always does.
  *
- * <p>Flint hands the link to the games it starts in their environment ({@value #ENV_ADDRESS}: {@code 127.0.0.1:port};
- * {@value #ENV_SECRET}: this launch's secret). A game started some other way, or after Flint quit, has no link (or a dead
+ * <p>TGGClient hands the link to the games it starts in their environment ({@value #ENV_ADDRESS}: {@code 127.0.0.1:port};
+ * {@value #ENV_SECRET}: this launch's secret). A game started some other way, or after TGGClient quit, has no link (or a dead
  * one) and the card says so. One connection per request, one JSON line each way. Calls block: run them off the render
  * thread. Nothing here logs a request or an answer (a session's answer carries its token).
  *
  * <p>Music Player asks the same link what's playing on this computer ({@link #media}), for its album art ({@link #mediaArt})
- * and to press its buttons ({@link #mediaControl}): Flint reads Windows' own media controls for it.
+ * and to press its buttons ({@link #mediaControl}): TGGClient reads Windows' own media controls for it.
  *
  * <p>Platform-free (Gson and sockets): every Minecraft line compiles it, 1.8.9 included.
  */
@@ -41,7 +41,7 @@ public final class LauncherLink {
 	private static final int QUICK_MILLIS = 6000;
 	/** A session may wait on a Microsoft renewal and Minecraft's sign-in. */
 	private static final int SESSION_MILLIS = 95_000;
-	/** Flint gives up on Windows' media controls after 4 seconds itself. */
+	/** TGGClient gives up on Windows' media controls after 4 seconds itself. */
 	private static final int MEDIA_MILLIS = 5000;
 	private static final int MAX_REPLY = 64 * 1024;
 	/** Album art: at most 256 × 256 RGBA pixels in base64 (350 KB), with room for the rest of the line. */
@@ -62,7 +62,7 @@ public final class LauncherLink {
 		this.secret = secret;
 	}
 
-	/** This game's link, or null when Flint didn't start it (or handed it something that isn't a loopback address). */
+	/** This game's link, or null when TGGClient didn't start it (or handed it something that isn't a loopback address). */
 	public static @Nullable LauncherLink get() {
 		if (!read) {
 			current = fromEnvironment(System.getenv());
@@ -94,11 +94,11 @@ public final class LauncherLink {
 
 	// ---------- answers ----------
 
-	/** One of Flint's accounts: no token. {@code offline}: a test identity (QA builds of Flint only). */
+	/** One of TGGClient's accounts: no token. {@code offline}: a test identity (QA builds of TGGClient only). */
 	public record Account(String uuid, String username, boolean offline) {
 	}
 
-	/** Where a sign-in this game asked Flint for stands: idle, running, done (with the new account) or failed. */
+	/** Where a sign-in this game asked TGGClient for stands: idle, running, done (with the new account) or failed. */
 	public record SignIn(String state, @Nullable String uuid, @Nullable String username, @Nullable String message, @Nullable String url) {
 		static final SignIn IDLE = new SignIn("idle", null, null, null, null);
 
@@ -118,7 +118,7 @@ public final class LauncherLink {
 	public record Accounts(@Nullable String active, List<Account> list, SignIn signIn) {
 	}
 
-	/** A Minecraft session from Flint, for {@link SessionSwitch}. {@link #toString} leaves the token out. */
+	/** A Minecraft session from TGGClient, for {@link SessionSwitch}. {@link #toString} leaves the token out. */
 	public record Session(String uuid, String username, String accessToken, boolean offline) {
 		@Override
 		public String toString() {
@@ -127,7 +127,7 @@ public final class LauncherLink {
 	}
 
 	/**
-	 * What's playing on this computer, as Windows' media controls show it. {@code supported} false: Flint can't tell here
+	 * What's playing on this computer, as Windows' media controls show it. {@code supported} false: TGGClient can't tell here
 	 * ({@code reason} says why). {@code active}: there is a track ({@code title} is set). Times in milliseconds; a length of 0
 	 * means the app doesn't say. {@code artVersion} changes with the album art (0: none).
 	 */
@@ -139,7 +139,7 @@ public final class LauncherLink {
 	public record Art(int version, int width, int height, byte[] rgba) {
 	}
 
-	/** Flint answered no (its message is for the player), or couldn't be reached. */
+	/** TGGClient answered no (its message is for the player), or couldn't be reached. */
 	public static final class LinkException extends IOException {
 		private final boolean unreachable;
 
@@ -148,7 +148,7 @@ public final class LauncherLink {
 			this.unreachable = unreachable;
 		}
 
-		/** True when Flint isn't running (any more) or didn't answer: the card then says to open the app. */
+		/** True when TGGClient isn't running (any more) or didn't answer: the card then says to open the app. */
 		public boolean unreachable() {
 			return unreachable;
 		}
@@ -186,7 +186,7 @@ public final class LauncherLink {
 		String name = string(reply, "username");
 		String token = string(reply, "accessToken");
 		if (id == null || name == null || token == null || !id.equals(uuid)) {
-			throw new LinkException("Flint sent a session Minecraft can't use.", false);
+			throw new LinkException("TGGClient sent a session Minecraft can't use.", false);
 		}
 		return new Session(id, name, token, reply.has("offline") && reply.get("offline").getAsBoolean());
 	}
@@ -197,14 +197,14 @@ public final class LauncherLink {
 		call(request, QUICK_MILLIS);
 	}
 
-	/** The Flint app's theme as it names it ({@code ember}, {@code icecream}, {@code moss}, {@code bloodstone}, {@code dusk}, {@code aurora}). */
+	/** The TGGClient app's theme as it names it ({@code ember}, {@code icecream}, {@code moss}, {@code bloodstone}, {@code dusk}, {@code aurora}). */
 	public @Nullable String theme() throws LinkException {
 		return appearance().theme();
 	}
 
 	/**
-	 * The Flint app's look: its theme (as {@link #theme}) and its font, Settings › Appearance › Font ({@code default} or
-	 * {@code minecraft}; null from an app that doesn't say, an older Flint).
+	 * The TGGClient app's look: its theme (as {@link #theme}) and its font, Settings › Appearance › Font ({@code default} or
+	 * {@code minecraft}; null from an app that doesn't say, an older TGGClient).
 	 */
 	public record Appearance(@Nullable String theme, @Nullable String font) {
 	}
@@ -215,14 +215,14 @@ public final class LauncherLink {
 		return new Appearance(string(reply, "theme"), string(reply, "font"));
 	}
 
-	/** Makes {@code theme} (one of the app's names) the Flint app's theme, as its Settings do: the player chose it in the game. */
+	/** Makes {@code theme} (one of the app's names) the TGGClient app's theme, as its Settings do: the player chose it in the game. */
 	public void setTheme(String theme) throws LinkException {
 		JsonObject request = op("setTheme");
 		request.addProperty("theme", theme);
 		call(request, QUICK_MILLIS, 4096);
 	}
 
-	/** Makes {@code font} (one of the app's font ids: {@code default}, {@code minecraft}, {@code gothic}) the Flint app's font: the player chose it in the game. An older app without the op answers an error. */
+	/** Makes {@code font} (one of the app's font ids: {@code default}, {@code minecraft}, {@code gothic}) the TGGClient app's font: the player chose it in the game. An older app without the op answers an error. */
 	public void setFont(String font) throws LinkException {
 		JsonObject request = op("setFont");
 		request.addProperty("font", font);
@@ -230,9 +230,9 @@ public final class LauncherLink {
 	}
 
 	/**
-	 * Starts Flint's Microsoft sign-in and returns its page, which this game opens (it is in front: a page Flint opened from
-	 * the background would stay behind the game). Flint still waits for Microsoft's redirect and makes the account. When a
-	 * sign-in from this game is already waiting, its page again. Null only from a Flint that opened the page itself.
+	 * Starts TGGClient's Microsoft sign-in and returns its page, which this game opens (it is in front: a page TGGClient opened from
+	 * the background would stay behind the game). TGGClient still waits for Microsoft's redirect and makes the account. When a
+	 * sign-in from this game is already waiting, its page again. Null only from a TGGClient that opened the page itself.
 	 */
 	public @Nullable String addAccount() throws LinkException {
 		JsonObject request = op("addAccount");
@@ -241,7 +241,7 @@ public final class LauncherLink {
 		return string(reply, "url");
 	}
 
-	/** Signs {@code uuid} out of Flint (as the app's account menu does); Flint refuses {@code playing}, the game's own account. */
+	/** Signs {@code uuid} out of TGGClient (as the app's account menu does); TGGClient refuses {@code playing}, the game's own account. */
 	public void removeAccount(String uuid, String playing) throws LinkException {
 		JsonObject request = op("removeAccount");
 		request.addProperty("uuid", uuid);
@@ -255,7 +255,7 @@ public final class LauncherLink {
 
 	// ---------- Music Player ----------
 
-	/** What's playing now; {@code musicOnly} leaves browsers and video apps out. A Flint from before Music Player says "bad request". */
+	/** What's playing now; {@code musicOnly} leaves browsers and video apps out. A TGGClient from before Music Player says "bad request". */
 	public Media media(boolean musicOnly) throws LinkException {
 		JsonObject request = op("media");
 		if (musicOnly) {
@@ -271,7 +271,7 @@ public final class LauncherLink {
 			bool(reply, "canPrevious"), bool(reply, "canNext"), bool(reply, "canToggle"), bool(reply, "canSeek"));
 	}
 
-	/** The album art of what's playing, {@code size} px square (Flint keeps it at most 256). */
+	/** The album art of what's playing, {@code size} px square (TGGClient keeps it at most 256). */
 	public Art mediaArt(int size) throws LinkException {
 		JsonObject request = op("mediaArt");
 		request.addProperty("size", Math.max(1, Math.min(MAX_ART_SIZE, size)));
@@ -283,16 +283,16 @@ public final class LauncherLink {
 		long height = number(reply, "height");
 		String rgba = string(reply, "rgba");
 		if (width < 1 || height < 1 || width > MAX_ART_SIZE || height > MAX_ART_SIZE || rgba == null) {
-			throw new LinkException("Flint sent a picture this game can't read.", false);
+			throw new LinkException("TGGClient sent a picture this game can't read.", false);
 		}
 		byte[] pixels;
 		try {
 			pixels = Base64.getDecoder().decode(rgba);
 		} catch (IllegalArgumentException e) {
-			throw new LinkException("Flint sent a picture this game can't read.", false);
+			throw new LinkException("TGGClient sent a picture this game can't read.", false);
 		}
 		if (pixels.length != width * height * 4) {
-			throw new LinkException("Flint sent a picture this game can't read.", false);
+			throw new LinkException("TGGClient sent a picture this game can't read.", false);
 		}
 		return new Art((int) Math.max(0, Math.min(Integer.MAX_VALUE, number(reply, "version"))), (int) width, (int) height, pixels);
 	}
@@ -313,7 +313,7 @@ public final class LauncherLink {
 		call(request, MEDIA_MILLIS, MAX_REPLY);
 	}
 
-	// ---------- Friends and the Flint Store (module/social/SocialLink) ----------
+	// ---------- Friends and the TGGClient Store (module/social/SocialLink) ----------
 
 	/**
 	 * One request of the Friends and Store operations ({@code friends}, {@code friendsAction}, {@code cosmetics}, {@code equip},
@@ -336,7 +336,7 @@ public final class LauncherLink {
 	}
 
 	/**
-	 * A request another thread can cut short ({@link #cancel}): its connection is closed, so Flint lets go of a request it was
+	 * A request another thread can cut short ({@link #cancel}): its connection is closed, so TGGClient lets go of a request it was
 	 * holding (a Friends poll waiting for a change), and the call throws a {@link LinkException} saying {@link #CANCELLED}.
 	 */
 	public static final class Call {
@@ -407,21 +407,21 @@ public final class LauncherLink {
 			if (handle != null && handle.cancelled()) {
 				throw new LinkException(Call.CANCELLED, false);
 			}
-			throw new LinkException("Flint isn't reachable.", true);
+			throw new LinkException("TGGClient isn't reachable.", true);
 		}
 		JsonObject reply;
 		try {
 			reply = JsonParser.parseString(line).getAsJsonObject();
 		} catch (RuntimeException e) {
-			throw new LinkException("Flint sent an answer this game can't read.", false);
+			throw new LinkException("TGGClient sent an answer this game can't read.", false);
 		}
 		if (!bool(reply, "ok")) {
 			String error = string(reply, "error");
 			if ("unauthorized".equals(error)) {
-				// The Flint listening there didn't start this game (it was restarted since): as good as no Flint.
-				throw new LinkException("Flint isn't reachable.", true);
+				// The TGGClient listening there didn't start this game (it was restarted since): as good as no TGGClient.
+				throw new LinkException("TGGClient isn't reachable.", true);
 			}
-			throw new LinkException(error == null ? "Flint couldn't do that." : error, false);
+			throw new LinkException(error == null ? "TGGClient couldn't do that." : error, false);
 		}
 		return reply;
 	}
