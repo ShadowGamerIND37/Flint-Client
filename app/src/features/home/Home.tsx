@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
-import tggclientMark from "../../assets/brand/tggclient-mark.svg";
+import tggclientMark from "../../assets/brand/tggclient-logo.png";
 // TGGClient's news picture: sparks off a campfire (Wes Hicks, Unsplash License), cropped to the news thumbnail.
 import tggclientCampfire from "../../assets/news/tggclient-campfire.jpg";
 // The 1.0.1 release banner: the owner's original 1920×1080 PNG, byte for byte (SHA-256 e294ee29…a5910b3e9). The original release art is preserved; its filename is neutral and the launcher labels it as a TGGClient release.
@@ -422,7 +422,7 @@ function NewsArt({ cover }: { cover: string | null | undefined }) {
   useEffect(() => setFailed(false), [cover]);
   if (cover && !failed) {
     return (
-      // A cover is always shown whole: its logo is top left and its text runs down the left half.
+      // Keep the full 16:9 release art visible; bundled covers carry the current TGGClient crest.
       <span className="news-art is-banner" aria-hidden="true">
         <img src={cover} alt="" width={480} height={270} decoding="async" loading="lazy" onError={() => setFailed(true)} />
       </span>

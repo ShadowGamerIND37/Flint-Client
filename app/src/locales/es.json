@@ -2575,6 +2575,7 @@
   "workspace.logs.filter": "Filtrar líneas",
   "workspace.logs.filterLabel": "Filtrar líneas del registro",
   "workspace.logs.launchLog": "Salida del juego del último inicio desde TGGClient",
+  "workspace.logs.live": "Se actualiza automáticamente mientras Minecraft está en ejecución",
   "workspace.logs.level.all": "Todo",
   "workspace.logs.level.error": "Errores",
   "workspace.logs.level.warn": "Advertencias",

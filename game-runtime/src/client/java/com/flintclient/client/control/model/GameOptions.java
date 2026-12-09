@@ -152,7 +152,7 @@ public final class GameOptions {
 	 * each part grows or shrinks about its own corner or centre, and gives way (smaller) where the window has no room for it.
 	 * Minecraft's own title screen shows the switch and the cards at the same sizes.
 	 */
-	public static final IntSetting MENU_SIZE_LOGO = menuSize("menuSizeLogo", "FLINT logo");
+	public static final IntSetting MENU_SIZE_LOGO = menuSize("menuSizeLogo", "TGGClient logo");
 	public static final IntSetting MENU_SIZE_BUTTONS = menuSize("menuSizeButtons", "Main buttons");
 	public static final IntSetting MENU_SIZE_VERSION = menuSize("menuSizeVersion", "Version line");
 	public static final IntSetting MENU_SIZE_REWARDS = menuSize("menuSizeRewards", "Daily Rewards card");

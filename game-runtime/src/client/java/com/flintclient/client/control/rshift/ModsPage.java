@@ -644,22 +644,51 @@ final class ModsPage extends Node {
 
 	}
 
-	/** The Nametags card's picture: the owner's TGGClient tag, lit while the mod is on (full colour, pixel art). */
+	/** The Nametags card's key and wordmark, drawn in the current menu font so they stay crisp at every UI scale. */
 	private static final String NAMETAGS = "nametags";
+	private static final Label NAMETAGS_BRAND = new Label(Type.WORDMARK, "TGGCLIENT");
 	/** The Playtime card's picture: a time, in the font setting's font like every other word in the menu. */
 	private static final String PLAYTIME = "playtime";
 	private static final String PLAYTIME_SAMPLE = "01h 12m 02s";
 	private static @Nullable TextLine playtimeLine;
 	private static long playtimeKey;
 
+	/** The Nametags card's crisp TGGClient pill, with the accent mark and a quiet state when the module is off. */
+	private static void drawNametagsBrand(Canvas c, float centerX, float centerY, float maxW, float maxH, float k, boolean on) {
+		float height = Math.min(maxH, d(32) * k);
+		float pad = d(7) * k;
+		float mark = d(16) * k;
+		float gap = d(4) * k;
+		float textWidth = NAMETAGS_BRAND.width(c);
+		float width = Math.min(maxW, pad * 2 + mark + gap + textWidth);
+		float shownText = Math.max(0, width - pad * 2 - mark - gap);
+		float x = centerX - width / 2;
+		float y = centerY - height / 2;
+		int left = c.px(x);
+		int top = c.px(y);
+		int boxW = c.px(x + width) - left;
+		int boxH = c.px(y + height) - top;
+		int radius = boxH / 2;
+		int fill = on ? 0xFFF7F4EF : 0xFFD5D6D8;
+		// The bright orange loses contrast on a light label; a slightly deeper shade keeps the mark distinct and accessible.
+		int edge = on ? Palette.lerp(MenuStyle.ACCENT, 0xFF000000, 0.18F) : 0xFF777B80;
+		int foreground = on ? 0xFF17191C : 0xFF54585D;
+		c.roundRect(left, top, boxW, boxH, radius, fill);
+		MenuStyle.ring(c, x, y, width, height, height / 2, Math.max(1, c.px(d(1) * k)), edge);
+		if (!com.flintclient.client.render.ModIcons.drawArt(c, "tggclient-brand", c.px(x + pad + mark / 2), c.px(centerY), c.px(mark), c.px(mark))) {
+			Glyph.GEM.drawCentred(c, x + pad + mark / 2, centerY, mark * 0.84F, edge);
+		}
+		MenuStyle.fitted(c, NAMETAGS_BRAND, x + pad + mark + gap, centerY, foreground, shownText);
+	}
+
 	/**
 	 * A card's picture, centred on ({@code centerX}, {@code centerY}) in a card {@code w} wide at scale {@code k}: 56 tall and
-	 * at most 70% of the width. Nametags shows its tag as a small label (half the card's width, 36 tall at most) and Playtime its
-	 * time in Minecraft's font; every other mod its white picture in {@code ink}.
+	 * at most 70% of the width. Nametags shows a crisp TGGClient brand pill; Playtime shows its time in the font setting's font;
+	 * every other mod uses its white picture in {@code ink}.
 	 */
 	static void drawCardPicture(Canvas c, Catalog.Mod mod, float centerX, float centerY, float w, float k, int ink, boolean on) {
-		if (mod.key().equals(NAMETAGS) && com.flintclient.client.render.ModIcons.drawArt(c, on ? "nametags_enabled" : "nametags_disabled",
-			c.px(centerX), c.px(centerY), c.px(w * 0.5F), c.px(d(36) * k))) {
+		if (mod.key().equals(NAMETAGS)) {
+			drawNametagsBrand(c, centerX, centerY, w * 0.56F, d(36) * k, k, on);
 			return;
 		}
 		if (mod.key().equals(PLAYTIME)) {

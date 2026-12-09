@@ -8,7 +8,6 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
-import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
@@ -86,7 +85,9 @@ public final class LauncherLink {
 			if (port <= 0 || port > 65535) {
 				return null;
 			}
-			return new LauncherLink(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), secret);
+			// TGGClient binds its listener to IPv4 127.0.0.1. getLoopbackAddress() may choose ::1 on Windows,
+			// which is a different socket and makes every in-game Store request look like the app went away.
+			return new LauncherLink(new InetSocketAddress("127.0.0.1", port), secret);
 		} catch (NumberFormatException e) {
 			return null;
 		}

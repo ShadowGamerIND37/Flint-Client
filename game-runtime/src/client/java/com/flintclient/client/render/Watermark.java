@@ -3,7 +3,7 @@ package com.flintclient.client.render;
 /**
  * The TGGClient watermark on Minecraft's own screens (owner round 11, after Feather Client's: its logo and FEATHER CLIENT sit at the
  * bottom right of the inventory, the pause menu and the connecting and joining screens, over the dimmed game): the TGGClient mark
- * and TGGCLIENT, bold FLINT and regular CLIENT, in white at a high alpha, at the bottom right with a comfortable margin.
+ * and TGGCLIENT, bold TGG and regular CLIENT, in white at a high alpha, at the bottom right with a comfortable margin.
  * The same on every line (26.x, 1.21.x, 1.19.x and 1.8.9); each line's hook says which screens get it, what is on them
  * ({@link #avoid}) and where the pointer is ({@link #pointer}), and this class keeps it off all of that: full size, then smaller,
  * then the mark alone, else not at all.
@@ -16,7 +16,7 @@ package com.flintclient.client.render;
  * (1.8.9, 1.21.1, 1.19.x).
  *
  * <p>In the font setting's font ({@link UiFont}): TGGClient's typeface (Nunito Sans Black and Bold, or the gothic face), or
- * Minecraft's at the whole pixel scale nearest those capitals, its FLINT bold the way Minecraft draws bold (each letter twice,
+ * Minecraft's at the whole pixel scale nearest those capitals, its TGG bold the way Minecraft draws bold (each letter twice,
  * one font pixel apart). No shadow. Drawn in window pixels ({@link Canvas}), so it is crisp at every GUI scale, 1.5, 2.5 and
  * 3.5 included. Render thread; nothing is allocated per frame (the words are remade only when the window's height changes).
  */
@@ -25,7 +25,7 @@ public final class Watermark {
 	static final float CAP = 0.018F;
 	static final float MARK = 0.05F;
 	static final float MARGIN = 0.022F;
-	/** The gap between the mark and the words, and between FLINT and CLIENT, in capital heights. */
+	/** The gap between the mark and the words, and between TGG and CLIENT, in capital heights. */
 	static final float GAP = 0.6F;
 	static final float SPACE = 0.32F;
 	/** How far something on the screen must stay from it, GUI units. */
@@ -45,8 +45,8 @@ public final class Watermark {
 	private static final float FACE_CAP = 0.705F;
 
 	private static final String BOLD = "TGG";
-	/** Per size (full, smaller): FLINT whole, its letters (Minecraft's font bolds letter by letter), CLIENT, and the size they were made at. */
-	private static final TextLine[] FLINT = new TextLine[2];
+	/** Per size (full, smaller): TGG whole, its letters (Minecraft's font bolds letter by letter), CLIENT, and the size they were made at. */
+	private static final TextLine[] TGG = new TextLine[2];
 	private static final TextLine[][] LETTERS = new TextLine[2][BOLD.length()];
 	private static final TextLine[] CLIENT = new TextLine[2];
 	private static final float[] MADE_AT = {-1, -1};
@@ -204,7 +204,7 @@ public final class Watermark {
 				try {
 					prepare(c, level, cap);
 					w += Math.round(cap * GAP) + wordsWidth(c, level, pixelFont ? pixelScale(cap) : 0, cap);
-					h = Math.max(h, Math.round(flint(level).capHeightPx(c.unitScale())));
+					h = Math.max(h, Math.round(bold(level).capHeightPx(c.unitScale())));
 				} finally {
 					UiFont.end(was);
 				}
@@ -259,8 +259,8 @@ public final class Watermark {
 		int ps = pixelFont ? pixelScale(cap) : 0;
 		int was = UiFont.begin(pixelFont ? ps : PixelFace.BY_SIZE);
 		try {
-			TextLine flint = flint(level);
-			int baseline = c.baselineFor(flint, cy);
+			TextLine boldWord = bold(level);
+			int baseline = c.baselineFor(boldWord, cy);
 			if (ps > 0) {
 				// Minecraft's bold: each letter drawn twice, one font pixel apart, and one font pixel wider.
 				for (TextLine letter : LETTERS[level]) {
@@ -269,8 +269,8 @@ public final class Watermark {
 					x += c.width(letter) + ps;
 				}
 			} else {
-				c.text(flint, x, baseline, INK);
-				x += c.width(flint);
+				c.text(boldWord, x, baseline, INK);
+				x += c.width(boldWord);
 			}
 			x += Math.round(cap * SPACE);
 			c.text(CLIENT[level], x, baseline, INK_SOFT);
@@ -279,7 +279,7 @@ public final class Watermark {
 		}
 	}
 
-	/** FLINT and CLIENT's width in pixels ({@code ps}: Minecraft's font's pixel scale, 0 in TGGClient's typeface). */
+	/** TGG and CLIENT's width in pixels ({@code ps}: Minecraft's font's pixel scale, 0 in TGGClient's typeface). */
 	private static int wordsWidth(Canvas c, int level, int ps, int cap) {
 		int w = 0;
 		if (ps > 0) {
@@ -287,7 +287,7 @@ public final class Watermark {
 				w += c.width(letter) + ps;
 			}
 		} else {
-			w += c.width(FLINT[level]);
+			w += c.width(TGG[level]);
 		}
 		return w + Math.round(cap * SPACE) + c.width(CLIENT[level]);
 	}
@@ -300,19 +300,19 @@ public final class Watermark {
 	/** Makes the words at {@code level} for capitals {@code cap} pixels tall (only when that size changed). */
 	private static void prepare(Canvas c, int level, int cap) {
 		float size = cap / (FACE_CAP * c.unitScale());
-		if (FLINT[level] != null && Math.abs(MADE_AT[level] - size) < 1e-3F) {
+		if (TGG[level] != null && Math.abs(MADE_AT[level] - size) < 1e-3F) {
 			return;
 		}
 		MADE_AT[level] = size;
 		FontFace heavy = ScaledFont.exact(FlintFonts.UI_BLACK, size);
-		FLINT[level] = new TextLine(heavy, BOLD);
+		TGG[level] = new TextLine(heavy, BOLD);
 		for (int i = 0; i < BOLD.length(); i++) {
 			LETTERS[level][i] = new TextLine(heavy, String.valueOf(BOLD.charAt(i)));
 		}
 		CLIENT[level] = new TextLine(ScaledFont.exact(FlintFonts.UI, size), "CLIENT");
 	}
 
-	private static TextLine flint(int level) {
-		return FLINT[level];
+	private static TextLine bold(int level) {
+		return TGG[level];
 	}
 }

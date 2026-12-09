@@ -3,6 +3,7 @@
 // real product. Static capes are 64x32 per unit textures; animated ones follow the Store's manifest exactly (docs/LAUNCHER-
 // API.md "Animated capes": 22x17 frames at `scale` px per unit, strips of floor(2048 / height) frames, the poster frame 0
 // at the top left of a 64x32-per-unit texture at most 16 px per unit).
+import crestUrl from "../assets/brand/tggclient-logo.png";
 import { textureSize, type CapeAnimation } from "./capeAnimation";
 
 export const CAPE_IDS = {
@@ -53,7 +54,7 @@ const mix = (a: string, b: string, t: number) => {
  * One cape (the 22x17 atlas) at `s` px per unit at (ox, oy): grey edges, a glowing band rising up the outside (x 1..10)
  * with `phase` (0..1) moving it, sparks, and the TGGClient mark; the inside (x 12..21) darker.
  */
-function paintCape(g: CanvasRenderingContext2D, ox: number, oy: number, s: number, p: Palette, phase: number) {
+function paintCape(g: CanvasRenderingContext2D, ox: number, oy: number, s: number, p: Palette, phase: number, crest: CanvasImageSource) {
   const unit = (x: number, y: number, w: number, h: number, color: string) => {
     g.fillStyle = color;
     g.fillRect(ox + x * s, oy + y * s, w * s, h * s);
@@ -81,27 +82,9 @@ function paintCape(g: CanvasRenderingContext2D, ox: number, oy: number, s: numbe
     g.fillStyle = k % 3 ? p.hot : "#ffffff";
     g.fillRect(ox + x * s, oy + y * s, spark, spark);
   }
-  // The TGGClient mark: a diamond in the middle of the outside.
-  const cx = ox + 6 * s;
-  const cy = oy + 7 * s;
-  const r = 2.2 * s;
-  g.fillStyle = "rgba(0,0,0,0.55)";
-  g.beginPath();
-  g.moveTo(cx, cy - r);
-  g.lineTo(cx + r * 0.7, cy);
-  g.lineTo(cx, cy + r);
-  g.lineTo(cx - r * 0.7, cy);
-  g.closePath();
-  g.fill();
-  g.fillStyle = "#ffffff";
-  const q = r * 0.55;
-  g.beginPath();
-  g.moveTo(cx, cy - q);
-  g.lineTo(cx + q * 0.7, cy);
-  g.lineTo(cx, cy + q);
-  g.lineTo(cx - q * 0.7, cy);
-  g.closePath();
-  g.fill();
+  // Give the supplied crest a dark tile so its facets stay distinct against the animated cape.
+  unit(2, 4, 8, 8, "rgba(0,0,0,0.55)");
+  g.drawImage(crest, ox + 2 * s, oy + 4 * s, 8 * s, 8 * s);
 }
 
 const canvas = (w: number, h: number) => {
@@ -113,18 +96,33 @@ const canvas = (w: number, h: number) => {
   return { c, g };
 };
 
-const textures = new Map<string, string>();
+const textures = new Map<string, Promise<string>>();
+let crest: Promise<HTMLImageElement> | null = null;
+
+function loadCrest(): Promise<HTMLImageElement> {
+  if (!crest) {
+    crest = new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error("The TGGClient crest couldn't be loaded."));
+      image.src = crestUrl;
+    });
+  }
+  return crest;
+}
 
 /** The item's texture as `store_asset` answers it (a data URL): the cape, or an animated cape's poster (its frame 0). */
-export function capeAsset(cosmeticId: string): string {
+export function capeAsset(cosmeticId: string): Promise<string> {
   let url = textures.get(cosmeticId);
   if (!url) {
-    const item = CAPE_ITEMS.find((i) => i.cosmeticId === cosmeticId) ?? CAPE_ITEMS[0];
-    const s = item.animation ? Math.min(16, item.animation.scale) : item.scale;
-    const { width, height } = item.animation ? textureSize(item.animation) : { width: 64 * s, height: 32 * s };
-    const { c, g } = canvas(width, height);
-    paintCape(g, 0, 0, s, cosmeticId === CAPE_IDS.frost ? FROST : EMBER, 0);
-    url = c.toDataURL("image/png");
+    url = (async () => {
+      const item = CAPE_ITEMS.find((i) => i.cosmeticId === cosmeticId) ?? CAPE_ITEMS[0];
+      const s = item.animation ? Math.min(16, item.animation.scale) : item.scale;
+      const { width, height } = item.animation ? textureSize(item.animation) : { width: 64 * s, height: 32 * s };
+      const { c, g } = canvas(width, height);
+      paintCape(g, 0, 0, s, cosmeticId === CAPE_IDS.frost ? FROST : EMBER, 0, await loadCrest());
+      return c.toDataURL("image/png");
+    })();
     textures.set(cosmeticId, url);
   }
   return url;
@@ -140,7 +138,8 @@ export async function capeStrip(cosmeticId: string, index: number): Promise<Arra
   if (!a || index < 0 || index >= a.strips.length) throw new Error("This item isn't animated.");
   const frames = a.strips[index].frames;
   const { c, g } = canvas(a.width, frames * a.height);
-  for (let k = 0; k < frames; k++) paintCape(g, 0, k * a.height, a.scale, EMBER, (index * a.framesPerStrip + k) / a.frameCount);
+  const brandCrest = await loadCrest();
+  for (let k = 0; k < frames; k++) paintCape(g, 0, k * a.height, a.scale, EMBER, (index * a.framesPerStrip + k) / a.frameCount, brandCrest);
   const blob = await new Promise<Blob>((resolve, reject) => c.toBlob((b) => (b ? resolve(b) : reject(new Error("no PNG"))), "image/png"));
   return blob.arrayBuffer();
 }

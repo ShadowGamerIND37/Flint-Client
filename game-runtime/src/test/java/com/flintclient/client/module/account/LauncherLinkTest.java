@@ -42,7 +42,7 @@ class LauncherLinkTest {
 
 	/** A listener answering each request line with {@code answer(request)}. */
 	private LauncherLink serve(Function<JsonObject, String> answer) throws Exception {
-		server = new ServerSocket(0, 8, InetAddress.getLoopbackAddress());
+		server = new ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"));
 		Thread thread = new Thread(() -> {
 			while (!server.isClosed()) {
 				try (Socket socket = server.accept()) {
@@ -59,7 +59,8 @@ class LauncherLinkTest {
 		});
 		thread.setDaemon(true);
 		thread.start();
-		return new LauncherLink(new InetSocketAddress(InetAddress.getLoopbackAddress(), server.getLocalPort()), SECRET);
+		return java.util.Objects.requireNonNull(LauncherLink.fromEnvironment(Map.of(
+			LauncherLink.ENV_ADDRESS, "127.0.0.1:" + server.getLocalPort(), LauncherLink.ENV_SECRET, SECRET)));
 	}
 
 	@Test

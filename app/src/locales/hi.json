@@ -2575,6 +2575,7 @@
   "workspace.logs.filter": "लाइनें फ़िल्टर करें",
   "workspace.logs.filterLabel": "लॉग लाइनें फ़िल्टर करें",
   "workspace.logs.launchLog": "TGGClient के पिछले लॉन्च का गेम आउटपुट",
+  "workspace.logs.live": "Minecraft के चलने पर अपने-आप अपडेट होता है",
   "workspace.logs.level.all": "सभी",
   "workspace.logs.level.error": "एरर",
   "workspace.logs.level.warn": "चेतावनियाँ",

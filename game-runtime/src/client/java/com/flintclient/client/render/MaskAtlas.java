@@ -3,6 +3,7 @@ package com.flintclient.client.render;
 import com.flintclient.client.graphics.GpuResourceTracker;
 import com.flintclient.client.platform.AtlasImage;
 import com.flintclient.client.platform.GlyphRaster;
+import com.flintclient.client.platform.Images;
 import com.flintclient.client.platform.Texture;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -502,12 +503,12 @@ public final class MaskAtlas {
 
 	/** The TGGClient mark, {@code heightPx} tall, in its own colours. */
 	public Entry mark(int heightPx) {
-		int theme = markTheme();
-		return batching ? find(MaskKey.of(MaskKey.MARK, heightPx, theme, 0, 0)) : lookup(new Key("mark", heightPx, theme));
+		return batching ? find(MaskKey.of(MaskKey.MARK, heightPx, 0, 0, 0)) : lookup(new Key("mark", heightPx, 0));
 	}
 
 	public static int markWidth(int heightPx) {
-		return Math.round(heightPx * Logo.ASPECT);
+		// The supplied crest is square; its transparent padding is part of the artwork and keeps the full silhouette intact.
+		return heightPx;
 	}
 
 	private Entry lookup(Key key) {
@@ -875,59 +876,69 @@ public final class MaskAtlas {
 		return filledPixels(icon, size).argb;
 	}
 
-	/** The mark's colours per theme seen this session (index 0: the brand's own, Ember); a few at most, one per theme. */
-	private static final List<int[]> MARK_THEMES = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(new int[] {Logo.DARK, Logo.LIGHT, Logo.CORE}));
+	private static volatile Pixels brandPixels;
 
-	/**
-	 * The mark's colours for the player's theme ({@link Palette}): the brand's amber on Ember; on another theme its facets in the
-	 * theme's accent (pressed and hover shades), the core as it is. Its index is part of the mark's cache key.
-	 */
-	static int markTheme() {
-		if (Palette.ember()) {
-			return 0;
+	/** The supplied crest, cached after its first resource read. */
+	private static Pixels brandPixels() {
+		Pixels pixels = brandPixels;
+		if (pixels != null) {
+			return pixels;
 		}
-		int[] colours = {Palette.ACCENT_PRESS & 0xFFFFFF, Palette.ACCENT_HOVER & 0xFFFFFF, Logo.CORE};
-		for (int i = 0; i < MARK_THEMES.size(); i++) {
-			if (java.util.Arrays.equals(MARK_THEMES.get(i), colours)) {
-				return i;
+		synchronized (MaskAtlas.class) {
+			pixels = brandPixels;
+			if (pixels == null) {
+				try {
+					pixels = Images.read("tggclient-icon.png");
+				} catch (java.io.IOException | RuntimeException ignored) {
+					return null;
+				}
+				brandPixels = pixels;
 			}
 		}
-		MARK_THEMES.add(colours);
-		return MARK_THEMES.size() - 1;
+		return pixels;
 	}
 
 	private static Shape markPixels(int height, int theme) {
-		int[] colours = MARK_THEMES.get(Math.clamp(theme, 0, MARK_THEMES.size() - 1));
-		Sdf.Polygon[] facets = Logo.facets(colours[0], colours[1], colours[2]);
 		int width = markWidth(height);
-		float unit = height / Logo.HEIGHT;
-		int[] argb = new int[width * height];
-		for (int py = 0; py < height; py++) {
-			for (int px = 0; px < width; px++) {
-				float lx = Logo.LEFT + (px + 0.5F) / unit;
-				float ly = Logo.TOP + (py + 0.5F) / unit;
-				float r = 0;
-				float g = 0;
-				float b = 0;
-				float a = 0;
-				// The facets are painted in order, compositing "over" with premultiplied colour.
-				for (Sdf.Polygon facet : facets) {
-					float c = Sdf.coverage(facet.signedDistance(lx, ly) * unit);
-					if (c <= 0) {
-						continue;
-					}
-					r = ((facet.argb() >> 16) & 255) / 255.0F * c + r * (1 - c);
-					g = ((facet.argb() >> 8) & 255) / 255.0F * c + g * (1 - c);
-					b = (facet.argb() & 255) / 255.0F * c + b * (1 - c);
-					a = c + a * (1 - c);
-				}
+		int[] output = new int[width * height];
+		Pixels source = brandPixels();
+		if (source == null || width <= 0 || height <= 0) {
+			return new Shape(Math.max(1, width), Math.max(1, height), output);
+		}
+		// Bilinear resampling in premultiplied-alpha space avoids dark fringes around the transparent edges of the crest.
+		for (int y = 0; y < height; y++) {
+			float sy = (y + 0.5F) * source.height() / height - 0.5F;
+			int y0 = Math.clamp((int) Math.floor(sy), 0, source.height() - 1);
+			int y1 = Math.min(y0 + 1, source.height() - 1);
+			float fy = Math.clamp(sy - (float) Math.floor(sy), 0, 1);
+			for (int x = 0; x < width; x++) {
+				float sx = (x + 0.5F) * source.width() / width - 0.5F;
+				int x0 = Math.clamp((int) Math.floor(sx), 0, source.width() - 1);
+				int x1 = Math.min(x0 + 1, source.width() - 1);
+				float fx = Math.clamp(sx - (float) Math.floor(sx), 0, 1);
+				int p00 = source.get(x0, y0), p10 = source.get(x1, y0), p01 = source.get(x0, y1), p11 = source.get(x1, y1);
+				float w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+				float a = (((p00 >>> 24) & 255) * w00 + ((p10 >>> 24) & 255) * w10
+					+ ((p01 >>> 24) & 255) * w01 + ((p11 >>> 24) & 255) * w11) / 255.0F;
+				float r = ((p00 >>> 16) & 255) * (((p00 >>> 24) & 255) / 255.0F) * w00
+					+ ((p10 >>> 16) & 255) * (((p10 >>> 24) & 255) / 255.0F) * w10
+					+ ((p01 >>> 16) & 255) * (((p01 >>> 24) & 255) / 255.0F) * w01
+					+ ((p11 >>> 16) & 255) * (((p11 >>> 24) & 255) / 255.0F) * w11;
+				float g = ((p00 >>> 8) & 255) * (((p00 >>> 24) & 255) / 255.0F) * w00
+					+ ((p10 >>> 8) & 255) * (((p10 >>> 24) & 255) / 255.0F) * w10
+					+ ((p01 >>> 8) & 255) * (((p01 >>> 24) & 255) / 255.0F) * w01
+					+ ((p11 >>> 8) & 255) * (((p11 >>> 24) & 255) / 255.0F) * w11;
+				float b = (p00 & 255) * (((p00 >>> 24) & 255) / 255.0F) * w00
+					+ (p10 & 255) * (((p10 >>> 24) & 255) / 255.0F) * w10
+					+ (p01 & 255) * (((p01 >>> 24) & 255) / 255.0F) * w01
+					+ (p11 & 255) * (((p11 >>> 24) & 255) / 255.0F) * w11;
 				if (a > 0) {
-					int rgb = (Math.round(r / a * 255) << 16) | (Math.round(g / a * 255) << 8) | Math.round(b / a * 255);
-					argb[py * width + px] = (Math.round(a * 255) << 24) | rgb;
+					output[y * width + x] = (Math.round(a * 255) << 24) | (Math.round(r / a) << 16)
+						| (Math.round(g / a) << 8) | Math.round(b / a);
 				}
 			}
 		}
-		return new Shape(width, height, argb);
+		return new Shape(width, height, output);
 	}
 
 	/** Signed distance from (px, py) to a w×h rounded rectangle at the origin with corner radius r. */
@@ -944,27 +955,4 @@ public final class MaskAtlas {
 		return alpha == 0 ? 0 : (alpha << 24) | 0xFFFFFF;
 	}
 
-	/** The TGGClient mark from the brand SVG (512-unit canvas), cropped to its bounds. */
-	static final class Logo {
-		static final float LEFT = 161;
-		static final float TOP = 60;
-		static final float HEIGHT = 350;
-		static final float ASPECT = 190.0F / 350.0F;
-		/** The brand's colours: the dark facet, the light one and the core. */
-		static final int DARK = 0xB45309;
-		static final int LIGHT = 0xD97706;
-		static final int CORE = 0xFEF3E2;
-
-		/** The three facets, in the given colours (RGB). */
-		static Sdf.Polygon[] facets(int dark, int light, int core) {
-			return new Sdf.Polygon[] {
-				new Sdf.Polygon(new float[] {256, 351, 256, 161}, new float[] {60, 228, 312, 228}, dark),
-				new Sdf.Polygon(new float[] {256, 351, 256}, new float[] {60, 228, 186}, light),
-				new Sdf.Polygon(new float[] {239, 318, 239, 194}, new float[] {172, 284, 410, 284}, core),
-			};
-		}
-
-		private Logo() {
-		}
-	}
 }

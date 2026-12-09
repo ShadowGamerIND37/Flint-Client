@@ -2473,6 +2473,7 @@
   "workspace.logs.filter": "行を絞り込み",
   "workspace.logs.filterLabel": "ログの行を絞り込み",
   "workspace.logs.launchLog": "TGGClientの前回の起動時のゲーム出力",
+  "workspace.logs.live": "Minecraft の実行中に自動更新",
   "workspace.logs.level.all": "すべて",
   "workspace.logs.level.error": "エラー",
   "workspace.logs.level.warn": "警告",

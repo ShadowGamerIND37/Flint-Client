@@ -2473,6 +2473,7 @@
   "workspace.logs.filter": "筛选行",
   "workspace.logs.filterLabel": "筛选日志行",
   "workspace.logs.launchLog": "TGGClient 上次启动的游戏输出",
+  "workspace.logs.live": "Minecraft 运行时自动更新",
   "workspace.logs.level.all": "全部",
   "workspace.logs.level.error": "错误",
   "workspace.logs.level.warn": "警告",

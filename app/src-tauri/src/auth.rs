@@ -159,11 +159,12 @@ fn pkce_pair() -> (String, String) {
 const CALLBACK_PAGE: &str = r##"<!doctype html><html><head><meta charset="utf-8"><title>TGGClient</title>
 <style>body{margin:0;height:100vh;display:grid;place-items:center;background:#0c0b0a;color:#fef3e2;font:16px/1.5 -apple-system,Segoe UI,sans-serif}
 main{max-width:420px;text-align:center;padding:32px}h1{font-size:20px;font-weight:600;margin:16px 0 8px}p{margin:0;color:rgba(254,243,226,.64)}</style></head>
-<body><main><svg width="40" height="40" viewBox="150 50 212 370"><polygon points="256,60 351,228 256,312 161,228" fill="#B45309"/><polygon points="256,60 351,228 256,186" fill="#D97706"/><polygon points="239,172 318,284 239,410 194,284" fill="#FEF3E2"/></svg>
+<body><main><img width="48" height="48" src="{{CREST}}" alt="" aria-hidden="true">
 <h1>{{TITLE}}</h1><p>{{BODY}}</p></main></body></html>"##;
 
 async fn respond(stream: &mut TcpStream, status: &str, title: &str, body: &str) {
     let html = CALLBACK_PAGE
+        .replace("{{CREST}}", crate::startup::crest_data_uri())
         .replace("{{TITLE}}", title)
         .replace("{{BODY}}", body);
     let response = format!(

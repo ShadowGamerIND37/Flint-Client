@@ -29,10 +29,12 @@ import org.jspecify.annotations.Nullable;
 public final class Marks {
 	private static final String START = "§k";
 	private static final String STEP = "§r";
-	/** The mark's room: two spaces (8 pixels in Minecraft's font), the picture 5 wide with a little air. */
+	/** The mark's room: two spaces (8 pixels in Minecraft's font); each badge is fitted to 8px high without changing its aspect. */
 	private static final String ROOM = "  ";
 	/** Each mark's picture once loaded (null: not yet, or it couldn't be read), by tag. */
 	private static final Identifier[] PICTURES = new Identifier[FlintPlayers.Tag.values().length];
+	private static final int[] PICTURE_WIDTHS = new int[PICTURES.length];
+	private static final int[] PICTURE_HEIGHTS = new int[PICTURES.length];
 	private static final boolean[] TRIED = new boolean[PICTURES.length];
 
 	private Marks() {
@@ -80,11 +82,15 @@ public final class Marks {
 		if (picture != null) {
 			int alpha = color >>> 24;
 			float a = alpha == 0 ? 1.0F : alpha / 255.0F;
+			int mark = kind - 1;
+			int height = 8;
+			int width = Math.max(1, PICTURE_WIDTHS[mark] * height / PICTURE_HEIGHTS[mark]);
 			int left = Math.round(x) + font.getWidth(before);
 			Minecraft.getInstance().getTextureManager().bind(picture);
 			GlStateManager.color4f(1.0F, 1.0F, 1.0F, a);
 			GlStateManager.enableBlend();
-			GuiElement.drawTexture(left, Math.round(y) - 1, 0.0F, 0.0F, 10, 16, 5, 8, 10.0F, 16.0F);
+			GuiElement.drawTexture(left, Math.round(y) - 1, 0.0F, 0.0F, PICTURE_WIDTHS[mark], PICTURE_HEIGHTS[mark], width, height,
+				(float) PICTURE_WIDTHS[mark], (float) PICTURE_HEIGHTS[mark]);
 			GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
 		}
 		return font.draw(shown, x, y, color, shadow);
@@ -102,6 +108,8 @@ public final class Marks {
 				BufferedImage image = ImageIO.read(in);
 				int w = image.getWidth();
 				int h = image.getHeight();
+				PICTURE_WIDTHS[index] = w;
+				PICTURE_HEIGHTS[index] = h;
 				DynamicTexture texture = new DynamicTexture(w, h);
 				image.getRGB(0, 0, w, h, texture.getPixels(), 0, w);
 				texture.upload();

@@ -1,18 +1,27 @@
 //! Window start-up safeguards: a development build whose frontend server isn't running shows an
 //! explanation instead of an empty window, and self-test runs never show a window at all.
 
+use base64::engine::general_purpose::STANDARD;
+use base64::Engine;
 use std::net::{TcpStream, ToSocketAddrs};
 use std::time::Duration;
+use std::sync::OnceLock;
 use tauri::{AppHandle, Manager};
 
 /// Custom URL scheme that serves TGGClient's built-in diagnostic pages.
 pub const SCHEME: &str = "flint-diagnostic";
 
+/// The Tauri-generated 128px crest, embedded for the standalone diagnostic and sign-in pages.
+pub(crate) fn crest_data_uri() -> &'static str {
+    static CREST: OnceLock<String> = OnceLock::new();
+    CREST.get_or_init(|| format!("data:image/png;base64,{}", STANDARD.encode(include_bytes!("../icons/128x128.png"))))
+}
+
 const DEV_SERVER_PAGE: &str = r##"<!doctype html><html><head><meta charset="utf-8"><title>TGGClient (development build)</title>
 <style>:root{color-scheme:dark}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0908;color:#fef3e2;font:15px/1.55 -apple-system,"Segoe UI",sans-serif}
 main{max-width:520px;padding:40px}h1{font-size:20px;font-weight:600;margin:18px 0 8px}p{margin:0 0 12px;color:rgba(254,243,226,.7)}
 code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(254,243,226,.08);padding:2px 6px;border-radius:5px;color:#fef3e2}</style></head>
-<body><main><svg width="36" height="36" viewBox="150 50 212 370" aria-hidden="true"><polygon points="256,60 351,228 256,312 161,228" fill="#B45309"/><polygon points="256,60 351,228 256,186" fill="#D97706"/><polygon points="239,172 318,284 239,410 194,284" fill="#FEF3E2"/></svg>
+<body><main><img width="48" height="48" src="{{CREST}}" alt="" aria-hidden="true">
 <h1>This is a development build of TGGClient</h1>
 <p>It loads its interface from the development server at <code>{{URL}}</code>, which isn't running.</p>
 <p>Start it with <code>npm run tauri dev</code> in the <code>app</code> folder, or use a packaged build. Your installed TGGClient is not affected.</p>
@@ -21,7 +30,7 @@ code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(254,2
 /// Serves the diagnostic pages registered under `SCHEME`.
 pub fn diagnostic_page(path: &str, dev_url: &str) -> Option<String> {
     match path {
-        "/dev-server" => Some(DEV_SERVER_PAGE.replace("{{URL}}", &html_escape(dev_url))),
+        "/dev-server" => Some(DEV_SERVER_PAGE.replace("{{URL}}", &html_escape(dev_url)).replace("{{CREST}}", crest_data_uri())),
         _ => None,
     }
 }
