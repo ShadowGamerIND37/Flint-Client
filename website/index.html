@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10100f" />
+    <meta name="description" content="TGGClient is a community-built Minecraft: Java Edition launcher with profiles, Modrinth mods, in-game tools and support for versions from 1.8.9 to 26.3." />
+    <meta property="og:title" content="TGGClient — Your Minecraft, your way" />
+    <meta property="og:description" content="One launcher for your profiles, mods and TGGClient in-game tools." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="assets/minecraft-26-3.jpg" />
+    <title>TGGClient — Your Minecraft, your way</title>
+    <link rel="icon" type="image/png" href="assets/tggclient-logo.webp" />
+    <link rel="preload" href="assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="announcement">
+      <span class="announcement-dot" aria-hidden="true"></span>
+      <span id="announcement-version">TGGCLIENT 1.0.7 IS OUT</span>
+      <span class="announcement-divider" aria-hidden="true">/</span>
+      <a href="https://github.com/ShadowGamerIND37/Flint-Client/releases/latest" target="_blank" rel="noreferrer">See what’s new <span aria-hidden="true">↗</span></a>
+    </div>
+
+    <header class="site-header">
+      <div class="nav-shell">
+        <a class="brand" href="#top" aria-label="TGGClient home">
+          <img src="assets/tggclient-logo.webp" alt="" width="42" height="42" />
+          <span class="brand-copy"><strong>TGGClient</strong><small>THE MINECRAFT LAUNCHER</small></span>
+        </a>
+        <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+          <span></span><span></span>
+        </button>
+        <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+          <a href="#features">Features</a>
+          <a href="#inside">Tour</a>
+          <a href="#versions">Versions</a>
+          <a href="#faq">FAQ</a>
+          <a class="nav-github" href="https://github.com/ShadowGamerIND37/Flint-Client" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+          <a class="button button-small button-primary js-download" href="/download/windows">
+            <span>Download</span><span aria-hidden="true">↓</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero-art" aria-hidden="true"></div>
+        <div class="hero-grain" aria-hidden="true"></div>
+        <div class="hero-inner page-width">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-mark"></span> FOR MINECRAFT: JAVA EDITION</div>
+            <h1 id="hero-title">Your Minecraft.<br /><span>Your way.</span></h1>
+            <p class="hero-lede">One place for your profiles, your mods and the TGGClient tools you use in-game. Set it up once, then get straight to playing.</p>
+            <div class="hero-actions">
+              <a class="button button-primary button-large js-download" href="/download/windows">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 18v3h14v-3" /></svg>
+                <span>Download for Windows</span>
+              </a>
+              <a class="button button-quiet button-large" href="#features">Explore TGGClient <span aria-hidden="true">↓</span></a>
+            </div>
+            <div class="hero-facts">
+              <span><i class="fact-dot"></i><span id="release-version">Version 1.0.7</span></span>
+              <span>Windows 10/11 · 64-bit</span>
+              <span>Free to download</span>
+            </div>
+          </div>
+
+          <div class="launcher-preview" aria-label="Illustration of the TGGClient launcher">
+            <div class="preview-window">
+              <div class="preview-topbar">
+                <div class="preview-brand"><img src="assets/tggclient-logo.webp" alt="" /><span>TGGClient</span></div>
+                <div class="preview-window-controls" aria-hidden="true"><i></i><i></i><i></i></div>
+              </div>
+              <div class="preview-content">
+                <div class="preview-rail" aria-hidden="true">
+                  <div class="rail-logo"><img src="assets/tggclient-logo.webp" alt="" /></div>
+                  <span class="rail-icon rail-active">⌂</span><span class="rail-icon">▦</span><span class="rail-icon">◉</span><span class="rail-icon">⚙</span>
+                  <span class="rail-avatar">T</span>
+                </div>
+                <div class="preview-main">
+                  <div class="preview-kicker"><span class="online-dot"></span> READY TO PLAY</div>
+                  <div class="preview-profile">
+                    <div class="profile-art"></div>
+                    <div class="profile-copy"><span>SELECTED PROFILE</span><strong>Minecraft 26.3</strong><small>Fabric · TGGClient</small></div>
+                    <span class="profile-chevron" aria-hidden="true">⌄</span>
+                  </div>
+                  <div class="preview-bottom">
+                    <div><strong>Everything in place.</strong><small>Mods and settings are ready.</small></div>
+                    <div class="preview-play" aria-hidden="true"><span>▶</span> PLAY</div>
+                  </div>
+                  <div class="preview-footer"><span>JAVA 25</span><span>PROFILE 01</span><span>● ALL SYSTEMS GO</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="preview-float float-version"><span class="float-icon">✦</span><span><strong>Pick your version</strong><small>From 1.8.9 to 26.3</small></span></div>
+            <div class="preview-float float-mods"><span class="float-icon float-icon-green">✓</span><span><strong>Mods, sorted</strong><small>Matched to your profile</small></span></div>
+            <div class="hero-caption"><span class="caption-line"></span> A launcher built around your game</div>
+          </div>
+        </div>
+        <div class="hero-bottom page-width"><span>BUILT FOR THE WAY YOU PLAY</span><span class="hero-bottom-rule"></span><span>INDEPENDENT. COMMUNITY-MADE.</span></div>
+      </section>
+
+      <section class="feature-strip" aria-label="TGGClient highlights">
+        <div class="page-width strip-inner">
+          <div class="strip-intro"><span class="strip-label">THE SHORT VERSION</span><strong>Less setup.<br />More Minecraft.</strong></div>
+          <div class="strip-item"><span class="strip-number">01</span><div><strong>Profiles that stay yours</strong><p>Keep versions, mods and settings organized.</p></div></div>
+          <div class="strip-item"><span class="strip-number">02</span><div><strong>Your mods, in one place</strong><p>Find Modrinth content for each profile.</p></div></div>
+          <div class="strip-item"><span class="strip-number">03</span><div><strong>Tools that follow you in-game</strong><p>TGGClient features from the launcher to the world.</p></div></div>
+        </div>
+      </section>
+
+      <section class="section features-section page-width" id="features" aria-labelledby="features-title">
+        <div class="section-heading">
+          <div><span class="section-kicker">A LITTLE LESS FRICTION</span><h2 id="features-title">Everything you need.<br /><em>Nothing in your way.</em></h2></div>
+          <p>TGGClient brings the launcher and the in-game toolkit together, with your Minecraft profiles at the center.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card feature-card-wide">
+            <div class="feature-card-art art-camp"></div>
+            <div class="feature-card-content"><span class="feature-index">01 / PROFILES</span><h3>Every world starts<br />with the right setup.</h3><p>Create separate profiles for the versions you play. TGGClient handles game files, Java and Fabric setup without mixing your installs together.</p><a href="#versions" class="text-link">See supported versions <span aria-hidden="true">↗</span></a></div>
+            <div class="feature-profile-chip"><span class="chip-icon">▣</span><span><strong>26.3 · Fabric</strong><small>Ready to launch</small></span><span class="chip-check">✓</span></div>
+          </article>
+          <article class="feature-card feature-card-mods">
+            <div class="feature-icon icon-orange" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.3 7.7 7.7 4.5 7.7-4.5M12 12.2V21"/></svg></div>
+            <span class="feature-index">02 / MODS</span><h3>Good mods.<br />No scavenger hunt.</h3><p>Browse mods, modpacks, resource packs and shaders from Modrinth, matched to your profile.</p><div class="mini-tags"><span>MODS</span><span>PACKS</span><span>SHADERS</span></div>
+          </article>
+          <article class="feature-card feature-card-tools">
+            <div class="feature-icon icon-cream" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42"/><circle cx="12" cy="12" r="5"/></svg></div>
+            <span class="feature-index">03 / IN-GAME</span><h3>Your toolkit,<br />right where you play.</h3><p>Open the Right Shift menu for TGGClient features, HUD options and performance tools across supported versions.</p><div class="keycap-row"><span class="keycap">RIGHT</span><span class="keycap">SHIFT</span><span class="keycap-hint">one key away</span></div>
+          </article>
+          <article class="feature-card feature-card-social">
+            <div class="social-art"></div><div class="feature-card-content"><span class="feature-index">04 / YOU</span><h3>Make it feel<br />like your game.</h3><p>Preview skins in 3D, wear capes and keep up with friends. Your look and your people come with you.</p><a href="#download" class="text-link">Make it yours <span aria-hidden="true">↗</span></a></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="inside-section page-width" id="inside" aria-labelledby="inside-title">
+        <div class="section-heading inside-heading">
+          <div><span class="section-kicker">TAKE A LOOK AROUND</span><h2 id="inside-title">A little tour.<br /><em>Before you press play.</em></h2></div>
+          <p>From choosing a profile to tuning your in-game setup, your tools stay close without getting between you and Minecraft.</p>
+        </div>
+        <div class="inside-switcher">
+          <div class="inside-tabs" role="tablist" aria-label="Explore TGGClient">
+            <button id="tab-home" class="inside-tab" type="button" role="tab" aria-selected="true" aria-controls="panel-home" tabindex="0" data-tab="panel-home"><span>01</span> Home</button>
+            <button id="tab-library" class="inside-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-library" tabindex="-1" data-tab="panel-library"><span>02</span> Mod library</button>
+            <button id="tab-ingame" class="inside-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-ingame" tabindex="-1" data-tab="panel-ingame"><span>03</span> In-game</button>
+          </div>
+          <section id="panel-home" class="inside-panel" role="tabpanel" aria-labelledby="tab-home" tabindex="0">
+            <div class="inside-story"><span class="feature-index">YOUR HOME BASE</span><h3>Ready for<br />what's next.</h3><p>Choose a profile and see what's ready to play. Your version, setup and TGGClient updates live together in one clear place.</p><a class="text-link" href="#download">Get started <span aria-hidden="true">↗</span></a></div>
+            <div class="inside-ui home-ui" aria-label="Illustrative TGGClient home screen">
+              <div class="inside-ui-top"><span><img src="assets/tggclient-logo.webp" alt="" /> TGGClient</span><div><i></i><i></i><i></i></div></div>
+              <div class="inside-ui-home"><span class="inside-ready"><i></i> PROFILE READY</span><div class="inside-game-profile"><div class="inside-profile-image"></div><div><small>SELECTED PROFILE</small><strong>Minecraft 26.3</strong><span>Fabric · TGGClient</span></div><b>⌄</b></div><div class="inside-play-row"><span><strong>All set.</strong><small>Mods and settings are ready.</small></span><b><i>▶</i> PLAY</b></div></div>
+              <div class="inside-ui-foot"><span>JAVA 25</span><span>VERSION 26.3</span><span>● READY</span></div>
+            </div>
+          </section>
+          <section id="panel-library" class="inside-panel" role="tabpanel" aria-labelledby="tab-library" tabindex="0" hidden>
+            <div class="inside-story"><span class="feature-index">A LIBRARY THAT GETS IT</span><h3>Find your next<br />favorite mod.</h3><p>Explore Modrinth mods, modpacks, resource packs and shaders. TGGClient checks compatibility against the profile you're setting up.</p><a class="text-link" href="#features">See launcher features <span aria-hidden="true">↗</span></a></div>
+            <div class="inside-ui library-ui" aria-label="Illustrative mod library screen">
+              <div class="inside-ui-top"><span><img src="assets/tggclient-logo.webp" alt="" /> MOD LIBRARY</span><div class="inside-search">⌕ &nbsp; Search for something</div></div>
+              <div class="inside-library-layout"><div class="inside-library-nav"><b>Discover</b><span>Installed</span><span>Updates</span><span>Collections</span></div><div class="inside-library-content"><div class="inside-library-title"><small>MODRINTH · PROFILE 26.3</small><strong>Made for this profile</strong></div><div class="library-result"><i class="result-icon">✦</i><span><b>Performance</b><small>Lightweight improvements</small></span><em>COMPATIBLE</em></div><div class="library-result"><i class="result-icon result-purple">◈</i><span><b>Quality of life</b><small>Small changes, smoother play</small></span><em>COMPATIBLE</em></div><div class="library-result"><i class="result-icon result-blue">▧</i><span><b>Visuals</b><small>Make your world yours</small></span><em>COMPATIBLE</em></div></div></div>
+            </div>
+          </section>
+          <section id="panel-ingame" class="inside-panel" role="tabpanel" aria-labelledby="tab-ingame" tabindex="0" hidden>
+            <div class="inside-story"><span class="feature-index">ONE KEY AWAY</span><h3>Your toolkit<br />comes with you.</h3><p>Open TGGClient in-game with Right Shift. Browse your tools, tune a HUD and get back to the world when you're ready.</p><a class="text-link" href="#features">Explore features <span aria-hidden="true">↗</span></a></div>
+            <div class="inside-ui ingame-ui" aria-label="Illustrative TGGClient in-game menu">
+              <div class="ingame-glass"><div class="ingame-top"><img src="assets/tggclient-logo.webp" alt="" /><span>TGGCLIENT</span><b>RIGHT SHIFT</b></div><div class="ingame-body"><div class="ingame-sidebar"><b class="selected">⌂ &nbsp; Home</b><b>▦ &nbsp; HUD</b><b>◉ &nbsp; Cosmetics</b><b>⚙ &nbsp; Settings</b></div><div class="ingame-content"><small>YOUR WORLD, YOUR RULES</small><strong>Make it yours.</strong><p>Quick access to the tools you use most.</p><div class="ingame-tiles"><span>HUD<br /><b>Customize</b></span><span>Modules<br /><b>Organize</b></span><span>Style<br /><b>Personalize</b></span></div></div></div></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="version-section" id="versions" aria-labelledby="versions-title">
+        <div class="version-glow" aria-hidden="true"></div>
+        <div class="page-width version-inner">
+          <div class="version-copy"><span class="section-kicker">OLD FAVORITES. NEW WORLDS.</span><h2 id="versions-title">Your version<br /><em>is the right one.</em></h2><p>Keep a separate profile for each era. Switch between them without losing your mods, settings or saves.</p><a class="button button-outline" href="https://github.com/ShadowGamerIND37/Flint-Client/releases/latest" target="_blank" rel="noreferrer">See latest release <span aria-hidden="true">↗</span></a></div>
+          <div class="version-visuals">
+            <div class="version-card version-old"><img src="assets/minecraft-26-1.jpg" alt="Minecraft update artwork with chicks, villagers and animals" loading="lazy" /><span class="version-label">TINY TAKEOVER <strong>26.1</strong></span></div>
+            <div class="version-card version-middle"><img src="assets/minecraft-26-2.jpg" alt="Minecraft sulfur-cave update artwork" loading="lazy" /><span class="version-label">SULFUR CAVES <strong>26.2</strong></span></div>
+            <div class="version-card version-new"><img src="assets/minecraft-26-3.jpg" alt="Minecraft campsite in a forest" loading="lazy" /><span class="version-label">MINECRAFT JAVA <strong>26.3</strong></span></div>
+            <div class="version-orbit orbit-top" aria-hidden="true">1.8.9</div><div class="version-orbit orbit-right" aria-hidden="true">26.3</div>
+          </div>
+          <div class="version-footnote">SUPPORTED FABRIC PROFILES <span>1.8.9</span><span>1.19 · 1.19.2</span><span>1.21.1 · 1.21.10 · 1.21.11</span><span>26.1 · 26.2 · 26.3</span></div>
+        </div>
+      </section>
+
+      <section class="download-section page-width" id="download" aria-labelledby="download-title">
+        <div class="download-panel">
+          <div class="download-art" aria-hidden="true"></div>
+          <div class="download-copy"><span class="section-kicker">YOUR NEXT WORLD IS WAITING</span><h2 id="download-title">Ready when<br />you are.</h2><p>Get TGGClient for Windows, set up your profile and jump in.</p><div class="download-meta"><span class="download-meta-dot"></span><span id="download-meta-text">Latest version · Windows x64 · Free</span></div></div>
+          <div class="download-action"><a class="button button-primary button-large js-download" href="/download/windows"><span>Download for Windows</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 18v3h14v-3" /></svg></a><a class="release-link" href="https://github.com/ShadowGamerIND37/Flint-Client/releases/latest" target="_blank" rel="noreferrer">All downloads, checksums and release notes <span aria-hidden="true">↗</span></a><p class="smart-screen-note">The installer is not code-signed yet, so Windows SmartScreen may show a warning.</p></div>
+        </div>
+      </section>
+
+      <section class="faq-section page-width" id="faq" aria-labelledby="faq-title">
+        <div class="faq-heading"><span class="section-kicker">GOOD TO KNOW</span><h2 id="faq-title">A few things<br /><em>you might wonder.</em></h2><p>Still stuck? <a href="https://github.com/ShadowGamerIND37/Flint-Client/issues/new/choose" target="_blank" rel="noreferrer">Ask the team on GitHub <span aria-hidden="true">↗</span></a></p></div>
+        <div class="faq-list">
+          <details><summary>Is TGGClient free?<span class="faq-plus" aria-hidden="true"></span></summary><p>Yes, the launcher is free to download. Optional cosmetics in the TGGClient Store may be paid.</p></details>
+          <details><summary>Do I need to own Minecraft?<span class="faq-plus" aria-hidden="true"></span></summary><p>Yes. TGGClient is a launcher for Minecraft: Java Edition. You sign in with your Microsoft account through Microsoft's own sign-in flow.</p></details>
+          <details><summary>Will it change my existing Minecraft setup?<span class="faq-plus" aria-hidden="true"></span></summary><p>TGGClient keeps its profiles and game files separate from the standard Minecraft Launcher install.</p></details>
+          <details><summary>Which versions can I play?<span class="faq-plus" aria-hidden="true"></span></summary><p>Supported Fabric profiles currently include 1.8.9, 1.19, 1.19.2, 1.21.1, 1.21.10, 1.21.11 and Minecraft 26.1 through 26.3.</p></details>
+          <details><summary>Why might Windows show a SmartScreen warning?<span class="faq-plus" aria-hidden="true"></span></summary><p>The installer is not code-signed yet. Only download it from this site's official GitHub release link, and review the release details before installing.</p></details>
+          <details><summary>Is TGGClient made by Mojang or Microsoft?<span class="faq-plus" aria-hidden="true"></span></summary><p>No. TGGClient is an independent community project and is not affiliated with, endorsed by or approved by Mojang or Microsoft.</p></details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-width footer-main">
+        <a class="brand footer-brand" href="#top"><img src="assets/tggclient-logo.webp" alt="" width="42" height="42" /><span class="brand-copy"><strong>TGGClient</strong><small>THE MINECRAFT LAUNCHER</small></span></a>
+        <p class="footer-motto">Made for the game.<br /><span>Built by the community.</span></p>
+        <div class="footer-links"><a href="#features">Features</a><a href="#inside">Tour</a><a href="#versions">Versions</a><a href="#faq">FAQ</a><a href="https://github.com/ShadowGamerIND37/Flint-Client" target="_blank" rel="noreferrer">GitHub ↗</a></div>
+      </div>
+      <div class="page-width footer-bottom"><span>© <span id="year">2026</span> TGGClient community.</span><span>Minecraft is a trademark of Mojang Synergies AB. TGGClient is not an official Minecraft product.</span><a href="https://github.com/ShadowGamerIND37/Flint-Client/releases/latest" target="_blank" rel="noreferrer">Release <span id="footer-version">1.0.7</span> ↗</a></div>
+    </footer>
+  </body>
+</html>

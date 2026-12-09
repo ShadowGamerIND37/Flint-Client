@@ -1,0 +1,22 @@
+[build]
+  command = "npm --prefix website run check"
+  publish = "website"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/download/windows"
+  to = "/.netlify/functions/download-windows"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/download"
+  to = "https://github.com/ShadowGamerIND37/Flint-Client/releases/latest"
+  status = 302
+  force = true

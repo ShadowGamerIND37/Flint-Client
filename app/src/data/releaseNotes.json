@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.0.7",
+    "date": "2026-12-07",
+    "page_url": "https://flintclient.com/releases/1.0.7/",
+    "title": "Official Minecraft artwork for Home",
+    "summary": "Home now follows the selected Minecraft version with official update artwork, alongside freshly built TGGClient runtimes for supported versions.",
+    "points": [
+      "Dynamic Home backgrounds use official Minecraft artwork from 1.8.9 through 26.3, while keeping the TGGClient News panel.",
+      "Rebuilt the TGGClient runtime mods for supported Minecraft versions; existing profiles receive the matching runtime on launch."
+    ]
+  },
+  {
     "version": "1.0.6",
     "date": "2026-12-07",
     "page_url": "https://flintclient.com/releases/1.0.6/",
