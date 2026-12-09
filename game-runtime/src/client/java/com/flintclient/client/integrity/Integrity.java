@@ -70,13 +70,7 @@ public final class Integrity {
 
 	/** The public half of TGGClient's launch key (X.509 SubjectPublicKeyInfo, Base64). The private half lives only in the launcher. */
 	static final String PUBLIC_KEY_B64 =
-		"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAylBwZkc77N/3a6VHkhwk"
-			+ "KOHLRoIIdI8fe86gutzQci72iDkasfIEIYZH4yHFawn6NwMJ6PAjW+sNqXtwoGZ"
-			+ "4Irpn8plVplkD8Syhy6ZUklw75XJM2NCsE0G/PDOgmTmuFsCB1XYQyLzFGKkGyE"
-			+ "/Xjm98ShJzrXCkBw2/2aEvFPQAlx72RNLsjNPh/C/LktAP0G/aMQilSNleP/0Y6"
-			+ "q+YgPuA+KGdvn9Q0QVUBxg4+Jx/4bnfnuRdEIVoRryktYkejkSmBKArrpOgZsb8"
-			+ "KcC7Xg8aHcMKiHN5HWg93QMwj2CMrTdiH50W5ZpJt9hdNYoN/RofYpnnPzvk8Oj"
-			+ "1TXB/zQIDAQAB";
+		"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAr/3CC34klz24UmhExdSYcmPESSHUs87cThYkr9QMjbSvnw3UnszOGKBWUtSsyg2vt3J3ymjw2VnpZlUuGEWuikBBt6izpL04Yg+8uW5ahcWZNsWhdoN3cZsiekgaS/v9BKpXIh2mTa+NGD63/0zDYnD9PHYGlRu8vNNBWgDWjUuYTWKAgREnpmtvMkfUHS0WtCmL+1PacQG2CqJPNtCi2SjR/Rzwcvzse+5kFcuc9lPuARPtNRXHGnHeFhyQnkMAYgt83Ltp/8bIq3Y1De9uO6izgznnXVrBlLNa65JtOUsVlUhfG5700wflePFGub8fb+gKnTwxTjmQ/w19CeU4AQIDAQAB";
 
 	/** The verdict, computed once. */
 	public enum Verdict {
