@@ -77,5 +77,8 @@ test("a release's cover comes only from its own cover address on flintclient.com
   assert.equal(coverThumbnail("../9.0.1", { url: `${base}/../9.0.1.webp` }), null);
   const [newer] = newsReleases(notes, [{ version: "9.0.1", date: "2026-12-01", title: "Next", summary: "", page_url: null, image: { url: `${base}/9.0.1.webp`, width: 1920, height: 1080, alt: "" } }]);
   assert.equal(newer.cover, `${base}/9.0.1-960.webp`, "a newer release from the feed brings its cover");
-  for (const note of notes) assert.equal(coverThumbnail(note.version, note.image), `${base}/${note.version}-960.webp`, `${note.version} ships its cover address`);
+  for (const note of notes) {
+    const expected = note.image ? `${base}/${note.version}-960.webp` : null;
+    assert.equal(coverThumbnail(note.version, note.image), expected, `${note.version} only gets a row cover when its release note includes one`);
+  }
 });

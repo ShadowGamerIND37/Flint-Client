@@ -13,10 +13,20 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * The game side of the launch attestation. The golden nonce/bind/token here were produced by signing the exact message the
- * launcher builds (see app/src-tauri/src/integrity.rs, same golden vector) with the development private key, so a pass proves
+ * launcher builds (see app/src-tauri/src/integrity.rs, same golden vector) with a test-only private key, so a pass proves
  * the embedded public key, the message shape and the companion reading all agree with the launcher.
  */
 class IntegrityTest {
+	// Public half of the test-only key that produced TOKEN below. Never the production launch key.
+	private static final String TEST_PUBLIC_KEY_B64 =
+		"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAylBwZkc77N/3a6VHkhwk"
+			+ "KOHLRoIIdI8fe86gutzQci72iDkasfIEIYZH4yHFawn6NwMJ6PAjW+sNqXtwoGZ"
+			+ "4Irpn8plVplkD8Syhy6ZUklw75XJM2NCsE0G/PDOgmTmuFsCB1XYQyLzFGKkGyE"
+			+ "/Xjm98ShJzrXCkBw2/2aEvFPQAlx72RNLsjNPh/C/LktAP0G/aMQilSNleP/0Y6"
+			+ "q+YgPuA+KGdvn9Q0QVUBxg4+Jx/4bnfnuRdEIVoRryktYkejkSmBKArrpOgZsb8"
+			+ "KcC7Xg8aHcMKiHN5HWg93QMwj2CMrTdiH50W5ZpJt9hdNYoN/RofYpnnPzvk8Oj"
+			+ "1TXB/zQIDAQAB";
+
 	// Golden vector shared with integrity.rs's tests.
 	private static final String NONCE = "ssS/ynUuXmNyfmG+beTbIA==";
 	private static final String BIND = "demo|1.21.11|1";
@@ -44,7 +54,7 @@ class IntegrityTest {
 
 	@Test
 	void noAttestationInTheEnvironmentIsNotAFlintLaunch() {
-		assertEquals(Integrity.Verdict.NO_LAUNCHER, Integrity.evaluate());
+		assertEquals(Integrity.Verdict.NO_LAUNCHER, Integrity.evaluateForTests(TEST_PUBLIC_KEY_B64));
 	}
 
 	@Test
@@ -52,7 +62,7 @@ class IntegrityTest {
 		writeAllCompanions(dir, SHARES_HEX);
 		setLaunch(dir, NONCE, BIND, TOKEN);
 		Integrity.setNowForTests(1L); // the golden binding's own timestamp, so the freshness check sees a just-made launch
-		assertEquals(Integrity.Verdict.GENUINE, Integrity.evaluate());
+		assertEquals(Integrity.Verdict.GENUINE, Integrity.evaluateForTests(TEST_PUBLIC_KEY_B64));
 	}
 
 	@Test
@@ -61,7 +71,7 @@ class IntegrityTest {
 		writeAllCompanions(dir, SHARES_HEX);
 		setLaunch(dir, NONCE, BIND, TOKEN);
 		Integrity.setNowForTests(1L + Integrity.MAX_AGE_MS + 1000L);
-		assertEquals(Integrity.Verdict.TAMPERED, Integrity.evaluate());
+		assertEquals(Integrity.Verdict.TAMPERED, Integrity.evaluateForTests(TEST_PUBLIC_KEY_B64));
 	}
 
 	@Test
@@ -71,7 +81,7 @@ class IntegrityTest {
 		Path tampered = dir.resolve(Integrity.COMPANION_FILES[2]);
 		writeCompanion(tampered, Integrity.COMPANION_ENTRIES[2], new byte[32]);
 		setLaunch(dir, NONCE, BIND, TOKEN);
-		assertEquals(Integrity.Verdict.TAMPERED, Integrity.evaluate());
+		assertEquals(Integrity.Verdict.TAMPERED, Integrity.evaluateForTests(TEST_PUBLIC_KEY_B64));
 	}
 
 	@Test
@@ -79,14 +89,14 @@ class IntegrityTest {
 		writeAllCompanions(dir, SHARES_HEX);
 		Files.delete(dir.resolve(Integrity.COMPANION_FILES[4]));
 		setLaunch(dir, NONCE, BIND, TOKEN);
-		assertEquals(Integrity.Verdict.TAMPERED, Integrity.evaluate());
+		assertEquals(Integrity.Verdict.TAMPERED, Integrity.evaluateForTests(TEST_PUBLIC_KEY_B64));
 	}
 
 	@Test
 	void enforcementTurnsFeaturesOffWithoutAGenuineLaunch() {
 		// Enforcement is on: with no attestation (a copy run from another launcher) features must stand down.
 		assertEquals(true, Integrity.ENFORCE);
-		assertEquals(Integrity.Verdict.NO_LAUNCHER, Integrity.evaluate());
+		assertEquals(Integrity.Verdict.NO_LAUNCHER, Integrity.evaluateForTests(TEST_PUBLIC_KEY_B64));
 		assertEquals(false, Integrity.active());
 	}
 
@@ -95,6 +105,7 @@ class IntegrityTest {
 		writeAllCompanions(dir, SHARES_HEX);
 		setLaunch(dir, NONCE, BIND, TOKEN);
 		Integrity.setNowForTests(1L);
+		assertEquals(Integrity.Verdict.GENUINE, Integrity.evaluateForTests(TEST_PUBLIC_KEY_B64));
 		assertEquals(true, Integrity.active());
 	}
 
