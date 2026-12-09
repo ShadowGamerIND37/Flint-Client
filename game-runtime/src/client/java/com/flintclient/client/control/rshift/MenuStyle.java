@@ -285,7 +285,8 @@ final class MenuStyle {
 	/** Dawn's own tokens for TGGClient's look; another look's, made the same way from its colours. */
 	private static int[] tokens(MenuTheme.Look l) {
 		if (l == MenuTheme.Look.FLINT) {
-			return new int[] {0xFF0D0F12, 0xFF0F1215, 0xFF171B20, 0xFF0E1013, 0xFF3F4956, 0xFFEDEDED, 0xFFF97316};
+			// Lift near-black surfaces enough to separate cards and controls at a glance, without washing out the game behind them.
+			return new int[] {0xFF11151A, 0xFF151A20, 0xFF252C34, 0xFF101419, 0xFF485562, 0xFFF2F4F6, 0xFFF97316};
 		}
 		int bg = Palette.lerp(solid(l.background), solid(l.surface1), 0.6F);
 		if (l.light()) {
@@ -315,7 +316,7 @@ final class MenuStyle {
 		int bg = BG;
 		int text = TEXT;
 		java.util.function.DoubleFunction<Integer> ink = k -> Palette.lerp(bg, text, (float) k);
-		NEUTRAL = l == MenuTheme.Look.FLINT ? 0xFF7E7E7E : ink.apply(l.light() ? 0.66 : 0.52);
+		NEUTRAL = l == MenuTheme.Look.FLINT ? 0xFF828282 : ink.apply(l.light() ? 0.66 : 0.52);
 		// Over a see-through fill the grey text keeps its bar (lightened as needed).
 		NEUTRAL = readableGrey(NEUTRAL, TEXT, BG, seeThrough);
 		boolean light = l.light();

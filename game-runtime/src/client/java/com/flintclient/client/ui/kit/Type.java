@@ -42,7 +42,7 @@ public final class Type {
 	/** Section headers in capitals (SemiBold 4.6, tracked {@link #OVERLINE_TRACKING}). */
 	public static final FontFace OVERLINE = ScaledFont.of(FlintFonts.STRONG, 4.6F);
 	public static final float OVERLINE_TRACKING = 0.10F;
-	/** "FLINT" beside the mark (Outfit Bold 6.6, tracked {@link #WORDMARK_TRACKING}). */
+	/** TGGClient's wordmark (Outfit Bold 6.6, tracked {@link #WORDMARK_TRACKING}). */
 	public static final FontFace WORDMARK = ScaledFont.of(FlintFonts.WORDMARK, 6.6F);
 	public static final float WORDMARK_TRACKING = 0.18F;
 
