@@ -5,7 +5,7 @@
   "name": "Flint QA Tour",
   "description": "Dev-only QA driver: runs a scripted tour of Flint's screens and records screenshots. Inert unless -Dflintqa.script is set. Never shipped.",
   "authors": [
-    "Flint Client Team"
+    "TGGClient Team"
   ],
   "license": "GPL-3.0-only",
   "environment": "client",

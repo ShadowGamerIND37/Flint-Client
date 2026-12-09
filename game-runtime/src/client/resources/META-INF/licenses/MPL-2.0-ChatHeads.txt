@@ -1,5 +1,5 @@
 Chat Heads (https://github.com/dzwdz/chat_heads), by dzwdz and Fourmisain, is licensed under the Mozilla Public License 2.0.
-Flint's control/platform/Mc263ChatHeads.java is adapted from it and is covered by this licence; its source is that file.
+TGGClient's control/platform/Mc263ChatHeads.java is adapted from it and is covered by this licence; its source is that file.
 
 Mozilla Public License Version 2.0
 ==================================

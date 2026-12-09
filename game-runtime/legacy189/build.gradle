@@ -69,9 +69,9 @@ def mojangJava21 = {
 		return file(project.property("test_java"))
 	}
 	def home = System.getProperty("user.home")
-	// The app's data folder ("Flint Client"; older versions of Flint kept it in "com.flintclient.desktop").
+	// TGGClient's data folder first; the older names remain as fallbacks for existing developer machines.
 	def bases = [System.getenv("APPDATA"), "${home}/Library/Application Support", "${home}/.local/share"].findAll { it != null }
-	def roots = bases.collectMany { base -> ["Flint Client", "com.flintclient.desktop"].collect { "${base}/${it}" } } + ["${home}/FlintQA/mc-cache"]
+	def roots = bases.collectMany { base -> ["TGGClient", "Flint Client", "com.flintclient.desktop"].collect { "${base}/${it}" } } + ["${home}/FlintQA/mc-cache"]
 	for (def root : roots.findAll { it != null }) {
 		def dir = new File(root, "runtimes/java-runtime-delta")
 		for (def platform : (dir.listFiles() ?: []).findAll { it.isDirectory() }) {

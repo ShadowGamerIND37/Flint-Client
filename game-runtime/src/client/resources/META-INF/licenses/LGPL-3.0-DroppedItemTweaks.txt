@@ -1,6 +1,6 @@
 Dropped Item Tweaks by Microcontrollers (https://codeberg.org/MicrocontrollersDev/DroppedItemTweaks), LGPL-3.0.
-Flint's Item Physics (control/platform/Mc263Items.java) adapts its rendered stack count, item scales and static items.
-The LGPL-3.0 supplements the GPL-3.0, whose text is Flint's own LICENSE.
+TGGClient's Item Physics (control/platform/Mc263Items.java) adapts its rendered stack count, item scales and static items.
+The LGPL-3.0 supplements the GPL-3.0, whose text is TGGClient's own LICENSE.
 
                    GNU LESSER GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007

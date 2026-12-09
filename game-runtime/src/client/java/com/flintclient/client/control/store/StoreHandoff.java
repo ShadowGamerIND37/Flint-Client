@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
  * <pre>{@code
  * {"schema": 1, "contractVersion": 1, "storeBaseUrl": "https://store.flintclient.com",
  *  "publicCosmeticsUrl": "https://store.flintclient.com/api/v1/players/cosmetics/", "equipRevision": 0,
- *  "assetCacheDir": "C:/Users/me/AppData/Roaming/Flint Client/cache/assets"}
+ *  "assetCacheDir": "C:/Users/me/AppData/Roaming/TGGClient/cache/assets"}
  * }</pre>
  *
  * <p>{@code assetCacheDir} (optional): the launcher's cache of verified cosmetic files ({@link AssetCache}), shared by every

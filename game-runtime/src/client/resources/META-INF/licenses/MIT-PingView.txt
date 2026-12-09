@@ -1,7 +1,7 @@
 MIT License
 
 Ping View (https://modrinth.com/mod/pingview), by karlsson1000 (with itsrec0very), is licensed under the MIT License
-(its fabric.mod.json). Flint's Tab Editor adapts its ping numbers, colours and nametag ping.
+(its fabric.mod.json). TGGClient's Tab Editor adapts its ping numbers, colours and nametag ping.
 
 Copyright (c) karlsson1000
 

@@ -1,5 +1,5 @@
 Loot Beams Refork by Clefal (https://github.com/TUsama/Loot-Beams-Refork, version 3.4.7), dedicated to the public domain
-under CC0 1.0 (the licence in its repository, reproduced below; its Modrinth page lists MIT). Flint's Loot Beams module
+under CC0 1.0 (the licence in its repository, reproduced below; its Modrinth page lists MIT). TGGClient's Loot Beams module
 (control/platform/Mc263LootBeams.java, control/model/mods/LookMods.java) adapts its beam, glow and nametag drawing, item
 filter, colour overrides, drop sound and breathing; assets/flintclient/textures/lootbeams/*.png and
 assets/flintclient/sounds/lootbeams/*.ogg are the mod's own textures and sounds.

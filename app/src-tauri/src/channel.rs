@@ -1,9 +1,9 @@
-//! Which of Flint's services this build talks to, fixed when it is built (`FLINT_CHANNEL`, checked by build.rs).
+//! Which service endpoints this build talks to, fixed when it is built (`FLINT_CHANNEL`, checked by build.rs).
 //!
-//! - Production (the default): Flint's production project and store.flintclient.com.
-//! - Staging (`FLINT_CHANNEL=staging`): a private test build. It talks to Flint's staging project (`FLINT_SUPABASE_URL`)
-//!   and the staging Store (`FLINT_STORE_URL`), both baked in, and installs beside the real Flint as "Flint Client Staging"
-//!   (tauri.staging.conf.json, applied by scripts/release-build.mjs) with its own data folder and its own saved sign-ins, so
+//! - Production (the default): the production project and Store endpoints.
+//! - Staging (`FLINT_CHANNEL=staging`): a private test build. It talks to staging project (`FLINT_SUPABASE_URL`)
+//!   and Store (`FLINT_STORE_URL`) endpoints, both baked in, and installs beside the real app as "TGGClient Staging"
+//!   (tauri.staging.conf.json, applied by scripts/release-build.mjs) with its own data folder and saved sign-ins, so
 //!   it never touches the real app's data. build.rs refuses a staging build missing any staging address or given a
 //!   production one, so it can't fall back to production.
 
@@ -36,7 +36,7 @@ pub const STAGING_STORE: &str = match option_env!("FLINT_STORE_URL") {
 };
 
 /// The data folder's name (datadir.rs): the staging build keeps its own.
-pub const DATA_FOLDER: &str = if STAGING { "Flint Client Staging" } else { "Flint Client" };
+pub const DATA_FOLDER: &str = if STAGING { "TGGClient Staging" } else { "TGGClient" };
 
 /// The system keychain's service for saved sign-ins: the staging build keeps its own.
 pub const KEYRING_SERVICE: &str = if STAGING { "com.flintclient.desktop.staging" } else { "com.flintclient.desktop" };

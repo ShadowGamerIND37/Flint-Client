@@ -1,10 +1,10 @@
 # TGGClient
 
-**A community rebrand of the Flint Client launcher and in-game client for Minecraft: Java Edition.**
+**A community-maintained launcher and in-game client for Minecraft: Java Edition.**
 
-TGGClient is built from this repository. It installs Minecraft and Fabric, manages profiles, and provides an in-game client.
-This fork currently retains upstream technical identifiers and service integrations for compatibility; it is not an official
-Flint Client build, and its Store, Friends, AI, and update services are not operated by TGGClient.
+TGGClient installs Minecraft and Fabric, manages profiles, and provides an integrated in-game client. It is an independent
+community project and is not affiliated with or endorsed by Mojang or Microsoft. Some integrations use separately operated
+services; their availability and policies are controlled by those service operators.
 
 ## Build downloads
 

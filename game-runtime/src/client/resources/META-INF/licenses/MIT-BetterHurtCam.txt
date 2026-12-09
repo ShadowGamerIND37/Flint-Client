@@ -1,4 +1,4 @@
-BetterHurtCam by uku. Flint's Hurt Cam module (control/platform/Mc263HurtCam.java and the bobHurt hooks in
+BetterHurtCam by uku. TGGClient's Hurt Cam module (control/platform/Mc263HurtCam.java and the bobHurt hooks in
 mixin/feature/GameRendererFeatureMixin.java) follows its approach.
 
 The MIT License (MIT)

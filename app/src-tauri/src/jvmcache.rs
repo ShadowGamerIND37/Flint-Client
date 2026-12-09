@@ -665,7 +665,7 @@ mod tests {
         let dir = TestDir::new();
         let live_java = dir.0.join("java.exe");
         std::fs::write(&live_java, b"").unwrap();
-        // The data folder moved ("com.flintclient.desktop" to "Flint Client"): the old key's Java path no longer exists.
+        // The data folder moved ("com.flintclient.desktop" to "TGGClient"): the old key's Java path no longer exists.
         let old_java = dir.0.join("com.flintclient.desktop").join("runtimes").join("bin").join("javaw.exe");
         for (key, java) in [("oldkey", &old_java), ("newkey", &live_java), ("olderkey", &old_java)] {
             remember_java(&dir.0, key, java);
@@ -738,7 +738,7 @@ mod tests {
 }
 
 /// End to end with a real Java 25, which the normal test run doesn't have: records, builds and checks, then uses a cache
-/// for a small program, all under a folder named "Flint Client" (a space in every path the options name). Run by hand with
+/// for a small program, all under a folder named "TGGClient" (a space in every path the options name). Run by hand with
 /// `cargo test --lib real_java -- --ignored --nocapture`, with FLINT_TEST_HELLO_JAR (a jar whose `Hello` class has a main
 /// method) and FLINT_TEST_JAVA25 (the path of a Java 25 `java` binary).
 #[cfg(test)]
@@ -750,7 +750,7 @@ mod real_java {
     async fn java_25_records_builds_and_uses_an_aot_cache() {
         let java = PathBuf::from(std::env::var("FLINT_TEST_JAVA25").unwrap());
         let dir = crate::core::TestDir::new();
-        let paths = Paths::new(dir.0.join("Flint Client"));
+        let paths = Paths::new(dir.0.join("TGGClient"));
         let jar = paths.root.join("lib with space").join("hello.jar");
         std::fs::create_dir_all(jar.parent().unwrap()).unwrap();
         std::fs::copy(std::env::var("FLINT_TEST_HELLO_JAR").unwrap(), &jar).unwrap();

@@ -1,4 +1,4 @@
-# Flint Client checks: tests, type and lint checks, a build check and a secrets scan on every push and pull
+# TGGClient checks: tests, type and lint checks, a build check and a secrets scan on every push and pull
 # request. Uses no repository secrets and publishes nothing: builds made here are unsigned and never reach players.
 # (Signed releases: release.yml. Making a release available to installed copies: promote-update.yml.)
 name: CI

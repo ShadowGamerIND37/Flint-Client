@@ -791,7 +791,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
   if (cmd.startsWith("showcase_")) return showcaseMock(cmd, args);
   switch (cmd) {
     case "app_info":
-      return { version: appPackage.version, build: null, commit: null, platform: params.get("platform") ?? "macos", arch: "aarch64", dataDir: "~/Library/Application Support/Flint Client", qa: params.has("qa"), forceOnboarding: params.has("onboarding"), gatewayConfigured: fail !== "ai", discordUrl: "https://discord.gg/flintclient", qaStartPage: params.get("page") ?? undefined, perfRun: params.get("perfRun") ?? undefined };
+      return { version: appPackage.version, build: null, commit: null, platform: params.get("platform") ?? "macos", arch: "aarch64", dataDir: "~/Library/Application Support/TGGClient", qa: params.has("qa"), forceOnboarding: params.has("onboarding"), gatewayConfigured: fail !== "ai", discordUrl: "https://discord.gg/flintclient", qaStartPage: params.get("page") ?? undefined, perfRun: params.get("perfRun") ?? undefined };
     case "settings_get":
       return db.settings;
     case "settings_set":
@@ -981,7 +981,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
       db.selected = args.id;
       return save();
     case "profiles_inspect":
-      return { profile: db.profiles.find((p) => p.id === args.id), path: `~/Library/Application Support/Flint Client/profiles/${args.id}`, mods: (db.mods[args.id] ?? []).length, worlds: 0, screenshots: 0, resourcePacks: 0 };
+      return { profile: db.profiles.find((p) => p.id === args.id), path: `~/Library/Application Support/TGGClient/profiles/${args.id}`, mods: (db.mods[args.id] ?? []).length, worlds: 0, screenshots: 0, resourcePacks: 0 };
     case "version_catalog":
       await sleep(300);
       return catalog;
@@ -1198,7 +1198,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
     case "profile_worlds":
       return [{ id: "New World", name: "New World", lastPlayed: Date.now() / 1000 - 7200, icon: null, datapacks: 0 }];
     case "profile_files":
-      return { path: `~/Library/Application Support/Flint Client/profiles/${args.profileId}`, total: 15_000_000, folders: ["mods", "resourcepacks", "shaderpacks", "saves", "screenshots", "config", "logs"].map((id, i) => ({ id, count: i, size: i * 1_000_000, exists: i < 5 })) };
+      return { path: `~/Library/Application Support/TGGClient/profiles/${args.profileId}`, total: 15_000_000, folders: ["mods", "resourcepacks", "shaderpacks", "saves", "screenshots", "config", "logs"].map((id, i) => ({ id, count: i, size: i * 1_000_000, exists: i < 5 })) };
     case "profile_logs":
       return [
         { name: "flint-launch.log", folder: "logs", kind: "log", size: 82_000, modified: Date.now() / 1000 - 600 },
@@ -1582,7 +1582,7 @@ const storageMock = {
     ].map((c) => ({ ...c, bytes: Math.round(c.bytes) }));
     const rollback = !storageMock.cleaned.has("rollback");
     return {
-      root: "~/Library/Application Support/Flint Client",
+      root: "~/Library/Application Support/TGGClient",
       total: categories.reduce((s, c) => s + c.bytes, 0),
       categories,
       profiles: [

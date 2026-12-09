@@ -23,6 +23,6 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 For more information, please refer to <http://unlicense.org>
 
-Adapted in Flint Client (from AppleSkin 3.0.10 for Minecraft 26.3, https://github.com/squeek502/AppleSkin):
+Adapted in TGGClient (from AppleSkin 3.0.10 for Minecraft 26.3, https://github.com/squeek502/AppleSkin):
 control/platform/Mc263Food.java, control/feature/FoodRegen.java, and assets/flintclient/textures/gui/appleskin/icons.png
 (AppleSkin's textures/icons.png; icons_tint.png is a greyscale copy of it).

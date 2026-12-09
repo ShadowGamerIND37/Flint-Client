@@ -1,6 +1,6 @@
 # Update system
 
-Flint Client updates itself with Tauri's official updater (`tauri-plugin-updater` 2.14, `tauri-plugin-process` 2.4).
+TGGClient updates itself with Tauri's official updater (`tauri-plugin-updater` 2.14, `tauri-plugin-process` 2.4).
 Every update is signed with Flint's private key and checked against the public key built into the app before anything
 is installed. This document describes how it works, what was tested, and its limits.
 
@@ -17,7 +17,7 @@ is installed. This document describes how it works, what was tested, and its lim
    the app. A file that fails the check is discarded.
 4. **Install.** "Restart to update" replaces the app and restarts Flint into the new version. It is disabled while a
    game launched from Flint is starting or running, so a game is never cut short. Profiles, worlds, accounts and
-   settings live outside the app (`~/Library/Application Support/Flint Client`, `%APPDATA%\Flint Client`; older versions used `com.flintclient.desktop`, moved on first start)
+   settings live in TGGClient's data folder (`~/Library/Application Support/TGGClient`, `%APPDATA%\TGGClient`; older folder names are migrated safely on first start)
    and are not touched.
 5. **Manual check.** Settings → General → About Flint → "Check for updates" reports "You're up to date", the new
    version, or a short error.

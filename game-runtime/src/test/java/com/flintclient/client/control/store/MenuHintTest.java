@@ -104,7 +104,7 @@ class MenuHintTest {
 
 	@Test
 	void theSharedFileOnlyForTheAppsProfiles() {
-		Path root = data.resolve("Flint Client");
+		Path root = data.resolve("TGGClient");
 		assertEquals(root.resolve(MenuHint.SHARED_FILE).toAbsolutePath().normalize(),
 			MenuHint.sharedFileFor(root.resolve("profiles").resolve("Survival-26.3").resolve("config")));
 		assertNull(MenuHint.sharedFileFor(data.resolve("FlintQA").resolve("games").resolve("tour").resolve("config")));

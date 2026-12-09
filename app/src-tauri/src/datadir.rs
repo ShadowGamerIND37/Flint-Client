@@ -1,20 +1,25 @@
-//! Where Flint keeps its data: one folder named "Flint Client" in the system's application data folder
-//! (`%APPDATA%\Flint Client`, `~/Library/Application Support/Flint Client`, `~/.local/share/Flint Client`): profiles,
-//! games, settings, and the window's own web data (WebView2's `EBWebView` on Windows) beside them.
+//! Where TGGClient keeps its data: one folder named "TGGClient" in the system's application data folder
+//! (`%APPDATA%\TGGClient`, `~/Library/Application Support/TGGClient`, `~/.local/share/TGGClient`): profiles, games,
+//! settings, and the window's own web data (WebView2's `EBWebView` on Windows) beside them.
 //!
-//! Older versions of Flint named that folder after the app's bundle identifier (`com.flintclient.desktop`) and kept the web
-//! data in a second one in the local application data folder. At start, before anything opens a file in it, the old
-//! folder is renamed to the new name: one step on the same disk, so nothing is copied and nothing can be left half-moved.
-//! It is only done while nothing uses the old folder (no other Flint, no game started from it; on Windows a running game
-//! also keeps the rename from happening at all): otherwise this start keeps using it as it is, and the next start tries
-//! again. Nothing is ever deleted but the old web data (a cache), and only once the new folder has its own.
+//! Earlier installs used the product folder "Flint Client" or the app's bundle identifier (`com.flintclient.desktop`),
+//! with web data in a second local-application-data folder. At start, before anything opens a file in it, the old folder is
+//! renamed to the TGGClient name in one same-disk step, so nothing is copied or left half-moved. This only happens while
+//! nothing is using the old folder (no other launcher, no game started from it; on Windows a running game also prevents
+//! the rename). If it is in use, this start keeps using it as it is and the next start tries again. Only stale web data
+//! (a cache) is removed, and only once the TGGClient folder has its own.
 
 use std::path::{Path, PathBuf};
 
-/// The data folder's name ("Flint Client"; a staging test build keeps its own, "Flint Client Staging": channel.rs).
+/// The data folder's name ("TGGClient"; staging builds use their own: channel.rs).
 pub const FOLDER: &str = crate::channel::DATA_FOLDER;
-/// The folder older versions of Flint used (named after the bundle identifier, which stays as it is).
-const LEGACY: &str = "com.flintclient.desktop";
+/// Previous data-folder names. Keep them for safe, one-time migration; the bundle identifier remains unchanged.
+const LEGACY_BRAND: &str = "Flint Client";
+const LEGACY_BUNDLE: &str = "com.flintclient.desktop";
+const LEGACY_FOLDERS: &[&str] = &[LEGACY_BRAND, LEGACY_BUNDLE];
+/// The existing single-instance mutex name is tied to the unchanged bundle identifier.
+#[cfg(windows)]
+const INSTANCE_MUTEX: &str = "com.flintclient.desktop-sim";
 /// WebView2's folder in the web data directory.
 const WEB_DATA: &str = "EBWebView";
 
@@ -32,36 +37,45 @@ pub struct DataDirs {
 pub fn settle() -> Option<DataDirs> {
     let base = dirs::data_dir()?;
     let local_base = dirs::data_local_dir()?;
-    // A staging test build never adopts an older Flint's folder: that data belongs to the real app.
+    // A staging test build never adopts a production data folder.
     if crate::channel::STAGING {
         let root = base.join(FOLDER);
         return Some(DataDirs { data: root.clone(), local: root });
     }
-    let legacy = base.join(LEGACY);
-    Some(settle_in(&base, &local_base, || legacy_in_use(&legacy)))
+    Some(settle_in(&base, &local_base, legacy_in_use))
 }
 
-fn settle_in(base: &Path, local_base: &Path, legacy_in_use: impl FnOnce() -> Option<String>) -> DataDirs {
+fn settle_in(base: &Path, local_base: &Path, legacy_in_use: impl FnMut(&Path) -> Option<String>) -> DataDirs {
     let root = base.join(FOLDER);
-    let legacy = base.join(LEGACY);
-    let legacy_local = local_base.join(LEGACY);
-    if legacy.is_dir() && !has_entries(&root) {
-        if let Some(why) = legacy_in_use() {
-            eprintln!("Flint: keeping the data folder at {} for now ({why}); it moves to {} on a later start", legacy.display(), root.display());
-            return DataDirs { data: legacy, local: legacy_local };
+    let mut legacy_in_use = legacy_in_use;
+    if !has_entries(&root) {
+        for name in LEGACY_FOLDERS {
+            let legacy = base.join(name);
+            if !has_entries(&legacy) {
+                continue;
+            }
+            let legacy_local = local_base.join(name);
+            if let Some(why) = legacy_in_use(&legacy) {
+                eprintln!("[tggclient] keeping the existing data folder at {} for now ({why}); it can move to {} after the game and launcher close", legacy.display(), root.display());
+                return DataDirs { data: legacy, local: legacy_local };
+            }
+            // An empty folder of the new name (made by hand, or left by an uninstall) is in the way of the rename.
+            if root.is_dir() {
+                let _ = std::fs::remove_dir(&root);
+            }
+            if let Err(error) = std::fs::rename(&legacy, &root) {
+                eprintln!("[tggclient] couldn't move the existing data folder to {} ({error}); using {} for now", root.display(), legacy.display());
+                return DataDirs { data: legacy, local: legacy_local };
+            }
+            eprintln!("[tggclient] moved the existing data folder to {}", root.display());
+            break;
         }
-        // An empty folder of the new name (made by hand, or left by an uninstall) is in the way of the rename.
-        if root.is_dir() {
-            let _ = std::fs::remove_dir(&root);
-        }
-        if let Err(error) = std::fs::rename(&legacy, &root) {
-            eprintln!("Flint: couldn't move the data folder to {} ({error}); using {} for now", root.display(), legacy.display());
-            return DataDirs { data: legacy, local: legacy_local };
-        }
-        eprintln!("Flint: moved the data folder to {}", root.display());
     }
-    if legacy_local != root {
-        adopt_web_data(&legacy_local, &root);
+    for name in LEGACY_FOLDERS {
+        let legacy_local = local_base.join(name);
+        if legacy_local != root {
+            adopt_web_data(&legacy_local, &root);
+        }
     }
     DataDirs { data: root.clone(), local: root }
 }
@@ -86,29 +100,28 @@ fn has_entries(dir: &Path) -> bool {
     std::fs::read_dir(dir).is_ok_and(|mut entries| entries.next().is_some())
 }
 
-/// Why the old folder must stay where it is for now, if it must: another Flint is running (it keeps using the old path),
-/// or a game started from it is.
+/// Why an old data folder must stay where it is for now: another TGGClient process or a game is using it.
 fn legacy_in_use(legacy: &Path) -> Option<String> {
     #[cfg(windows)]
     {
-        // The single-instance plugin's mutex (tauri-plugin-single-instance: "<identifier>-sim"): a Flint is running.
+        // The single-instance mutex is tied to the unchanged Tauri bundle identifier.
         use windows_sys::Win32::System::Threading::{OpenMutexW, SYNCHRONIZATION_SYNCHRONIZE};
-        let name: Vec<u16> = format!("{LEGACY}-sim").encode_utf16().chain(std::iter::once(0)).collect();
+        let name: Vec<u16> = INSTANCE_MUTEX.encode_utf16().chain(std::iter::once(0)).collect();
         // SAFETY: a valid, nul-terminated name; the handle is closed at once.
         let handle = unsafe { OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, 0, name.as_ptr()) };
         if !handle.is_null() {
             unsafe { windows_sys::Win32::Foundation::CloseHandle(handle) };
-            return Some("Flint is already running".into());
+            return Some("TGGClient is already running".into());
         }
-        // Another copy of Flint (a development build holds no mutex) may be using it. And Windows can rename a folder a
+        // Another copy of TGGClient (a development build holds no mutex) may be using it. And Windows can rename a folder a
         // running program was started from, and a game would then lose the folder it saves into: so no program may run
-        // from it (Flint's own Java runtimes are in it) and no Java may name it.
+        // from it (TGGClient's own Java runtimes are in it) and no Java may name it.
         windows_processes_using(legacy, own_exe_name().as_deref())
     }
     #[cfg(not(windows))]
     {
         // Everything running that names the old folder (a game, its Java) or is this same app, wherever it was started
-        // from (another Flint, or a development build of it).
+        // from (another TGGClient, or a development build of it).
         let scan = crate::core::ProcessScan::take();
         let exe = own_exe_name();
         match scan.lines() {
@@ -124,7 +137,7 @@ fn legacy_in_use(legacy: &Path) -> Option<String> {
                     } else if command.contains(&folder) {
                         Some("a game started from it is running".to_owned())
                     } else if exe.as_deref().is_some_and(|exe| runs_program(command, exe)) {
-                        Some("Flint is already running".to_owned())
+                        Some("TGGClient is already running".to_owned())
                     } else {
                         None
                     }
@@ -153,7 +166,7 @@ fn own_exe_name() -> Option<String> {
     std::env::current_exe().ok()?.file_name().map(|name| name.to_string_lossy().to_lowercase())
 }
 
-/// Whether a command line (as `ps` shows it, unquoted: "/Applications/Flint Client.app/Contents/MacOS/flint-app") runs
+/// Whether a command line (as `ps` shows it, unquoted: "/Applications/TGGClient.app/Contents/MacOS/flint-app") runs
 /// a program of the file name `exe`: a word of it ends in "/<exe>". A stray match only puts the move off to a later start.
 #[cfg(any(not(windows), test))]
 fn runs_program(command: &str, exe: &str) -> bool {
@@ -186,7 +199,7 @@ fn windows_processes_using(folder: &Path, own_exe: Option<&str>) -> Option<Strin
             let exe_len = entry.szExeFile.iter().position(|&c| c == 0).unwrap_or(entry.szExeFile.len());
             let exe = String::from_utf16_lossy(&entry.szExeFile[..exe_len]).to_lowercase();
             if pid != own && own_exe.is_some_and(|name| name == exe) {
-                found = Some("Flint is already running".into());
+                found = Some("TGGClient is already running".into());
                 break;
             }
             let process = if pid == own || pid == 0 { std::ptr::null_mut() } else { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
@@ -247,7 +260,7 @@ mod tests {
 
     #[test]
     fn a_command_line_running_the_app_is_recognised() {
-        assert!(runs_program("/Applications/Flint Client.app/Contents/MacOS/flint-app", "flint-app"));
+        assert!(runs_program("/Applications/TGGClient.app/Contents/MacOS/flint-app", "flint-app"));
         assert!(runs_program("/home/me/flint/target/debug/flint-app --onboarding", "flint-app"));
         assert!(!runs_program("/usr/bin/java -jar flint-app-helper.jar", "flint-app"));
         assert!(!runs_program("grep flint-app", "flint-app"), "a bare word is no program path");
@@ -268,7 +281,7 @@ mod tests {
         let seen = windows_processes_using(&elsewhere.0, Some("flint-copy-test.exe"));
         let _ = child.kill();
         let _ = child.wait();
-        assert_eq!(seen.as_deref(), Some("Flint is already running"));
+        assert_eq!(seen.as_deref(), Some("TGGClient is already running"));
     }
 
     /// A Java whose command line names the folder (as a game's `--gameDir` does) is seen. Needs a JDK on the PATH (it runs a
@@ -304,40 +317,56 @@ mod tests {
         (dir, base, local)
     }
 
-    fn old_install(base: &Path, local: &Path) {
-        let profile = base.join(LEGACY).join("profiles/p1/saves/World");
+    fn install_named(base: &Path, local: &Path, name: &str) {
+        let profile = base.join(name).join("profiles/p1/saves/World");
         std::fs::create_dir_all(&profile).unwrap();
         std::fs::write(profile.join("level.dat"), "world").unwrap();
-        std::fs::write(base.join(LEGACY).join("settings.json"), "{}").unwrap();
-        std::fs::create_dir_all(local.join(LEGACY).join(WEB_DATA).join("Default")).unwrap();
-        std::fs::write(local.join(LEGACY).join(WEB_DATA).join("Default/Preferences"), "{}").unwrap();
+        std::fs::write(base.join(name).join("settings.json"), "{}").unwrap();
+        std::fs::create_dir_all(local.join(name).join(WEB_DATA).join("Default")).unwrap();
+        std::fs::write(local.join(name).join(WEB_DATA).join("Default/Preferences"), "{}").unwrap();
+    }
+
+    fn old_install(base: &Path, local: &Path) {
+        install_named(base, local, LEGACY_BRAND);
     }
 
     #[test]
     fn the_old_folder_moves_whole_and_the_web_data_comes_along() {
         let (_dir, base, local) = layout();
         old_install(&base, &local);
-        let dirs = settle_in(&base, &local, || None);
+        let dirs = settle_in(&base, &local, |_| None);
         let root = base.join(FOLDER);
         assert_eq!(dirs, DataDirs { data: root.clone(), local: root.clone() });
         assert_eq!(std::fs::read_to_string(root.join("profiles/p1/saves/World/level.dat")).unwrap(), "world");
         assert!(root.join("settings.json").is_file());
         assert!(root.join(WEB_DATA).join("Default/Preferences").is_file(), "the web data moved in beside the rest");
-        assert!(!base.join(LEGACY).exists() && !local.join(LEGACY).exists(), "no old folder is left");
+        assert!(!base.join(LEGACY_BRAND).exists() && !local.join(LEGACY_BRAND).exists(), "no old folder is left");
         // The next start finds everything in place and changes nothing.
-        assert_eq!(settle_in(&base, &local, || panic!("nothing to move, nothing to check")), dirs);
+        assert_eq!(settle_in(&base, &local, |_| panic!("nothing to move, nothing to check")), dirs);
         assert!(root.join("profiles/p1/saves/World/level.dat").is_file());
+    }
+
+    #[test]
+    fn the_bundle_identifier_folder_from_older_installs_also_migrates() {
+        let (_dir, base, local) = layout();
+        install_named(&base, &local, LEGACY_BUNDLE);
+        let dirs = settle_in(&base, &local, |_| None);
+        let root = base.join(FOLDER);
+        assert_eq!(dirs, DataDirs { data: root.clone(), local: root.clone() });
+        assert_eq!(std::fs::read_to_string(root.join("profiles/p1/saves/World/level.dat")).unwrap(), "world");
+        assert!(root.join(WEB_DATA).join("Default/Preferences").is_file());
+        assert!(!base.join(LEGACY_BUNDLE).exists());
     }
 
     #[test]
     fn a_folder_in_use_stays_where_it_is_until_a_later_start() {
         let (_dir, base, local) = layout();
         old_install(&base, &local);
-        let dirs = settle_in(&base, &local, || Some("Flint is already running".into()));
-        assert_eq!(dirs, DataDirs { data: base.join(LEGACY), local: local.join(LEGACY) });
-        assert!(base.join(LEGACY).join("settings.json").is_file() && !base.join(FOLDER).exists());
-        assert!(local.join(LEGACY).join(WEB_DATA).is_dir(), "the web data stays with it");
-        let dirs = settle_in(&base, &local, || None);
+        let dirs = settle_in(&base, &local, |_| Some("TGGClient is already running".into()));
+        assert_eq!(dirs, DataDirs { data: base.join(LEGACY_BRAND), local: local.join(LEGACY_BRAND) });
+        assert!(base.join(LEGACY_BRAND).join("settings.json").is_file() && !base.join(FOLDER).exists());
+        assert!(local.join(LEGACY_BRAND).join(WEB_DATA).is_dir(), "the web data stays with it");
+        let dirs = settle_in(&base, &local, |_| None);
         assert_eq!(dirs.data, base.join(FOLDER));
         assert!(base.join(FOLDER).join("settings.json").is_file());
     }
@@ -349,10 +378,10 @@ mod tests {
         let root = base.join(FOLDER);
         std::fs::create_dir_all(&root).unwrap();
         std::fs::write(root.join("settings.json"), "new").unwrap();
-        let dirs = settle_in(&base, &local, || panic!("no move is tried"));
+        let dirs = settle_in(&base, &local, |_| panic!("no move is tried"));
         assert_eq!(dirs.data, root);
         assert_eq!(std::fs::read_to_string(root.join("settings.json")).unwrap(), "new");
-        assert!(base.join(LEGACY).join("profiles/p1/saves/World/level.dat").is_file(), "the old folder is left alone");
+        assert!(base.join(LEGACY_BRAND).join("profiles/p1/saves/World/level.dat").is_file(), "the old folder is left alone");
     }
 
     #[test]
@@ -360,14 +389,14 @@ mod tests {
         let (_dir, base, local) = layout();
         old_install(&base, &local);
         std::fs::create_dir_all(base.join(FOLDER)).unwrap();
-        assert_eq!(settle_in(&base, &local, || None).data, base.join(FOLDER));
+        assert_eq!(settle_in(&base, &local, |_| None).data, base.join(FOLDER));
         assert!(base.join(FOLDER).join("settings.json").is_file());
     }
 
     #[test]
     fn a_fresh_install_uses_the_new_folder() {
         let (_dir, base, local) = layout();
-        let dirs = settle_in(&base, &local, || panic!("nothing to move"));
+        let dirs = settle_in(&base, &local, |_| panic!("nothing to move"));
         assert_eq!(dirs, DataDirs { data: base.join(FOLDER), local: base.join(FOLDER) });
     }
 
@@ -376,9 +405,9 @@ mod tests {
         let (_dir, base, local) = layout();
         std::fs::create_dir_all(base.join(FOLDER).join(WEB_DATA)).unwrap();
         std::fs::write(base.join(FOLDER).join("settings.json"), "{}").unwrap();
-        std::fs::create_dir_all(local.join(LEGACY).join(WEB_DATA).join("Default")).unwrap();
-        settle_in(&base, &local, || None);
-        assert!(!local.join(LEGACY).exists());
+        std::fs::create_dir_all(local.join(LEGACY_BRAND).join(WEB_DATA).join("Default")).unwrap();
+        settle_in(&base, &local, |_| None);
+        assert!(!local.join(LEGACY_BRAND).exists());
         assert!(base.join(FOLDER).join(WEB_DATA).is_dir());
     }
 
@@ -386,9 +415,9 @@ mod tests {
     fn other_things_in_the_old_local_folder_are_kept() {
         let (_dir, base, local) = layout();
         old_install(&base, &local);
-        std::fs::write(local.join(LEGACY).join("notes.txt"), "mine").unwrap();
-        settle_in(&base, &local, || None);
-        assert_eq!(std::fs::read_to_string(local.join(LEGACY).join("notes.txt")).unwrap(), "mine");
+        std::fs::write(local.join(LEGACY_BRAND).join("notes.txt"), "mine").unwrap();
+        settle_in(&base, &local, |_| None);
+        assert_eq!(std::fs::read_to_string(local.join(LEGACY_BRAND).join("notes.txt")).unwrap(), "mine");
         assert!(base.join(FOLDER).join(WEB_DATA).is_dir());
     }
 }

@@ -1,7 +1,7 @@
 MIT License
 
 Screenshot to Clipboard (ClipboardScreenshot, https://github.com/blugon0921/ClipboardScreenshot), by Blugon0921, is
-licensed under the MIT License (its fabric.mod.json). Flint's Screenshot card adapts its clipboard key and notifications.
+licensed under the MIT License (its fabric.mod.json). TGGClient's Screenshot card adapts its clipboard key and notifications.
 
 Copyright (c) Blugon0921
 

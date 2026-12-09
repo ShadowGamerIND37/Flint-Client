@@ -948,7 +948,7 @@ fn iso_times_are_read_exactly() {
 #[ignore = "reads the launchers installed on this computer; run by hand"]
 fn import_real_scan() {
     let temp = TestDir::new();
-    let flint = dirs::data_dir().map(|d| d.join("Flint Client")).unwrap_or_else(|| temp.0.join("flint"));
+    let flint = dirs::data_dir().map(|d| d.join("TGGClient")).unwrap_or_else(|| temp.0.join("flint"));
     let env = Env { temp: temp.0.clone(), ..Env::system(&flint) };
     let none = ProfilesFile::default();
     let started = Instant::now();

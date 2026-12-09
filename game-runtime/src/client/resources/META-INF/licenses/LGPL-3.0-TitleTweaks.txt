@@ -1,4 +1,4 @@
-Title Tweaks (https://codeberg.org/MicrocontrollersDev/TitleTweaks), by Microcontrollers and Wyvest, is licensed under the GNU Lesser General Public License, version 3. Flint's Titles module adapts its title scaling, positioning, opacity, shadow and clear-on-disconnect rules. The GNU General Public License, version 3, that the LGPL builds on is Flint's own licence (LICENSE).
+Title Tweaks (https://codeberg.org/MicrocontrollersDev/TitleTweaks), by Microcontrollers and Wyvest, is licensed under the GNU Lesser General Public License, version 3. TGGClient's Titles module adapts its title scaling, positioning, opacity, shadow and clear-on-disconnect rules. The GNU General Public License, version 3, that the LGPL builds on is TGGClient's own licence (LICENSE).
 
                    GNU LESSER GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
