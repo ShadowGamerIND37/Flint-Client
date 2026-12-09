@@ -1,7 +1,7 @@
 # TGGClient beta: Windows build. Runs only when started by hand (Actions -> "TGGClient Windows beta build" -> Run workflow).
-# It builds the in-game runtime jar and the NSIS installer on a real Windows runner and keeps them as a build
-# artifact for testing. It publishes nothing: no release, no upload anywhere else, no signing (no certificate is set
-# up yet, so Windows SmartScreen will warn).
+# It builds the in-game runtime jars and Windows installer on a real Windows runner and keeps them as artifacts.
+# When manually dispatched on a version tag, it also attaches the installer to that GitHub release. No Windows
+# certificate is configured yet, so Windows SmartScreen may warn.
 name: TGGClient Windows beta build
 
 on:
@@ -12,7 +12,7 @@ on:
       - arena/73127d88-flint-client
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   windows:
@@ -159,3 +159,15 @@ jobs:
             game-runtime/build/libs/flint-game-runtime-*.jar
             game-runtime/build/mc-*/libs/flint-game-runtime-*.jar
           retention-days: 14
+
+      - name: Attach Windows installer to the versioned GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem "app/src-tauri/target.noindex/release/bundle/nsis/*.exe" | Select-Object -First 1
+          if ($null -eq $installer) { throw "The Windows installer was not built." }
+          gh release upload "$env:RELEASE_TAG" $installer.FullName --clobber --repo "$env:GITHUB_REPOSITORY"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
