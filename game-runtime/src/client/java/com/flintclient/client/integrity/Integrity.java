@@ -103,12 +103,21 @@ public final class Integrity {
 
 	/** Computes the verdict once and logs it. Safe to call early (pre-launch) and again at init; the result is cached. */
 	public static synchronized Verdict evaluate() {
+		return evaluateWithKey(PUBLIC_KEY_B64);
+	}
+
+	/** The golden signature in IntegrityTest is deliberately signed by a test-only key, never the shipped launch key. */
+	static synchronized Verdict evaluateForTests(String publicKeyB64) {
+		return evaluateWithKey(publicKeyB64);
+	}
+
+	private static Verdict evaluateWithKey(String publicKeyB64) {
 		if (verdict != null) {
 			return verdict;
 		}
 		Verdict v;
 		try {
-			v = check();
+			v = check(publicKeyB64);
 		} catch (Throwable t) {
 			// A fault in the check itself must never take the game down. Treat it as not-a-TGGClient-launch and report it.
 			FlintLog.LOGGER.warn("TGGClient: couldn't run the launch check ({})", t.toString());
@@ -137,7 +146,7 @@ public final class Integrity {
 		}
 	}
 
-	private static Verdict check() throws Exception {
+	private static Verdict check(String publicKeyB64) throws Exception {
 		String token = env(ENV_TOKEN);
 		String nonce = env(ENV_NONCE);
 		String bind = env(ENV_BIND);
@@ -150,7 +159,7 @@ public final class Integrity {
 		}
 		String sharesHex = hex(sha256(joined));
 		String message = MAGIC + "\n" + nonce + "\n" + sharesHex + "\n" + bind;
-		if (verifySignature(message.getBytes(StandardCharsets.UTF_8), decode(token))) {
+		if (verifySignature(message.getBytes(StandardCharsets.UTF_8), decode(token), publicKeyB64)) {
 			// A valid signature, but only genuine if it is this launch's own — not a captured one replayed later.
 			return fresh(bind) ? Verdict.GENUINE : Verdict.TAMPERED;
 		}
@@ -244,9 +253,9 @@ public final class Integrity {
 		return out.toByteArray();
 	}
 
-	private static boolean verifySignature(byte[] message, byte[] signature) throws Exception {
+	private static boolean verifySignature(byte[] message, byte[] signature, String publicKeyB64) throws Exception {
 		KeyFactory factory = KeyFactory.getInstance("RSA");
-		PublicKey key = factory.generatePublic(new X509EncodedKeySpec(decode(PUBLIC_KEY_B64)));
+		PublicKey key = factory.generatePublic(new X509EncodedKeySpec(decode(publicKeyB64)));
 		Signature rsa = Signature.getInstance("SHA256withRSA");
 		rsa.initVerify(key);
 		rsa.update(message);
