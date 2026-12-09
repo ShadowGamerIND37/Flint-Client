@@ -105,6 +105,7 @@ class IntegrityTest {
 		writeAllCompanions(dir, SHARES_HEX);
 		setLaunch(dir, NONCE, BIND, TOKEN);
 		Integrity.setNowForTests(1L);
+		assertEquals(Integrity.Verdict.GENUINE, Integrity.evaluateForTests(TEST_PUBLIC_KEY_B64));
 		assertEquals(true, Integrity.active());
 	}
 
