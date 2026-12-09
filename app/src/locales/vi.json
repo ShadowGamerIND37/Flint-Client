@@ -2473,6 +2473,7 @@
   "workspace.logs.filter": "Lọc dòng",
   "workspace.logs.filterLabel": "Lọc các dòng nhật ký",
   "workspace.logs.launchLog": "Đầu ra của game từ lần khởi chạy gần nhất của TGGClient",
+  "workspace.logs.live": "Tự động cập nhật khi Minecraft đang chạy",
   "workspace.logs.level.all": "Tất cả",
   "workspace.logs.level.error": "Lỗi",
   "workspace.logs.level.warn": "Cảnh báo",

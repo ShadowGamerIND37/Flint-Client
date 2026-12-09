@@ -2575,6 +2575,7 @@
   "workspace.logs.filter": "Regels filteren",
   "workspace.logs.filterLabel": "Logregels filteren",
   "workspace.logs.launchLog": "Spel-uitvoer van de laatste start door TGGClient",
+  "workspace.logs.live": "Wordt automatisch bijgewerkt zolang Minecraft actief is",
   "workspace.logs.level.all": "Alle",
   "workspace.logs.level.error": "Fouten",
   "workspace.logs.level.warn": "Waarschuwingen",

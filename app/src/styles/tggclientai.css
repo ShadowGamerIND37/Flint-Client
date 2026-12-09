@@ -68,28 +68,29 @@
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
-/* The emblem. */
+/* The supplied brand crest and its small animated spark. */
 .assist-mark {
+  position: relative;
   display: inline-grid;
   flex: none;
   place-items: center;
 }
 
+.assist-crest,
+.assist-mark svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.assist-crest {
+  object-fit: contain;
+  transform-origin: center;
+}
+
 .assist-mark svg {
   overflow: visible;
-}
-
-.assist-dark {
-  fill: rgb(var(--accent-rgb));
-  opacity: 0.78;
-}
-
-.assist-light {
-  fill: rgb(var(--accent-rgb));
-}
-
-.assist-core {
-  fill: var(--logo-core);
 }
 
 .assist-spark {
@@ -99,16 +100,11 @@
   transform-origin: center;
 }
 
-.assist-shard {
-  transform-box: fill-box;
-  transform-origin: 50% 60%;
-}
-
 .assist-mark.is-working .assist-spark {
   animation: assist-glint 1.6s var(--ease) infinite;
 }
 
-.assist-mark.is-working .assist-shard {
+.assist-mark.is-working .assist-crest {
   animation: assist-breathe 1.6s ease-in-out infinite;
 }
 

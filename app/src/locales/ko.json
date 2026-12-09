@@ -2473,6 +2473,7 @@
   "workspace.logs.filter": "줄 필터",
   "workspace.logs.filterLabel": "로그 줄 필터",
   "workspace.logs.launchLog": "TGGClient가 마지막으로 실행한 게임 출력",
+  "workspace.logs.live": "Minecraft 실행 중 자동 업데이트",
   "workspace.logs.level.all": "전체",
   "workspace.logs.level.error": "오류",
   "workspace.logs.level.warn": "경고",

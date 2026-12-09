@@ -2575,6 +2575,7 @@
   "workspace.logs.filter": "Satırları filtrele",
   "workspace.logs.filterLabel": "Günlük satırlarını filtrele",
   "workspace.logs.launchLog": "TGGClient'in son başlatmasının oyun çıktısı",
+  "workspace.logs.live": "Minecraft çalışırken otomatik güncellenir",
   "workspace.logs.level.all": "Tümü",
   "workspace.logs.level.error": "Hatalar",
   "workspace.logs.level.warn": "Uyarılar",

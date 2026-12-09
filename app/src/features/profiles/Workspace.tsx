@@ -1318,8 +1318,11 @@ function LogsTab({ profile }: { profile: Profile }) {
   const [revision, setRevision] = useState(0);
   const [view, setView] = useState({ top: 0, height: 480 });
   const scroller = useRef<HTMLDivElement>(null);
+  const readRequest = useRef(0);
   const t = useT();
   const toast = useToast();
+  const running = useStoreSelect((s) => s.states[profile.id]?.state === "running");
+  const followTail = useRef(true);
 
   useEffect(() => {
     void api
@@ -1338,11 +1341,30 @@ function LogsTab({ profile }: { profile: Profile }) {
 
   useEffect(() => {
     setText(null);
+    followTail.current = true;
+  }, [open, profile.id]);
+
+  // While Minecraft is running, keep the selected log fresh without requiring the player to click Reload.
+  useEffect(() => {
+    if (!running || open?.kind !== "log" || open.folder !== "logs") return;
+    const timer = window.setInterval(() => setRevision((r) => r + 1), 1200);
+    return () => window.clearInterval(timer);
+  }, [open?.folder, open?.kind, open?.name, profile.id, running]);
+
+  useEffect(() => {
     if (!open) return;
+    const request = ++readRequest.current;
     void api
       .readLog(profile.id, open.folder, open.name)
-      .then(setText)
-      .catch((e) => setText(errorText(e)));
+      .then((value) => {
+        if (request === readRequest.current) setText(value);
+      })
+      .catch((e) => {
+        if (request === readRequest.current) setText(errorText(e));
+      });
+    return () => {
+      if (request === readRequest.current) readRequest.current++;
+    };
   }, [open, profile.id, revision]);
 
   const parsed = useMemo(() => (text === null ? null : parseLog(text)), [text]);
@@ -1352,10 +1374,10 @@ function LogsTab({ profile }: { profile: Profile }) {
   // Logs with timestamps show the time beside each line; others (crash reports) show line numbers instead.
   const timed = useMemo(() => !!parsed?.some((l) => l.time), [parsed]);
 
-  // Newest lines are what matter after a failure: start at the bottom whenever the view changes.
+  // Follow new output while the reader is at the end; keep their place if they scroll back to inspect an earlier line.
   useEffect(() => {
     const el = scroller.current;
-    if (el && shown) el.scrollTop = el.scrollHeight;
+    if (el && shown && followTail.current) el.scrollTop = el.scrollHeight;
   }, [shown]);
 
   useEffect(() => {
@@ -1369,7 +1391,10 @@ function LogsTab({ profile }: { profile: Profile }) {
 
   const onScroll = () => {
     const el = scroller.current;
-    if (el) setView({ top: el.scrollTop, height: el.clientHeight });
+    if (el) {
+      followTail.current = el.scrollHeight - el.scrollTop - el.clientHeight <= LOG_ROW * 2;
+      setView({ top: el.scrollTop, height: el.clientHeight });
+    }
   };
 
   const jumpToFirstError = () => {
@@ -1412,8 +1437,9 @@ function LogsTab({ profile }: { profile: Profile }) {
         <header className="log-head">
           <span className="log-title">
             <strong>{open?.name}</strong>
-            <span className="faint">
-              {t(open?.kind === "crash" ? "workspace.logs.crashReport" : open?.name === "flint-launch.log" ? "workspace.logs.launchLog" : "workspace.logs.minecraftLog")} · {t("workspace.logs.tokensHidden")}
+            <span className="faint log-meta">
+              <span>{t(open?.kind === "crash" ? "workspace.logs.crashReport" : open?.name === "flint-launch.log" ? "workspace.logs.launchLog" : "workspace.logs.minecraftLog")} · {t("workspace.logs.tokensHidden")}</span>
+              {running && open?.kind === "log" && <span className="log-live" title={t("workspace.logs.live")}><i />LIVE</span>}
             </span>
           </span>
           <span className="log-counts">

@@ -1,18 +1,15 @@
+import crest from "../assets/brand/tggclient-logo.png";
+
 export function TGGMark({ size = 28, className }: { size?: number; className?: string }) {
   return (
-    <svg
+    <img
       className={className}
-      width={size * 0.58}
+      src={crest}
+      width={size}
       height={size}
-      viewBox="150 50 212 370"
-      role="img"
-      aria-label="TGGClient"
-    >
-      {/* The theme's colours (tokens.css --logo-*): TGGClient's own amber on Ember, the chosen accent on the others. */}
-      <polygon points="256,60 351,228 256,312 161,228" fill="var(--logo-dark)" />
-      <polygon points="256,60 351,228 256,186" fill="var(--logo-light)" />
-      <polygon points="239,172 318,284 239,410 194,284" fill="var(--logo-core)" />
-    </svg>
+      alt="TGGClient"
+      draggable={false}
+    />
   );
 }
 

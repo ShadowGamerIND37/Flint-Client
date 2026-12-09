@@ -2411,6 +2411,36 @@
   font-size: 12.5px;
 }
 
+.log-title .log-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.log-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--success);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+.log-live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px var(--success-soft);
+  animation: log-live-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes log-live-pulse {
+  50% { opacity: 0.45; }
+}
+
 .log-counts {
   display: flex;
   flex: none;

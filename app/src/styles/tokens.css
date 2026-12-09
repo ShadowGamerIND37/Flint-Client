@@ -144,7 +144,7 @@
   /* Its own fill, so a theme preview inside another theme shows this one's (Ice Cream fills with a gradient). */
   --accent-fill: rgb(var(--accent-rgb));
 
-  /* The TGGClient mark (ui/Logo.tsx): its brand amber on Orange; another theme draws it in its own accent. */
+  /* Retained for legacy theme tokens; the TGGClient crest uses its supplied full-colour artwork. */
   --logo-dark: #b45309;
   --logo-light: #d97706;
   --logo-core: #fef3e2;

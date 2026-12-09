@@ -2473,6 +2473,7 @@
   "workspace.logs.filter": "Filter baris",
   "workspace.logs.filterLabel": "Filter baris log",
   "workspace.logs.launchLog": "Keluaran game dari peluncuran terakhir TGGClient",
+  "workspace.logs.live": "Diperbarui otomatis selama Minecraft berjalan",
   "workspace.logs.level.all": "Semua",
   "workspace.logs.level.error": "Error",
   "workspace.logs.level.warn": "Peringatan",

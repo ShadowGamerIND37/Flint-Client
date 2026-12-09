@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import coOwner from "../../assets/badges/tag_co_owner.png";
 import contentCreator from "../../assets/badges/tag_content_creator.png";
-import flint from "../../assets/badges/tag_default.png";
+import tggclientMark from "../../assets/brand/tggclient-logo.png";
 import developer from "../../assets/badges/tag_developer.png";
 import owner from "../../assets/badges/tag_owner.png";
 import special from "../../assets/badges/tag_special.png";
@@ -16,7 +16,7 @@ import { CardGrid } from "./WardrobeCard";
 
 /** Each mark's picture (the game's badge font, the owner's icon set) and name. */
 const MARKS: Record<BadgeTag, { art: string; name: MessageKey }> = {
-  default: { art: flint, name: "wardrobe.badges.flint" },
+  default: { art: tggclientMark, name: "wardrobe.badges.flint" },
   owner: { art: owner, name: "wardrobe.badges.owner" },
   co_owner: { art: coOwner, name: "wardrobe.badges.coOwner" },
   developer: { art: developer, name: "wardrobe.badges.developer" },
