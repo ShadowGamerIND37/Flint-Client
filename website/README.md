@@ -25,7 +25,7 @@ npm run check
 - `/download` redirects to the latest GitHub release page.
 - `website/404.html` and `website/_headers` provide a branded not-found page and basic security/cache headers.
 
-The browser also refreshes the displayed release version and download URL from GitHub's public Releases API. For local preview, the built-in Node server implements the same download route.
+The browser also refreshes the displayed release version and download URL from GitHub's public Releases API. The Changelog section loads recent stable release notes from that API, with search and progressive loading; if the API is unavailable, the site links visitors to the complete GitHub release history. For local preview, the built-in Node server implements the same download route.
 
 The site is plain static HTML, CSS, JavaScript and assets apart from the single small Netlify Function. The installer asset must follow `TGGClient_<major>.<minor>.<patch>_x64-setup.exe` for automatic discovery.
 
