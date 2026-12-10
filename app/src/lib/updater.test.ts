@@ -85,7 +85,7 @@ test("updates are signed and come only over HTTPS", () => {
   assert.ok(conf.bundle?.createUpdaterArtifacts, "the bundle produces signed updater artifacts");
   assert.ok(typeof updater?.pubkey === "string" && updater.pubkey.length > 40, "a public key is configured");
   assert.ok(updater.endpoints.length > 0);
-  for (const endpoint of updater.endpoints) assert.match(endpoint, /^https:\/\//);
+  for (const endpoint of updater.endpoints) assert.match(endpoint, /^https:\/\/github\.com\/ShadowGamerIND37\/Flint-Client\/releases\/latest\/download\/latest\.json$/);
   assert.equal(updater.dangerousInsecureTransportProtocol, undefined, "release builds never allow plain HTTP");
   assert.equal(updater.requireSignedVersion, true, "an older signed build can't be replayed as a newer version");
   assert.notEqual(updater.allowDowngrades, true, "no downgrades");

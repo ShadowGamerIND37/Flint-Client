@@ -28,7 +28,7 @@
   "plugins": {
     "updater": {
       "endpoints": [
-        "https://github.com/ShadowGamerIND37/Flint-Client/releases/download/v{{current_version}}/latest.json"
+        "https://github.com/ShadowGamerIND37/Flint-Client/releases/latest/download/latest.json"
       ]
     }
   }
