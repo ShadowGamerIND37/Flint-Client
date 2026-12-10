@@ -192,7 +192,7 @@ fn the_frames_are_the_contracts_own() {
     assert_eq!(serde_json::from_str::<Value>(&typing_frame(ALEX)).unwrap(), json!({ "type": "typing", "to": "ec561538-f3fd-461d-aff5-086b22154bce" }));
     // The account in the address (it routes to the player's hub), never the token.
     let production = crate::store::Endpoints::production();
-    assert_eq!(live_url(&production, STEVE).unwrap().as_str(), "wss://store.flintclient.com/api/v1/social/live/?uuid=8667ba71-b85a-4004-af54-457a9734eed7");
+    assert_eq!(live_url(&production, STEVE).unwrap().as_str(), "wss://tgglauncher.netlify.app/api/v1/social/live/?uuid=8667ba71-b85a-4004-af54-457a9734eed7");
     let local = crate::store::Endpoints { store: Url::parse("http://localhost:3214/").unwrap(), ..crate::store::Endpoints::production() };
     assert_eq!(live_url(&local, STEVE).unwrap().as_str(), "ws://localhost:3214/api/v1/social/live/?uuid=8667ba71-b85a-4004-af54-457a9734eed7");
 }
