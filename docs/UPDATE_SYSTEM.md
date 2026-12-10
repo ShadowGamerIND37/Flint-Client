@@ -30,10 +30,11 @@ is installed. This document describes how it works, what was tested, and its lim
 | Failed check (manual) | nothing | the error |
 | Failed download or install | **Update failed** (red) with Retry | nothing |
 
-**Publishing prerequisite:** auto-update is intentionally signed-only. A release must include a valid `latest.json`,
-update archive/installer, and matching signature for the user's platform. The Windows release workflow currently builds
-an installer but does not publish updater manifests or signatures, so releases cannot yet offer signed in-place updates;
-users can install the published installer. Do not weaken signature verification to work around missing release assets.
+**Publishing prerequisite:** auto-update is intentionally signed-only. The updater reads `latest.json` from the latest
+GitHub release. A platform is offered only when that release includes a signed update archive and matching signature.
+The current Windows release contains a valid manifest but no platform entries, so it reports no update instead of a
+missing-manifest error; it cannot offer in-place updates until a signed Windows update artifact is published. Do not
+weaken signature verification to work around missing release assets.
 
 ### Safety properties
 
@@ -47,8 +48,8 @@ users can install the published installer. Do not weaken signature verification 
   command line; it is never in `tauri.conf.json` (a unit test checks this).
 - **Only built platforms.** `latest.json` lists only platforms explicitly supplied with a signed artifact
   (`app/scripts/updater-manifest.mjs` refuses a missing signature file or a non-HTTPS URL).
-- **No unsigned fallback.** If a published release has no valid manifest and signed artifact for the current platform,
-   the launcher keeps running and does not install anything. Current releases have no updater manifest/signature asset.
+- **No unsigned fallback.** If a published release has no signed artifact for the current platform, the launcher keeps
+  running and does not install anything. The v1.0.10 manifest intentionally lists no platforms.
 
 ## Files
 
