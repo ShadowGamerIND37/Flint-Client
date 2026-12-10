@@ -68,6 +68,125 @@ function applyRelease(release, installer) {
   });
 }
 
+const RELEASES_API = `https://api.github.com/repos/${OWNER}/${REPO}/releases?per_page=6`;
+const RELEASES_PAGE = `https://github.com/${OWNER}/${REPO}/releases`;
+
+function releaseSummary(body = "") {
+  const lines = body
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => /^[-*]\s+/.test(line))
+    .map((line) => line.replace(/^[-*]\s+/, "")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/`([^`]+)`/g, "$1")
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .trim())
+    .filter(Boolean);
+  const summary = lines.length ? lines : body.trim().split(/\n\s*\n/).filter(Boolean).slice(0, 2);
+  return summary.slice(0, 3).map((line) => line.length > 170 ? `${line.slice(0, 167).trimEnd()}…` : line);
+}
+
+function makeReleaseCard(release, index) {
+  const card = document.createElement("article");
+  card.className = `changelog-entry${index === 0 ? " changelog-entry-latest" : ""}`;
+
+  const meta = document.createElement("div");
+  meta.className = "changelog-entry-meta";
+  const version = document.createElement("span");
+  version.className = "changelog-version";
+  version.textContent = release.tag_name || "Release";
+  meta.append(version);
+
+  if (index === 0) {
+    const latest = document.createElement("span");
+    latest.className = "changelog-latest-badge";
+    latest.textContent = "LATEST";
+    meta.append(latest);
+  }
+
+  if (release.published_at) {
+    const date = new Date(release.published_at);
+    if (!Number.isNaN(date.valueOf())) {
+      const time = document.createElement("time");
+      time.dateTime = date.toISOString();
+      time.textContent = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(date);
+      meta.append(time);
+    }
+  }
+
+  const title = document.createElement("h3");
+  title.textContent = release.name || release.tag_name || "TGGClient update";
+  card.append(meta, title);
+
+  const notes = releaseSummary(release.body || "");
+  if (notes.length) {
+    const list = document.createElement("ul");
+    list.className = "changelog-notes";
+    notes.forEach((note) => {
+      const item = document.createElement("li");
+      item.textContent = note;
+      list.append(item);
+    });
+    card.append(list);
+  } else {
+    const empty = document.createElement("p");
+    empty.className = "changelog-no-notes";
+    empty.textContent = "Release notes are available on the release page.";
+    card.append(empty);
+  }
+
+  const link = document.createElement("a");
+  link.className = "changelog-release-link";
+  link.href = release.html_url;
+  link.target = "_blank";
+  link.rel = "noreferrer";
+  link.textContent = "Full release notes ↗";
+  card.append(link);
+  return card;
+}
+
+function showChangelogStatus(message) {
+  const container = document.querySelector("#changelog-list");
+  if (!container) return;
+  const status = document.createElement("p");
+  status.className = "changelog-status";
+  status.append(document.createTextNode(`${message} `));
+  const link = document.createElement("a");
+  link.href = RELEASES_PAGE;
+  link.target = "_blank";
+  link.rel = "noreferrer";
+  link.textContent = "Browse all GitHub releases ↗";
+  status.append(link);
+  container.replaceChildren(status);
+  container.setAttribute("aria-busy", "false");
+}
+
+async function loadChangelog() {
+  const container = document.querySelector("#changelog-list");
+  if (!container) return;
+  container.setAttribute("aria-busy", "true");
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 6000);
+  try {
+    const response = await fetch(RELEASES_API, {
+      headers: { Accept: "application/vnd.github+json" },
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error("Release history unavailable");
+    const releases = await response.json();
+    const stable = Array.isArray(releases)
+      ? releases.filter((release) => !release.draft && !release.prerelease && release.tag_name && /^https:\/\/github\.com\//.test(release.html_url || ""))
+      : [];
+    if (!stable.length) throw new Error("No published releases found");
+    container.replaceChildren(...stable.slice(0, 3).map(makeReleaseCard));
+    container.setAttribute("aria-busy", "false");
+  } catch {
+    showChangelogStatus("Release notes couldn’t be loaded right now.");
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
+
 async function updateReleaseLinks() {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 5000);
@@ -92,6 +211,7 @@ async function updateReleaseLinks() {
 }
 
 updateReleaseLinks();
+loadChangelog();
 const year = document.querySelector("#year");
 if (year) year.textContent = String(new Date().getFullYear());
 

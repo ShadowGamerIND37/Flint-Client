@@ -133,3 +133,29 @@ html.has-js .feature-card.reveal:nth-child(3),html.has-js .start-step.reveal:nth
 @media(max-width:760px){.getting-started{padding-block:79px 82px}.getting-started-heading{margin-bottom:26px}.getting-started-steps{grid-template-columns:1fr;gap:10px}.getting-started-steps::before{top:42px;bottom:42px;left:46px;right:auto;width:1px;height:auto;background:linear-gradient(180deg,rgba(255,120,61,.08),rgba(255,120,61,.3),rgba(255,120,61,.06))}.start-step{min-height:0;padding:19px 18px 19px 78px}.start-step-icon{position:absolute;top:19px;left:17px;width:44px;height:44px}.start-step-number{top:20px;right:18px}.start-step h3{margin:0 24px 6px 0;font-size:18px}.start-step p{min-height:0;max-width:470px}.start-step .text-link,.start-step-note{margin-top:10px}.getting-started-note{align-items:flex-start;flex-wrap:wrap;padding:13px}.getting-started-note p{flex-basis:calc(100% - 42px)}.getting-started-note>a{margin-left:39px}}
 @media(max-width:420px){.start-step{padding-right:14px}.getting-started-note p,.getting-started-note>a{font-size:9px}.getting-started-note>a{margin-left:39px}}
 @media(prefers-reduced-motion:reduce){html.has-js .reveal,html.has-js .reveal.is-visible{opacity:1;transform:none;transition:none}}
+
+/* Release notes are populated from the public GitHub releases API. */
+.changelog-section{padding-block:92px 108px;border-top:1px solid var(--line)}
+.changelog-heading{margin-bottom:32px}
+.changelog-intro{max-width:350px}
+.changelog-intro p{margin:0;color:var(--muted);font-size:12px;line-height:1.8}
+.changelog-intro .text-link{display:inline-flex;align-items:center;gap:8px;margin-top:12px;color:#f5a06e;font-size:10px;font-weight:600}
+.changelog-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.changelog-entry{position:relative;display:flex;min-width:0;flex-direction:column;align-items:flex-start;padding:22px 23px 20px;border:1px solid rgba(244,238,225,.1);border-radius:11px;background:linear-gradient(145deg,#1b1a17,#171715);transition:transform .25s var(--ease),border-color .25s,background .25s}
+.changelog-entry:hover{transform:translateY(-3px);border-color:rgba(255,135,81,.32);background:linear-gradient(145deg,#201e1a,#191917)}
+.changelog-entry-latest{grid-column:1/-1;padding:25px 27px 23px;border-color:rgba(255,135,81,.2);background:radial-gradient(ellipse at 88% 10%,rgba(255,108,53,.1),transparent 42%),linear-gradient(145deg,#1e1c18,#171715)}
+.changelog-entry-meta{display:flex;align-items:center;gap:9px;min-height:22px;color:#8d877d;font-size:9px}
+.changelog-version{padding:4px 7px;border:1px solid rgba(255,145,91,.27);border-radius:4px;background:rgba(255,115,57,.08);color:#ffad7c;font:700 9px var(--font-display);letter-spacing:.06em}
+.changelog-latest-badge{padding:4px 6px;border-radius:3px;background:rgba(139,209,140,.1);color:#9ed89d;font-size:7px;font-weight:800;letter-spacing:.12em}
+.changelog-entry-meta time{margin-left:auto}
+.changelog-entry h3{margin:15px 0 10px;font:600 19px/1.25 var(--font-display);letter-spacing:-.045em}
+.changelog-entry-latest h3{font-size:22px}
+.changelog-notes{display:grid;gap:7px;margin:0 0 14px;padding:0;list-style:none;color:#aaa59a;font-size:10px;line-height:1.65}
+.changelog-notes li{position:relative;padding-left:15px}
+.changelog-notes li::before{content:"";position:absolute;top:.65em;left:1px;width:5px;height:5px;border-radius:50%;background:#ed8c5b;box-shadow:0 0 9px rgba(237,140,91,.4)}
+.changelog-no-notes{margin:0 0 15px;color:#aaa59a;font-size:10px}
+.changelog-release-link{display:inline-flex;align-items:center;gap:7px;margin-top:auto;padding-top:3px;color:#f3a273;font-size:9px;font-weight:700}
+.changelog-release-link:hover,.changelog-intro .text-link:hover{color:#ffd0b0}
+.changelog-status{grid-column:1/-1;margin:0;padding:22px;border:1px solid rgba(244,238,225,.1);border-radius:10px;color:#aaa59a;font-size:11px;line-height:1.7}
+.changelog-status a{color:#f3a273;font-weight:600}
+@media(max-width:760px){.changelog-section{padding-block:72px 82px}.changelog-heading{margin-bottom:24px}.changelog-intro{margin-top:15px}.changelog-list{grid-template-columns:1fr;gap:10px}.changelog-entry-latest{grid-column:auto;padding:22px 20px}.changelog-entry{padding:20px}.changelog-entry-latest h3{font-size:20px}.changelog-entry h3{font-size:17px}.changelog-notes{font-size:10px}}
