@@ -1,81 +1,54 @@
 package com.flintclient.client.control.feature;
 
-import com.flintclient.client.control.store.PresenceClient;
 import com.flintclient.client.control.store.RewardsClient;
-import java.util.UUID;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Daily rewards and the Merit balance, as the main menu's card and the Daily Rewards window
- * show them: read from TGGClient's servers ({@link RewardsClient}) once the account is proven ({@link FlintPresence}), again
- * every {@link #REFRESH_MILLIS} while something shows them and as soon as the next reward is due; {@link #claim} claims it.
- * Times come from the server and are kept against this computer's clock (the difference is measured at each answer), so a
- * wrong clock can't bring a reward early or late.
- *
- * <p>Game thread: {@link #update} picks up answers (they arrive on request threads) and asks again when due. A claim's
- * success bumps {@link #claims}, so a view can play its moment once. Pure Java.
+ * Free, offline daily rewards. Claims are stored locally on this computer and never require a Store account, network
+ * connection, payment, or online Minecraft profile. The seven-day reward track repeats; a missed calendar day resets
+ * the current streak without removing previously earned progress.
  */
 public final class DailyRewards {
-	static final long REFRESH_MILLIS = 5 * 60_000L;
-	static final long RETRY_MILLIS = 30_000L;
-	/** After a claim the balance counts up to its new total: starting this long after the answer (as the Merits arrive), over COUNT_MILLIS. */
+	static final long REFRESH_MILLIS = 60_000L;
+	static final long RETRY_MILLIS = 60_000L;
 	public static final long COUNT_DELAY_MILLIS = 250;
 	public static final long COUNT_MILLIS = 600;
-	/** A claim refused for a reason the server didn't say lasts all day: not offered again for this long. */
-	static final long REFUSED_MILLIS = 10 * 60_000L;
-	private static final long DAY_MILLIS = 86_400_000L;
+	static final long REFUSED_MILLIS = 0;
+	private static final int[] TRACK = { 50, 75, 100, 150, 200, 300, 500 };
 
-	/** What can be shown. */
-	public enum State {
-		/** This TGGClient was built without TGGClient's servers. */
-		UNAVAILABLE,
-		/** Proving the account or reading the rewards. */
-		LOADING,
-		/** Mojang won't confirm this account (an offline account): it can't collect rewards. */
-		NO_ACCOUNT,
-		/** TGGClient's servers can't be reached right now (tried again by itself). */
-		OFFLINE,
-		/** TGGClient's servers have daily rewards switched off (or closed for this account); read again by itself. */
-		PAUSED,
-		/** The account hasn't signed in to the TGGClient Store yet, where its Merit is kept. */
-		STORE_ACCOUNT,
-		/** {@link #rewards} is there. */
-		READY
-	}
+	public enum State { UNAVAILABLE, LOADING, NO_ACCOUNT, OFFLINE, PAUSED, STORE_ACCOUNT, READY }
 
-	private final RewardsClient client;
-	private final FlintPresence presence;
-	// ---------- game thread ----------
-	private RewardsClient.@Nullable Rewards rewards;
-	private @Nullable UUID rewardsFor;
-	/** Server time minus this computer's, at the last answer. */
-	private long offset;
-	private long nextAsk;
-	private long lastAsk = Long.MIN_VALUE / 2;
-	private boolean asking;
+	private final Path file;
+	private final Clock clock;
+	private LocalDate lastClaim;
+	private long balance;
+	private int streak;
+	private int best;
 	private boolean claiming;
-	private boolean offline;
 	private int claims;
-	private int failures;
-	private long balanceBefore;
 	private int claimedDay;
 	private int claimedReward;
-	/** When the last claim's answer came (this computer's epoch milliseconds), for the count up; 0 before any. */
 	private long claimedAt;
-	/** Why the server refused the last claim (its code), and until when (server time) it isn't offered again. */
-	private @Nullable String refusal;
-	private long refusedUntil = Long.MIN_VALUE;
-	// ---------- answers, from the request threads ----------
-	private volatile @Nullable Reply statusAnswer;
-	private volatile @Nullable Reply claimAnswer;
+	private long balanceBefore;
+	private @Nullable String notice;
 
-	/** An answer and the account it was asked for: one for an account the game no longer plays as is dropped. */
-	private record Reply(UUID account, RewardsClient.Answer answer) {
-	}
-
-	public DailyRewards(RewardsClient client, FlintPresence presence) {
-		this.client = client;
-		this.presence = presence;
+	public DailyRewards(Path file, Clock clock) {
+		this.file = file;
+		this.clock = clock;
+		load();
 	}
 
 	private static volatile @Nullable DailyRewards shared;
@@ -83,212 +56,120 @@ public final class DailyRewards {
 	public static DailyRewards get() {
 		DailyRewards rewards = shared;
 		if (rewards == null) {
-			rewards = new DailyRewards(new RewardsClient(PresenceClient.get()), FlintPresence.get());
-			shared = rewards;
+			synchronized (DailyRewards.class) {
+				rewards = shared;
+				if (rewards == null) {
+					Path file = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir()
+						.resolve("tggclient").resolve("daily-rewards.json");
+					rewards = new DailyRewards(file, Clock.systemDefaultZone());
+					shared = rewards;
+				}
+			}
 		}
 		return rewards;
 	}
 
-	/** Picks up answers and asks again when due; {@code now} is this computer's time in epoch milliseconds. */
+	/** Refreshes the local daily status. The timestamp is supplied by the caller for deterministic tests. */
 	public void update(long now) {
-		if (!client.configured()) {
-			return;
-		}
-		take(now);
-		FlintPresence.Account account = presence.account();
-		String token = presence.token();
-		if (account == null || token == null) {
-			return;
-		}
-		if (!account.id().equals(rewardsFor)) {
-			// Another account: its own rewards, read now.
-			rewards = null;
-			rewardsFor = account.id();
-			refusal = null;
-			refusedUntil = Long.MIN_VALUE;
-			nextAsk = now;
-		}
-		boolean due = now - nextAsk >= 0 || rewards != null && !rewards.canClaim() && rewards.nextClaimAt() >= 0
-			&& serverNow(now) >= rewards.nextClaimAt() && now - lastAsk >= 5_000;
-		if (!asking && !claiming && due) {
-			asking = true;
-			lastAsk = now;
-			nextAsk = now + REFRESH_MILLIS;
-			UUID asked = account.id();
-			client.status(asked, token).thenAccept(a -> statusAnswer = new Reply(asked, a));
-		}
+		claiming = false;
 	}
 
-	/** Claims today's reward (nothing while a claim is on its way or there is nothing to claim). */
+	/** Claims today's free reward. A successful claim is saved before it is reported to the view. */
 	public void claim(long now) {
-		FlintPresence.Account account = presence.account();
-		String token = presence.token();
-		if (claiming || account == null || token == null || !claimable(now)) {
-			return;
-		}
-		claiming = true;
-		balanceBefore = rewards == null ? 0 : rewards.balance();
-		UUID asked = account.id();
-		client.claim(asked, token).thenAccept(a -> claimAnswer = new Reply(asked, a));
-	}
-
-	private void take(long now) {
-		// Answers asked for another account (the game switched accounts meanwhile) are dropped: never shown as this one's.
-		FlintPresence.Account current = presence.account();
-		UUID playing = current == null ? null : current.id();
-		Reply sr = statusAnswer;
-		if (sr != null) {
-			statusAnswer = null;
-			asking = false;
-			if (sr.account().equals(playing)) {
-				accept(sr.answer(), now);
-			}
-		}
-		Reply cr = claimAnswer;
-		if (cr != null) {
-			claimAnswer = null;
-			claiming = false;
-			if (!cr.account().equals(playing)) {
-				return;
-			}
-			RewardsClient.Answer c = cr.answer();
-			boolean was = rewards != null && rewards.canClaim();
-			if (c.refusal() != null) {
-				// The server answered and said no (this network's daily limit, today's total, rewards switched off…): the button
-				// isn't offered again until that can have changed, the reason is shown, and the rewards are read again now.
-				refusal = c.refusal();
-				long server = serverNow(now);
-				boolean allDay = "ip_daily_limit".equals(refusal) || "daily_cap_reached".equals(refusal);
-				refusedUntil = allDay ? (Math.floorDiv(server, DAY_MILLIS) + 1) * DAY_MILLIS : server + REFUSED_MILLIS;
-				nextAsk = now;
-				return;
-			}
-			accept(c, now);
-			if (c.rewards() != null && c.rewards().claimedReward() > 0) {
-				claimedDay = c.rewards().claimedDay();
-				claimedReward = c.rewards().claimedReward();
-				claimedAt = now;
-				claims++;
-			} else if (c.status() != PresenceClient.Status.OK && was) {
-				// Not claimed (no answer): the button comes back and the rewards are read again soon.
-				nextAsk = now + RETRY_MILLIS;
-			}
+		LocalDate today = date(now);
+		if (!claimable(now)) return;
+		int nextStreak = lastClaim != null && lastClaim.plusDays(1).equals(today) ? streak + 1 : 1;
+		int day = Math.floorMod(nextStreak - 1, TRACK.length) + 1;
+		int reward = TRACK[day - 1];
+		long oldBalance = balance;
+		int oldStreak = streak;
+		int oldBest = best;
+		LocalDate oldClaim = lastClaim;
+		balanceBefore = balance;
+		balance += reward;
+		streak = nextStreak;
+		best = Math.max(best, streak);
+		lastClaim = today;
+		claimedDay = day;
+		claimedReward = reward;
+		claimedAt = now;
+		if (save()) {
+			claims++;
+		} else {
+			balance = oldBalance;
+			streak = oldStreak;
+			best = oldBest;
+			lastClaim = oldClaim;
+			claimedDay = 0;
+			claimedReward = 0;
+			claimedAt = 0;
 		}
 	}
 
-	private void accept(RewardsClient.Answer answer, long now) {
-		switch (answer.status()) {
-			case OK -> {
-				rewards = answer.rewards();
-				offline = false;
-				failures = 0;
-				if (rewards != null && rewards.serverTime() > 0) {
-					offset = rewards.serverTime() - now;
-				}
-			}
-			case EXPIRED -> {
-				presence.tokenExpired();
-				nextAsk = now;
-			}
-			default -> {
-				offline = true;
-				failures++;
-				nextAsk = now + Math.min(RETRY_MILLIS << Math.min(failures - 1, 4), REFRESH_MILLIS);
-			}
-		}
-	}
-
-	public State state() {
-		if (!client.configured()) {
-			return State.UNAVAILABLE;
-		}
-		if (rewards != null && presence.account() != null && presence.account().id().equals(rewardsFor)) {
-			String closed = rewards.unavailable();
-			return closed == null ? State.READY : "store_account_required".equals(closed) ? State.STORE_ACCOUNT : State.PAUSED;
-		}
-		return switch (presence.proof()) {
-			case NOT_CONFIGURED -> State.UNAVAILABLE;
-			case REFUSED -> State.NO_ACCOUNT;
-			case OFFLINE -> State.OFFLINE;
-			default -> offline ? State.OFFLINE : State.LOADING;
-		};
-	}
-
-	/** The rewards last read (null before the first answer, or for another account). */
+	public State state() { return State.READY; }
 	public RewardsClient.@Nullable Rewards rewards() {
-		return state() == State.READY ? rewards : null;
+		LocalDate today = date(clock.millis());
+		boolean canClaim = !today.equals(lastClaim);
+		int nextStreak = lastClaim != null && lastClaim.plusDays(1).equals(today) ? streak + 1 : 1;
+		int day = Math.floorMod(nextStreak - 1, TRACK.length) + 1;
+		long nextAt = canClaim ? 0 : today.plusDays(1).atStartOfDay(clock.getZone()).toInstant().toEpochMilli();
+		List<RewardsClient.Day> track = new ArrayList<>(TRACK.length);
+		for (int i = 0; i < TRACK.length; i++) track.add(new RewardsClient.Day(i + 1, TRACK[i]));
+		return new RewardsClient.Rewards(balance, streak, best, canClaim, day, TRACK[day - 1], nextAt,
+			today.plusDays(1).atStartOfDay(clock.getZone()).toInstant().toEpochMilli(), clock.millis(), TRACK[TRACK.length - 1],
+			List.copyOf(track), claimedDay, claimedReward);
 	}
-
-	/** Today's reward can be claimed now (not while a refusal still holds). */
-	public boolean claimable(long now) {
-		RewardsClient.Rewards r = rewards();
-		return r != null && serverNow(now) >= refusedUntil && (r.canClaim() || r.nextClaimAt() >= 0 && serverNow(now) >= r.nextClaimAt());
-	}
-
-	/** Why the last claim was refused, while that still holds ({@code "ip_daily_limit"}, {@code "daily_cap_reached"}…). */
-	public @Nullable String refusal(long now) {
-		return refusal != null && serverNow(now) < refusedUntil ? refusal : null;
-	}
-
-	/** Why the server closed rewards for this account ({@code "disabled"}, {@code "locked"}, {@code "account_too_new"}…), or null. */
-	public @Nullable String closedReason() {
-		RewardsClient.Rewards r = rewards;
-		return r == null ? null : r.unavailable();
-	}
-
-	/** How long until the next reward, in milliseconds (0 when it is there). */
+	public boolean claimable(long now) { return !date(now).equals(lastClaim); }
+	public @Nullable String refusal(long now) { return notice; }
+	public @Nullable String closedReason() { return null; }
 	public long untilNext(long now) {
-		RewardsClient.Rewards r = rewards();
-		if (r == null || claimable(now) || r.nextClaimAt() < 0) {
-			return 0;
-		}
-		return Math.max(0, r.nextClaimAt() - serverNow(now));
+		if (claimable(now)) return 0;
+		return Math.max(0, date(now).plusDays(1).atStartOfDay(clock.getZone()).toInstant().toEpochMilli() - now);
 	}
-
-	public boolean claiming() {
-		return claiming;
-	}
-
-	/** How many claims succeeded this session: a view plays its moment when this changes. */
-	public int claims() {
-		return claims;
-	}
-
-	/** The streak day the last claim was for. */
-	public int claimedDay() {
-		return claimedDay;
-	}
-
-	/** The Merits the last claim gave. */
-	public int claimedReward() {
-		return claimedReward;
-	}
-
-	/**
-	 * The balance to show at {@code now}: the balance, except just after a claim, when it counts up eased from the old total
-	 * to the new one, the same on every view.
-	 */
+	public boolean claiming() { return claiming; }
+	public int claims() { return claims; }
+	public int claimedDay() { return claimedDay; }
+	public int claimedReward() { return claimedReward; }
 	public long shownBalance(long now) {
-		RewardsClient.Rewards r = rewards();
-		if (r == null) {
-			return -1;
-		}
 		long since = now - claimedAt - COUNT_DELAY_MILLIS;
-		if (claimedAt == 0 || since >= COUNT_MILLIS) {
-			return r.balance();
-		}
+		if (claimedAt == 0 || since >= COUNT_MILLIS) return balance;
 		float t = Math.clamp(since / (float) COUNT_MILLIS, 0, 1);
 		float eased = 1 - (1 - t) * (1 - t) * (1 - t);
-		return balanceBefore + Math.round((r.balance() - balanceBefore) * eased);
+		return balanceBefore + Math.round((balance - balanceBefore) * eased);
 	}
+	public long balanceBefore() { return balanceBefore; }
+	private LocalDate date(long millis) { return Instant.ofEpochMilli(millis).atZone(clock.getZone()).toLocalDate(); }
 
-	/** The balance before the last claim, for counting up to the new one. */
-	public long balanceBefore() {
-		return balanceBefore;
+	private void load() {
+		try {
+			if (!Files.isRegularFile(file)) return;
+			JsonObject json = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+			if (json.has("lastClaim")) lastClaim = LocalDate.parse(json.get("lastClaim").getAsString());
+			balance = Math.max(0, json.has("balance") ? json.get("balance").getAsLong() : 0);
+			streak = Math.max(0, json.has("streak") ? json.get("streak").getAsInt() : 0);
+			best = Math.max(streak, json.has("best") ? json.get("best").getAsInt() : 0);
+		} catch (IOException | RuntimeException e) {
+			notice = "Local daily rewards could not be read; a new local record will be created after your next claim.";
+		}
 	}
-
-	/** The server's time now. */
-	private long serverNow(long now) {
-		return now + offset;
+	private boolean save() {
+		try {
+			Files.createDirectories(file.toAbsolutePath().getParent());
+			JsonObject json = new JsonObject();
+			json.addProperty("schema", 1);
+			json.addProperty("lastClaim", lastClaim.toString());
+			json.addProperty("balance", balance);
+			json.addProperty("streak", streak);
+			json.addProperty("best", best);
+			Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+			Files.writeString(tmp, json.toString(), StandardCharsets.UTF_8);
+			try { Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
+			catch (IOException unsupported) { Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING); }
+			notice = null;
+			return true;
+		} catch (IOException | RuntimeException e) {
+			notice = "This free reward could not be saved on this device.";
+			return false;
+		}
 	}
 }

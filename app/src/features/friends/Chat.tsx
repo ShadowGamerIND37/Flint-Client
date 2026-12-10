@@ -32,7 +32,7 @@ const PAGE = 50;
 const timeText = (ms: number) => dateFormat(formatLocale(), { hour: "numeric", minute: "2-digit" }).format(ms);
 
 /** One conversation: its header, the messages (older ones load on scrolling up) and the composer. */
-export function ChatPanel({ friend, me, onGift, onPin }: { friend: Friend; me: Me; onGift: () => void; onPin: () => void }) {
+export function ChatPanel({ friend, me, onPin }: { friend: Friend; me: Me; onPin: () => void }) {
   const t = useT();
   const { motionOk } = useSettings();
   const statusText = useStatusText();
@@ -180,9 +180,6 @@ export function ChatPanel({ friend, me, onGift, onPin }: { friend: Friend; me: M
           <strong>{friend.name}</strong>
           <span className={`friend-sub ${playing ? "is-playing" : ""}`}>{statusText(friend)}</span>
         </div>
-        <Button variant="ghost" size="sm" icon="gift" onClick={onGift}>
-          {t("friends.menu.gift")}
-        </Button>
         <Tooltip label={friend.pinned ? t("friends.menu.unpin") : t("friends.menu.pin")} side="bottom">
           <IconButton icon="pin" size="sm" className={`chat-pin ${friend.pinned ? "is-on" : ""}`} aria-pressed={friend.pinned} label={friend.pinned ? t("friends.menu.unpin") : t("friends.menu.pin")} onClick={onPin} />
         </Tooltip>

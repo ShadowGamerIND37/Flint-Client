@@ -19,6 +19,9 @@ import { Dropdown, Modal, useToast } from "../../ui/overlays";
 import { Avatar } from "../onboarding/steps";
 import type { Navigate } from "../shell/Shell";
 import { PageHeader } from "./PageHeader";
+import tggStarterSkin from "../../assets/free-skins/tgg-starter.png";
+import emberSkin from "../../assets/free-skins/ember.png";
+import mossSkin from "../../assets/free-skins/moss.png";
 
 type Variant = "classic" | "slim";
 type Pending = { dataUrl: string; base64: string; name: string; legacy: boolean; detected: Variant | null };
@@ -87,6 +90,11 @@ function detectVariant(img: HTMLImageElement): Variant | null {
 
 /** Mojang's limit for an uploaded skin file. */
 const MAX_SKIN_BYTES = 64 * 1024;
+const BUILTIN_SKINS = [
+  { name: "TGG Starter", src: tggStarterSkin },
+  { name: "Ember", src: emberSkin },
+  { name: "Moss", src: mossSkin },
+] as const;
 
 function readPng(file: File, t: Translate): Promise<Pending> {
   return new Promise((resolve, reject) => {
@@ -198,6 +206,17 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
       const next = await readPng(file, t);
       setPending(next);
       setVariant(next.detected ?? accountVariant);
+    } catch (e) {
+      setFileError(errorText(e));
+    }
+  };
+
+  const chooseBuiltin = async (preset: (typeof BUILTIN_SKINS)[number]) => {
+    if (!localOnly || previewOnly) return;
+    try {
+      const response = await fetch(preset.src);
+      if (!response.ok) throw new Error("Couldn't load this built-in skin.");
+      await choose(new File([await response.blob()], `${preset.name}.png`, { type: "image/png" }));
     } catch (e) {
       setFileError(errorText(e));
     }
@@ -441,6 +460,21 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
                   </Button>
                   <span className="skins-upload-hint">{t("skins.upload.hint")}</span>
                 </div>
+                {localOnly && (
+                  <div className="skins-builtins" aria-label="Built-in free skins">
+                    <strong>Free built-in skins</strong>
+                    <div className="skins-builtins-grid">
+                      {BUILTIN_SKINS.map((preset) => (
+                        <button key={preset.name} type="button" className="skins-builtin" onClick={() => void chooseBuiltin(preset)}>
+                          <img src={preset.src} alt="" />
+                          <span>{preset.name}</span>
+                          <span className="skins-builtin-action">Preview</span>
+                        </button>
+                      ))}
+                    </div>
+                    <span className="faint">Included with TGGClient; free and kept on this device.</span>
+                  </div>
+                )}
                 {fileError && (
                   <p className="skins-error" role="alert">
                     <Icon name="alert" size={14} /> {fileError}

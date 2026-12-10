@@ -68,12 +68,7 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  if (pathname.startsWith("/api/store/") || pathname.startsWith("/api/auth/") || pathname.startsWith("/api/v1/")) {
-    response.writeHead(503, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }).end(JSON.stringify({ error: "Store API is available after Netlify environment setup." }));
-    return;
-  }
-  const isStorePage = pathname === "/store" || pathname.startsWith("/store/") || pathname === "/cosmetics" || pathname.startsWith("/cosmetics/");
-  const relative = isStorePage ? "store.html" : pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+  const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
   const file = resolve(root, relative);
   if (file !== root && !file.startsWith(`${root}${sep}`)) {
     response.writeHead(403).end("Forbidden");

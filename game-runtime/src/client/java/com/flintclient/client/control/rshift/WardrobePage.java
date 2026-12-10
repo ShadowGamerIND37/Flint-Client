@@ -402,8 +402,8 @@ final class WardrobePage extends Node {
 		view.flatBar(MenuStyle.SCROLL_THUMB, d(8), d(90));
 		loadout = add(new Loadout());
 		retry = add(new Button("Try again", Glyph.RESET, PageControls.Look.PLAIN, this::load));
-		emptyAction = add(new Button("Open the TGGClient Store", Glyph.GEM, PageControls.Look.PLAIN,
-			() -> com.flintclient.client.ui.FlintScreens.openStore(screen)));
+		emptyAction = add(new Button("Free cosmetics", Glyph.GEM, PageControls.Look.PLAIN,
+			() -> com.flintclient.client.ui.FlintScreens.openCosmetics(screen)));
 		seeOwned = add(new Button("See Owned cosmetics", null, PageControls.Look.PLAIN, () -> show(category, true)));
 		allCreators = add(new Button("All partners", Glyph.CHEVRON_LEFT, PageControls.Look.PLAIN, () -> showCreators(null)));
 		storeSortButton = add(new MenuButton(SORT, "Sort", List.of("Sorted by relevance", "Price: low to high", "Price: high to low", "Newest"),
@@ -740,22 +740,14 @@ final class WardrobePage extends Node {
 		}
 	}
 
+	/** Retired: Store actions never open an external shop. */
 	private void openStore() {
-		openStore(null);
 	}
 
-	/** The Store's page for {@code item} when its slug is known (so a shared link previews the item), else the catalog. */
 	private void openStore(@Nullable Item item) {
-		Cosmetics c = shown;
-		String base = (c != null ? c.storeUrl() : StoreEndpoint.DEFAULT_BASE) + "/cosmetics/";
-		openLink.accept(StoreEndpoint.browserUrl(item != null && item.slug() != null ? base + item.slug() + "/" : base));
 	}
 
-	/** The Store's gift page for {@code item} (Feather's Gift Player): the Store asks whom it is for. */
 	private void openGift(Item item) {
-		Cosmetics c = shown;
-		String base = (c != null ? c.storeUrl() : StoreEndpoint.DEFAULT_BASE) + "/cosmetics/";
-		openLink.accept(StoreEndpoint.browserUrl(item.slug() != null ? base + item.slug() + "/?for=gift" : base));
 	}
 
 	/** Whether {@code e} is one of the Store's that the account can buy (a reward unlocks instead): Buy and Gift. */
@@ -2353,7 +2345,7 @@ final class WardrobePage extends Node {
 			for (int i = 0; i < pads.length; i++) {
 				float p = f.u(pads[i]);
 				float g = f.u(gaps[i]);
-				float need = tabsWidth(m, p, icon, g) + g + (store ? 0 : storeButton.width(m, p, icon, words == 1));
+				float need = tabsWidth(m, p, icon, g);
 				if (need <= room) {
 					pad = p;
 					gap = g;
@@ -2376,7 +2368,7 @@ final class WardrobePage extends Node {
 		tabPad = pad;
 		tabIcon = icon;
 		storeButton.words = storeWords;
-		storeButton.setVisible(!store);
+		storeButton.setVisible(false);
 		float sw = storeButton.width(m, pad, icon, storeWords);
 		storeButton.setBounds(right - sw, f.tabsY(), sw, th);
 		float tx = f.x();
@@ -2532,7 +2524,7 @@ final class WardrobePage extends Node {
 			}
 		} finally {
 			retry.setVisible(showRetry);
-			emptyAction.setVisible(showAction);
+			emptyAction.setVisible(false);
 			seeOwned.setVisible(showOwned);
 		}
 	}
@@ -3127,7 +3119,7 @@ final class WardrobePage extends Node {
 
 		StoreButton() {
 			super(null);
-			setAction(() -> com.flintclient.client.ui.FlintScreens.openStore(screen));
+			setAction(() -> com.flintclient.client.ui.FlintScreens.openCosmetics(screen));
 			name("TGGClient Store");
 			tooltip("Get more cosmetics in the TGGClient Store");
 		}

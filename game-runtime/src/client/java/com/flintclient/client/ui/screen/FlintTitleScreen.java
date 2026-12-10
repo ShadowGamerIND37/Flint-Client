@@ -71,7 +71,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Every control does something real: Singleplayer and Multiplayer open Minecraft's own screens, the gear opens Minecraft's
  * options, Friends and Messages open TGGClient Friends (the TGGClient app's friends, requests and chats; the Friends icon counts what's
- * waiting), Cosmetics the player's TGGClient Store cosmetics, and Store a small dialog over the menu that opens the TGGClient Store.
+ * waiting), Cosmetics the player's local cosmetics.
  * This is TGGClient's menu: with Minecraft's own title screen chosen (the menu switch), its own Friends button opens Minecraft's
  * friends list, as always.
  *
@@ -105,17 +105,6 @@ public final class FlintTitleScreen extends TitleScreen {
 	/** Their icons, by address, made once per visit and freed when the menu goes. */
 	private final Map<String, FaviconTexture> icons = new HashMap<>();
 	private final Map<String, Identifier> iconIds = new HashMap<>();
-	/** The Store dialog (Open Store, which asks Minecraft's link confirmation first, and Close), over the menu. */
-	private boolean storeOpen;
-	private float storeShown;
-	private MenuButton storeClose;
-	private MenuButton storeVisit;
-	private final TextLine storeTitle = new TextLine(FlintFonts.STRONG, "");
-	private Paragraph storeBodyText;
-	private int cardX;
-	private int cardY;
-	private int cardW;
-	private int cardH;
 	private long openedAt;
 	private int friendRequests;
 	private int ticks;
@@ -303,7 +292,6 @@ public final class FlintTitleScreen extends TitleScreen {
 		discover.tooltip(Component.translatable("flintclient.menu.discover.tooltip"));
 		addColumnButton(Component.translatable("flintclient.menu.cosmetics"), Icon.GEM, MenuButton.Style.NEUTRAL,
 			() -> minecraft.gui.setScreen(new com.flintclient.client.control.rshift.FlintCosmeticsScreen(this)));
-		addColumnButton(Component.translatable("flintclient.menu.store"), Icon.BAG, MenuButton.Style.ACCENT, this::openStore);
 		layout.quit = addRenderableWidget(new MenuButton(Component.translatable("flintclient.menu.quit"), null, MenuButton.Style.DANGER, minecraft::stop));
 
 		account = addRenderableWidget(new AccountPill(Component.translatable("flintclient.account.open", minecraft.getUser().getName()),
@@ -388,19 +376,11 @@ public final class FlintTitleScreen extends TitleScreen {
 		refreshFriendRequests();
 		ServerShortcuts.refresh(pinned);
 
-		storeTitle.set(Component.translatable("flintclient.store.dialog.title").getString());
-		storeBodyText = new Paragraph(FlintFonts.LABEL, Component.translatable("flintclient.store.dialog.body").getString());
-		storeClose = addRenderableWidget(new MenuButton(Component.translatable("flintclient.store.dialog.close"), null, MenuButton.Style.NEUTRAL,
-			this::closeStore));
-		storeVisit = addRenderableWidget(new MenuButton(Component.translatable("flintclient.store.dialog.open"), null, MenuButton.Style.ACCENT,
-			this::visitStore));
-		placeStoreDialog();
-		WidgetVisibility.set(storeClose, storeOpen);
-		WidgetVisibility.set(storeVisit, storeOpen);
+
 	}
 
 	/**
-	 * The "Join our Discord" card (while the Store lists a Discord reward for this account), the showcase (while there are slides)
+	 * The "Join our Discord" card, the showcase (while there are slides)
 	 * and other mods' title-screen buttons, each only when there is something to show: never an empty card.
 	 */
 	private void addFeedParts() {
@@ -560,9 +540,6 @@ public final class FlintTitleScreen extends TitleScreen {
 	/** Vanilla from the switch: Minecraft's title screen is shown at once, this menu dissolving over it. */
 	private void leaveForVanilla() {
 		closeAccount();
-		if (storeOpen) {
-			closeStore();
-		}
 		MenuBlend.toVanilla(this);
 	}
 
@@ -965,46 +942,6 @@ public final class FlintTitleScreen extends TitleScreen {
 			});
 	}
 
-	// ---------- the Store dialog ----------
-
-	/** STORE: the in-game TGGClient Store (ui/FlintScreens, the one way in from every screen). */
-	private void openStore() {
-		com.flintclient.client.ui.FlintScreens.openStore(this);
-	}
-
-	private void closeStore() {
-		storeOpen = false;
-		WidgetVisibility.set(storeClose, false);
-		WidgetVisibility.set(storeVisit, false);
-		setFocused(null);
-	}
-
-	/** The TGGClient Store (the launcher's, from its handoff), after Minecraft's link confirmation, which comes back here. */
-	private void visitStore() {
-		closeStore();
-		String store = com.flintclient.client.control.store.StoreEndpoint.DEFAULT_BASE;
-		try {
-			com.flintclient.client.control.store.StoreHandoff handoff = new com.flintclient.client.control.store.StoreHandoff(minecraft.gameDirectory.toPath());
-			handoff.poll();
-			store = handoff.endpoint().origin();
-		} catch (RuntimeException e) {
-			// The built-in Store, as the game's capes use without a handoff.
-		}
-		net.minecraft.client.gui.screens.ConfirmLinkScreen.confirmLinkNow(this, java.net.URI.create(com.flintclient.client.control.store.StoreEndpoint.browserUrl(store + "/store")));
-	}
-
-	/** A small card in the middle of the screen, Close and Open Store side by side at its foot. */
-	private void placeStoreDialog() {
-		cardW = Math.min(170, width - 24);
-		cardH = 78;
-		cardX = (width - cardW) / 2;
-		cardY = (height - cardH) / 2;
-		int buttonW = Math.min(70, (cardW - 24) / 2);
-		int left = (width - 2 * buttonW - 6) / 2;
-		storeClose.setRectangle(buttonW, 15, left, cardY + cardH - 15 - 9);
-		storeVisit.setRectangle(buttonW, 15, left + buttonW + 6, cardY + cardH - 15 - 9);
-	}
-
 	private MenuButton addColumnButton(Component label, Icon icon, MenuButton.Style style, Runnable action) {
 		MenuButton button = addRenderableWidget(new MenuButton(label, icon, style, action));
 		layout.column.add(button);
@@ -1070,23 +1007,6 @@ public final class FlintTitleScreen extends TitleScreen {
 	/** The Control Center key opens it over the menu (when that feature is on); closing it comes back here. */
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (storeOpen) {
-			// The dialog takes the keyboard: Escape closes it, Enter or Space press Close.
-			if (event.isEscape()) {
-				closeStore();
-				return true;
-			}
-			if (event.isCycleFocus() || event.isLeft() || event.isRight()) {
-				setFocused(getFocused() == storeVisit ? storeClose : storeVisit);
-				return true;
-			}
-			if (getFocused() == storeVisit) {
-				storeVisit.keyPressed(event);
-			} else {
-				storeClose.keyPressed(event);
-			}
-			return true;
-		}
 		if (event.isEscape() && accountOpen) {
 			closeAccount();
 			setFocused(account);
@@ -1103,20 +1023,6 @@ public final class FlintTitleScreen extends TitleScreen {
 	@Override
 	public boolean mouseClicked(MouseButtonEvent guiEvent, boolean doubleClick) {
 		MouseButtonEvent event = MenuScale.toMenu(guiEvent);
-		if (storeOpen) {
-			// Only its buttons work while the dialog is up; a click outside the card closes it too.
-			boolean onCard = event.x() >= cardX && event.x() < cardX + cardW && event.y() >= cardY && event.y() < cardY + cardH;
-			if (storeClose.isMouseOver(event.x(), event.y())) {
-				return storeClose.mouseClicked(event, doubleClick);
-			}
-			if (storeVisit.isMouseOver(event.x(), event.y())) {
-				return storeVisit.mouseClicked(event, doubleClick);
-			}
-			if (!onCard) {
-				closeStore();
-			}
-			return true;
-		}
 		if (accountOpen) {
 			// The open card's rows work; a click anywhere else (its pill included) closes it and goes no further.
 			if (onAccountCard(event.x(), event.y())) {
@@ -1179,8 +1085,6 @@ public final class FlintTitleScreen extends TitleScreen {
 			freeIcons();
 		}
 		pins = null;
-		storeOpen = false;
-		storeShown = 0;
 		accountOpen = false;
 		accountShown = 0;
 	}
@@ -1252,16 +1156,15 @@ public final class FlintTitleScreen extends TitleScreen {
 		float shown = MenuBlend.flintControlsShown();
 		paintContent(graphics, mouseX, mouseY, partialTick, entrance, shown, 1.0F + MenuBlend.DRIFT * (1.0F - shown), true);
 
-		boolean covered = storeOpen || accountOpen;
+		boolean covered = accountOpen;
 		if (!covered) {
 			FlintTooltip.draw(graphics, width, height);
 		}
 		paintAccountCard(graphics, mouseX, mouseY, partialTick);
-		if (accountOpen && !storeOpen) {
+		if (accountOpen) {
 			// The card's own tooltips (why the game's account can't be removed), over the card.
 			FlintTooltip.draw(graphics, width, height);
 		}
-		paintStoreDialog(graphics, mouseX, mouseY, partialTick);
 
 		if (entrance < 1.0F) {
 			// A short fade from the background colour; the controls are already live underneath.
@@ -1289,8 +1192,8 @@ public final class FlintTitleScreen extends TitleScreen {
 	private void paintContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, float entrance, float opacity, float zoom,
 		boolean sharedToo) {
 		// TitleScreen's own drawing (panorama, logo, splash) is skipped; only TGGClient's controls are drawn.
-		// With the Store dialog or the account card up, the menu underneath doesn't react to the pointer.
-		boolean covered = storeOpen || accountOpen;
+		// With the account card open, the menu underneath doesn't react to the pointer.
+		boolean covered = accountOpen;
 		int mx = covered ? -1 : mouseX;
 		int my = covered ? -1 : mouseY;
 		Canvas c = Canvas.begin(Frame.of(graphics));
@@ -1308,7 +1211,7 @@ public final class FlintTitleScreen extends TitleScreen {
 				c.panel(c.px(layout.railX), c.px(layout.railY), c.px(layout.railW), c.px(layout.railH), c.px(3.6F), border, Palette.RAIL_BORDER, Palette.RAIL);
 			}
 			for (var child : children()) {
-				if (child instanceof FlintButton button && button != storeClose && button != storeVisit && !(button instanceof CardRow) && !(button instanceof CardChip)
+				if (child instanceof FlintButton button && !(button instanceof CardRow) && !(button instanceof CardChip)
 					&& !shared(button)) {
 					// The account pill stays lit under the pointer while its card is open.
 					boolean live = accountOpen && button == account;
@@ -1353,51 +1256,6 @@ public final class FlintTitleScreen extends TitleScreen {
 		} finally {
 			c.end();
 			FlintFrame.end();
-		}
-	}
-
-	/** The Store dialog: a dim over the menu and a small card that fades and rises in over about 120 ms. */
-	private void paintStoreDialog(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		// Frame time, as everything here: in over 140 ms, out over 100 ms, whatever the frame rate.
-		storeShown = Motion.toward(storeShown, storeOpen ? 1.0F : 0.0F, storeOpen ? 140.0F : 100.0F);
-		if (storeShown <= 0.0F) {
-			return;
-		}
-		float t = Motion.easeOut(storeShown);
-		graphics.nextStratum();
-		Canvas c = Canvas.begin(Frame.of(graphics));
-		try {
-			c.fill(0, 0, c.px(width), c.px(height), Palette.withAlpha(0xFF000000, 0.55F * t));
-			int rise = Math.round((1.0F - t) * c.px(4.0F));
-			int x = c.px(cardX);
-			int y = c.px(cardY) + rise;
-			int w = c.px(cardW);
-			int h = c.px(cardH);
-			int border = Math.max(1, Math.round(c.scale() / 4.0F));
-			c.setOpacity(t);
-			c.panel(x, y, w, h, c.px(4.0F), border, Palette.BORDER, Palette.CARD);
-			// A short ember line at the top: the only accent.
-			c.roundRect(x + w / 2 - c.px(12), y + border, c.px(24), Math.max(1, c.px(0.8F)), c.px(0.4F), Palette.ACCENT);
-			int badge = c.px(14);
-			int bx = x + (w - badge) / 2;
-			int by = y + c.px(8);
-			c.roundRect(bx, by, badge, badge, badge / 2, Palette.over(Palette.withAlpha(Palette.ACCENT, 0.14F), Palette.CARD));
-			int iconPx = c.px(6.5F);
-			c.icon(Icon.BAG, bx + (badge - iconPx) / 2, by + (badge - iconPx) / 2, iconPx, Palette.ACCENT_TEXT);
-			int titleBase = by + badge + c.px(10);
-			c.text(storeTitle, x + (w - c.width(storeTitle)) / 2, titleBase, Palette.TEXT);
-			int baseline = titleBase + c.px(9);
-			for (TextLine line : storeBodyText.lines(c, w - c.px(20))) {
-				c.text(line, x + (w - c.width(line)) / 2, baseline, Palette.MUTED);
-				baseline += storeBodyText.lineHeightPx(c);
-			}
-			c.setOpacity(1.0F);
-		} finally {
-			c.end();
-		}
-		if (storeOpen) {
-			storeClose.extractRenderState(graphics, mouseX, mouseY, partialTick);
-			storeVisit.extractRenderState(graphics, mouseX, mouseY, partialTick);
 		}
 	}
 

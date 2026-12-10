@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * <li>the streak (a flame tile, "3-DAY STREAK", the best streak under it) and what today holds, on the right;</li>
  * <li>the week as seven Store-style tiles: "DAY N", the day's Merit and its "+N" in the Store's price pill. Claimed days carry
  * an accent tick, today's tile is lifted with the accent ring and a TODAY tab on its top edge, the days to come are quiet, and
- * day 7 (the weekly bonus) is wider, in gold, with a crown, a small pile of Merits and a BONUS tab;</li>
+ * day 7 (the weekly bonus) is wider, in gold, with a crown, a small pile of reward points and a BONUS tab;</li>
  * <li>a track under the tiles that fills to the last claimed day;</li>
  * <li>the Store button and one big accent Claim button ("CLAIM +25"), which once claimed is a quiet block counting down to
  * the next reward (filling as the day passes), or says why a claim was refused.</li>
@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * Without rewards to show, the tiles are ghosts (shimmering while loading) and the row says why.
  *
  * <p>The claim moment (none of it with reduced motion): TGGClient's chime, today's tile pops and its tick stamps in, "+N" rises
- * from the button, a few Merits fly into the balance and the balance counts up (600 ms). The tiles rise in one after another
+ * from the button, a few reward points fly into the balance and the balance counts up (600 ms). The tiles rise in one after another
  * on opening. Every colour comes from the menu's theme (Ice Cream included); sizes scale with the window as the Store's do,
  * so it is whole from 854 × 480 to 4K, in either font.
  */
@@ -88,7 +88,6 @@ final class RewardsPage extends Node {
 	private final Label plus = new Label(Type.HEADER_TITLE, "");
 	private final CloseButton close;
 	private final ClaimButton claim;
-	private final StoreButton store;
 	private long shownBalance = Long.MIN_VALUE;
 	private int shownStreak = -1;
 	private int shownBest = -1;
@@ -132,7 +131,6 @@ final class RewardsPage extends Node {
 		}
 		close = add(new CloseButton(onClose));
 		claim = add(new ClaimButton());
-		store = add(new StoreButton());
 		seenClaims = rewards.claims();
 		rewards.update(System.currentTimeMillis());
 	}
@@ -188,9 +186,6 @@ final class RewardsPage extends Node {
 		close.setBounds(fx + fw - cs, headCY - cs / 2, cs, cs);
 		float bw = Math.min((right - left) * 0.55F, Math.max(u(420), claim.preferredWidth(m)));
 		claim.setBounds(right - bw, actionY, bw, actionH);
-		float sw = store.preferredWidth(m);
-		store.setBounds(left, actionY, sw, actionH);
-		store.setVisible(left + sw + u(24) <= right - bw);
 	}
 
 	private float tileX(int i) {
@@ -677,12 +672,12 @@ final class RewardsPage extends Node {
 					say("Daily rewards are paused", "This page updates by itself when they're back.");
 				}
 			}
-			case STORE_ACCOUNT -> say("Sign in to the TGGClient Store first", "Sign in once on the Store page in the TGGClient app.");
-			case UNAVAILABLE -> say("Online rewards aren't enabled in this build", "Update TGGClient after online services are enabled.");
-			default -> say("Daily rewards are still loading", "TGGClient will check again automatically.");
+			case STORE_ACCOUNT -> say("Local daily rewards are ready", "Your progress stays on this computer.");
+			case UNAVAILABLE -> say("Local daily rewards are unavailable", "Update TGGClient after online services are enabled.");
+			default -> say("Daily rewards are still loading", "Try again shortly.");
 		}
 		float rad = MenuStyle.radius();
-		float bx = store.visible() ? store.x() + store.width() + u(16) : left;
+		float bx = left;
 		float bw = right - bx;
 		MenuStyle.box(c, bx, actionY, bw, actionH, rad, Palette.withAlpha(MenuStyle.TEXT, 0.04F));
 		MenuStyle.ring(c, bx, actionY, bw, actionH, rad, Math.max(1, c.px(d(1))), Palette.withAlpha(MenuStyle.TEXT, 0.10F));
@@ -712,24 +707,12 @@ final class RewardsPage extends Node {
 
 	/** What a refused claim means for the player, by the server's code. */
 	static String refusalText(String code) {
-		return switch (code) {
-			case "ip_daily_limit" -> "This network already collected today's rewards. Come back after the daily reset.";
-			case "daily_cap_reached" -> "Today's rewards are all handed out. Come back after the daily reset.";
-			case "disabled" -> "Daily rewards were just switched off. This page updates by itself.";
-			case "store_account_required" -> "Sign in to the TGGClient Store once with this account first.";
-			default -> "TGGClient couldn't give this reward right now. Try again a little later.";
-		};
+		return "This free reward could not be saved locally. Try again shortly.";
 	}
 
 	/** {@link #refusalText} in a few words, for the button. */
 	static String refusalShort(String code) {
-		return switch (code) {
-			case "ip_daily_limit" -> "Already collected on this network today.";
-			case "daily_cap_reached" -> "Today's rewards are all handed out.";
-			case "disabled" -> "Daily rewards were just switched off.";
-			case "store_account_required" -> "Sign in to the TGGClient Store first.";
-			default -> "TGGClient couldn't give this reward right now.";
-		};
+		return "Try claiming the free local reward again.";
 	}
 
 	/** The streak as the page says it. */
@@ -789,8 +772,8 @@ final class RewardsPage extends Node {
 		boolean can = rewards.claimable(now);
 		boolean bonusNext = data.nextDay() % DAYS == 0;
 		String st = can ? (bonusNext ? "Your weekly bonus is ready" : "Today's reward is ready") : "Claimed today";
-		String sn = can ? "+" + data.nextReward() + " Merits for day " + data.nextDay()
-			: "Next: +" + data.nextReward() + " Merits" + (bonusNext ? ", the weekly bonus" : "");
+		String sn = can ? "+" + data.nextReward() + " reward points for day " + data.nextDay()
+			: "Next: +" + data.nextReward() + " reward points" + (bonusNext ? ", the weekly bonus" : "");
 		if (!st.equals(shownStatus) || !sn.equals(statusNote.text())) {
 			shownStatus = st;
 			status.set(st);
@@ -862,7 +845,7 @@ final class RewardsPage extends Node {
 		return t <= 0 || t >= 1 ? 0 : (float) Math.sin(Math.PI * t);
 	}
 
-	/** The Merits flying from today's tile into the balance, and "+N" rising from the button. */
+	/** The reward points flying from today's tile into the balance, and "+N" rising from the button. */
 	@Override
 	protected void paintOver(Canvas c) {
 		if (momentAt < 0) {
@@ -962,7 +945,7 @@ final class RewardsPage extends Node {
 		@Override
 		public String narration() {
 			RewardsClient.Rewards data = rewards.rewards();
-			return open() && data != null ? "Claim " + data.nextReward() + " Merits" : "Daily reward claimed";
+			return open() && data != null ? "Claim " + data.nextReward() + " reward points" : "Daily reward claimed";
 		}
 
 		@Override
@@ -1078,46 +1061,4 @@ final class RewardsPage extends Node {
 		}
 	}
 
-	/** The TGGClient Store, as the Store's own button (a block, the gem in the accent): opens the in-game Store. */
-	private final class StoreButton extends Pressable {
-		private final Label label = new Label(Type.BUTTON, "SPEND MERITS");
-
-		StoreButton() {
-			super(null);
-			setAction(this::open);
-			name("TGGClient Store");
-			tooltip("Spend your Merits in the TGGClient Store");
-		}
-
-		float preferredWidth(Canvas m) {
-			return 2 * d(22) + lineHeight(m) + d(12) + label.width(m);
-		}
-
-		private void open() {
-			com.flintclient.client.ui.kit.KitScreen screen = screen();
-			if (screen == null) {
-				return;
-			}
-			try {
-				com.flintclient.client.ui.FlintScreens.openStore(screen);
-			} catch (RuntimeException | LinkageError e) {
-				com.flintclient.client.FlintLog.LOGGER.warn("TGGClient: couldn't open the TGGClient Store", e);
-			}
-		}
-
-		@Override
-		protected void paint(Canvas c) {
-			float rad = MenuStyle.radius();
-			MenuStyle.block(c, x, y, w, h, rad, hover, 0);
-			MenuStyle.ring(c, x, y, w, h, rad, Math.max(1, c.px(d(1))), Palette.withAlpha(MenuStyle.TEXT, 0.12F + 0.2F * hover));
-			MenuStyle.pressed(c, x, y, w, h, rad, press);
-			int ink = Palette.lerp(MenuStyle.SENTENCE_TEXT, MenuStyle.TEXT, hover);
-			float icon = line;
-			float ix = x + d(22);
-			Glyph.GEM.draw(c, ix + icon / 2, y + h / 2, icon * 0.9F, Palette.lerp(MenuStyle.ACCENT, MenuStyle.ACCENT_HOVER, hover));
-			float lx = ix + icon + d(12);
-			MenuStyle.fitted(c, label, lx, y + h / 2, ink, Math.max(d(8), x + w - d(16) - lx));
-			MenuStyle.focusRing(c, x, y, w, h, rad, focus);
-		}
-	}
 }

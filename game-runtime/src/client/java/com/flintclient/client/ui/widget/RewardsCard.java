@@ -13,7 +13,7 @@ import java.util.Locale;
 import net.minecraft.network.chat.Component;
 
 /**
- * The main menu's "Daily rewards" card, above "What's new": today's reward waiting ("Claim 15 Merits", the card breathing in
+ * The main menu's "Daily rewards" card, above "What's new": today's reward waiting ("Claim 15 reward points", the card breathing in
  * the Merit's gold), or the time to the next one, with the streak and the balance; opens the Daily Rewards window.
  * Its texts are remade only when what they say changes (the countdown once a minute).
  */
@@ -132,13 +132,13 @@ public final class RewardsCard extends FlintButton {
 			if (waiting) {
 				t = "Check in now";
 				t2 = "Check in";
-				s = "for " + data.nextReward() + " Merits!";
-				s2 = "+" + data.nextReward() + " Merits";
+				s = "for " + data.nextReward() + " reward points!";
+				s2 = "+" + data.nextReward() + " reward points";
 			} else {
 				long minutes = (rewards.untilNext(now) + 59_999) / 60_000;
 				t = minutes >= 60 ? "Back in " + minutes / 60 + "h " + minutes % 60 + "m" : "Back in " + Math.max(1, minutes) + "m";
 				t2 = minutes >= 60 ? minutes / 60 + "h " + minutes % 60 + "m" : Math.max(1, minutes) + "m";
-				String balance = String.format(Locale.ROOT, "%,d", rewards.shownBalance(now)) + " Merits";
+				String balance = String.format(Locale.ROOT, "%,d", rewards.shownBalance(now)) + " reward points";
 				s = (data.streak() > 0 ? data.streak() + " day streak · " : "") + balance;
 				s2 = balance;
 			}
@@ -151,29 +151,25 @@ public final class RewardsCard extends FlintButton {
 		} else {
 			summaryGold = false;
 			switch (rewards.state()) {
-				case NO_ACCOUNT -> {
-					s = "Needs a Microsoft account";
-					s2 = "Sign in needed";
+				case NO_ACCOUNT, STORE_ACCOUNT -> {
+					s = "Free rewards are stored locally";
+					s2 = "Available offline";
 				}
 				case OFFLINE -> {
-					s = "Can't reach TGGClient right now";
-					s2 = "Offline";
+					s = "Your local reward is safe";
+					s2 = "Available offline";
 				}
 				case UNAVAILABLE, PAUSED -> {
-					s = "Coming soon to TGGClient";
-					s2 = "Coming soon";
-				}
-				case STORE_ACCOUNT -> {
-					s = "Sign in to the TGGClient Store first";
-					s2 = "Sign in first";
+					s = "Local rewards are unavailable";
+					s2 = "Try again later";
 				}
 				default -> {
 					s = "Getting your rewards…";
 					s2 = "Loading…";
 				}
 			}
-			t = "Merits every day";
-			t2 = "Daily Merits";
+			t = "Free rewards every day";
+			t2 = "Daily reward points";
 		}
 		title.say(t, t2);
 		summary.say(s, s2);

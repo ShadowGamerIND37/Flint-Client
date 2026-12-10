@@ -3,7 +3,7 @@ import { api, errorText } from "../../lib/api";
 import { relativeTime } from "../../lib/format";
 import { useT } from "../../lib/i18n";
 import { useSettings } from "../../lib/settings";
-import { errorKey, friendSections, giftUrl, isPlayerName, MY_STATUS_KEYS, sameFriend, type Friend, type FriendRequest, type MyStatus, type SearchPlayer, type SocialSnapshot } from "../../lib/social";
+import { errorKey, friendSections, isPlayerName, MY_STATUS_KEYS, sameFriend, type Friend, type FriendRequest, type MyStatus, type SearchPlayer, type SocialSnapshot } from "../../lib/social";
 import { sound } from "../../lib/sound";
 import { useStoreSelect } from "../../lib/store";
 import { Button, EmptyState, IconButton, Spinner, Switch, Tabs, TextField } from "../../ui/controls";
@@ -13,9 +13,6 @@ import type { Navigate } from "../shell/Shell";
 import { ChatPanel } from "./Chat";
 import { FriendHead, StatusDot, useStatusText } from "./FriendHead";
 import { useFriends } from "./FriendsProvider";
-
-const FALLBACK_STORE = "https://tgglauncher.netlify.app";
-let storeUrl: string | null = null;
 
 export default function FriendsPage({ navigate, target }: { navigate: Navigate; target?: string }) {
   const t = useT();
@@ -61,10 +58,6 @@ export default function FriendsPage({ navigate, target }: { navigate: Navigate; 
       open: (uuid: string) => setChat(uuid),
       pin: (friend: Friend) =>
         void api.socialPin(friend.uuid, !friend.pinned).catch((e) => toast({ tone: "danger", title: t("friends.errors.title"), body: t(errorKey(errorText(e))) })),
-      gift: async (friend: Friend) => {
-        storeUrl ??= (await api.storeInfo().catch(() => null))?.storeUrl ?? FALLBACK_STORE;
-        await api.openExternal(giftUrl(storeUrl, friend.uuid, friend.name)).catch((e) => toast({ tone: "danger", title: t("friends.gift.failed"), body: errorText(e) }));
-      },
       remove: (friend: Friend) => setRemoving(friend),
     }),
     [t, toast],
@@ -131,7 +124,7 @@ export default function FriendsPage({ navigate, target }: { navigate: Navigate; 
       <FriendsSide snapshot={snapshot} chat={chat} actions={actions} navigate={navigate} />
       <section className="chat" aria-label={open ? t("friends.chat.label", { name: open.name }) : t("friends.title")}>
         {open && snapshot.me ? (
-          <ChatPanel key={open.uuid} friend={open} me={snapshot.me} onGift={() => void actions.gift(open)} onPin={() => actions.pin(open)} />
+          <ChatPanel key={open.uuid} friend={open} me={snapshot.me} onPin={() => actions.pin(open)} />
         ) : friends.length === 0 ? (
           <div className="chat-empty">
             <EmptyState icon="userPlus" title={t("friends.empty.title")} body={t("friends.empty.body")} />
@@ -173,7 +166,7 @@ export default function FriendsPage({ navigate, target }: { navigate: Navigate; 
   );
 }
 
-type Actions = { open: (uuid: string) => void; pin: (friend: Friend) => void; gift: (friend: Friend) => Promise<void>; remove: (friend: Friend) => void };
+type Actions = { open: (uuid: string) => void; pin: (friend: Friend) => void; remove: (friend: Friend) => void };
 
 function FriendsSide({ snapshot, chat, actions, navigate }: { snapshot: SocialSnapshot; chat: string | null; actions: Actions; navigate: Navigate }) {
   const t = useT();
@@ -475,7 +468,6 @@ export function FriendMenu({ friend, actions, onClose }: { friend: Friend; actio
       items={[
         { label: t("friends.menu.message"), icon: <Icon name="chat" size={15} />, onSelect: () => actions.open(friend.uuid) },
         { label: friend.pinned ? t("friends.menu.unpin") : t("friends.menu.pin"), icon: <Icon name="pin" size={15} />, onSelect: () => actions.pin(friend) },
-        { label: t("friends.menu.gift"), icon: <Icon name="gift" size={15} />, onSelect: () => void actions.gift(friend) },
         { type: "separator" },
         { label: t("friends.menu.remove"), icon: <Icon name="trash" size={15} />, danger: true, onSelect: () => actions.remove(friend) },
       ]}
