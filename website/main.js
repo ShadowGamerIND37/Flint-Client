@@ -22,8 +22,23 @@ navToggle?.addEventListener("click", () => {
 
 primaryNav?.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeMenu();
+  if (event.key === "Escape") {
+    const wasOpen = navToggle?.getAttribute("aria-expanded") === "true";
+    closeMenu();
+    if (wasOpen) navToggle?.focus();
+  }
 });
+
+const desktopViewport = window.matchMedia("(min-width: 761px)");
+if (desktopViewport.addEventListener) {
+  desktopViewport.addEventListener("change", (event) => {
+    if (event.matches) closeMenu();
+  });
+} else {
+  desktopViewport.addListener?.((event) => {
+    if (event.matches) closeMenu();
+  });
+}
 
 function humanSize(bytes) {
   if (!Number.isFinite(bytes) || bytes <= 0) return "";
@@ -106,3 +121,43 @@ tourTabs.forEach((tab, index) => {
     activateTourTab(tourTabs[next], true);
   });
 });
+
+// Reveal content only when it enters view; if observers are unavailable, the page stays visible.
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if ("IntersectionObserver" in window && !reducedMotion) {
+  const revealTargets = document.querySelectorAll(
+    ".section-heading, .feature-card, .start-step, .version-copy, .download-panel, .faq-list",
+  );
+  if (revealTargets.length) {
+    document.documentElement.classList.add("has-js");
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -32px 0px" });
+    revealTargets.forEach((element) => {
+      element.classList.add("reveal");
+      revealObserver.observe(element);
+    });
+  }
+}
+
+// Keep the active section apparent in the desktop and mobile navigation.
+const sectionLinks = [...(primaryNav?.querySelectorAll('a[href^="#"]') ?? [])]
+  .map((link) => ({ link, section: document.querySelector(link.getAttribute("href")) }))
+  .filter(({ section }) => section);
+if ("IntersectionObserver" in window && sectionLinks.length) {
+  const sectionObserver = new IntersectionObserver((entries) => {
+    const current = entries
+      .filter((entry) => entry.isIntersecting)
+      .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+    if (!current) return;
+    sectionLinks.forEach(({ link, section }) => {
+      if (section === current.target) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  }, { rootMargin: "-24% 0px -65% 0px", threshold: [0, 0.1, 0.25, 0.5] });
+  sectionLinks.forEach(({ section }) => sectionObserver.observe(section));
+}
