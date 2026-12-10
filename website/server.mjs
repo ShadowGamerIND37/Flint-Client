@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const host = process.env.HOST || "0.0.0.0";
 const port = Number.parseInt(process.env.PORT || "4173", 10);
-const fallbackDownload = "https://github.com/ShadowGamerIND37/Flint-Client/releases/download/v1.0.9/TGGClient_1.0.9_x64-setup.exe";
+const fallbackDownload = "https://github.com/ShadowGamerIND37/Flint-Client/releases/download/v1.0.10/TGGClient_1.0.10_x64-setup.exe";
 const mime = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -68,12 +68,7 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  if (pathname.startsWith("/api/store/") || pathname.startsWith("/api/auth/") || pathname.startsWith("/api/v1/")) {
-    response.writeHead(503, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }).end(JSON.stringify({ error: "Store API is available after Netlify environment setup." }));
-    return;
-  }
-  const isStorePage = pathname === "/store" || pathname.startsWith("/store/") || pathname === "/cosmetics" || pathname.startsWith("/cosmetics/");
-  const relative = isStorePage ? "store.html" : pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+  const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
   const file = resolve(root, relative);
   if (file !== root && !file.startsWith(`${root}${sep}`)) {
     response.writeHead(403).end("Forbidden");

@@ -24,7 +24,6 @@ import { WindowChrome } from "./WindowChrome";
 import { UpdateButton } from "./UpdateButton";
 import { StatusChip } from "./StatusChip";
 import { startUpdateChecks } from "../../lib/updater";
-import { prefetchStore } from "../../lib/storePrefetch";
 import { usePackOpenRequests } from "../../lib/flintpack";
 import { outcome } from "../import/model";
 import { importOnScreen } from "../import/useImportFlow";
@@ -54,14 +53,13 @@ function pageChunk<P extends object>(load: () => Promise<{ default: ComponentTyp
 const LibraryPage = pageChunk(() => import("../library/LibraryPage"));
 const SkinsPage = pageChunk(() => import("../pages/SkinsPage"));
 const ProfilesPage = pageChunk(() => import("../profiles/ProfilesPage"));
-const StorePage = pageChunk(() => import("../pages/StorePage"));
 const SettingsPage = pageChunk(() => import("../pages/SettingsPage"));
 const ImportPage = pageChunk(() => import("../pages/ImportPage"));
 const FriendsPage = pageChunk(() => import("../friends/FriendsPage"));
 /** Fetched one after another once start-up has settled, in the order people usually open them. */
-const PRELOAD = [ProfilesPage, LibraryPage, SettingsPage, FriendsPage, SkinsPage, StorePage];
+const PRELOAD = [ProfilesPage, LibraryPage, SettingsPage, FriendsPage, SkinsPage];
 
-export type Page = "play" | "library" | "skins" | "profiles" | "friends" | "store" | "settings" | "import";
+export type Page = "play" | "library" | "skins" | "profiles" | "friends" | "settings" | "import";
 /** `param` carries page-specific targets: a settings section, a profile id, `profileId:tab`, or a friend to chat with. */
 export type Navigate = (page: Page, param?: string) => void;
 
@@ -71,7 +69,6 @@ const NAV: { id: Page; label: MessageKey; icon: IconName }[] = [
   { id: "skins", label: "shell.nav.skins", icon: "shirt" },
   { id: "profiles", label: "shell.nav.profiles", icon: "layers" },
   { id: "friends", label: "shell.nav.friends", icon: "users" },
-  { id: "store", label: "shell.nav.store", icon: "bag" },
   { id: "settings", label: "shell.nav.settings", icon: "gear" },
 ];
 
@@ -127,20 +124,6 @@ export function Shell() {
 
   // A double-clicked .flintpack opens its import preview on Profiles.
   usePackOpenRequests(() => navigate("profiles"));
-
-  // The Store page's data and first pictures, once start-up has settled (lib/storePrefetch.ts): the page then opens
-  // with its capes already there. Once per account per run; never for the QA identity (it has no Store).
-  const storeAccount = useStoreSelect((s) => (s.activeAccount && !s.activeAccount.qa && !s.activeAccount.offline ? s.activeAccount.uuid : null));
-  const prefetched = useRef(new Set<string>());
-  useEffect(() => {
-    if (!storeAccount || prefetched.current.has(storeAccount)) return;
-    const uuid = storeAccount;
-    const timer = window.setTimeout(() => {
-      prefetched.current.add(uuid);
-      void prefetchStore(uuid).catch(() => {});
-    }, 1500);
-    return () => window.clearTimeout(timer);
-  }, [storeAccount]);
 
   // The profile Play would start: the Library opens on it, so its first page is fetched ahead for it.
   const selected = useRef<{ gameVersion: string; loader: string } | null>(null);
@@ -240,7 +223,6 @@ export function Shell() {
                   {page === "library" && <LibraryPage navigate={navigate} target={param} />}
                   {page === "skins" && <SkinsPage navigate={navigate} />}
                   {page === "profiles" && <ProfilesPage navigate={navigate} target={param} onOpenChange={setOpenProfile} />}
-                  {page === "store" && <StorePage navigate={navigate} />}
                   {page === "settings" && <SettingsPage initialSection={param} />}
                   {page === "import" && <ImportPage navigate={navigate} />}
                   {page === "friends" && <FriendsPage navigate={navigate} target={param} />}

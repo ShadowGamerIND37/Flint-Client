@@ -11,7 +11,7 @@ export type StageMotion = "full" | "balanced" | "static";
 
 type Props = {
   skin: string | null;
-  /** From `useDisplayedCape`: the TGGClient Store cape, else the Minecraft cape, else none; animated capes play. */
+  /** From `useDisplayedCape`: the Minecraft cape cached with the skin profile, else none. */
   cape: DisplayedCape;
   model: "classic" | "slim";
   username: string;

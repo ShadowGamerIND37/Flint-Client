@@ -424,8 +424,10 @@ impl World {
     /// Discord's authorize page as the Store builds it (identify, PKCE S256, this Store's callback).
     fn authorize_url(&self) -> String {
         self.authorize_override.clone().unwrap_or_else(|| {
+            let callback = format!("{}/connect/discord/callback/", self.base.trim_end_matches('/'));
+            let redirect_uri = url::form_urlencoded::byte_serialize(callback.as_bytes()).collect::<String>();
             format!(
-                "https://discord.com/oauth2/authorize?client_id=1300000000000000001&redirect_uri=https%3A%2F%2Ftgglauncher.netlify.app%2Fconnect%2Fdiscord%2Fcallback%2F&response_type=code&scope=identify&state={}&code_challenge={}&code_challenge_method=S256&prompt=consent",
+                "https://discord.com/oauth2/authorize?client_id=1300000000000000001&redirect_uri={redirect_uri}&response_type=code&scope=identify&state={}&code_challenge={}&code_challenge_method=S256&prompt=consent",
                 random_hex(22),
                 random_hex(22)
             )

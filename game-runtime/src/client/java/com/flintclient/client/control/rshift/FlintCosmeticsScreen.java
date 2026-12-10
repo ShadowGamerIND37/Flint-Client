@@ -10,7 +10,6 @@ import com.flintclient.client.control.rshift.MenuStyle.Type;
 import com.flintclient.client.control.rshift.SocialParts.Button;
 import com.flintclient.client.control.rshift.SocialParts.Lines;
 import com.flintclient.client.control.feature.StoreCapes;
-import com.flintclient.client.control.store.StoreEndpoint;
 import com.flintclient.client.module.social.FriendsClient;
 import com.flintclient.client.module.social.SocialLink;
 import com.flintclient.client.module.social.SocialLink.Cosmetics;
@@ -80,33 +79,21 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 	private final @Nullable CosmeticsPage page;
 	private final @Nullable WardrobePage wardrobe;
 
-	/** The Store screen rather than Cosmetics. */
-	private final boolean store;
-
 	public FlintCosmeticsScreen(@Nullable Object parent) {
-		this(parent, false);
-	}
-
-	private FlintCosmeticsScreen(@Nullable Object parent, boolean store) {
-		super(store ? "TGGClient Store" : "Cosmetics", parent, wardrobe() || store ? 1500 : 1240, wardrobe() || store ? 840 : 680);
-		this.store = store;
-		if (wardrobe() || store) {
+		// Do not force the skin-library-only mode here: it skips the Store list and hides capes, pets, emotes and other cosmetics.
+		super("Cosmetics", parent, wardrobe() ? 1500 : 1240, wardrobe() ? 840 : 680);
+		if (wardrobe()) {
 			page = null;
-			wardrobe = new WardrobePage(this, this::openLink, store);
+			wardrobe = new WardrobePage(this, this::openLink, false);
 		} else {
 			page = new CosmeticsPage();
 			wardrobe = null;
 		}
 	}
 
-	/** The in-game TGGClient Store (Home, Partners, the kinds, an item's page, buying with Merit) over {@code parent}. */
-	public static FlintCosmeticsScreen store(@Nullable Object parent) {
-		return new FlintCosmeticsScreen(parent, true);
-	}
-
 	@Override
 	protected boolean bare() {
-		return wardrobe() || store;
+		return wardrobe();
 	}
 
 	@Override
@@ -187,7 +174,6 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 		private boolean noticeShown;
 		private final Label emptyTitle = new Label(Type.EMPTY, "");
 		private final Lines emptyBody = new Lines(Type.EMPTY_NOTE, "");
-		private final Button more;
 		private final Button retry;
 		private final FriendsPage.Stack column = new FriendsPage.Stack(d(18));
 		private final ScrollView view;
@@ -239,8 +225,6 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 		private boolean readyLogged;
 
 		CosmeticsPage() {
-			more = add(new Button("TGGClient Store", Glyph.GEM, PageControls.Look.PLAIN, this::openStore));
-			more.tooltip("Get more cosmetics in the TGGClient Store");
 			retry = add(new Button("Try again", Glyph.RESET, PageControls.Look.PLAIN, this::load));
 			view = add(new ScrollView(column));
 			view.flatBar(MenuStyle.SCROLL_THUMB, d(10), d(90));
@@ -287,11 +271,6 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 			search.setText("");
 			filter("");
 			return true;
-		}
-
-		private void openStore() {
-			Cosmetics c = shown;
-			openLink(StoreEndpoint.browserUrl((c != null ? c.storeUrl() : StoreEndpoint.DEFAULT_BASE) + "/cosmetics/"));
 		}
 
 		private void load() {
@@ -510,12 +489,9 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 			float right = x + w - pad;
 			float bh = d(Button.H);
 			float top = y + pad + (d(HEAD) - bh) / 2;
-			float mw = more.prefWidth();
-			more.setBounds(right - mw, top, mw, bh);
 			float rw = Math.max(d(150), retry.prefWidth());
 			retry.setBounds(x + (w - rw) / 2, y + h / 2 + d(70), rw, bh);
-			// The search sits between the title (with its count) and the Store button, as wide as there is room for.
-			float searchRight = right - mw - d(12);
+			float searchRight = right;
 			float searchX = Math.max(headEnd(measure()) + d(20), searchRight - d(SEARCH_W));
 			float sw = Math.max(d(110), searchRight - searchX);
 			search.setBounds(searchRight - sw, top, sw, bh);

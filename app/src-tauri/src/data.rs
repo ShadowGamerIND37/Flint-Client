@@ -1065,10 +1065,10 @@ pub fn forget_skin(state: &AppState, uuid: &str) {
 // ---------- news ----------
 
 /// TGGClient's public release feed (schema 1, newest first, plain text only): app/scripts/release-notes-feed.mjs writes it at
-/// release time, promote-update.yml copies it to the fixed `site-data` release, and flintclient.com builds its changelog
-/// from the same file. Home's news reads it so a new TGGClient release shows before this copy of TGGClient has updated; the notes
+/// release time and promote-update.yml copies it to the fixed `site-data` release. Home's news reads it so a new TGGClient
+/// release shows before this copy of TGGClient has updated; the notes
 /// bundled with this build stay the fallback. Minecraft's own patch notes are not shown (owner, 1.0.1).
-const RELEASE_FEED: &str = "https://github.com/IconicDemon/Flint-Client/releases/download/site-data/release-notes.json";
+const RELEASE_FEED: &str = "https://github.com/ShadowGamerIND37/Flint-Client/releases/download/site-data/release-notes.json";
 
 /// How many feed releases Home is given; it shows the newest three of these and its bundled notes together.
 const FEED_RELEASES: usize = 6;
@@ -1109,27 +1109,9 @@ fn feed_text(value: &Value, max: usize) -> Option<String> {
     (!text.is_empty() && text.chars().count() <= max && !text.chars().any(char::is_control)).then(|| text.to_string())
 }
 
-/// A release's cover picture from the feed (`image`, 1.0.3): passed on only when its address is exactly that version's
-/// cover on flintclient.com (`/releases/covers/<version>.webp` or `.png`, which the site also serves as a 960-wide
-/// `<version>-960.webp` for rows), with a sane size and a plain-text description; anything else is no picture.
-fn feed_image(value: &Value, version: &str) -> Value {
-    let url = value["url"].as_str().unwrap_or_default();
-    let base = format!("https://flintclient.com/releases/covers/{version}");
-    let url_ok = url == format!("{base}.webp") || url == format!("{base}.png");
-    let size = |key: &str| value[key].as_u64().filter(|n| (1..=8192).contains(n));
-    let alt = match &value["alt"] {
-        Value::Null => Some(String::new()),
-        other => feed_text(other, 200),
-    };
-    match (url_ok, size("width"), size("height"), alt) {
-        (true, Some(width), Some(height), Some(alt)) => json!({ "url": url, "width": width, "height": height, "alt": alt }),
-        _ => Value::Null,
-    }
-}
-
 /// The releases Home may show from TGGClient's feed: schema 1 only; each entry checked field by field and left out, never
 /// repaired, when any check fails; newest first, one per version, at most FEED_RELEASES. `page_url` is passed on only when
-/// it is exactly that version's page on flintclient.com (the one address the site serves a version at).
+/// it is exactly that version's GitHub release tag.
 pub fn feed_releases(feed: &Value) -> Vec<Value> {
     if feed["schema"].as_u64() != Some(1) {
         return Vec::new();
@@ -1149,9 +1131,9 @@ pub fn feed_releases(feed: &Value) -> Vec<Value> {
                         Value::String(s) if s.trim().is_empty() => String::new(),
                         other => feed_text(other, 400)?,
                     };
-                    let page = format!("https://flintclient.com/releases/{version}/");
+                    let page = format!("https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v{version}");
                     let page_url = (entry["page_url"].as_str() == Some(page.as_str())).then_some(page);
-                    let image = feed_image(&entry["image"], version);
+                    let image = Value::Null;
                     Some((order, json!({ "version": version, "date": date, "title": title, "summary": summary, "page_url": page_url, "image": image })))
                 })
                 .collect()
@@ -1247,44 +1229,24 @@ mod tests {
     }
 
     fn release(version: &str, date: &str) -> Value {
-        json!({ "version": version, "date": date, "title": "Title", "summary": "Summary.", "points": ["A point"], "release_url": "https://github.com/IconicDemon/Flint-Client/releases/tag/v1.0.1", "page_url": format!("https://flintclient.com/releases/{version}/") })
+        json!({ "version": version, "date": date, "title": "Title", "summary": "Summary.", "points": ["A point"], "release_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.1", "page_url": format!("https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v{version}") })
     }
 
     #[test]
-    fn news_reads_flints_own_release_feed_newest_first() {
+    fn news_reads_tggclient_release_feed_newest_first() {
         let shown = feed_releases(&feed(json!([release("0.9.1", "2026-11-04"), release("1.0.1", "2026-11-08"), release("0.10.0", "2026-11-06"), release("1.0.1", "2026-11-08")])));
         let versions: Vec<&str> = shown.iter().map(|r| r["version"].as_str().unwrap()).collect();
         assert_eq!(versions, ["1.0.1", "0.10.0", "0.9.1"], "by version number, not text, one per version");
-        assert_eq!(shown[0], json!({ "version": "1.0.1", "date": "2026-11-08", "title": "Title", "summary": "Summary.", "page_url": "https://flintclient.com/releases/1.0.1/", "image": null }), "only what Home shows");
+        assert_eq!(shown[0], json!({ "version": "1.0.1", "date": "2026-11-08", "title": "Title", "summary": "Summary.", "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.1", "image": null }), "only what Home shows");
         let many: Vec<Value> = (0..20).map(|n| release(&format!("1.0.{n}"), "2026-11-08")).collect();
         assert_eq!(feed_releases(&feed(json!(many))).len(), FEED_RELEASES);
     }
 
     #[test]
-    fn news_passes_on_a_cover_only_from_that_versions_own_address() {
-        let with = |image: Value| {
-            let mut r = release("1.0.3", "2026-11-06");
-            r["image"] = image;
-            feed_releases(&feed(json!([r])))[0]["image"].clone()
-        };
-        let good = json!({ "url": "https://flintclient.com/releases/covers/1.0.3.webp", "width": 1920, "height": 1080, "alt": "TGGClient 1.0.3 update." });
-        assert_eq!(with(good.clone()), good);
-        assert_eq!(with(json!({ "url": "https://flintclient.com/releases/covers/1.0.3.png", "width": 1920, "height": 1080 }))["alt"], "", "no description is fine");
-        for url in [
-            "https://flintclient.com/releases/covers/1.0.2.webp",
-            "http://flintclient.com/releases/covers/1.0.3.webp",
-            "https://flintclient.com.evil.example/releases/covers/1.0.3.webp",
-            "https://flintclient.com/releases/covers/1.0.3.svg",
-            "https://flintclient.com/releases/covers/1.0.3.webp?x=1",
-            "https://flintclient.com/releases/covers/../1.0.3.webp",
-        ] {
-            assert_eq!(with(json!({ "url": url, "width": 1920, "height": 1080, "alt": "x" })), Value::Null, "{url}");
-        }
-        assert_eq!(with(json!({ "url": "https://flintclient.com/releases/covers/1.0.3.webp", "width": 0, "height": 1080 })), Value::Null);
-        assert_eq!(with(json!({ "url": "https://flintclient.com/releases/covers/1.0.3.webp", "width": 1920, "height": 99999 })), Value::Null);
-        assert_eq!(with(json!({ "url": "https://flintclient.com/releases/covers/1.0.3.webp", "width": 1920, "height": 1080, "alt": "ab" })), Value::Null);
-        assert_eq!(with(json!("https://flintclient.com/releases/covers/1.0.3.webp")), Value::Null, "not an object");
-        assert_eq!(with(Value::Null), Value::Null, "no cover");
+    fn news_ignores_remote_cover_urls() {
+        let mut entry = release("1.0.3", "2026-11-06");
+        entry["image"] = json!({ "url": "https://example.invalid/obsolete.png", "width": 1920, "height": 1080 });
+        assert_eq!(feed_releases(&feed(json!([entry])))[0]["image"], Value::Null);
     }
 
     #[test]
@@ -1318,11 +1280,11 @@ mod tests {
     #[test]
     fn news_opens_only_the_versions_own_page() {
         for (page, kept) in [
-            (json!("https://flintclient.com/releases/1.0.1/"), true),
-            (json!("https://flintclient.com/releases/0.9.1/"), false),
-            (json!("https://flintclient.com/releases/1.0.1"), false),
-            (json!("http://flintclient.com/releases/1.0.1/"), false),
-            (json!("https://flintclient.com.evil.example/releases/1.0.1/"), false),
+            (json!("https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.1"), true),
+            (json!("https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v0.9.1"), false),
+            (json!("https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.1/"), false),
+            (json!("http://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.1"), false),
+            (json!("https://github.com.evil.example/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.1"), false),
             (Value::Null, false),
         ] {
             let mut entry = release("1.0.1", "2026-11-08");

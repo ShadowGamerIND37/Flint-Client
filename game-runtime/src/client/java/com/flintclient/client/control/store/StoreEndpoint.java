@@ -66,7 +66,7 @@ public final class StoreEndpoint {
 			URI uri = new URI(url);
 			String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
 			String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.ROOT);
-			if (scheme.equals("https") && (host.equals("store.flintclient.com") || host.equals("tgglauncher.netlify.app")) && (uri.getPort() == -1 || uri.getPort() == 443)
+			if (scheme.equals("https") && host.equals("tgglauncher.netlify.app") && (uri.getPort() == -1 || uri.getPort() == 443)
 				&& uri.getRawUserInfo() == null) {
 				return WEBSITE_BASE + (uri.getRawPath() == null ? "" : uri.getRawPath())
 					+ (uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery())

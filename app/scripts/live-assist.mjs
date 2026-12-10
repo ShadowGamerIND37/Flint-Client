@@ -48,7 +48,7 @@ if (!smartOnly && !/staging/i.test(new URL(gateway).hostname) && process.env.FLI
   console.error("refusing: FLINT_AI_GATEWAY_URL is not a staging gateway (set FLINT_ALLOW_ANY_GATEWAY=1 to override)");
   process.exit(2);
 }
-const UA = { "User-Agent": "IconicDemon/FlintClient (flintclient.com)" };
+const UA = { "User-Agent": "TGGClient/1.0 (https://github.com/ShadowGamerIND37/Flint-Client)" };
 const BIN = fileURLToPath(new URL("../src-tauri/target.noindex/debug/flint-app", import.meta.url));
 const FACETS = {
   mod: (v) => [["project_type:mod"], ["categories:fabric"], [`versions:${v}`], ["client_side:required", "client_side:optional"]],

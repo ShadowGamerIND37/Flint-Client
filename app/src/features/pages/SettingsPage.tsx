@@ -8,7 +8,6 @@ import { Badge, Button, IconButton, Segmented, Slider, Switch, TextField } from 
 import { Icon, type IconName } from "../../ui/Icon";
 import { searchable, translator, useT, type MessageKey } from "../../lib/i18n";
 import { useJavaRows } from "./SettingsJava";
-import { requestConnectionsFocus, useConnectedAccountsRows, useCreatorLinkRows } from "./ConnectedAccounts";
 import { LanguagePicker } from "./LanguageSettings";
 import { useSyncRows } from "./SettingsSync";
 import { AccentPicker, EFFECT_TEXT, FontPicker, ThemePicker } from "../../ui/AppearancePickers";
@@ -47,9 +46,9 @@ export type RowDef = { section: SectionId; title: string; desc?: string; keyword
 
 const english = translator("en", {});
 
-/** A section, or a target inside one: "connections" is Accounts → Connected accounts. */
+/** A settings section selected by the caller, if valid. */
 const sectionOf = (target: string | undefined): SectionId | null =>
-  target === "connections" ? "accounts" : SECTIONS.some((s) => s.id === target) ? (target as SectionId) : null;
+  SECTIONS.some((s) => s.id === target) ? (target as SectionId) : null;
 
 export default function SettingsPage({ initialSection }: { initialSection?: string }) {
   const [section, setSection] = useState<SectionId>(() => sectionOf(initialSection) ?? "general");
@@ -60,7 +59,6 @@ export default function SettingsPage({ initialSection }: { initialSection?: stri
   useEffect(() => {
     const target = sectionOf(initialSection);
     if (target) setSection(target);
-    if (initialSection === "connections") requestConnectionsFocus();
   }, [initialSection]);
 
   const q = searchable(query.trim());
@@ -139,8 +137,6 @@ function useRows(): RowDef[] {
   const [discord, setDiscord] = useState<DiscordStatus>("idle");
   const syncRows = useSyncRows();
   const javaRows = useJavaRows();
-  const connectionRows = useConnectedAccountsRows();
-  const creatorLinkRows = useCreatorLinkRows();
 
   // The backend reports changes as they happen; nothing here polls.
   useEffect(() => {
@@ -580,7 +576,7 @@ function useRows(): RowDef[] {
     () => [{ section: "language", title: t("settings.language.title"), desc: t("settings.language.desc"), keywords: "settings.language.keywords", block: true, render: () => <LanguagePicker /> }],
     [t],
   );
-  return [...rows, ...connectionRows, ...creatorLinkRows, ...languageRows, ...javaRows, ...syncRows];
+  return [...rows, ...languageRows, ...javaRows, ...syncRows];
 }
 
 function AccountsControl() {

@@ -169,7 +169,7 @@ fn only_discords_own_authorize_page_with_identify_and_pkce_is_opened() {
         ("a short state", GOOD_AUTHORIZE.replace("state=Zq3vY0b8xQm1Lr7tWc5nHk2pJd9sFg4a_-Ae", "state=abc")),
         ("no client", GOOD_AUTHORIZE.replace("client_id=1300000000000000001&", "")),
         ("a callback elsewhere", GOOD_AUTHORIZE.replace("tgglauncher.netlify.app%2Fconnect", "evil.example%2Fconnect")),
-        ("a callback over http", GOOD_AUTHORIZE.replace("https%3A%2F%2Fstore", "http%3A%2F%2Fstore")),
+        ("a callback over http", GOOD_AUTHORIZE.replace("https%3A%2F%2Ftgglauncher.netlify.app", "http%3A%2F%2Ftgglauncher.netlify.app")),
         ("another callback path", GOOD_AUTHORIZE.replace("%2Fconnect%2Fdiscord%2Fcallback%2F", "%2Fsteal")),
         ("a callback on a look-alike", GOOD_AUTHORIZE.replace("tgglauncher.netlify.app%2F", "tgglauncher.netlify.app.evil.example%2F")),
         ("a callback with a port", GOOD_AUTHORIZE.replace("tgglauncher.netlify.app%2F", "tgglauncher.netlify.app%3A8443%2F")),

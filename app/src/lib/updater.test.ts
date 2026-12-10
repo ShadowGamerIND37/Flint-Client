@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { canInstallNow, checkForUpdates, friendlyError, installAndRestart, progressLabel, releaseName, updateState } from "./updater.ts";
+import { canInstallNow, checkForUpdates, friendlyError, installAndRestart, progressLabel, releaseName, shouldAutoDownload, updateState } from "./updater.ts";
 
 const appRoot = new URL("../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, appRoot), "utf8");
@@ -49,12 +49,16 @@ test("each real updater failure gets the right message", () => {
   );
 });
 
-test("a downloaded update waits while Minecraft is starting or running", () => {
+test("updates download automatically when found and install only after Minecraft stops", () => {
+  const available = { phase: "available", version: "0.5.1", notes: "", date: null } as const;
+  const downloading = { phase: "downloading", version: "0.5.1", received: 1, total: 2 } as const;
   const ready = { phase: "ready", version: "0.5.1" } as const;
+  assert.equal(shouldAutoDownload(available), true);
+  assert.equal(shouldAutoDownload(downloading), false);
   assert.equal(canInstallNow(ready, false), true);
   assert.equal(canInstallNow(ready, true), false);
-  assert.equal(canInstallNow({ phase: "downloading", version: "0.5.1", received: 1, total: 2 }, false), false);
-  assert.equal(canInstallNow({ phase: "available", version: "0.5.1", notes: "", date: null }, false), false);
+  assert.equal(canInstallNow(downloading, false), false);
+  assert.equal(canInstallNow(available, false), false);
 });
 
 test("outside the desktop app nothing checks or installs", async () => {

@@ -6,11 +6,7 @@
   "scripts": {
     "dev": "node server.mjs",
     "start": "node server.mjs",
-    "check": "node --check main.js && node --check store.js && node --check server.mjs && for file in netlify/functions/*.mjs; do node --check \"$file\" || exit 1; done && node --test netlify/functions/*.test.mjs"
+    "check": "node --check main.js && node --check server.mjs && for file in netlify/functions/*.mjs; do node --check \"$file\" || exit 1; done && node --test netlify/functions/*.test.mjs"
   },
-  "dependencies": {
-    "jose": "^6.3.1",
-    "mongodb": "^7.10.0",
-    "qrcode": "^1.5.4"
-  }
+  "dependencies": {}
 }

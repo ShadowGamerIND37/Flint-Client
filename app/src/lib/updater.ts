@@ -4,9 +4,9 @@
 // One shared state for the whole launcher (the top-bar Update button and Settings → About read it):
 // - A quiet check a few seconds after start-up, then every few hours while TGGClient is open. A failed quiet
 //   check (offline, server down, no build for this platform) leaves the launcher exactly as it was.
-// - "Check for updates" (Settings) is the manual check: it reports "You're up to date" or the error.
-// - Download shows real progress from the updater's byte events (no estimate).
-// - Installing replaces the app and restarts TGGClient, so it waits while Minecraft is running.
+// - A newer signed update downloads automatically with real byte progress, then installs and restarts TGGClient
+//   automatically as soon as no Minecraft game launched by TGGClient is starting or running.
+// - "Check for updates" (Settings) reports "You're up to date" or a short, safe-to-show error.
 import { check, type DownloadEvent, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { useSyncExternalStore } from "react";
@@ -90,7 +90,8 @@ export async function checkForUpdates(manual = false): Promise<boolean> {
       set({ phase: "available", version: update.version, notes: update.body ?? "", date: update.date ?? null });
     } else {
       pending = null;
-      set(manual ? { phase: "current", checkedAt: Date.now() } : { phase: "idle" });
+      // Keep the last successful result available in Settings → About, even for quiet automatic checks.
+      set({ phase: "current", checkedAt: Date.now() });
     }
     return true;
   } catch (error) {
@@ -181,6 +182,11 @@ export function previewUpdate(next: UpdateState): void {
 // Browser dev only: lets the preview harness drive the update panel (e.g. `__flintPreviewUpdate({ phase: "available", … })`).
 if (import.meta.env?.DEV && !isTauri() && typeof window !== "undefined") {
   (window as unknown as { __flintPreviewUpdate?: typeof previewUpdate }).__flintPreviewUpdate = previewUpdate;
+}
+
+/** A discovered update starts downloading automatically. */
+export function shouldAutoDownload(current: UpdateState): current is Extract<UpdateState, { phase: "available" }> {
+  return current.phase === "available";
 }
 
 /** A downloaded update installs only while no game launched from TGGClient is starting or running. */

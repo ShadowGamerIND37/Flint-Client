@@ -7,8 +7,6 @@ import { RELEASE_NOTES } from "../data/releaseNotes";
 import { createPartnersMock } from "./devMockPartners";
 import { createShowcaseMock } from "./devMockShowcase";
 import { createSocialMock, demoSkin } from "./devMockSocial";
-import { communityAccounts, communitySkin, createCommunityMock } from "./devMockCommunity";
-import { createStoreMock } from "./devMockStore";
 import { appliedSkin, skinLibraryCall } from "./devMockWardrobe";
 
 type Handler = (payload: unknown) => void;
@@ -79,30 +77,6 @@ if (params.has("demo")) {
     db.active = null;
   }
 }
-// `?demo&capes`: Cosmetica (it shows capes of its own) is on in the 26.2 profile, so wearing a TGGClient cape on the Store
-// page (`&store=in`) says it can hide the cape there; the Capes mod beside it doesn't count (TGGClient decides after it). `&capes=2`: MoreCosmetics is on in Iconic too,
-// beside Essential (TGGClient's cosmetics win over it, so it doesn't count) and a switched-off MinecraftCapes (which doesn't count). The mock's `modId` stands in for the jar's fabric.mod.json id (src-tauri/src/capemods.rs).
-if (params.has("demo") && params.has("capes")) {
-  const mod = (title: string, fileName: string, modId: string, enabled = true) => ({
-    kind: "mod", title, projectId: `mock-${modId}`, fileName, versionNumber: "1.0.0", versionId: `v-${modId}`, iconUrl: null, source: "manual", size: 90_000, enabled, missing: false, tracked: false, identified: true, requires: [], modId,
-  });
-  db.mods.demo262 = [...(db.mods.demo262 ?? []), mod("Cosmetica", "cosmetica-26.2.jar", "cosmetica"), mod("Capes", "capes-1.5.11+26.2.jar", "capes")];
-  if (params.get("capes") === "2") {
-    db.mods.demoiconic = [mod("MoreCosmetics", "morecosmetics-26.3.jar", "morecosmetics"), mod("Essential", "Essential (fabric_26.3).jar", "essential-container"), mod("MinecraftCapes", "minecraftcapes-fabric-26.3-1.1.0.jar", "minecraftcapes", false)];
-    db.profiles = db.profiles.map((p) => (p.id === "demoiconic" ? { ...p, lastPlayed: Date.now() / 1000 - 3600 } : p));
-  }
-}
-/** The mock's cape mods by id (the real list: src-tauri/src/capemods.rs `CAPE_MODS`). */
-const MOCK_CAPE_MODS: Record<string, string> = { cosmetica: "Cosmetica", morecosmetics: "MoreCosmetics", minecraftcapes: "MinecraftCapes" };
-/** `cape_mod_conflicts` over the mock's profiles: Fabric ones, the selected first, then the latest played. */
-function capeModConflicts() {
-  const order = [...db.profiles].filter((p) => p.loader === "fabric").sort((a, b) => Number(b.id === db.selected) - Number(a.id === db.selected) || (b.lastPlayed ?? 0) - (a.lastPlayed ?? 0));
-  return order.flatMap((p) => {
-    const mods = [...new Set(((db.mods[p.id] ?? []) as any[]).filter((m) => m.enabled && MOCK_CAPE_MODS[m.modId]).map((m) => MOCK_CAPE_MODS[m.modId]))];
-    return mods.length ? [{ profileId: p.id, profileName: p.name, gameVersion: p.gameVersion, mods }] : [];
-  });
-}
-
 // `?ob=<step>`: onboarding opened at that step (2 is Import), already signed in. `flow` is Onboarding.tsx's FLOW_VERSION.
 if (params.has("ob")) {
   const player = { uuid: "069a79f444e94726a5befca90e38aaf5", username: "IconicDemon", addedAt: Date.now() / 1000 };
@@ -112,13 +86,6 @@ if (params.has("ob")) {
 // `?demo&friends`: the Friends button is shown in the sidebar (it's off by default, Settings → General).
 if (params.has("demo") && params.has("friends")) {
   db.settings = { ...db.settings, friendsInSidebar: true };
-}
-// `?demo&community=fan|booster|newface|notlinked|outage|grace|screening|checking|off`: five fictional players signed in
-// (devMockCommunity.ts), for Settings → Connected Accounts and the Store's Community Rewards. Add `&store=in`.
-const community = communityAccounts(params);
-if (params.has("demo") && community) {
-  db.accounts = community.accounts;
-  db.active = community.active;
 }
 // `&lang=hi`: the preview in that language (Settings → Language), to look at a translation.
 if (params.get("lang")) {
@@ -134,11 +101,6 @@ const socialMock = createSocialMock(
   },
   emit,
 );
-
-// The TGGClient Store (devMockStore.ts): `?store=in,many,anim,orders…` and `&cape=…`.
-const communityMock = createCommunityMock(params, () => db.active);
-const storeMock = createStoreMock(params, (uuid) => db.accounts.find((a) => a.uuid === uuid)?.username ?? null, () => db.active, communityMock.extension);
-communityMock.attach(storeMock);
 
 /**
  * The demo profile's content: TGGClient's mods, a pinned and switched-off one, a beta, one added by hand that Modrinth knows
@@ -782,7 +744,7 @@ function mockAddFiles(profileId: string, paths: string[]) {
  * page shows while it waits (the R13 "snappy" sweep), not for looking at pages.
  */
 const NET_MS = params.has("net") ? Number(params.get("net")) || 450 : 0;
-const NETWORK = /^(skin_profile|library_search|curseforge_search|project_|store_|social_|partners_|showcase_|badge_|news|content_updates|check_updates|modrinth)/;
+const NETWORK = /^(skin_profile|library_search|curseforge_search|project_|social_|partners_|showcase_|badge_|news|content_updates|check_updates|modrinth)/;
 
 export async function invoke(cmd: string, args: Record<string, any> = {}): Promise<unknown> {
   await sleep(NET_MS ? (NETWORK.test(cmd) ? NET_MS : 15) : 40);
@@ -841,7 +803,6 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
       const applied = appliedSkin(args.uuid);
       if (applied) return { ...applied, capeUrl: null };
       if (demoSkin(args.uuid)) return { dataUrl: demoSkin(args.uuid), model: params.has("slim") ? "slim" : "classic", capeUrl: null };
-      if (communitySkin(args.uuid)) return { dataUrl: communitySkin(args.uuid), model: params.has("slim") ? "slim" : "classic", capeUrl: null };
       // The Minecraft cape Mojang has active for the demo account (Skins → Capes), as TGGClient caches it with the skin.
       const active = CAPE_COLORS.find(([id]) => id === capeActive);
       return args.uuid === NOTCH.uuid ? { dataUrl: await skinData(), model: params.has("slim") ? "slim" : "classic", capeUrl: active ? capeArt(active[2]) : null } : { dataUrl: null, model: params.has("slim") ? "slim" : "classic" };
@@ -991,7 +952,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
       await sleep(400);
       if (params.get("news") === "offline") throw "TGGClient news: could not connect (check your internet connection)";
       const known = RELEASE_NOTES.map(({ version, date, title, summary, page_url, image }) => ({ version, date, title, summary, page_url, image }));
-      const next = { version: "9.9.9", date: "2026-12-01", title: "A sample newer release", summary: "Shown in the browser preview only, to check how news of a newer release looks.", page_url: "https://flintclient.com/releases/9.9.9/" };
+      const next = { version: "9.9.9", date: "2026-12-01", title: "A sample newer release", summary: "Shown in the browser preview only, to check how news of a newer release looks.", page_url: "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v9.9.9" };
       return { entries: params.get("news") === "next" ? [next, ...known] : known, offline: false };
     }
     case "profile_states":
@@ -1028,7 +989,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
     case "library_tags":
       return { categories: ["optimization", "utility", "decoration", "adventure", "realistic", "simplistic"].map((name) => ({ name, projectType: name === "realistic" ? "shader" : "mod", header: "categories" })) };
     case "library_status":
-      return { base: "https://staging-api.modrinth.com/v2", staging: true, userAgent: "IconicDemon/FlintClient/1.0.0 (flintclient.com)", rateLimit: {} };
+      return { base: "https://staging-api.modrinth.com/v2", staging: true, userAgent: "TGGClient/1.0.0 (https://github.com/ShadowGamerIND37/Flint-Client)", rateLimit: {} };
     case "library_project": {
       if (cfMock.owns(args.id)) return cfMock.project(args.id);
       const m = SAMPLE_MODS.find(([id]) => id === args.id) ?? SAMPLE_MODS[0];
@@ -1469,36 +1430,6 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
       return { path: "C:\\Users\\Steve\\Downloads\\TGGClient diagnostics 2026-11-02-19-27.zip", size: 1_840_000, files: 14 };
     case "diagnostics_reveal":
       return;
-    case "cape_mod_conflicts":
-      return capeModConflicts();
-    // The TGGClient Store: devMockStore.ts (`?store=…` flags pick its state).
-    case "store_info":
-    case "store_inventory":
-    case "store_sign_in":
-    case "store_sign_out":
-    case "store_equip":
-    case "store_changes":
-    case "store_asset":
-    case "store_cape_strip":
-    case "store_shop":
-    case "store_shop_asset":
-    case "store_shop_strip":
-    case "store_wallet":
-    case "store_creators":
-    case "store_creator":
-    case "store_home":
-    case "store_buy":
-    case "store_orders":
-    case "store_approve_link":
-    case "store_set_emotes":
-    case "store_model_file":
-    case "store_creator_link":
-    case "store_supported_creator":
-    case "store_support_creator":
-    case "store_forget_supported_creator":
-    case "badge_list":
-    case "badge_set":
-      return storeMock(cmd, args);
     // The wardrobe's skin changer: devMockWardrobe.ts (never a real account; Apply is only recorded).
     case "skin_library_list":
     case "skin_library_add":
@@ -1507,19 +1438,6 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
     case "skin_library_png":
     case "skin_library_apply":
       return skinLibraryCall(cmd, args);
-    // Discord connected accounts and community rewards: devMockCommunity.ts (`?demo&community=…`).
-    case "store_connections":
-    case "store_discord_link_start":
-    case "store_discord_link_reopen":
-    case "store_discord_link_attempt":
-    case "store_discord_unlink":
-    case "store_rewards":
-    case "store_rewards_recheck":
-    case "store_community_catalog":
-    case "store_reward_asset":
-    case "store_reward_strip":
-    case "store_open_discord_invite":
-      return communityMock(cmd, args);
     default:
       throw new Error(`devMock: unknown command ${cmd}`);
   }

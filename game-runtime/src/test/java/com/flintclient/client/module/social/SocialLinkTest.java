@@ -128,7 +128,7 @@ class SocialLinkTest {
 	@Test
 	void cosmeticsAreReadWithTheirSlotsAndPictures() {
 		Cosmetics c = SocialLink.readCosmetics(json("""
-			{"storeUrl":"https://store.flintclient.com","name":"Steve","items":[
+			{"storeUrl":"https://tgglauncher.netlify.app","name":"Steve","items":[
 			 {"id":"%s","slug":"ember","kind":"cape","name":"Ember Cape","gift":true,"giftFrom":"Alex","test":false,"art":3},
 			 {"id":"not-a-uuid","kind":"cape","name":"Bad"},{"id":"00000000-0000-4000-8000-000000000002","kind":"boots","name":"Bad slot"},
 			 {"id":"00000000-0000-4000-8000-000000000003","kind":"head","name":"Halo","art":null}],
@@ -149,7 +149,7 @@ class SocialLinkTest {
 		assertEquals(CAPE, c.worn("cape"));
 		assertNull(c.worn("head"));
 		assertEquals(1, c.equipped().size(), "only known slots");
-		assertEquals("https://store.flintclient.com", SocialLink.readCosmetics(json("{\"storeUrl\":\"javascript:alert(1)\"}")).storeUrl(),
+		assertEquals("https://tgglauncher.netlify.app", SocialLink.readCosmetics(json("{\"storeUrl\":\"javascript:alert(1)\"}")).storeUrl(),
 			"an odd Store address falls back to the real Store");
 	}
 

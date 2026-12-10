@@ -31,28 +31,28 @@ class StoreHandoffTest {
 
 	@Test
 	void theLaunchersFileNamesTheStoreAndTheEquipRevision() {
-		StoreHandoff.Contents c = StoreHandoff.parse(launcher("https://store.flintclient.com", 1_761_771_234_567L));
-		assertEquals("https://store.flintclient.com", c.endpoint().origin());
+		StoreHandoff.Contents c = StoreHandoff.parse(launcher("https://tgglauncher.netlify.app", 1_761_771_234_567L));
+		assertEquals("https://tgglauncher.netlify.app", c.endpoint().origin());
 		assertEquals(1_761_771_234_567L, c.equipRevision());
-		assertEquals(0, StoreHandoff.parse(launcher("https://store.flintclient.com", 0)).equipRevision());
+		assertEquals(0, StoreHandoff.parse(launcher("https://tgglauncher.netlify.app", 0)).equipRevision());
 		assertEquals("http://localhost:3214", StoreHandoff.parse(launcher("http://localhost:3214", 0)).endpoint().origin());
 		assertEquals("http://127.0.0.1:8787", StoreHandoff.parse(launcher("http://127.0.0.1:8787", 0)).endpoint().origin());
-		assertNotNull(StoreHandoff.parse("{\"schema\":1,\"contractVersion\":1,\"storeBaseUrl\":\"https://store.flintclient.com\"}"),
+		assertNotNull(StoreHandoff.parse("{\"schema\":1,\"contractVersion\":1,\"storeBaseUrl\":\"https://tgglauncher.netlify.app\"}"),
 			"publicCosmeticsUrl and equipRevision may be left out");
 	}
 
 	@Test
 	void aFileThisRuntimeDoesntKnowIsIgnored() {
-		String good = launcher("https://store.flintclient.com", 5);
+		String good = launcher("https://tgglauncher.netlify.app", 5);
 		assertNull(StoreHandoff.parse(good.replace("\"schema\": 1", "\"schema\": 2")), "an unknown schema");
 		assertNull(StoreHandoff.parse(good.replace("\"contractVersion\": 1", "\"contractVersion\": 2")), "an unknown contract");
 		assertNull(StoreHandoff.parse(good.replace("\"schema\": 1,\n", "")), "no schema");
 		assertNull(StoreHandoff.parse(good.replace("\"contractVersion\": 1,\n", "")), "no contract");
 		assertNull(StoreHandoff.parse(good.replace("\"schema\": 1", "\"schema\": \"1\"")));
-		assertNull(StoreHandoff.parse(launcher("http://store.flintclient.com", 0)), "plain http off this computer");
+		assertNull(StoreHandoff.parse(launcher("http://tgglauncher.netlify.app", 0)), "plain http off this computer");
 		assertNull(StoreHandoff.parse(launcher("http://192.168.1.20:3214", 0)));
-		assertNull(StoreHandoff.parse(launcher("https://store.flintclient.com/shop", 0)));
-		assertNull(StoreHandoff.parse(good.replace("https://store.flintclient.com/api", "https://evil.example/api")),
+		assertNull(StoreHandoff.parse(launcher("https://tgglauncher.netlify.app/shop", 0)));
+		assertNull(StoreHandoff.parse(good.replace("https://tgglauncher.netlify.app/api", "https://evil.example/api")),
 			"a lookup address that isn't the Store's");
 		assertNull(StoreHandoff.parse(good.replace("\"equipRevision\": 5", "\"equipRevision\": -1")));
 		assertNull(StoreHandoff.parse(good.replace("\"equipRevision\": 5", "\"equipRevision\": 1.5")));
@@ -135,7 +135,7 @@ class StoreHandoffTest {
 
 	@Test
 	void theDevelopmentPropertyWinsButTheRevisionStillCounts(@TempDir Path game) throws Exception {
-		write(game, launcher("https://store.flintclient.com", 7), 1_000_000L);
+		write(game, launcher("https://tgglauncher.netlify.app", 7), 1_000_000L);
 		StoreHandoff handoff = new StoreHandoff(game);
 		handoff.poll();
 		String before = System.getProperty(StoreEndpoint.PROPERTY);
@@ -143,7 +143,7 @@ class StoreHandoffTest {
 			System.setProperty(StoreEndpoint.PROPERTY, "http://localhost:3214");
 			assertEquals("http://localhost:3214", handoff.endpoint().origin());
 			System.setProperty(StoreEndpoint.PROPERTY, "http://evil.example");
-			assertEquals("https://store.flintclient.com", handoff.endpoint().origin(), "an unusable property is ignored");
+			assertEquals("https://tgglauncher.netlify.app", handoff.endpoint().origin(), "an unusable property is ignored");
 		} finally {
 			if (before == null) {
 				System.clearProperty(StoreEndpoint.PROPERTY);
@@ -156,7 +156,7 @@ class StoreHandoffTest {
 
 	@Test
 	void theLaunchersSharedAssetCacheIsAnAbsoluteFolderOrNothing(@org.junit.jupiter.api.io.TempDir Path dir) {
-		String base = "{\"schema\":1,\"contractVersion\":1,\"storeBaseUrl\":\"https://store.flintclient.com\"";
+		String base = "{\"schema\":1,\"contractVersion\":1,\"storeBaseUrl\":\"https://tgglauncher.netlify.app\"";
 		String folder = dir.resolve("cache").resolve("assets").toString().replace("\\", "\\\\");
 		StoreHandoff.Contents c = StoreHandoff.parse(base + ",\"assetCacheDir\":\"" + folder + "\"}");
 		assertEquals(dir.resolve("cache").resolve("assets"), c.assetCacheDir());
@@ -168,7 +168,7 @@ class StoreHandoffTest {
 
 	@Test
 	void anEquipOnItsWayInTheLauncherIsReadLeniently(@TempDir Path dir) throws Exception {
-		String base = launcher("https://store.flintclient.com", 7);
+		String base = launcher("https://tgglauncher.netlify.app", 7);
 		String body = base.substring(0, base.lastIndexOf("}"));
 		StoreHandoff.Contents c = StoreHandoff.parse(body + ",\"wearing\":{\"uuid\":\"069a79f444e94726a5befca90e38aaf5\",\"slot\":\"cape\",\"cosmeticId\":\"5ca1ab1e-0000-4000-8000-000000000002\"}}");
 		assertEquals(new StoreHandoff.Wearing(java.util.UUID.fromString("069a79f4-44e9-4726-a5be-fca90e38aaf5"), "cape", "5ca1ab1e-0000-4000-8000-000000000002"),

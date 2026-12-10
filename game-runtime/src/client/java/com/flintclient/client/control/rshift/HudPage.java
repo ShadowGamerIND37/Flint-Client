@@ -28,7 +28,7 @@ import org.jspecify.annotations.Nullable;
  * The HUD page's own controls over the editing surface, laid out as the reference's: in the middle TGGClient's logo, EDIT
  * TGGCLIENT MODS and HUDS, with a row of shortcut tiles under them; "?" at the bottom left opens the list of controls; the
  * HUDs palette docks at the right. The middle steps back while a mod is dragged. Only tiles for things TGGClient has are
- * shown: Library (or Minecraft's settings), Store, Cosmetics, Social, Screenshots.
+ * shown: Library (or Minecraft's settings), Cosmetics, Social, Screenshots.
  */
 final class HudPage extends Node {
 	private final HudPageScreen screen;
@@ -287,12 +287,6 @@ final class HudPage extends Node {
 			} else {
 				entries.add(new QuickTile.Entry("MC Settings", Glyph.GEAR, () -> screen.openScreen(MenuHost.optionsScreen(screen))));
 			}
-			// The TGGClient Store and the cosmetics you own, over the game (ui/FlintScreens, the one way in from every screen); closing
-			// either comes back here.
-			entries.add(new QuickTile.Entry("Store", Glyph.STORE, () -> {
-				screen.editor().prepareToLeave();
-				com.flintclient.client.ui.FlintScreens.openStore(screen);
-			}));
 			entries.add(new QuickTile.Entry("Cosmetics", Glyph.SHIRT, () -> {
 				screen.editor().prepareToLeave();
 				com.flintclient.client.ui.FlintScreens.openCosmetics(screen);

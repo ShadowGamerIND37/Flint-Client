@@ -65,7 +65,7 @@ class StoreCapesAnimatedTest {
 		}
 
 		String posterUrl() {
-			return "https://store.flintclient.com/test-capes/" + name + ".png";
+			return "https://tgglauncher.netlify.app/test-capes/" + name + ".png";
 		}
 
 		List<String> stripUrls() {

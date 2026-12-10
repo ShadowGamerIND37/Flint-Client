@@ -33,7 +33,7 @@ class StoreCapesTest {
 	private static final UUID ALEX = UUID.fromString("853c80ef-3c37-49fd-aa49-938b674adae6");
 	/** An offline-mode player's id (version 3): no Mojang account, never sent to the Store. */
 	private static final UUID OFFLINE = UUID.nameUUIDFromBytes("OfflinePlayer:Steve".getBytes(StandardCharsets.UTF_8));
-	private static final String EMBER = "https://store.flintclient.com/test-capes/ember-cape.png";
+	private static final String EMBER = "https://tgglauncher.netlify.app/test-capes/ember-cape.png";
 	private static final String ASSET_ID = "6f9619ff-8b86-4d01-b42d-00cf4fc964ff";
 	private static final long T = 10_000_000_000_000L;
 
@@ -277,7 +277,7 @@ class StoreCapesTest {
 		assertTrue(game.store.lookups.stream().skip(1).allMatch(asked -> asked.equals(List.of(ALEX))),
 			"the old account isn't asked about once it's gone");
 		byte[] frost = CapePng.encodeRgba(64, 32, CapePngTest.capePixels(64, 32, 41));
-		game.store.wear(ALEX, "https://store.flintclient.com/test-capes/frost-cape.png", frost, StoreCapes.sha256(frost), 64, 32);
+		game.store.wear(ALEX, "https://tgglauncher.netlify.app/test-capes/frost-cape.png", frost, StoreCapes.sha256(frost), 64, 32);
 		game.capes.refresh(ALEX);
 		game.run(4);
 		assertArrayEquals(CapePngTest.capePixels(64, 32, 41), game.gpu.pixels.get(game.capes.texture(ALEX)), "his own cape, once he equips one");
@@ -508,7 +508,7 @@ class StoreCapesTest {
 		Game game = new Game(cache);
 		byte[] withWings = CapePng.encodeRgba(64, 32, winged);
 		game.store.wear(STEVE, EMBER, PNG, SHA, 64, 32);
-		game.store.wear(ALEX, "https://store.flintclient.com/test-capes/frost-cape.png", withWings, StoreCapes.sha256(withWings), 64, 32);
+		game.store.wear(ALEX, "https://tgglauncher.netlify.app/test-capes/frost-cape.png", withWings, StoreCapes.sha256(withWings), 64, 32);
 		game.players = List.of(STEVE, ALEX);
 		game.run(4);
 		assertNotNull(game.capes.texture(STEVE));
@@ -520,7 +520,7 @@ class StoreCapesTest {
 
 	// ---------- switching capes: never Minecraft's cape in between, and your pick at once ----------
 
-	private static final String FROST = "https://store.flintclient.com/test-capes/frost-cape.png";
+	private static final String FROST = "https://tgglauncher.netlify.app/test-capes/frost-cape.png";
 	private static final byte[] PNG_B = CapePng.encodeRgba(64, 32, CapePngTest.capePixels(64, 32, 41));
 	private static final String SHA_B = StoreCapes.sha256(PNG_B);
 

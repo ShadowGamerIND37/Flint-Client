@@ -251,13 +251,12 @@ public final class FlintPauseScreen extends KitScreen {
 			boolean server = PauseHost.onServer();
 			buttons.add(add(new Big(vanillaWords(PauseHost.BACK, "Back to Game"), Glyph.CHEVRON_LEFT, false, () -> vanillaPress(PauseHost.BACK))));
 			buttons.add(add(new Big("TGGClient Settings", Glyph.SLIDERS, false, () -> MenuHost.openWindow(FlintPauseScreen.this))));
-			buttons.add(add(new Big("STORE", Glyph.STORE, true, () -> com.flintclient.client.ui.FlintScreens.openStore(FlintPauseScreen.this))));
 			buttons.add(add(new Big(vanillaWords(PauseHost.OPTIONS, "Options"), Glyph.GEAR, false, () -> vanillaPress(PauseHost.OPTIONS))));
 			buttons.add(add(new Big(vanillaWords(PauseHost.QUIT, server ? "Disconnect" : "Save and Quit to Title"), server ? Glyph.LEAVE : Glyph.FLOPPY,
 				false, () -> vanillaPress(PauseHost.QUIT))));
 
 			player = add(new PlayerChip());
-			// Owner round 5: Store and Cosmetics left this row (STORE is the big button); TGGClient's mod menu and the Library came in.
+			// TGGClient's mod menu and Library are available from the pause menu.
 			// The grid opens Mod Menu's own list of mods when Mod Menu is installed (owner round 6), else TGGClient's mods page.
 			icons.add(add(new IconTile(Glyph.GRID, "Mod Menu", () -> {
 				Object mods = null;

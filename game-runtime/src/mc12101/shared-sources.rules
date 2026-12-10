@@ -419,12 +419,6 @@ s rebind\.mouseClicked\(event, doubleClick\) => com.flintclient.client.compat.in
 file ui/screen/ChatSafetyScreens.java
 s new ChatScreen\("", false\) => new ChatScreen("")
 
-file ui/screen/FlintTitleScreen.java
-s storeClose\.keyPressed\(event\) => com.flintclient.client.compat.input.Events.keyPressed(storeClose, event)
-s storeVisit\.keyPressed\(event\) => com.flintclient.client.compat.input.Events.keyPressed(storeVisit, event)
-s storeClose\.mouseClicked\(event, doubleClick\) => com.flintclient.client.compat.input.Events.mouseClicked(storeClose, event, doubleClick)
-s storeVisit\.mouseClicked\(event, doubleClick\) => com.flintclient.client.compat.input.Events.mouseClicked(storeVisit, event, doubleClick)
-
 file module/servers/ServerShortcuts.java
 s SharedConstants\.getCurrentVersion\(\)\.protocolVersion\(\) => SharedConstants.getCurrentVersion().getProtocolVersion()
 

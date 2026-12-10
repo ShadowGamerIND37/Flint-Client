@@ -299,7 +299,7 @@ public final class Catalog {
 		GameOptions.LEAVE_CONFIRM, GameOptions.MOD_KEYS, GameOptions.INACTIVE_FPS, GameOptions.LIMIT_UNFOCUSED, GameOptions.LIMIT_IDLE,
 		GameOptions.IDLE_MINUTES, GameOptions.IDLE_SECONDS, GameOptions.SMOOTH_SHARING, GameOptions.BORDERLESS_FULLSCREEN, GameOptions.HUD_SCALE_STEP, GameOptions.MENU_SIZE, GameOptions.MENU_TRANSPARENCY,
 		GameOptions.MENU_BLUR,
-		GameOptions.MENU_SOUND, GameOptions.FLINT_BADGE, GameOptions.SHARE_PRESENCE, GameOptions.STORE_CAPES, GameOptions.CAPE_ELYTRA,
+		GameOptions.MENU_SOUND, GameOptions.FLINT_BADGE, GameOptions.SHARE_PRESENCE,
 		GameOptions.VANILLA_MAIN_MENU, GameOptions.VANILLA_PAUSE, GameOptions.WATERMARK, GameOptions.FRIEND_MESSAGE_NOTICES, GameOptions.FRIEND_NOTICES,
 		GameOptions.QUICK_LOADING_SCREEN);
 
@@ -538,12 +538,6 @@ public final class Catalog {
 			clientRows.removeIf(row -> (row.setting() == GameOptions.FLINT_BADGE || row.setting() == GameOptions.SHARE_PRESENCE) && nametags.add(row));
 			if (!nametags.isEmpty()) {
 				sections.add(new Section("Nametags", nametags));
-			}
-			// What players equipped in the TGGClient Store (in the launcher): beside the marks, also in plain view.
-			List<Row> cosmetics = new ArrayList<>();
-			clientRows.removeIf(row -> (row.setting() == GameOptions.STORE_CAPES || row.setting() == GameOptions.CAPE_ELYTRA) && cosmetics.add(row));
-			if (!cosmetics.isEmpty()) {
-				sections.add(new Section("Cosmetics", cosmetics));
 			}
 			if (!clientRows.isEmpty()) {
 				sections.add(new Section(MORE, clientRows));

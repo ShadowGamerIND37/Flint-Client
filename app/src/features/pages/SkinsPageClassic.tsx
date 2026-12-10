@@ -1,8 +1,8 @@
 import { shownProfiles } from "../../lib/skinProfiles";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IdleAnimation, SkinViewer, WalkingAnimation, type PlayerObject } from "skinview3d";
-import { api, errorText, type SkinProfile } from "../../lib/api";
-import type { ShownCape } from "../../lib/capeSource";
+import { api, errorText, type SavedSkin, type SkinProfile } from "../../lib/api";
+import type { ShownCape } from "../../lib/capeDisplay";
 import { createCapeDriver, type CapeDriver } from "../../lib/capeTexture";
 import { useDisplayedCape } from "../../lib/displayedCape";
 import { bytes } from "../../lib/format";
@@ -19,6 +19,9 @@ import { Dropdown, Modal, useToast } from "../../ui/overlays";
 import { Avatar } from "../onboarding/steps";
 import type { Navigate } from "../shell/Shell";
 import { PageHeader } from "./PageHeader";
+import tggStarterSkin from "../../assets/free-skins/tgg-starter.png";
+import emberSkin from "../../assets/free-skins/ember.png";
+import mossSkin from "../../assets/free-skins/moss.png";
 
 type Variant = "classic" | "slim";
 type Pending = { dataUrl: string; base64: string; name: string; legacy: boolean; detected: Variant | null };
@@ -87,6 +90,11 @@ function detectVariant(img: HTMLImageElement): Variant | null {
 
 /** Mojang's limit for an uploaded skin file. */
 const MAX_SKIN_BYTES = 64 * 1024;
+const BUILTIN_SKINS = [
+  { name: "TGG Starter", src: tggStarterSkin },
+  { name: "Ember", src: emberSkin },
+  { name: "Moss", src: mossSkin },
+] as const;
 
 function readPng(file: File, t: Translate): Promise<Pending> {
   return new Promise((resolve, reject) => {
@@ -117,6 +125,7 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
   const account = store.activeAccount;
   const current = account ? store.skins[account.uuid] : undefined;
   const [profile, setProfile] = useState<SkinProfile | null>(null);
+  const [localSkins, setLocalSkins] = useState<(SavedSkin & { dataUrl: string | null })[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   /** The capes list needs the saved sign-in, which this run hasn't read yet. */
   const [locked, setLocked] = useState(false);
@@ -155,7 +164,7 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
   const loadProfile = useCallback(
     async (interactive: boolean) => {
       const request = ++profileRequest.current;
-      if (!accountUuid || accountQa) return setProfile(null);
+      if (!accountUuid || accountQa || localOnly) return setProfile(null);
       setLoadError(null);
       setLocked(false);
       if (interactive) setProfile(null);
@@ -172,8 +181,27 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
         if (request === profileRequest.current) setLoadError(errorText(e));
       }
     },
-    [accountUuid, accountQa],
+    [accountUuid, accountQa, localOnly],
   );
+
+  const reloadLocalSkins = useCallback(async (uuid: string) => {
+    const saved = await api.skinLibraryList(uuid);
+    const withPictures = await Promise.all(saved.map(async (skin) => ({ ...skin, dataUrl: await api.skinLibraryPng(uuid, skin.id).catch(() => null) })));
+    if (shownAccount.current === uuid) setLocalSkins(withPictures);
+  }, []);
+
+  useEffect(() => {
+    if (!accountUuid || previewOnly) {
+      setLocalSkins([]);
+      return;
+    }
+    let live = true;
+    void api.skinLibraryList(accountUuid).then(async (saved) => {
+      const withPictures = await Promise.all(saved.map(async (skin) => ({ ...skin, dataUrl: await api.skinLibraryPng(accountUuid, skin.id).catch(() => null) })));
+      if (live && shownAccount.current === accountUuid) setLocalSkins(withPictures);
+    }).catch(() => { if (live) setLocalSkins([]); });
+    return () => { live = false; };
+  }, [accountUuid, previewOnly]);
 
   useEffect(() => {
     setPending(null);
@@ -198,6 +226,64 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
       const next = await readPng(file, t);
       setPending(next);
       setVariant(next.detected ?? accountVariant);
+    } catch (e) {
+      setFileError(errorText(e));
+    }
+  };
+
+  const saveToLocalLibrary = async () => {
+    if (!accountUuid || !pending || !localOnly) return;
+    const uuid = accountUuid;
+    setBusy("save-local-skin");
+    setFileError(null);
+    try {
+      const raw = atob(pending.base64);
+      const png = Uint8Array.from(raw, (character) => character.charCodeAt(0));
+      await api.skinLibraryUpload(uuid, pending.name, png, variant);
+      await reloadLocalSkins(uuid);
+      setPending(null);
+      toast({ tone: "success", title: "Saved to your local skin library" });
+    } catch (e) {
+      setFileError(errorText(e));
+    } finally {
+      if (shownAccount.current === uuid) setBusy(null);
+    }
+  };
+
+  const applyLocalSkin = async (skin: SavedSkin) => {
+    if (!accountUuid || !localOnly) return;
+    const uuid = accountUuid;
+    setBusy(`local-skin:${skin.id}`);
+    try {
+      const result = await api.skinLibraryApply(uuid, skin.id, skin.variant);
+      await after(uuid, result, "Local skin applied");
+    } catch (e) {
+      if (shownAccount.current === uuid) toast({ tone: "danger", title: "Couldn't apply local skin", body: errorText(e) });
+    } finally {
+      if (shownAccount.current === uuid) setBusy(null);
+    }
+  };
+
+  const removeLocalSkin = async (skin: SavedSkin) => {
+    if (!accountUuid || !localOnly) return;
+    const uuid = accountUuid;
+    setBusy(`remove-local-skin:${skin.id}`);
+    try {
+      await api.skinLibraryRemove(uuid, skin.id);
+      await reloadLocalSkins(uuid);
+    } catch (e) {
+      if (shownAccount.current === uuid) toast({ tone: "danger", title: "Couldn't remove local skin", body: errorText(e) });
+    } finally {
+      if (shownAccount.current === uuid) setBusy(null);
+    }
+  };
+
+  const chooseBuiltin = async (preset: (typeof BUILTIN_SKINS)[number]) => {
+    if (!localOnly || previewOnly) return;
+    try {
+      const response = await fetch(preset.src);
+      if (!response.ok) throw new Error("Couldn't load this built-in skin.");
+      await choose(new File([await response.blob()], `${preset.name}.png`, { type: "image/png" }));
     } catch (e) {
       setFileError(errorText(e));
     }
@@ -424,7 +510,14 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
                   </Button>
                 </div>
                 {previewOnly && <p className="faint skins-note">{t("skins.change.testNote")}</p>}
-                {localOnly && <p className="faint skins-note">This skin is saved on this computer for this offline identity and appears in your local or single-player game. It is not uploaded or visible to other players.</p>}
+                {localOnly && (
+                  <>
+                    <p className="faint skins-note">This skin is saved on this computer for this offline identity and appears in your local or single-player game. It is not uploaded or visible to other players.</p>
+                    <Button variant="ghost" disabled={busy === "save-local-skin"} onClick={() => void saveToLocalLibrary()}>
+                      {busy === "save-local-skin" ? "Saving…" : "Save in local library"}
+                    </Button>
+                  </>
+                )}
               </>
             ) : (
               <>
@@ -441,6 +534,40 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
                   </Button>
                   <span className="skins-upload-hint">{t("skins.upload.hint")}</span>
                 </div>
+                {localOnly && (
+                  <div className="skins-builtins" aria-label="Built-in free skins">
+                    <strong>Free built-in skins</strong>
+                    <div className="skins-builtins-grid">
+                      {BUILTIN_SKINS.map((preset) => (
+                        <button key={preset.name} type="button" className="skins-builtin" onClick={() => void chooseBuiltin(preset)}>
+                          <img src={preset.src} alt="" />
+                          <span>{preset.name}</span>
+                          <span className="skins-builtin-action">Preview</span>
+                        </button>
+                      ))}
+                    </div>
+                    <span className="faint">Included with TGGClient; free and kept on this device.</span>
+                    <strong>Your local skins</strong>
+                    {localSkins.length === 0 ? <span className="faint">No saved skins yet. Pick a PNG above, then choose “Save in local library”.</span> : (
+                      <div className="skins-builtins-grid">
+                        {localSkins.map((skin) => (
+                          <div key={skin.id} className="skins-builtin">
+                            {skin.dataUrl && <img src={skin.dataUrl} alt="" />}
+                            <span title={skin.name}>{skin.name}</span>
+                            <div className="skins-actions">
+                              <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void applyLocalSkin(skin)}>
+                                {busy === `local-skin:${skin.id}` ? "Applying…" : "Apply"}
+                              </Button>
+                              <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void removeLocalSkin(skin)} aria-label={`Remove ${skin.name}`}>
+                                Remove
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
                 {fileError && (
                   <p className="skins-error" role="alert">
                     <Icon name="alert" size={14} /> {fileError}
@@ -523,7 +650,7 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
                     ))}
                   </div>
                   <p className="faint skins-note">{t("skins.capes.hint")}</p>
-                  {displayedCape.source === "flint" && !displayedCape.pending && <p className="faint skins-note">{t("skins.capes.flintWorn")}</p>}
+
                 </>
               ) : null}
             </div>

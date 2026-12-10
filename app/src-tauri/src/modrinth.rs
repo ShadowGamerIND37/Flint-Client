@@ -21,7 +21,7 @@ pub const TAGS_TTL: Duration = Duration::from_secs(24 * 3600);
 /// FLINT_RELEASE_VERSION so the header tracks published releases).
 pub fn user_agent() -> String {
     let version = option_env!("FLINT_RELEASE_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"));
-    format!("IconicDemon/FlintClient/{version} (flintclient.com)")
+    format!("TGGClient/{version} (https://github.com/ShadowGamerIND37/Flint-Client)")
 }
 
 #[derive(Serialize, Clone, Default)]

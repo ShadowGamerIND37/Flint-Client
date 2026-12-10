@@ -10,11 +10,9 @@ test("hostOf reads the site of web links only", () => {
 });
 
 test("TGGClient's own sites are first party", () => {
-  assert.ok(isFirstParty("flintclient.com"));
-  assert.ok(isFirstParty("store.flintclient.com"));
   assert.ok(isFirstParty("tgglauncher.netlify.app"));
   assert.ok(!isFirstParty("other-project.netlify.app"));
-  assert.ok(!isFirstParty("notflintclient.com"));
+  assert.ok(!isFirstParty("not-tgglauncher.netlify.app"));
 });
 
 test("a site is confirmed once, then remembered; a refusal is not remembered", async () => {
@@ -28,7 +26,7 @@ test("a site is confirmed once, then remembered; a refusal is not remembered", a
   assert.equal(await confirmExternal("https://example.org/y"), true);
   assert.equal(await confirmExternal("https://example.org/z"), true);
   assert.deepEqual(asked, ["example.org", "example.org"]);
-  assert.equal(await confirmExternal("https://store.flintclient.com/"), true);
+  assert.equal(await confirmExternal("https://tgglauncher.netlify.app/"), true);
   assert.equal(asked.length, 2);
   resetExternalLinksForTest();
 });

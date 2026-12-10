@@ -201,8 +201,10 @@ final class WardrobePage extends Node {
 	private String query = "";
 	private Sort sort = Sort.NEWEST;
 	private Filter filter = Filter.ALL;
-	/** The Store screen (its Home, Partners and kinds, an item's page, buying) rather than Cosmetics (what the account owns). */
+	/** The retired Store mode; retained only for deserializing old UI state until its remaining helpers are removed. */
 	final boolean store;
+	/** Shows only the offline skin library and never requests Store cosmetics or online creator data. */
+	private final boolean localSkinsOnly;
 	/** Store: Home (the featured items). */
 	private boolean homeView;
 	/** Store: Partners, the Store's creators, or one creator's storefront ({@link #openCreator}). */
@@ -343,26 +345,36 @@ final class WardrobePage extends Node {
 	private long epochMillis;
 
 	WardrobePage(FlintCosmeticsScreen screen, Consumer<String> openLink) {
-		this(screen, openLink, false);
+		this(screen, openLink, false, true);
 	}
 
 	WardrobePage(FlintCosmeticsScreen screen, Consumer<String> openLink, boolean store) {
+		this(screen, openLink, store, false);
+	}
+
+	WardrobePage(FlintCosmeticsScreen screen, Consumer<String> openLink, boolean store, boolean localSkinsOnly) {
 		this.screen = screen;
 		this.openLink = openLink;
 		this.store = store;
+		this.localSkinsOnly = localSkinsOnly;
 		this.homeView = store;
-		// The tabs across the top. Cosmetics: what the account owns of each kind, then Outfits, Skin Changer, Badges. Store: Home,
-		// Partners, then the kinds.
-		if (store) {
-			tabs.add(add(new Tab(Category.CAPES, Tab.HOME)));
-			tabs.add(add(new Tab(Category.CAPES, Tab.PARTNERS)));
-		}
-		for (Category c : KINDS) {
-			tabs.add(add(new Tab(c, Tab.KIND)));
-		}
-		if (!store) {
-			for (Category c : PAGES) {
+		if (localSkinsOnly) {
+			category = Category.SKINS;
+			tabs.add(add(new Tab(Category.SKINS, Tab.KIND)));
+		} else {
+			// The tabs across the top. Cosmetics: what the account owns of each kind, then Outfits, Skin Changer, Badges. Store: Home,
+			// Partners, then the kinds.
+			if (store) {
+				tabs.add(add(new Tab(Category.CAPES, Tab.HOME)));
+				tabs.add(add(new Tab(Category.CAPES, Tab.PARTNERS)));
+			}
+			for (Category c : KINDS) {
 				tabs.add(add(new Tab(c, Tab.KIND)));
+			}
+			if (!store) {
+				for (Category c : PAGES) {
+					tabs.add(add(new Tab(c, Tab.KIND)));
+				}
 			}
 		}
 		storeButton = add(new StoreButton());
@@ -402,8 +414,8 @@ final class WardrobePage extends Node {
 		view.flatBar(MenuStyle.SCROLL_THUMB, d(8), d(90));
 		loadout = add(new Loadout());
 		retry = add(new Button("Try again", Glyph.RESET, PageControls.Look.PLAIN, this::load));
-		emptyAction = add(new Button("Open the TGGClient Store", Glyph.GEM, PageControls.Look.PLAIN,
-			() -> com.flintclient.client.ui.FlintScreens.openStore(screen)));
+		emptyAction = add(new Button("Free cosmetics", Glyph.GEM, PageControls.Look.PLAIN,
+			() -> com.flintclient.client.ui.FlintScreens.openCosmetics(screen)));
 		seeOwned = add(new Button("See Owned cosmetics", null, PageControls.Look.PLAIN, () -> show(category, true)));
 		allCreators = add(new Button("All partners", Glyph.CHEVRON_LEFT, PageControls.Look.PLAIN, () -> showCreators(null)));
 		storeSortButton = add(new MenuButton(SORT, "Sort", List.of("Sorted by relevance", "Price: low to high", "Price: high to low", "Newest"),
@@ -425,11 +437,13 @@ final class WardrobePage extends Node {
 			loadSkins();
 		}
 		rebuild(true);
-		load();
-		if (store) {
-			loadStore();
-		} else {
-			loadCatalogOnly();
+		if (!localSkinsOnly) {
+			load();
+			if (store) {
+				loadStore();
+			} else {
+				loadCatalogOnly();
+			}
 		}
 	}
 
@@ -450,12 +464,12 @@ final class WardrobePage extends Node {
 	// ---------- the screen's hooks ----------
 
 	void step() {
-		client.tick();
+		if (!localSkinsOnly) client.tick();
 		for (Runnable r; (r = skinAnswers.poll()) != null;) {
 			r.run();
 		}
 		long changes = CapeChoices.launcherChanges();
-		if (changes != launcherSeen && sending.isEmpty() && wheelSending == null && !loading && link != null) {
+		if (!localSkinsOnly && changes != launcherSeen && sending.isEmpty() && wheelSending == null && !loading && link != null) {
 			launcherSeen = changes;
 			load();
 		}
@@ -740,22 +754,14 @@ final class WardrobePage extends Node {
 		}
 	}
 
+	/** Retired: Store actions never open an external shop. */
 	private void openStore() {
-		openStore(null);
 	}
 
-	/** The Store's page for {@code item} when its slug is known (so a shared link previews the item), else the catalog. */
 	private void openStore(@Nullable Item item) {
-		Cosmetics c = shown;
-		String base = (c != null ? c.storeUrl() : StoreEndpoint.DEFAULT_BASE) + "/cosmetics/";
-		openLink.accept(StoreEndpoint.browserUrl(item != null && item.slug() != null ? base + item.slug() + "/" : base));
 	}
 
-	/** The Store's gift page for {@code item} (Feather's Gift Player): the Store asks whom it is for. */
 	private void openGift(Item item) {
-		Cosmetics c = shown;
-		String base = (c != null ? c.storeUrl() : StoreEndpoint.DEFAULT_BASE) + "/cosmetics/";
-		openLink.accept(StoreEndpoint.browserUrl(item.slug() != null ? base + item.slug() + "/?for=gift" : base));
 	}
 
 	/** Whether {@code e} is one of the Store's that the account can buy (a reward unlocks instead): Buy and Gift. */
@@ -2193,9 +2199,9 @@ final class WardrobePage extends Node {
 		boolean split = store && homeView && homeCollection == null && !itemOpen && home != null && !java.util.Objects.requireNonNull(home).banners().isEmpty();
 		bannerArea.setVisible(split);
 		saveOutfit.setVisible(!store && category == Category.OUTFITS);
-		sourceChoice.setVisible(skinsPage);
-		skinField.setVisible(skinsPage);
-		addSkin.setVisible(skinsPage);
+		sourceChoice.setVisible(skinsPage && !localSkinsOnly);
+		skinField.setVisible(skinsPage && !localSkinsOnly);
+		addSkin.setVisible(skinsPage && !localSkinsOnly);
 		allCreators.setVisible(false);
 		// The emote wheel lives with what is owned: Cosmetics, Emotes.
 		wheel.setVisible(!store && category == Category.EMOTES);
@@ -2280,7 +2286,7 @@ final class WardrobePage extends Node {
 		column.invalidate();
 
 		// The preview: Cosmetics' right column; the Store's item page (its title row over it).
-		loadout.setVisible(!store || itemOpen);
+		loadout.setVisible(!localSkinsOnly && (!store || itemOpen));
 		if (itemOpen) {
 			float ty = bodyY + f.u(ITEM_TITLE);
 			loadout.setBounds(centreX, ty, centreW, Math.max(0, bodyY + bodyH - ty));
@@ -2353,7 +2359,7 @@ final class WardrobePage extends Node {
 			for (int i = 0; i < pads.length; i++) {
 				float p = f.u(pads[i]);
 				float g = f.u(gaps[i]);
-				float need = tabsWidth(m, p, icon, g) + g + (store ? 0 : storeButton.width(m, p, icon, words == 1));
+				float need = tabsWidth(m, p, icon, g);
 				if (need <= room) {
 					pad = p;
 					gap = g;
@@ -2376,7 +2382,7 @@ final class WardrobePage extends Node {
 		tabPad = pad;
 		tabIcon = icon;
 		storeButton.words = storeWords;
-		storeButton.setVisible(!store);
+		storeButton.setVisible(false);
 		float sw = storeButton.width(m, pad, icon, storeWords);
 		storeButton.setBounds(right - sw, f.tabsY(), sw, th);
 		float tx = f.x();
@@ -2519,7 +2525,8 @@ final class WardrobePage extends Node {
 			}
 			if (category == Category.SKINS && skins.isEmpty()) {
 				view.setVisible(false);
-				emptyText(c, skinsLoading ? "Loading your skins…" : skinsProblem != null ? skinsProblem
+				emptyText(c, skinsLoading ? "Loading your local skins…" : skinsProblem != null ? skinsProblem
+					: localSkinsOnly ? "Add PNG skins in TGGClient's Skins page; they're saved on this computer."
 					: byUrl ? "Paste a skin picture's address above, then Add." : "Type a Minecraft username above, then Add.");
 				return;
 			}
@@ -2532,7 +2539,7 @@ final class WardrobePage extends Node {
 			}
 		} finally {
 			retry.setVisible(showRetry);
-			emptyAction.setVisible(showAction);
+			emptyAction.setVisible(false);
 			seeOwned.setVisible(showOwned);
 		}
 	}
@@ -3127,7 +3134,7 @@ final class WardrobePage extends Node {
 
 		StoreButton() {
 			super(null);
-			setAction(() -> com.flintclient.client.ui.FlintScreens.openStore(screen));
+			setAction(() -> com.flintclient.client.ui.FlintScreens.openCosmetics(screen));
 			name("TGGClient Store");
 			tooltip("Get more cosmetics in the TGGClient Store");
 		}

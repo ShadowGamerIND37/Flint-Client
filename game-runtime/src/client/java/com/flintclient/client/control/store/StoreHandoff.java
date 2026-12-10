@@ -16,8 +16,8 @@ import org.jspecify.annotations.Nullable;
  * written by the launcher at every launch and rewritten while the game runs when the player equips or removes something:
  *
  * <pre>{@code
- * {"schema": 1, "contractVersion": 1, "storeBaseUrl": "https://store.flintclient.com",
- *  "publicCosmeticsUrl": "https://store.flintclient.com/api/v1/players/cosmetics/", "equipRevision": 0,
+ * {"schema": 1, "contractVersion": 1, "storeBaseUrl": "https://tgglauncher.netlify.app",
+ *  "publicCosmeticsUrl": "https://tgglauncher.netlify.app/api/v1/players/cosmetics/", "equipRevision": 0,
  *  "assetCacheDir": "C:/Users/me/AppData/Roaming/TGGClient/cache/assets"}
  * }</pre>
  *

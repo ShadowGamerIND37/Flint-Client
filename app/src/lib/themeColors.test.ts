@@ -20,8 +20,6 @@ const SKIP_FILES = new Set(["styles/tokens.css", "lib/settings.tsx", "lib/color.
 
 /** file → colours that stay as they are, and why. */
 const ALLOWED: Record<string, { values: string[]; why: string }[]> = {
-  "features/pages/ConnectedAccounts.tsx": [{ values: ["#5865f2"], why: "Discord's brand blurple" }],
-  "styles/daily.css": [{ values: ["#e3b23c", "#241703"], why: "the Merit coin's gold (its art) and the ink on it: day 7, the weekly bonus, as in game" }],
   "styles/components.css": [{ values: ["#5865f2", "#4752c4", "#3c45a5", "#7983f5"], why: "Discord's brand button" }],
   "styles/pages.css": [
     { values: ["#5865f2"], why: "Discord's brand button" },

@@ -3,7 +3,7 @@
 import notes from "./releaseNotes.json";
 
 /**
- * `page_url`: the version's page on flintclient.com, exactly https://flintclient.com/releases/<version>/. `image`: the release's cover on flintclient.com (the owner's art), passed to the public feed (scripts/release-notes-feed.mjs).
+ * `page_url`: the fixed GitHub release tag for this version. Historical cover art is bundled locally; release feeds no longer load storefront-hosted images.
  */
 export type ReleaseNote = {
   version: string;

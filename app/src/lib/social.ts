@@ -3,7 +3,6 @@
  * the Friends page and its notifications share. Times are milliseconds since the epoch; UUIDs are 32 lowercase hex.
  */
 import type { MessageKey } from "./i18n";
-import { storeWebsiteBase } from "./storeWeb.ts";
 
 export type FriendStatus = "online" | "busy" | "away" | "offline";
 export type MyStatus = "online" | "busy" | "away" | "invisible";
@@ -132,12 +131,6 @@ export const ERROR_KEYS: Record<string, MessageKey> = {
 };
 
 export const errorKey = (code: unknown): MessageKey => (typeof code === "string" && ERROR_KEYS[code]) || "friends.errors.generic";
-
-/** Where "Send a gift" goes: the Store's cosmetics, set up as a gift for this friend. */
-export function giftUrl(storeUrl: string, uuid: string, name: string): string {
-  const base = storeWebsiteBase(storeUrl);
-  return `${base}/cosmetics/?for=gift&to=${encodeURIComponent(uuid.replace(/-/g, ""))}&toName=${encodeURIComponent(name)}`;
-}
 
 /** The conversation as shown: the backend's messages, older pages, sends already confirmed; by id, no repeats. */
 export function mergeMessages(...lists: ChatMessage[][]): ChatMessage[] {

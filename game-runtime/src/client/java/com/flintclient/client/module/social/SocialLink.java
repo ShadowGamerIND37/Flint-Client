@@ -1006,7 +1006,7 @@ public final class SocialLink implements FriendsClient.Source {
 			}
 			emotes = List.copyOf(out);
 		}
-		return new Cosmetics(store != null && store.matches("https?://[A-Za-z0-9.:\\[\\]-]{1,200}") ? store : "https://store.flintclient.com",
+		return new Cosmetics(store != null && store.matches("https?://[A-Za-z0-9.:\\[\\]-]{1,200}") ? store : "https://tgglauncher.netlify.app",
 			items, Collections.unmodifiableMap(equipped), bool(reply, "stale"), problem == null ? null : clean(problem, 300, false),
 			reply.get("version") instanceof JsonPrimitive v && v.isNumber() ? Math.max(-1, number(reply, "version")) : -1, shop, emotes);
 	}

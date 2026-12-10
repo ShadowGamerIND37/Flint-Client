@@ -1,7 +1,7 @@
 //! TGGClient's partnership showcase, from the Store's Partners API v1 (`GET <Store>/api/v1/partners/`, the Store's
 //! docs/partners-api-v1.md): the listings in Library → Partnerships and the one featured partner on Home.
 //!
-//! - **Fetching**: the Store this build talks to (store::Endpoints: store.flintclient.com, or a staging build's staging
+//! - **Fetching**: the Store this build talks to (store::Endpoints: tgglauncher.netlify.app, or a staging build's staging
 //!   Store). No sign-in and nothing about the player is sent. `If-None-Match` with the last ETag, so an unchanged feed
 //!   costs a 304; its `Cache-Control: max-age` (120 s) is respected; `429` waits for `Retry-After`; one request at a time.
 //! - **Cache**: the last good answer, on disk per Store, for a short offline use (6 hours). The page checks each
