@@ -9,8 +9,8 @@ use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_opener::OpenerExt;
 
-pub const SUPPORTED_VERSIONS: [&str; 11] =
-    ["26.3", "26.2", "26.1.2", "26.1.1", "26.1", "1.21.11", "1.21.10", "1.21.1", "1.19.2", "1.19", "1.8.9"];
+pub const SUPPORTED_VERSIONS: [&str; 12] =
+    ["26.4", "26.3", "26.2", "26.1.2", "26.1.1", "26.1", "1.21.11", "1.21.10", "1.21.1", "1.19.2", "1.19", "1.8.9"];
 pub const DISCORD_INVITE: &str = "https://discord.gg/flintclient";
 /// Built-in address of TGGClient's AI gateway, the production Cloudflare Worker (Mojang-verified players
 /// only; no key or secret in the app). FLINT_AI_GATEWAY_URL (at run or build time) can point a build
@@ -985,8 +985,16 @@ pub async fn skin_texture(app: AppHandle, state: State<'_, AppState>, uuid: Stri
 
     let accounts = crate::auth::load_accounts(&state);
     let stored = accounts.accounts.iter().find(|a| a.uuid == uuid).cloned();
-    if stored.as_ref().is_some_and(|a| a.qa || a.offline) {
+    if stored.as_ref().is_some_and(|a| a.qa) {
         return Ok(json!({ "dataUrl": null, "model": "classic" }));
+    }
+    if let Some(account) = stored.as_ref().filter(|a| a.offline) {
+        let cached_meta: Value = read_json_opt(&meta_file).unwrap_or_else(|| json!({}));
+        let model = cached_meta["model"].as_str().map(str::to_owned).or(account.skin_model.clone()).unwrap_or_else(|| "classic".to_owned());
+        return Ok(match std::fs::read(&file) {
+            Ok(bytes) => skin_json(&bytes, &model, None),
+            Err(_) => json!({ "dataUrl": null, "model": model }),
+        });
     }
 
     if let Ok(bytes) = std::fs::read(&file) {

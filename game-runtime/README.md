@@ -6,8 +6,7 @@ a visual HUD editor, layouts and in-game settings. Players don't install it: the
 jar and copies it into a profile's `mods` folder at launch, only for supported profiles and only
 while Settings → "Flint main menu in Minecraft" is on (see `app/src-tauri/src/runtime.rs`).
 
-**Supported:** Minecraft 26.3, 26.2, 26.1 (26.1, 26.1.1, 26.1.2), 1.21.11, 1.21.10 and 1.8.9 (its own code base, see below) with Fabric, one jar
-per line (its `fabric.mod.json` requires `~26.3`, `~26.2`, `~26.1`, or exactly `1.21.11` or `1.21.10`). The
+**Native builds:** Minecraft 26.3, 26.2, 26.1 (26.1, 26.1.1, 26.1.2), 1.21.11, 1.21.10 and 1.8.9 (its own code base, see below) with Fabric. **26.4 compatibility:** the launcher can use the 26.3 jar on 26.4 while a native 26.4 overlay is not available; it is not a 26.4-tested build, and mixins that no longer fit are skipped. The 26.x jar accepts `>=26.3`. The
 sources are shared (`src/client`); the few files that differ per version live in an overlay, `src/mc263`,
 `src/mc262`, `src/mc261`, `src/mc12111` or `src/mc12110`, picked by `minecraft_version`: one
 `compat/McCompat` class for small API differences (and the names a shared mixin targets where a version moved

@@ -7,6 +7,7 @@ import official1_21_11 from "../assets/wallpapers/official/1_21_11.jpg";
 import official26_1 from "../assets/wallpapers/official/26_1.jpg";
 import official26_2 from "../assets/wallpapers/official/26_2.jpg";
 import official26_3 from "../assets/wallpapers/official/26_3.jpg";
+import custom26_4 from "../assets/wallpapers/custom/26_4.jpg";
 import t1_8_9 from "../assets/wallpapers/thumbs/1_8_9.jpg";
 import t1_21_1 from "../assets/wallpapers/thumbs/1_21_1.jpg";
 import t1_21_10 from "../assets/wallpapers/thumbs/1_21_10.jpg";
@@ -14,6 +15,7 @@ import t1_21_11 from "../assets/wallpapers/thumbs/1_21_11.jpg";
 import t26_1_1 from "../assets/wallpapers/thumbs/26_1_1.jpg";
 import t26_2 from "../assets/wallpapers/thumbs/26_2.jpg";
 import t26_3 from "../assets/wallpapers/thumbs/26_3.jpg";
+import custom26_4Thumb from "../assets/wallpapers/thumbs/26_4.jpg";
 // Portrait crops for the Profiles carousel, sized for its largest card (300×420 CSS px) at 2× density.
 import c1_8_9 from "../assets/wallpapers/cards/1_8_9.jpg";
 import c1_19 from "../assets/wallpapers/cards/1_19.jpg";
@@ -23,6 +25,7 @@ import c1_21_11 from "../assets/wallpapers/cards/1_21_11.jpg";
 import c26_1_1 from "../assets/wallpapers/cards/26_1_1.jpg";
 import c26_2 from "../assets/wallpapers/cards/26_2.jpg";
 import c26_3 from "../assets/wallpapers/cards/26_3.jpg";
+import custom26_4Card from "../assets/wallpapers/cards/26_4.jpg";
 import { t } from "./i18n";
 
 export type VersionMeta = {
@@ -38,6 +41,8 @@ export type VersionMeta = {
 };
 
 export const VERSIONS: VersionMeta[] = [
+  // User-supplied 26.4 banner, used as the release art across Home, version thumbnails, and profile cards.
+  { id: "26.4", java: 25, wallpaper: custom26_4, thumb: custom26_4Thumb, card: custom26_4Card, fabric: true },
   { id: "26.3", java: 25, wallpaper: official26_3, thumb: t26_3, card: c26_3, fabric: true },
   { id: "26.2", java: 25, wallpaper: official26_2, thumb: t26_2, card: c26_2, fabric: true },
   { id: "26.1.2", java: 25, wallpaper: official26_1, thumb: t26_2, card: c26_2, fabric: true },

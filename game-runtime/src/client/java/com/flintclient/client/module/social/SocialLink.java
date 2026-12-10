@@ -765,12 +765,13 @@ public final class SocialLink implements FriendsClient.Source {
 	}
 
 	/** Puts a listed skin on the account's Minecraft profile with the {@code variant} arm model (classic or slim). */
-	public void applySkin(String playing, String id, String variant) throws LinkException {
+	/** Applies to the Minecraft account when authenticated, or locally for an offline identity; true means local-only. */
+	public boolean applySkin(String playing, String id, String variant) throws LinkException {
 		JsonObject fields = new JsonObject();
 		fields.addProperty("playing", playing);
 		fields.addProperty("id", id);
 		fields.addProperty("variant", "slim".equals(variant) ? "slim" : "classic");
-		link.request("skinApply", fields, SKIN_MILLIS, 4096);
+		return bool(link.request("skinApply", fields, SKIN_MILLIS, 4096), "localOnly");
 	}
 
 	static List<Skin> readSkins(JsonObject reply) {
@@ -780,7 +781,7 @@ public final class SocialLink implements FriendsClient.Source {
 			String name = string(entry, "name");
 			if (id != null && id.matches("[0-9a-f]{64}") && name != null) {
 				String origin = string(entry, "origin");
-				skins.add(new Skin(id, clean(name, 40, false), oneOf(entry, "source", List.of("username", "url"), "url"),
+				skins.add(new Skin(id, clean(name, 40, false), oneOf(entry, "source", List.of("username", "url", "file"), "url"),
 					origin == null ? "" : clean(origin, 300, false), oneOf(entry, "variant", List.of("classic", "slim"), "classic"),
 					bool(entry, "legacy"), Math.max(0, number(entry, "addedAt"))));
 			}

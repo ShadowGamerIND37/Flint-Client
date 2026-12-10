@@ -589,6 +589,10 @@ function AccountsControl() {
   const toast = useToast();
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<Account | null>(null);
+  const [offlineOpen, setOfflineOpen] = useState(false);
+  const [offlineName, setOfflineName] = useState("");
+  const [offlineBusy, setOfflineBusy] = useState(false);
+  const [offlineError, setOfflineError] = useState<string | null>(null);
 
   const add = async () => {
     setAdding(true);
@@ -600,6 +604,22 @@ function AccountsControl() {
       toast({ tone: "danger", title: t("settings.accounts.signInFailed"), body: errorText(e) });
     } finally {
       setAdding(false);
+    }
+  };
+
+  const addOffline = async () => {
+    setOfflineBusy(true);
+    setOfflineError(null);
+    try {
+      const account = await api.offlineAccount(offlineName);
+      await store.reloadAccounts();
+      setOfflineOpen(false);
+      setOfflineName("");
+      toast({ tone: "success", title: t("onboarding.account.offlineIdentity"), body: account.username });
+    } catch (e) {
+      setOfflineError(errorText(e));
+    } finally {
+      setOfflineBusy(false);
     }
   };
 
@@ -638,11 +658,43 @@ function AccountsControl() {
       <Button icon="microsoft" onClick={() => void add()} loading={adding}>
         {adding ? t("settings.accounts.waiting") : t("settings.accounts.add")}
       </Button>
+      <Button variant="secondary" icon="user" onClick={() => { setOfflineError(null); setOfflineOpen(true); }}>
+        {t("onboarding.account.offlineTitle")}
+      </Button>
       {adding && (
         <button type="button" className="ob-link" onClick={() => void api.cancelSignIn()}>
           {t("settings.accounts.cancelSignIn")}
         </button>
       )}
+      <Modal
+        open={offlineOpen}
+        onClose={() => !offlineBusy && setOfflineOpen(false)}
+        title={t("onboarding.account.offlineTitle")}
+        width={440}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setOfflineOpen(false)} disabled={offlineBusy}>
+              {t("common.cancel")}
+            </Button>
+            <Button icon="user" loading={offlineBusy} disabled={offlineName.trim().length < 3} onClick={() => void addOffline()}>
+              {t("onboarding.account.offlineUse")}
+            </Button>
+          </>
+        }
+      >
+        <p className="muted">{t("onboarding.account.offlineLocalOnly")} {t("onboarding.account.offlineNoToken")}</p>
+        <TextField
+          label={t("onboarding.account.offlineNameLabel")}
+          value={offlineName}
+          onChange={(e) => setOfflineName(e.target.value)}
+          placeholder={t("onboarding.account.offlineNamePlaceholder")}
+          maxLength={16}
+          autoComplete="off"
+          hint={t("onboarding.account.offlineNameHint")}
+          error={offlineError ?? undefined}
+          onKeyDown={(e) => { if (e.key === "Enter" && offlineName.trim().length >= 3) void addOffline(); }}
+        />
+      </Modal>
       <Modal
         open={!!removing}
         onClose={() => setRemoving(null)}
@@ -722,7 +774,7 @@ function AboutVersion({ version }: { version: string }) {
   const update = useUpdates();
   const status =
     update.phase === "checking" ? t("settings.general.about.checking")
-    : update.phase === "current" ? t("settings.general.about.upToDate")
+    : update.phase === "current" ? `${t("settings.general.about.upToDate")} · ${new Date(update.checkedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
     : update.phase === "available" ? t("settings.general.about.available", { version: update.version })
     : update.phase === "downloading" ? t("settings.general.about.downloading", { version: update.version })
     : update.phase === "ready" ? t("settings.general.about.restart")

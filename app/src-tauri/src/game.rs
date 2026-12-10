@@ -2363,6 +2363,16 @@ async fn launch(app: &AppHandle, state: &AppState, id: &str, join: Option<&crate
     for (key, value) in &attest.env {
         command.env(key, value);
     }
+    // Offline identities can't receive a Mojang profile skin. Give the game a read-only path to this identity's local PNG so the
+    // client can apply it to its own player after joining a world; never pass this for authenticated accounts.
+    if account.offline {
+        let local = state.paths.cache().join("skins").join(format!("{}.png", account.uuid));
+        if local.is_file() {
+            let meta: serde_json::Value = read_json_opt(&state.paths.cache().join("skins").join(format!("{}.json", account.uuid))).unwrap_or_default();
+            let model = meta["model"].as_str().or(account.skin_model.as_deref()).unwrap_or("classic");
+            command.env("FLINT_OFFLINE_SKIN_PATH", local).env("FLINT_OFFLINE_SKIN_MODEL", model);
+        }
+    }
     #[cfg(windows)]
     {
         command.creation_flags(0x0800_0000);

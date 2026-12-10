@@ -1017,10 +1017,7 @@ final class WardrobePage extends Node {
 		String model = variant != null ? variant : skin.variant();
 		applying = true;
 		say("Applying " + skin.name() + "…", MenuStyle.NEUTRAL);
-		skinWork(() -> {
-			to.applySkin(player, skin.id(), model);
-			return Boolean.TRUE;
-		}, ok -> {
+		skinWork(() -> to.applySkin(player, skin.id(), model), localOnly -> {
 			applying = false;
 			Texture texture = SKIN_TEXTURES.get(skin.id());
 			boolean onNow = false;
@@ -1035,7 +1032,8 @@ final class WardrobePage extends Node {
 				}
 			}
 			String which = skin.name() + " (" + ("slim".equals(model) ? "Slim" : "Classic") + ")";
-			say(onNow ? "Your skin is now " + which + ". Others see it when you next join a server."
+			say(localOnly ? "Skin applied locally for this offline identity in your game. It won't upload or show to other players."
+				: onNow ? "Your skin is now " + which + ". Others see it when you next join a server."
 				: "Your skin is now " + which + ". It shows in game when you next join a world or server.", MenuStyle.SUCCESS_TEXT);
 		}, code -> {
 			applying = false;
