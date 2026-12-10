@@ -187,7 +187,7 @@ public final class FreeCosmetics {
 		return root;
 	}
 
-	private static @Nullable DevCosmetics.DevItem find(String id) {
+	private static DevCosmetics.@Nullable DevItem find(String id) {
 		for (DevCosmetics.DevItem d : loaded) {
 			if (d.item().id().equals(id)) {
 				return d;

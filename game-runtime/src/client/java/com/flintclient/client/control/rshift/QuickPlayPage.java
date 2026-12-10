@@ -73,7 +73,6 @@ final class QuickPlayPage extends Node {
 	protected void layout() {
 		float px = x + d(PAD);
 		float py = y + d(26);
-		title.setBounds(px, py, w - 2 * d(PAD), d(30));
 		scroll.flatBar(MenuStyle.SCROLL_THUMB, d(12), d(80));
 		scroll.setBounds(px, py + d(HEADER), w - 2 * d(PAD) + d(12), h - d(HEADER) - d(32));
 		scroll.setVisible(!pins.isEmpty());
