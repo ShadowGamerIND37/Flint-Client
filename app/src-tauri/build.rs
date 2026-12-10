@@ -122,7 +122,7 @@ fn runtime_public_key_b64(java: &str) -> Option<String> {
 /// Flint's production Supabase project and Store, and its staging project: a build never mixes them up.
 const PRODUCTION_SUPABASE_REF: &str = "vkqzlqjbpvxrskwpvijt";
 const STAGING_SUPABASE_REF: &str = "mxgeolovubvnjjhwihsi";
-const PRODUCTION_STORE_HOST: &str = "store.flintclient.com";
+const PRODUCTION_STORE_HOST: &str = "tgglauncher.netlify.app";
 
 /// A staging build (`FLINT_CHANNEL=staging`) must have every staging service and none of production's, or it stops here:
 /// it can never fall back to production because something was left unset. A release build of the production channel

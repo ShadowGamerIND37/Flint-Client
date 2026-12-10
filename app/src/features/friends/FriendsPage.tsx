@@ -14,7 +14,7 @@ import { ChatPanel } from "./Chat";
 import { FriendHead, StatusDot, useStatusText } from "./FriendHead";
 import { useFriends } from "./FriendsProvider";
 
-const FALLBACK_STORE = "https://store.flintclient.com";
+const FALLBACK_STORE = "https://tgglauncher.netlify.app";
 let storeUrl: string | null = null;
 
 export default function FriendsPage({ navigate, target }: { navigate: Navigate; target?: string }) {

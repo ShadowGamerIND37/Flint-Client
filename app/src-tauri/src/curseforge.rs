@@ -24,7 +24,7 @@ use tauri::State;
 
 pub mod modpack;
 
-pub const PRODUCTION: &str = "https://store.flintclient.com/api/v1/curseforge";
+pub const PRODUCTION: &str = "https://tgglauncher.netlify.app/api/v1/curseforge";
 /// Minecraft on CurseForge.
 pub const GAME_ID: u32 = 432;
 /// Where CurseForge's files are downloaded from (no key needed).
@@ -822,7 +822,7 @@ mod tests {
 
     #[test]
     fn the_proxy_is_https_or_this_computer() {
-        assert_eq!(proxy_base("https://store.flintclient.com/api/v1/curseforge/").as_deref(), Some(PRODUCTION));
+        assert_eq!(proxy_base("https://tgglauncher.netlify.app/api/v1/curseforge/").as_deref(), Some(PRODUCTION));
         assert_eq!(proxy_base("http://127.0.0.1:4810").as_deref(), Some("http://127.0.0.1:4810"));
         for bad in ["http://example.com/cf", "https://user:pw@example.com", "https://example.com/?key=1", "ftp://127.0.0.1", "not a url"] {
             assert_eq!(proxy_base(bad), None, "{bad}");
@@ -836,7 +836,7 @@ mod tests {
         assert_eq!(with_slash("/v1/mods/search?gameId=432&x=1"), "/v1/mods/search/?gameId=432&x=1");
         assert_eq!(with_slash("/v1/mods"), "/v1/mods/");
         assert_eq!(with_slash("/v1/fingerprints/432/"), "/v1/fingerprints/432/");
-        assert_eq!(CurseForge::production().url("/v1/mods/files"), "https://store.flintclient.com/api/v1/curseforge/v1/mods/files/");
+        assert_eq!(CurseForge::production().url("/v1/mods/files"), "https://tgglauncher.netlify.app/api/v1/curseforge/v1/mods/files/");
     }
 
     #[test]

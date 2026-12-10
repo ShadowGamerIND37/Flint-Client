@@ -33,7 +33,7 @@ const OWNED = [item(EMBER), item(FROST), item(HD), item(MOVING, 1, animation(16,
 function view(uuid: string, worn: string | null, extra: Partial<StoreView> = {}, owned = OWNED): StoreView {
   return {
     uuid,
-    storeUrl: "https://store.flintclient.com",
+    storeUrl: "https://tgglauncher.netlify.app",
     signedIn: true,
     locked: false,
     stale: false,
@@ -42,7 +42,7 @@ function view(uuid: string, worn: string | null, extra: Partial<StoreView> = {},
     ...extra,
   };
 }
-const signedOutView = (uuid: string): StoreView => ({ uuid, storeUrl: "https://store.flintclient.com", signedIn: false, locked: false, stale: false });
+const signedOutView = (uuid: string): StoreView => ({ uuid, storeUrl: "https://tgglauncher.netlify.app", signedIn: false, locked: false, stale: false });
 
 /** A promise resolved by hand, to hold an answer "on its way". */
 function deferred<T>() {

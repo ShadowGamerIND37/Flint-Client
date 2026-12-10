@@ -33,7 +33,7 @@ const item = (id: string, kind: StoreSlot, name: string, grantedAt: string | nul
   asset: withAsset ? asset : null,
 });
 const inventory = (owned: StoreItem[], equipped: StoreInventory["equipped"] = {}): StoreInventory => ({ version: 1, name: "Steve", balance: 250, owned, equipped });
-const view = (over: Partial<StoreView> = {}): StoreView => ({ uuid: UUID, storeUrl: "https://store.flintclient.com", signedIn: true, locked: false, stale: false, inventory: inventory([]), fetchedAt: 1000, ...over });
+const view = (over: Partial<StoreView> = {}): StoreView => ({ uuid: UUID, storeUrl: "https://tgglauncher.netlify.app", signedIn: true, locked: false, stale: false, inventory: inventory([]), fetchedAt: 1000, ...over });
 
 test("the page's state follows the account and the Store's answer, never guessing", () => {
   const account = { qa: false };

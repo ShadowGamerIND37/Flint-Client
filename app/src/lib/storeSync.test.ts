@@ -58,7 +58,7 @@ test("browser codes are read the way the Store writes them", () => {
 });
 
 test("an answer counts only for the account it was asked for", () => {
-  const view: StoreView = { uuid: "8667ba71b85a4004af54457a9734eed7", storeUrl: "https://store.flintclient.com", signedIn: true, locked: false, stale: false };
+  const view: StoreView = { uuid: "8667ba71b85a4004af54457a9734eed7", storeUrl: "https://tgglauncher.netlify.app", signedIn: true, locked: false, stale: false };
   assert.equal(viewFor("8667ba71-b85a-4004-af54-457a9734eed7", view), view);
   assert.equal(viewFor("ec561538f3fd461daff5086b22154bce", view), null, "Alex never sees Steve's page");
   assert.equal(viewFor("8667ba71b85a4004af54457a9734eed7", null), null);
@@ -88,7 +88,7 @@ test("Merit, money, reasons and the age of the copy read as words", () => {
   assert.equal(priceText({ priceCoins: 1 }), "1 Merit");
   assert.equal(priceText({ directPriceMinor: 499, directCurrency: null, priceCoins: null }), null);
   assert.equal(reasonText("test_grant"), "Test grant");
-  assert.equal(storeHost("https://store.flintclient.com"), "store.flintclient.com");
+  assert.equal(storeHost("https://tgglauncher.netlify.app"), "tgglauncher.netlify.app");
   assert.equal(storeHost("http://localhost:3214"), "localhost:3214");
   const now = 1_000_000_000;
   assert.equal(updatedText(now - 5_000, now), "Updated just now");
@@ -97,7 +97,7 @@ test("Merit, money, reasons and the age of the copy read as words", () => {
 });
 
 test("an inventory older than the one shown is an answer from before, dropped; offline or signed-out answers never are", () => {
-  const base = { uuid: "8667ba71-b85a-4004-af54-457a9734eed7", storeUrl: "https://store.flintclient.com", signedIn: true, locked: false, stale: false };
+  const base = { uuid: "8667ba71-b85a-4004-af54-457a9734eed7", storeUrl: "https://tgglauncher.netlify.app", signedIn: true, locked: false, stale: false };
   const at = (version: number, extra: Partial<StoreView> = {}): StoreView => ({ ...base, inventory: { version, name: "Steve", balance: 0, owned: [], equipped: {} }, ...extra });
   assert.equal(isOlderView(at(4), at(5)), true);
   assert.equal(isOlderView(at(5), at(5)), false);

@@ -31,7 +31,7 @@ public final class QaHandoff {
 
 	private static String write(String wearing) throws Exception {
 		Path dir = Minecraft.getInstance().gameDirectory.toPath();
-		String base = System.getProperty("flint.store.baseUrl", "https://store.flintclient.com");
+		String base = System.getProperty("flint.store.baseUrl", "https://tgglauncher.netlify.app");
 		revision++;
 		String json = "{\n  \"schema\": 1,\n  \"contractVersion\": 1,\n  \"storeBaseUrl\": \"" + base + "\",\n  \"equipRevision\": " + revision + wearing
 			+ "\n}\n";

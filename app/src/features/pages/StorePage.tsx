@@ -241,7 +241,7 @@ function StoreAccount({ account, info, test, navigate }: { account: Account; inf
   const [capeConflicts, setCapeConflicts] = useState<CapeConflict[] | null>(null);
   const noticed = useRef(new Set<string>());
   const now = useNow(30_000);
-  const storeUrl = view?.storeUrl ?? info?.storeUrl ?? "https://store.flintclient.com";
+  const storeUrl = view?.storeUrl ?? info?.storeUrl ?? "https://tgglauncher.netlify.app";
   const host = storeHost(storeUrl);
   const phase = storePhase({ account, view, loadError });
 

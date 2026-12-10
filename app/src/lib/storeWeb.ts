@@ -1,6 +1,6 @@
 /** Public URLs for the browser storefront. API requests continue to use the Store origin supplied by TGGClient. */
 export const STORE_WEBSITE_BASE = "https://tgglauncher.netlify.app";
-const PRODUCTION_STORE_ORIGIN = "https://store.flintclient.com";
+const PRODUCTION_STORE_ORIGIN = "https://tgglauncher.netlify.app";
 
 /** Route a production Store URL through the public website alias; leave staging and local QA stores untouched. */
 export function storeWebsiteUrl(url: string): string {

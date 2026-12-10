@@ -33,7 +33,7 @@ class StoreCosmeticsClientTest {
 	static final UUID ALEX = UUID.fromString("853c80ef-3c37-49fd-aa49-938b674adae6");
 	static final String SHA = "9164506a34433704262b961558bb623767caf1677848b790f7e4255815089e3b";
 	static final String ASSET_ID = "6f9619ff-8b86-4d01-b42d-00cf4fc964ff";
-	static final String EMBER = "https://store.flintclient.com/test-capes/ember-cape.png";
+	static final String EMBER = "https://tgglauncher.netlify.app/test-capes/ember-cape.png";
 
 	/** Answers by address, keeping every request. */
 	static final class Fake implements StoreCosmeticsClient.Transport {
@@ -119,7 +119,7 @@ class StoreCosmeticsClientTest {
 	void anythingWrongWithAnAssetMeansNoCape() {
 		String[] bad = {
 			cape(STEVE, "https://evil.example/cape.png", SHA, 64, 32),
-			cape(STEVE, "http://store.flintclient.com/test-capes/ember-cape.png", SHA, 64, 32),
+			cape(STEVE, "http://tgglauncher.netlify.app/test-capes/ember-cape.png", SHA, 64, 32),
 			cape(STEVE, EMBER + "?x=1", SHA, 64, 32),
 			cape(STEVE, EMBER, "deadbeef", 64, 32),
 			cape(STEVE, EMBER, SHA, 64, 64),

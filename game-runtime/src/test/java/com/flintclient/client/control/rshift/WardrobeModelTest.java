@@ -32,7 +32,7 @@ class WardrobeModelTest {
 	private final Item copper = item(4, "cape", "Copper Cape", false, 350, 0);
 	private final Item wings = item(5, "wings", "Glass Wings", true, -1, 100);
 	private final Item jet = item(6, "jetpack", "Jet Pack", true, -1, 50);
-	private final Cosmetics c = new Cosmetics("https://store.flintclient.com", List.of(ember, frost, wings, jet), Map.of("cape", frost.id()), false, null, 3,
+	private final Cosmetics c = new Cosmetics("https://tgglauncher.netlify.app", List.of(ember, frost, wings, jet), Map.of("cape", frost.id()), false, null, 3,
 		List.of(aurora, copper, frost), List.of("", "", "", "", "", "", "", ""));
 
 	@Test

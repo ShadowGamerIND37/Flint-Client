@@ -20,10 +20,9 @@ import org.jspecify.annotations.Nullable;
  * {@code http} on {@code localhost} or {@code 127.0.0.1} for a Store on this computer. Neither can grant anything: what a
  * player wears is only what that Store answers for them.
  *
- * <p>Assets are downloaded only from the Store's own origin or its public alias ({@value #STORE_HOST}), or over {@code https} from
- * a Supabase project's public {@code cosmetic-assets} bucket (where the Store keeps real textures: Store src/lib/server/config.ts
- * {@code assetUrl}), or over {@code https} from TGGClient's asset CDN ({@value #CDN_HOST}, no port: the same files by the same hashes,
- * {@code cdn_url}); never
+ * <p>Assets are downloaded only from the Store's own origin, or over {@code https} from a Supabase project's public
+ * {@code cosmetic-assets} bucket (where the Store keeps real textures: Store src/lib/server/config.ts {@code assetUrl}), or over
+ * {@code https} from TGGClient's asset CDN ({@value #CDN_HOST}, no port: the same files by the same hashes, {@code cdn_url}); never
  * with credentials, a query, or a {@code .}/{@code ..} path segment. Pure Java; version-neutral.
  */
 public final class StoreEndpoint {
@@ -38,8 +37,6 @@ public final class StoreEndpoint {
 	static final String SUPABASE_ASSETS = "/storage/v1/object/public/cosmetic-assets/";
 	/** TGGClient's asset CDN (Cloudflare R2): the same files as the Store's storage, by the same hashes ({@code cdn_url}). */
 	public static final String CDN_HOST = "assets.flintclient.com";
-	/** Public production alias for the Store origin; the API and asset requests otherwise use {@link #DEFAULT_BASE}. */
-	public static final String STORE_HOST = "store.flintclient.com";
 	private static final Pattern SUPABASE_HOST = Pattern.compile("[a-z0-9]{20}\\.supabase\\.co");
 	private static final Pattern HOST = Pattern.compile("[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*");
 
@@ -69,7 +66,7 @@ public final class StoreEndpoint {
 			URI uri = new URI(url);
 			String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
 			String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.ROOT);
-			if (scheme.equals("https") && (host.equals("store.flintclient.com") || host.equals("tgglauncher.netlify.app")) && (uri.getPort() == -1 || uri.getPort() == 443)
+			if (scheme.equals("https") && host.equals("tgglauncher.netlify.app") && (uri.getPort() == -1 || uri.getPort() == 443)
 				&& uri.getRawUserInfo() == null) {
 				return WEBSITE_BASE + (uri.getRawPath() == null ? "" : uri.getRawPath())
 					+ (uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery())
@@ -152,10 +149,6 @@ public final class StoreEndpoint {
 		if (s.equals("https") && h.equals(CDN_HOST)) {
 			// The CDN: https on its default port only (no port given), any file below its root.
 			return uri.getPort() == -1 && uri.getRawPath().length() > 1;
-		}
-		if (s.equals("https") && h.equals(STORE_HOST)) {
-			// The Store's public alias may spell out its default port; other ports are another origin.
-			return (uri.getPort() == -1 || uri.getPort() == 443) && uri.getRawPath().length() > 1;
 		}
 		if (loopback(host) && loopback(h) && (s.equals("http") || s.equals("https"))) {
 			// A Store on this computer (development and QA only: a released Store is never on loopback) serves its files from

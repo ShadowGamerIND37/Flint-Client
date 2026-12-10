@@ -215,13 +215,13 @@ class CapeAnimationTest {
 		refused("another host", a -> strip(a, 0).addProperty("url", "https://evil.example/animated/x.png"));
 		refused("another bucket", a -> strip(a, 0).addProperty("url", "https://abcdefghijklmnopqrst.supabase.co/storage/v1/object/public/other/x.png"));
 		refused("a query", a -> strip(a, 0).addProperty("url", AnimatedCapeFixture.BUCKET + "animated/x.png?download=1"));
-		refused("credentials", a -> strip(a, 0).addProperty("url", "https://user:pw@store.flintclient.com/animated/x.png"));
+		refused("credentials", a -> strip(a, 0).addProperty("url", "https://user:pw@tgglauncher.netlify.app/animated/x.png"));
 		refused("a dot-dot segment", a -> strip(a, 0).addProperty("url", AnimatedCapeFixture.BUCKET + "animated/../x.png"));
 		refused("no address", a -> strip(a, 0).remove("url"));
-		refused("not an address", a -> strip(a, 0).addProperty("url", "https://store.flintclient.com/a b.png"));
-		refused("an address too long", a -> strip(a, 0).addProperty("url", "https://store.flintclient.com/" + "a".repeat(2100) + ".png"));
+		refused("not an address", a -> strip(a, 0).addProperty("url", "https://tgglauncher.netlify.app/a b.png"));
+		refused("an address too long", a -> strip(a, 0).addProperty("url", "https://tgglauncher.netlify.app/" + "a".repeat(2100) + ".png"));
 		JsonObject a = standard();
-		strip(a, 0).addProperty("url", "https://store.flintclient.com/test-capes/strip.png");
+		strip(a, 0).addProperty("url", "https://tgglauncher.netlify.app/test-capes/strip.png");
 		assertNotNull(parse(a), "the Store's own origin");
 		StoreEndpoint local = StoreEndpoint.parse("http://127.0.0.1:8787", "test");
 		JsonObject dev = standard();

@@ -410,7 +410,7 @@ function shopFor(flags: Set<string>): Item[] {
 
 export function createStoreMock(params: URLSearchParams, accountName: (uuid: string) => string | null, active: () => string | null, extension?: StoreExtension) {
   const flags = new Set((params.get("store") ?? "").split(",").map((f) => f.trim()).filter(Boolean));
-  const storeUrl = flags.has("staging") ? "https://flint-store-website-preview.example.workers.dev" : "https://store.flintclient.com";
+  const storeUrl = flags.has("staging") ? "https://flint-store-website-preview.example.workers.dev" : "https://tgglauncher.netlify.app";
   const signedIn = new Set<string>();
   const startSignedIn = flags.has("in") || flags.has("v2") || flags.has("offline") || flags.has("unreachable") || flags.has("many") || flags.has("anim") || flags.has("orders") || flags.has("empty") || flags.has("ordersfail") || flags.has("wearfail");
   const owned = inventoryFor(flags);
@@ -661,7 +661,7 @@ export function createStoreMock(params: URLSearchParams, accountName: (uuid: str
         return ordersFor(flags);
       case "store_approve_link":
         if (flags.has("badcode"))
-          throw "store.flintclient.com has no sign-in waiting for that code. A code works once, for 10 minutes, and only on the TGGClient Store that showed it: this TGGClient approves codes from store.flintclient.com, so a code from a staging or test Store can't be approved here. Check the code, or start the sign-in again on store.flintclient.com.";
+          throw "tgglauncher.netlify.app has no sign-in waiting for that code. A code works once, for 10 minutes, and only on the TGGClient Store that showed it: this TGGClient approves codes from tgglauncher.netlify.app, so a code from a staging or test Store can't be approved here. Check the code, or start the sign-in again on tgglauncher.netlify.app.";
         return;
     }
     throw new Error(`devMock: unknown command ${cmd}`);

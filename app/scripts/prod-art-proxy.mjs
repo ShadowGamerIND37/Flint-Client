@@ -1,6 +1,6 @@
 // Development only: the REAL production Flint Store catalog and cosmetic art for the browser dev mock (`?demo&store=prod`,
 // lib/devMockProd.ts), so previews can be checked against every real animated cape. Read-only public GETs, nothing else:
-// - /catalog/cosmetics, /catalog/community: https://store.flintclient.com/api/v1/catalog/{cosmetics,community}/ (public);
+// - /catalog/cosmetics, /catalog/community: https://tgglauncher.netlify.app/api/v1/catalog/{cosmetics,community}/ (public);
 // - /art?u=<url>: a file the catalog lists, only from Flint's public art hosts (kept on disk, by URL, for the next run).
 // No sign-in, no session, no cookies, no purchases. CORS open to the local dev server.
 //
@@ -14,7 +14,7 @@ import crypto from "node:crypto";
 const port = Number(process.argv[2] || 5899);
 const cacheDir = path.resolve(process.argv[3] || path.join(os.tmpdir(), "flint-prod-art"));
 fs.mkdirSync(cacheDir, { recursive: true });
-const STORE = "https://store.flintclient.com";
+const STORE = "https://tgglauncher.netlify.app";
 const CATALOGS = { "/catalog/cosmetics": "/api/v1/catalog/cosmetics/", "/catalog/community": "/api/v1/catalog/community/" };
 const ART = [/^https:\/\/vkqzlqjbpvxrskwpvijt\.supabase\.co\/storage\/v1\/object\/public\/cosmetic-assets\//, /^https:\/\/assets\.flintclient\.com\//];
 const headers = { "access-control-allow-origin": "*", "cache-control": "no-store" };

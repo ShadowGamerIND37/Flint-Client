@@ -1950,7 +1950,7 @@ mod tests {
         }
         async fn gift_link(&self, id: String, to: Option<String>, open: bool) -> CmdResult<Value> {
             self.asked.lock().unwrap().push(format!("giftLink {} {} {open}", &id[..8], to.as_deref().unwrap_or("-")));
-            Ok(json!({ "url": "https://store.flintclient.com/cosmetics/ember/", "opened": open }))
+            Ok(json!({ "url": "https://tgglauncher.netlify.app/cosmetics/ember/", "opened": open }))
         }
     }
 
@@ -1988,7 +1988,7 @@ mod tests {
         assert_eq!(ask(json!({ "op": "storeBuy", "playing": PLAYING, "id": CAPE, "expectedPrice": -5 })).await["error"], "bad request");
         assert_eq!(ask(json!({ "op": "storeBuy", "playing": PLAYING, "id": CAPE, "expectedPrice": "500" })).await["error"], "bad request");
 
-        assert_eq!(ask(json!({ "op": "giftLink", "id": CAPE, "to": FRIEND })).await["url"], "https://store.flintclient.com/cosmetics/ember/");
+        assert_eq!(ask(json!({ "op": "giftLink", "id": CAPE, "to": FRIEND })).await["url"], "https://tgglauncher.netlify.app/cosmetics/ember/");
         assert_eq!(ask(json!({ "op": "giftLink", "id": CAPE, "open": true })).await["opened"], true);
         assert_eq!(ask(json!({ "op": "giftLink", "id": CAPE, "to": "Notch" })).await["error"], "bad request");
         assert_eq!(ask(json!({ "op": "giftLink", "id": "x" })).await["error"], "bad request");

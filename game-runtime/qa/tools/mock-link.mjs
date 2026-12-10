@@ -463,7 +463,7 @@ let invVersion = 40;
 const SLOT_OF = { cape: "cape", wings: "back", headwear: "head", bodywear: "body", aura: "aura", pet: "pet", shield: "shield", gloves: "hands" };
 function cosmetics() {
 	return {
-		storeUrl: "https://store.flintclient.com", name: "FlintQA", stale: false, problem: null, fetchedAt: Date.now(), version: invVersion,
+		storeUrl: "https://tgglauncher.netlify.app", name: "FlintQA", stale: false, problem: null, fetchedAt: Date.now(), version: invVersion,
 		items: ITEMS.map((i) => ({ id: ITEM(i.n), slug: i.name.toLowerCase().replace(/ /g, "-"), kind: i.kind, slot: SLOT_OF[i.kind] ?? null, name: i.name,
 			gift: i.n === 3, giftFrom: i.n === 3 ? "Alex" : null, test: false, art: i.art ? 1 : null, addedAt: i.addedAt,
 			...(i.animated && ANIMATED[i.animated] ? { animation: ANIMATED[i.animated].animation } : {}) })),
@@ -654,7 +654,7 @@ const waveItem = () => ({ id: WAVE, slug: "demo-wave", kind: "emote", slot: null
 	model: { animation: { bytes: room.file.length } } });
 async function roomAnswer(request) {
 	switch (request.op) {
-		case "cosmetics": return { storeUrl: "https://store.flintclient.com", name: room.account.username, stale: false, problem: null, fetchedAt: Date.now(),
+		case "cosmetics": return { storeUrl: "https://tgglauncher.netlify.app", name: room.account.username, stale: false, problem: null, fetchedAt: Date.now(),
 			version: 1, items: [waveItem()], shop: [], equipped: {}, emotes: [WAVE, null, null, null, null, null, null, null] };
 		case "modelFile": return request.id === WAVE && request.part === "animation" ? { base64: room.file.toString("base64") } : { error: "This item doesn't have that file." };
 		case "emoteRoom": openRoom(request.server ?? null); return { joined: request.server != null, live: room.live };
@@ -712,7 +712,7 @@ function realItem(i, owned) {
 }
 function realAnswer(request) {
 	switch (request.op) {
-		case "cosmetics": return { storeUrl: "https://store.flintclient.com", name: "FlintQA", stale: false, problem: null, fetchedAt: Date.now(), version: 1,
+		case "cosmetics": return { storeUrl: "https://tgglauncher.netlify.app", name: "FlintQA", stale: false, problem: null, fetchedAt: Date.now(), version: 1,
 			items: REAL.filter((i) => realOwn.has(i.name)).map((i) => realItem(i, true)),
 			shop: REAL.filter((i) => !realOwn.has(i.name)).map((i) => realItem(i, false)), equipped: { ...realWorn }, emotes: [null, null, null, null, null, null, null, null] };
 		case "storeCatalog": return { items: REAL.map((i) => realItem(i, realOwn.has(i.name))), collections: [] };
@@ -790,7 +790,7 @@ async function answer(request) {
 			}
 			case "storeArt": return storeArt(String(request.id));
 			case "storeBuy": return storeBuy(request);
-			case "giftLink": return { url: `https://store.flintclient.com/cosmetics/x/?for=gift&to=${encodeURIComponent(String(request.to ?? ""))}` };
+			case "giftLink": return { url: `https://tgglauncher.netlify.app/cosmetics/x/?for=gift&to=${encodeURIComponent(String(request.to ?? ""))}` };
 			case "skinsList": return { skins: skinList };
 			case "skinAdd": return skinAdd(request);
 			case "skinArt": {

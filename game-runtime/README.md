@@ -228,11 +228,11 @@ The game only reads it, and only as a hint: it says which Store to ask and when 
 wears, and holds no token or account.
 
 ```json
-{ "schema": 1, "contractVersion": 1, "storeBaseUrl": "https://store.flintclient.com",
-  "publicCosmeticsUrl": "https://store.flintclient.com/api/v1/players/cosmetics/", "equipRevision": 0 }
+{ "schema": 1, "contractVersion": 1, "storeBaseUrl": "https://tgglauncher.netlify.app",
+  "publicCosmeticsUrl": "https://tgglauncher.netlify.app/api/v1/players/cosmetics/", "equipRevision": 0 }
 ```
 
-- Ignored (the built-in `https://store.flintclient.com` is used) when missing, unreadable, over 16 KiB, of a `schema` or
+- Ignored (the built-in `https://tgglauncher.netlify.app` is used) when missing, unreadable, over 16 KiB, of a `schema` or
   `contractVersion` other than 1, with a `storeBaseUrl` that isn't https (or http on `localhost`/`127.0.0.1`), or with a
   `publicCosmeticsUrl` that isn't that Store's lookup.
 - Watched four times a second with one `stat` (modification time and size); read only when either changed. A read that fails

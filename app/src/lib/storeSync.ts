@@ -307,7 +307,7 @@ export function meritText(balance: number | null | undefined): string | null {
   return typeof balance === "number" && Number.isFinite(balance) ? t("store.merit.amount", { count: balance }) : null;
 }
 
-/** `https://store.flintclient.com` → `store.flintclient.com`. */
+/** `https://tgglauncher.netlify.app` → `tgglauncher.netlify.app`. */
 export function storeHost(url: string): string {
   try {
     return new URL(url).host;
