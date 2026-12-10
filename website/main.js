@@ -21,6 +21,11 @@ navToggle?.addEventListener("click", () => {
 });
 
 primaryNav?.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
+document.addEventListener("pointerdown", (event) => {
+  if (navToggle?.getAttribute("aria-expanded") !== "true") return;
+  if (primaryNav?.contains(event.target) || navToggle?.contains(event.target)) return;
+  closeMenu();
+});
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     const wasOpen = navToggle?.getAttribute("aria-expanded") === "true";
@@ -68,8 +73,11 @@ function applyRelease(release, installer) {
   });
 }
 
-const RELEASES_API = `https://api.github.com/repos/${OWNER}/${REPO}/releases?per_page=6`;
+const RELEASES_API = `https://api.github.com/repos/${OWNER}/${REPO}/releases?per_page=20`;
 const RELEASES_PAGE = `https://github.com/${OWNER}/${REPO}/releases`;
+const CHANGELOG_PAGE_SIZE = 3;
+let stableChangelogReleases = [];
+let changelogVisibleCount = CHANGELOG_PAGE_SIZE;
 
 function releaseSummary(body = "") {
   const lines = body
@@ -86,9 +94,10 @@ function releaseSummary(body = "") {
   return summary.slice(0, 3).map((line) => line.length > 170 ? `${line.slice(0, 167).trimEnd()}…` : line);
 }
 
-function makeReleaseCard(release, index) {
+function makeReleaseCard(release) {
+  const isLatest = release === stableChangelogReleases[0];
   const card = document.createElement("article");
-  card.className = `changelog-entry${index === 0 ? " changelog-entry-latest" : ""}`;
+  card.className = `changelog-entry${isLatest ? " changelog-entry-latest" : ""}`;
 
   const meta = document.createElement("div");
   meta.className = "changelog-entry-meta";
@@ -97,7 +106,7 @@ function makeReleaseCard(release, index) {
   version.textContent = release.tag_name || "Release";
   meta.append(version);
 
-  if (index === 0) {
+  if (isLatest) {
     const latest = document.createElement("span");
     latest.className = "changelog-latest-badge";
     latest.textContent = "LATEST";
@@ -161,6 +170,40 @@ function showChangelogStatus(message) {
   container.setAttribute("aria-busy", "false");
 }
 
+function renderChangelog() {
+  const container = document.querySelector("#changelog-list");
+  const search = document.querySelector("#changelog-search-input");
+  const results = document.querySelector("#changelog-results");
+  const more = document.querySelector("#changelog-more");
+  if (!container) return;
+
+  const query = search?.value.trim().toLocaleLowerCase() || "";
+  const matching = query
+    ? stableChangelogReleases.filter((release) =>
+      `${release.tag_name} ${release.name || ""} ${release.body || ""}`.toLocaleLowerCase().includes(query))
+    : stableChangelogReleases;
+  const visible = query ? matching : matching.slice(0, changelogVisibleCount);
+
+  if (visible.length) {
+    container.replaceChildren(...visible.map(makeReleaseCard));
+  } else {
+    const empty = document.createElement("p");
+    empty.className = "changelog-empty";
+    empty.textContent = query
+      ? "No release notes match that search. Try a version number or another keyword."
+      : "There are no published releases to show yet.";
+    container.replaceChildren(empty);
+  }
+
+  if (results) {
+    results.textContent = query
+      ? `${matching.length} matching ${matching.length === 1 ? "release" : "releases"}`
+      : `Showing ${visible.length} of ${stableChangelogReleases.length} stable releases`;
+  }
+  if (more) more.hidden = Boolean(query) || visible.length >= stableChangelogReleases.length;
+  container.setAttribute("aria-busy", "false");
+}
+
 async function loadChangelog() {
   const container = document.querySelector("#changelog-list");
   if (!container) return;
@@ -174,18 +217,26 @@ async function loadChangelog() {
     });
     if (!response.ok) throw new Error("Release history unavailable");
     const releases = await response.json();
-    const stable = Array.isArray(releases)
+    stableChangelogReleases = Array.isArray(releases)
       ? releases.filter((release) => !release.draft && !release.prerelease && release.tag_name && /^https:\/\/github\.com\//.test(release.html_url || ""))
       : [];
-    if (!stable.length) throw new Error("No published releases found");
-    container.replaceChildren(...stable.slice(0, 3).map(makeReleaseCard));
-    container.setAttribute("aria-busy", "false");
+    if (!stableChangelogReleases.length) throw new Error("No published releases found");
+    const tools = document.querySelector("#changelog-tools");
+    if (tools) tools.hidden = false;
+    renderChangelog();
   } catch {
     showChangelogStatus("Release notes couldn’t be loaded right now.");
   } finally {
     window.clearTimeout(timeout);
   }
 }
+
+const changelogSearch = document.querySelector("#changelog-search-input");
+changelogSearch?.addEventListener("input", renderChangelog);
+document.querySelector("#changelog-more")?.addEventListener("click", () => {
+  changelogVisibleCount += CHANGELOG_PAGE_SIZE;
+  renderChangelog();
+});
 
 async function updateReleaseLinks() {
   const controller = new AbortController();
@@ -212,6 +263,22 @@ async function updateReleaseLinks() {
 
 updateReleaseLinks();
 loadChangelog();
+
+const faqItems = [...document.querySelectorAll("#faq-list details")];
+const faqToggle = document.querySelector("#faq-toggle");
+function syncFaqToggle() {
+  if (!faqToggle || !faqItems.length) return;
+  const allOpen = faqItems.every((item) => item.open);
+  faqToggle.setAttribute("aria-expanded", String(allOpen));
+  faqToggle.textContent = allOpen ? "Collapse all questions" : "Expand all questions";
+}
+faqToggle?.addEventListener("click", () => {
+  const shouldOpen = !faqItems.every((item) => item.open);
+  faqItems.forEach((item) => { item.open = shouldOpen; });
+  syncFaqToggle();
+});
+faqItems.forEach((item) => item.addEventListener("toggle", syncFaqToggle));
+
 const year = document.querySelector("#year");
 if (year) year.textContent = String(new Date().getFullYear());
 
@@ -280,4 +347,19 @@ if ("IntersectionObserver" in window && sectionLinks.length) {
     });
   }, { rootMargin: "-24% 0px -65% 0px", threshold: [0, 0.1, 0.25, 0.5] });
   sectionLinks.forEach(({ section }) => sectionObserver.observe(section));
+}
+
+const backToTop = document.querySelector("#back-to-top");
+const heroSection = document.querySelector("#top");
+if ("IntersectionObserver" in window && backToTop && heroSection) {
+  const topObserver = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {
+      backToTop.classList.remove("is-visible");
+      backToTop.hidden = true;
+    } else {
+      backToTop.hidden = false;
+      requestAnimationFrame(() => backToTop.classList.add("is-visible"));
+    }
+  }, { threshold: 0.05 });
+  topObserver.observe(heroSection);
 }
