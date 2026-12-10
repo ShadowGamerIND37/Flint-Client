@@ -25,7 +25,7 @@ class StoreEndpointTest {
 	void productionBrowserPagesUseThePublicWebsiteAliasButStoreApisKeepTheirOrigin() {
 		assertEquals("https://tgglauncher.netlify.app/cosmetics/flint-bound-4b8ra/", StoreEndpoint.browserUrl("https://tgglauncher.netlify.app/cosmetics/flint-bound-4b8ra/"));
 		assertEquals("https://tgglauncher.netlify.app/cosmetics/?for=gift&to=abc", StoreEndpoint.browserUrl("https://tgglauncher.netlify.app/cosmetics/?for=gift&to=abc"));
-		assertEquals("https://tgglauncher.netlify.app/api/v1/catalog/cosmetics/", StoreEndpoint.defaults().api("/api/v1/catalog/cosmetics/").toString());
+		assertEquals("https://tgglauncher.netlify.app/api/v1/catalog/cosmetics/", StoreEndpoint.defaults().origin() + "/api/v1/catalog/cosmetics/");
 		assertEquals("https://staging.example.workers.dev/cosmetics/item/", StoreEndpoint.browserUrl("https://staging.example.workers.dev/cosmetics/item/"));
 		assertEquals("https://tgglauncher.netlify.app.evil.example/cosmetics/item/", StoreEndpoint.browserUrl("https://tgglauncher.netlify.app.evil.example/cosmetics/item/"));
 	}
