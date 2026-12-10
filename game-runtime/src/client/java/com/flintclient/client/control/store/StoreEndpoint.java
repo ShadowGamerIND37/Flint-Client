@@ -26,7 +26,9 @@ import org.jspecify.annotations.Nullable;
  * with credentials, a query, or a {@code .}/{@code ..} path segment. Pure Java; version-neutral.
  */
 public final class StoreEndpoint {
-	public static final String DEFAULT_BASE = "https://store.flintclient.com";
+	public static final String DEFAULT_BASE = "https://tgglauncher.netlify.app";
+	/** Public website alias for browser pages; API and asset traffic stay on {@link #DEFAULT_BASE}. */
+	public static final String WEBSITE_BASE = "https://tgglauncher.netlify.app";
 	/** The Store API contract this runtime speaks ({@code /api/v1/}). */
 	public static final int CONTRACT_VERSION = 1;
 	/** A Store address for development or QA ({@code -Dflint.store.baseUrl=http://127.0.0.1:8787}). */
@@ -56,6 +58,24 @@ public final class StoreEndpoint {
 			throw new IllegalStateException("the default Store address is invalid");
 		}
 		return endpoint;
+	}
+
+	/** A production Store page for the browser, routed through the public website alias; staging URLs are left alone. */
+	public static String browserUrl(String url) {
+		try {
+			URI uri = new URI(url);
+			String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
+			String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.ROOT);
+			if (scheme.equals("https") && (host.equals("store.flintclient.com") || host.equals("tgglauncher.netlify.app")) && (uri.getPort() == -1 || uri.getPort() == 443)
+				&& uri.getRawUserInfo() == null) {
+				return WEBSITE_BASE + (uri.getRawPath() == null ? "" : uri.getRawPath())
+					+ (uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery())
+					+ (uri.getRawFragment() == null ? "" : "#" + uri.getRawFragment());
+			}
+		} catch (URISyntaxException ignored) {
+			// Keep a URL this helper cannot parse unchanged; the caller still uses Minecraft's link confirmation.
+		}
+		return url;
 	}
 
 	/** {@code url} as a Store base ({@code source} says where it came from, for the log), or null when it can't be one. */

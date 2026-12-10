@@ -1,6 +1,7 @@
 [build]
-  command = "npm --prefix website run check"
-  publish = "website"
+  base = "website"
+  command = "npm run check"
+  publish = "."
 
 [functions]
   directory = "netlify/functions"
@@ -8,6 +9,85 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Store pages live on this Netlify site. API and payment logic runs only in serverless functions.
+[[redirects]]
+  from = "/store"
+  to = "/store.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/store/*"
+  to = "/store.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/cosmetics"
+  to = "/store.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/cosmetics/*"
+  to = "/store.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/v1/*"
+  to = "/.netlify/functions/store-api-v1/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/auth/*"
+  to = "/.netlify/functions/store-auth/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/store/link/*"
+  to = "/.netlify/functions/store-auth/store/link/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/connect/discord/callback/"
+  to = "/.netlify/functions/store-auth/connect/discord/callback/"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/store/catalog"
+  to = "/.netlify/functions/store-catalog"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/store/orders"
+  to = "/.netlify/functions/store-orders"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/store/proof"
+  to = "/.netlify/functions/store-payment-proof"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/store/admin"
+  to = "/.netlify/functions/store-admin"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/store/setup"
+  to = "/.netlify/functions/store-schema"
+  status = 200
+  force = true
 
 [[redirects]]
   from = "/download/windows"

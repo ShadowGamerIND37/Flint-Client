@@ -678,7 +678,8 @@ final class RewardsPage extends Node {
 				}
 			}
 			case STORE_ACCOUNT -> say("Sign in to the TGGClient Store first", "Sign in once on the Store page in the TGGClient app.");
-			default -> say("Daily rewards aren't in this build", "Update TGGClient to collect Merits every day.");
+			case UNAVAILABLE -> say("Online rewards aren't enabled in this build", "Update TGGClient after online services are enabled.");
+			default -> say("Daily rewards are still loading", "TGGClient will check again automatically.");
 		}
 		float rad = MenuStyle.radius();
 		float bx = store.visible() ? store.x() + store.width() + u(16) : left;

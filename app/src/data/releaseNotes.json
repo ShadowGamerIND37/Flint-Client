@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.0.9",
+    "date": "2026-12-07",
+    "page_url": "https://flintclient.com/releases/1.0.9/",
+    "title": "A safer foundation for the TGGClient Store",
+    "summary": "Brings the launcher Store API up to date, adds linked Microsoft account pairing, and refreshes the in-game runtime for supported Minecraft versions.",
+    "points": [
+      "The launcher Store now speaks its existing API v1 contract for account inventory, cosmetics, Merit purchases, creators and community rewards.",
+      "Microsoft website sign-in can be linked only after approving a one-time code in the launcher, which verifies the Minecraft account with Mojang.",
+      "Online UPI orders remain pending until a person confirms the matching settled bank transaction. Offline ownership and skins stay on this device.",
+      "Updated the TGGClient in-game runtime mods across supported Minecraft versions."
+    ]
+  },
+  {
     "version": "1.0.8",
     "date": "2026-12-07",
     "page_url": "https://flintclient.com/releases/1.0.8/",

@@ -445,16 +445,16 @@ fn times_are_read_as_postgres_and_javascript_write_them() {
 
 #[test]
 fn only_a_safe_store_address_is_accepted() {
-    assert_eq!(store_origin("https://store.flintclient.com").unwrap().as_str(), "https://store.flintclient.com/");
+    assert_eq!(store_origin("https://tgglauncher.netlify.app").unwrap().as_str(), "https://tgglauncher.netlify.app/");
     assert!(store_origin("http://localhost:3214").is_some());
     assert!(store_origin("http://127.0.0.1:3214/").is_some());
-    for bad in ["http://store.flintclient.com", "https://store.flintclient.com/api", "https://user:pw@store.flintclient.com", "https://store.flintclient.com/?a=1", "file:///c:/x", "store.flintclient.com"] {
+    for bad in ["http://tgglauncher.netlify.app", "https://tgglauncher.netlify.app/api", "https://user:pw@tgglauncher.netlify.app", "https://tgglauncher.netlify.app/?a=1", "file:///c:/x", "tgglauncher.netlify.app"] {
         assert!(store_origin(bad).is_none(), "{bad}");
     }
     let local = Endpoints { store: store_origin("http://localhost:3214").unwrap(), mojang: Endpoints::production().mojang, access: None };
     assert_eq!(local.origin_key(), "localhost_3214");
-    assert_eq!((local.host(), Endpoints::production().host()), ("localhost:3214".into(), "store.flintclient.com".into()));
-    assert_eq!(Endpoints::production().origin_key(), "store.flintclient.com");
+    assert_eq!((local.host(), Endpoints::production().host()), ("localhost:3214".into(), "tgglauncher.netlify.app".into()));
+    assert_eq!(Endpoints::production().origin_key(), "tgglauncher.netlify.app");
     assert_eq!(Endpoints::production().store_base(), PRODUCTION_STORE);
     assert!(asset_url(&local, "http://localhost:3214/test-capes/ember-cape.png").is_some(), "the Store itself");
     assert!(asset_url(&local, "https://p.supabase.co/storage/v1/object/public/cosmetic-assets/a.png").is_some());
@@ -523,7 +523,7 @@ fn the_game_handoff_names_the_store_and_carries_nothing_private() {
     let written: Value = read_json(&state.paths.profile_dir("p1").join(".flint-store.json"));
     assert_eq!(
         written,
-        json!({ "schema": 1, "contractVersion": 1, "storeBaseUrl": "https://store.flintclient.com", "publicCosmeticsUrl": "https://store.flintclient.com/api/v1/players/cosmetics/", "equipRevision": 0,
+        json!({ "schema": 1, "contractVersion": 1, "storeBaseUrl": "https://tgglauncher.netlify.app", "publicCosmeticsUrl": "https://tgglauncher.netlify.app/api/v1/players/cosmetics/", "equipRevision": 0,
                 "assetCacheDir": asset_cache::dir(&state).to_str().unwrap() })
     );
     handoff::equip_changed(&state);
@@ -1120,7 +1120,7 @@ fn concurrent_writers_never_leave_half_a_file() {
 #[test]
 fn the_old_per_account_caches_are_removed() {
     let dir = TestDir::new();
-    let store = dir.0.join("store").join("store.flintclient.com");
+    let store = dir.0.join("store").join("tgglauncher.netlify.app");
     for sub in ["8667ba71b85a4004af54457a9734eed7/assets/strips", "community/assets"] {
         std::fs::create_dir_all(store.join(sub)).unwrap();
         std::fs::write(store.join(sub).join("a.png"), b"old").unwrap();

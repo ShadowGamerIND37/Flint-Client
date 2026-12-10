@@ -66,7 +66,7 @@ test("a send whose message arrived already shows once", () => {
 });
 
 test("the gift link names the friend for the Store", () => {
-  assert.equal(giftUrl("https://store.flintclient.com/", "8667ba71-b85a-4004-af54-457a9734eed7", "Steve & co"), "https://store.flintclient.com/cosmetics/?for=gift&to=8667ba71b85a4004af54457a9734eed7&toName=Steve%20%26%20co");
+  assert.equal(giftUrl("https://store.flintclient.com/", "8667ba71-b85a-4004-af54-457a9734eed7", "Steve & co"), "https://tgglauncher.netlify.app/store/cosmetics/?for=gift&to=8667ba71b85a4004af54457a9734eed7&toName=Steve%20%26%20co");
 });
 
 test("names and error codes", () => {

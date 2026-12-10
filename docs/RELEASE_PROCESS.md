@@ -31,20 +31,20 @@ private repo (Flint-Client-Development)              public repo (Flint-Client)
      tokens). Repository access: only `IconicDemon/Flint-Client`. Permissions: Contents read and write. Expiry of 90
      days or less; renew it before it lapses.
 5. **Public repository settings**: Settings → Actions → General → "Require approval for all outside collaborators" for
-   fork pull requests. The public repository has no secrets and no release workflows.
-6. **Short profile codes** (Right Shift → Profiles → Share gives `K7QX3M` instead of a long `FLINT-…` code). The game
-   runtime is built with Flint Backend's Supabase address and its **publishable (anon)** key, read from the build's
-   environment by `game-runtime/flint-services.gradle` and written into each runtime jar as
-   `assets/flintclient/flint-services.json`. They are never kept in the repository. Add them as environment
-   **variables** (Settings → Environments → `release` → Add variable; they are public values, the database limits
-   what they can do):
+   fork pull requests. The public repository has no secrets; its runtime-assets workflow uses only public environment
+   variables and the GitHub-provided token for uploading runtime files to a release.
+6. **Online game services** (presence, Daily Rewards and short profile codes). The game runtime is built with Flint Backend's
+   Supabase address and its **publishable (anon)** key, read from the build's environment by `game-runtime/flint-services.gradle`
+   and written into each runtime jar as `assets/flintclient/flint-services.json`. These are public values limited by the
+   database, never service-role secrets. Add them as **variables** in the `release` environment in both the private release
+   repository and the public `ShadowGamerIND37/Flint-Client` repository (Settings → Environments → `release` → Add variable):
    - `FLINT_SUPABASE_URL`: `https://<project ref>.supabase.co`
    - `FLINT_SUPABASE_ANON_KEY`: Supabase → Project Settings → API Keys → the publishable (anon) key. The build refuses
      a secret / service-role key.
 
-   For a local release build, set the same two in the shell before `npm run release`. Without them the build still
-   works and Share copies long codes. The Backend's migration `20261027000100_profile_share_codes.sql` must be applied
-   first (Flint Backend README → Profile share codes).
+   For a local runtime build, set the same two in the shell before Gradle. Without them a local build remains possible,
+   but presence, Daily Rewards and short profile codes are unavailable; published runtime assets are guarded against this.
+   The corresponding Flint Backend migrations must be applied before release.
 
 Apple notarization (optional, later): with an Apple Developer account, add `APPLE_CERTIFICATE`,
 `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_API_ISSUER`, `APPLE_API_KEY` and the key file (see

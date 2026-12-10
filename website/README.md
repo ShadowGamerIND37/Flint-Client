@@ -1,32 +1,27 @@
 # TGGClient website
 
-A dependency-free, responsive landing and download site for the TGGClient launcher. Windows download buttons resolve the latest stable `TGGClient_<version>_x64-setup.exe` from GitHub Releases and send visitors directly to GitHub.
+The website landing page, Store UI, and Netlify serverless API live in this directory. The Store uses MongoDB for catalog, orders, sessions, inventory, and private GridFS payment proofs; setup and safety requirements are in [`STORE_SETUP.md`](STORE_SETUP.md).
 
-## Run locally
+## Local checks and preview
 
 ```sh
 cd website
+npm ci
+npm run check
 npm run dev
 ```
 
-The server binds to `0.0.0.0:4173` by default. Set `PORT` or `HOST` to change it. It uses only Node.js built-ins and serves the folder as static files.
+The Node preview serves the static pages on `0.0.0.0:4173` (override with `PORT`/`HOST`). It deliberately responds `503` to Store API routes; it does not emulate Netlify Functions or connect to a database. Do not enter production credentials in a local shell. For isolated backend integration tests, use a dedicated non-production MongoDB and the documented Netlify-compatible environment.
 
-## Verify
+## Netlify deployment
 
-```sh
-npm run check
-```
+The repository-root `netlify.toml` sets `website/` as the build base, runs `npm run check`, publishes the website, and bundles `website/netlify/functions/`. It rewrites `/api/v1/*`, `/api/store/*`, Microsoft sign-in, launcher linking, Discord callback, and Store page aliases to the corresponding functions/pages. Ensure the Netlify site is connected to this repository and uses the checked-in configuration; do not override its base or publish directory in the dashboard.
 
-## Deploy to Netlify
+Before enabling paid or account-linked features, follow [`STORE_SETUP.md`](STORE_SETUP.md): rotate the previously exposed MongoDB credential, configure server-only database/OAuth/admin variables, verify the merchant UPI details, initialize indexes, and test on a transaction-capable non-production database. The static local preview is not evidence that those services are configured.
 
-`../netlify.toml` configures the repository root for Netlify. Connect this GitHub repository to Netlify and leave the base directory blank; Netlify will run the validation command, publish `website/`, and deploy the function in `netlify/functions/`. There are no environment variables or API tokens to configure.
+## Downloads
 
-- `/download/windows` resolves the latest stable installer on the server and redirects to its GitHub asset. If GitHub is unavailable, it falls back to the v1.0.7 installer.
-- `/download` redirects to the latest GitHub release page.
-- `website/404.html` and `website/_headers` provide a branded not-found page and basic security/cache headers.
+- `/download/windows` resolves the latest stable `TGGClient_<version>_x64-setup.exe` release asset and redirects to GitHub; if GitHub cannot be reached, it falls back to the v1.0.9 installer.
+- `/download` redirects to the latest GitHub release.
 
-The browser also refreshes the displayed release version and download URL from GitHub's public Releases API. The Changelog section loads recent stable release notes from that API, with search and progressive loading; if the API is unavailable, the site links visitors to the complete GitHub release history. For local preview, the built-in Node server implements the same download route.
-
-The site is plain static HTML, CSS, JavaScript and assets apart from the single small Netlify Function. The installer asset must follow `TGGClient_<major>.<minor>.<patch>_x64-setup.exe` for automatic discovery.
-
-The launcher window in the hero is an interface illustration, not a screenshot of a particular build. Artwork and font credits are listed in `ASSET_SOURCES.md`.
+The landing-page changelog reads public stable release metadata from GitHub and falls back to the release history when unavailable. Artwork and font credits are listed in [`ASSET_SOURCES.md`](ASSET_SOURCES.md).

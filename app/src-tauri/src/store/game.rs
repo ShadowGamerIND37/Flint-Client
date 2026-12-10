@@ -98,7 +98,7 @@ pub struct GameShopItem {
 #[derive(Serialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct GameCosmetics {
-    /// The Store's address (`https://store.flintclient.com`), for "Get more".
+    /// The Store's address (`https://tgglauncher.netlify.app`), for "Get more".
     pub store_url: String,
     pub name: Option<String>,
     pub items: Vec<GameItem>,

@@ -748,14 +748,14 @@ final class WardrobePage extends Node {
 	private void openStore(@Nullable Item item) {
 		Cosmetics c = shown;
 		String base = (c != null ? c.storeUrl() : StoreEndpoint.DEFAULT_BASE) + "/cosmetics/";
-		openLink.accept(item != null && item.slug() != null ? base + item.slug() + "/" : base);
+		openLink.accept(StoreEndpoint.browserUrl(item != null && item.slug() != null ? base + item.slug() + "/" : base));
 	}
 
 	/** The Store's gift page for {@code item} (Feather's Gift Player): the Store asks whom it is for. */
 	private void openGift(Item item) {
 		Cosmetics c = shown;
 		String base = (c != null ? c.storeUrl() : StoreEndpoint.DEFAULT_BASE) + "/cosmetics/";
-		openLink.accept(item.slug() != null ? base + item.slug() + "/?for=gift" : base);
+		openLink.accept(StoreEndpoint.browserUrl(item.slug() != null ? base + item.slug() + "/?for=gift" : base));
 	}
 
 	/** Whether {@code e} is one of the Store's that the account can buy (a reward unlocks instead): Buy and Gift. */
@@ -3211,7 +3211,7 @@ final class WardrobePage extends Node {
 				}
 			}
 			if (b.url() != null) {
-				openLink.accept(b.url());
+				openLink.accept(StoreEndpoint.browserUrl(b.url()));
 			}
 		}
 

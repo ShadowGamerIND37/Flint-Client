@@ -1,4 +1,4 @@
-//! The TGGClient Store (store.flintclient.com) from the launcher: signing in with proof of Minecraft ownership, the account's
+//! The TGGClient Store (tgglauncher.netlify.app) from the launcher: signing in with proof of Minecraft ownership, the account's
 //! Store inventory and Store Merit balance, equipping cosmetics, and approving a browser's Store sign-in. The contract is the
 //! Store's versioned launcher API (its `docs/LAUNCHER-API.md`, v1); this is a port of its reference client
 //! (`clients/launcher-sync.ts`). Nothing here invents another contract.
@@ -61,7 +61,7 @@ use url::Url;
 
 /// The launcher API version this client speaks (`/api/v1/`).
 pub const CONTRACT_VERSION: u32 = 1;
-pub const PRODUCTION_STORE: &str = "https://store.flintclient.com";
+pub const PRODUCTION_STORE: &str = "https://tgglauncher.netlify.app";
 pub const MOJANG_SESSION_SERVER: &str = "https://sessionserver.mojang.com";
 /// The slots the Store knows (`player_set_equipped`), and the slot each kind is worn in: [`kinds`].
 pub use kinds::SLOTS;
@@ -121,7 +121,7 @@ pub fn access_token_for(development: bool, store: &Url, id: Option<String>, secr
 }
 
 impl Endpoints {
-    /// The Store this build talks to: store.flintclient.com, or a staging build's own staging Store (channel.rs).
+    /// The Store this build talks to: tgglauncher.netlify.app, or a staging build's own staging Store (channel.rs).
     pub fn production() -> Self {
         let store = if crate::channel::STAGING { crate::channel::STAGING_STORE } else { PRODUCTION_STORE };
         Self { store: Url::parse(store).expect("valid"), mojang: Url::parse(MOJANG_SESSION_SERVER).expect("valid"), access: None }
@@ -147,12 +147,12 @@ impl Endpoints {
         self.store.join(path).expect("API paths are valid")
     }
 
-    /// The Store's origin as shown to the player and passed to the game: `https://store.flintclient.com`.
+    /// The Store's origin as shown to the player and passed to the game: `https://tgglauncher.netlify.app`.
     pub fn store_base(&self) -> String {
         self.store.as_str().trim_end_matches('/').to_owned()
     }
 
-    /// The Store's address as the player sees it: `store.flintclient.com`, `localhost:3214`.
+    /// The Store's address as the player sees it: `tgglauncher.netlify.app`, `localhost:3214`.
     pub fn host(&self) -> String {
         match (self.store.host_str(), self.store.port()) {
             (Some(host), Some(port)) => format!("{host}:{port}"),
@@ -161,7 +161,7 @@ impl Endpoints {
         }
     }
 
-    /// The Store's origin as a file and keychain name: `store.flintclient.com`, `localhost_3214`.
+    /// The Store's origin as a file and keychain name: `tgglauncher.netlify.app`, `localhost_3214`.
     pub fn origin_key(&self) -> String {
         let host = self.store.host_str().unwrap_or("store");
         let name = match self.store.port() {
