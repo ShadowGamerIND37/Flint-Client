@@ -287,7 +287,6 @@ final class RewardsPage extends Node {
 	@Override
 	protected void paintChildren(Canvas c) {
 		paintChild(c, close);
-		MenuStyle.appearing(c, store, enter(DAYS + 1), d(10), (canvas, node) -> paintChild(canvas, node));
 		MenuStyle.appearing(c, claim, enter(DAYS + 1), d(10), (canvas, node) -> paintChild(canvas, node));
 	}
 
