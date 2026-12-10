@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.0.10",
+    "date": "2026-12-07",
+    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.10",
+    "title": "Minecraft cosmetics restored",
+    "summary": "The in-game Cosmetics window now loads the full wardrobe again, with the cape view preserved on older Minecraft versions.",
+    "points": [
+      "Restored the full in-game cosmetics list on supported versions, including capes, animated capes, pets, emotes and other items.",
+      "Fixed the Cosmetics window accidentally opening in local-skins-only mode, which hid the Store-backed cosmetics list.",
+      "The Logs tab now starts following Minecraft logs during launch, so it discovers new files and streams output live."
+    ]
+  },
+  {
     "version": "1.0.9",
     "date": "2026-12-07",
     "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.9",

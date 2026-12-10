@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const host = process.env.HOST || "0.0.0.0";
 const port = Number.parseInt(process.env.PORT || "4173", 10);
-const fallbackDownload = "https://github.com/ShadowGamerIND37/Flint-Client/releases/download/v1.0.9/TGGClient_1.0.9_x64-setup.exe";
+const fallbackDownload = "https://github.com/ShadowGamerIND37/Flint-Client/releases/download/v1.0.10/TGGClient_1.0.10_x64-setup.exe";
 const mime = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",

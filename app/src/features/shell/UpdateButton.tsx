@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useT } from "../../lib/i18n";
 import { Markdown } from "../../lib/markdown";
 import { useStoreSelect } from "../../lib/store";
-import { canInstallNow, downloadUpdate, installAndRestart, megabytes, progressLabel, releaseName, retryUpdate, useUpdates } from "../../lib/updater";
+import { canInstallNow, downloadUpdate, installAndRestart, megabytes, progressLabel, releaseName, retryUpdate, shouldAutoDownload, useUpdates } from "../../lib/updater";
 import { Button, Progress, Spinner } from "../../ui/controls";
 import { Icon } from "../../ui/Icon";
 import { TGGMark } from "../../ui/Logo";
@@ -27,11 +27,9 @@ function WhatsNew({ notes }: { notes: string }) {
 }
 
 /**
- * The top bar's Update action, beside the account chip. Nothing shows while TGGClient is current (or while a quiet check
- * runs); once a newer version is published it appears as a compact "Update" chip. Its panel is short on purpose (owner,
- * 1.0.4): the version, the release's name and one Update button. The full notes are in News and on the GitHub release page.
- * Update downloads with real progress, checks the signature, then restarts TGGClient into the new version by itself, unless
- * Minecraft is running: then it waits, so a game is never cut short.
+ * The top bar's update status, beside the account chip. Nothing shows while TGGClient is current (or while a quiet check
+ * runs); when a newer signed version is found, it downloads automatically with real progress and installs/restarts at the
+ * first safe moment. If Minecraft is starting or running, the verified update waits until it closes.
  */
 export function UpdateButton() {
   const t = useT();
@@ -40,16 +38,19 @@ export function UpdateButton() {
   const [open, setOpen] = useState(false);
   // The release's name is known while the update is "available"; it stays shown through download and install.
   const [name, setName] = useState<string | null>(null);
-  // Update was pressed here: once the download is ready, TGGClient restarts into it by itself (when no game runs).
-  const [auto, setAuto] = useState(false);
   const anchor = useRef<HTMLButtonElement>(null);
 
+  // Checking is automatic, so make discovery automatic too: fetch the signed update as soon as it is offered.
   useEffect(() => {
-    if (update.phase === "available") setName(releaseName(update.notes));
+    if (shouldAutoDownload(update)) {
+      setName(releaseName(update.notes));
+      void downloadUpdate();
+    }
   }, [update]);
+  // Apply it and restart at the first safe moment. A running/launching Minecraft session always wins.
   useEffect(() => {
-    if (auto && update.phase === "ready" && canInstallNow(update, gameRunning)) void installAndRestart(gameRunning);
-  }, [auto, update, gameRunning]);
+    if (update.phase === "ready" && canInstallNow(update, gameRunning)) void installAndRestart(gameRunning);
+  }, [update, gameRunning]);
 
   const visible =
     update.phase === "available" ||
@@ -67,10 +68,7 @@ export function UpdateButton() {
     : t("shell.update.chip");
   const version = "version" in update ? update.version : null;
   const share = update.phase === "downloading" && update.total ? Math.min(1, update.received / update.total) : null;
-  const start = () => {
-    setAuto(true);
-    void downloadUpdate();
-  };
+  const start = () => void downloadUpdate();
 
   return (
     <>
@@ -95,8 +93,8 @@ export function UpdateButton() {
       </button>
       <Popover anchor={anchor} open={open} onClose={() => setOpen(false)} placement="bottom-end" label={t("shell.update.panelLabel")} className="update-pop">
         {update.phase === "available" ? (
-          // The update is one click: the big primary button first (download + apply, no scrolling), a compact line of what
-          // it is, and the changelog tucked below as "See what's new".
+          // Automatic download starts as soon as the signed version is found. Keep a manual start action available in
+          // case the player opens the panel before that effect runs.
           <>
             <Button variant="primary" icon="download" size="lg" className="update-go update-go-primary" onClick={start} data-autofocus>
               {t("shell.update.updateTo", { version: update.version })}

@@ -1321,7 +1321,9 @@ function LogsTab({ profile }: { profile: Profile }) {
   const readRequest = useRef(0);
   const t = useT();
   const toast = useToast();
-  const running = useStoreSelect((s) => s.states[profile.id]?.state === "running");
+  const gameState = useStoreSelect((s) => s.states[profile.id]?.state);
+  // Start tailing during launch too: a profile may have no log files yet when the Logs tab first opens.
+  const gameActive = gameState === "launching" || gameState === "running";
   const followTail = useRef(true);
 
   useEffect(() => {
@@ -1344,12 +1346,13 @@ function LogsTab({ profile }: { profile: Profile }) {
     followTail.current = true;
   }, [open, profile.id]);
 
-  // While Minecraft is running, keep the selected log fresh without requiring the player to click Reload.
+  // Poll the log list from launch-start, not only after a log is selected: a new instance can have no files yet when
+  // the player opens this tab. Each refresh also rereads the selected log so output streams into the view live.
   useEffect(() => {
-    if (!running || open?.kind !== "log" || open.folder !== "logs") return;
-    const timer = window.setInterval(() => setRevision((r) => r + 1), 1200);
+    if (!gameActive) return;
+    const timer = window.setInterval(() => setRevision((r) => r + 1), 900);
     return () => window.clearInterval(timer);
-  }, [open?.folder, open?.kind, open?.name, profile.id, running]);
+  }, [gameActive, profile.id]);
 
   useEffect(() => {
     if (!open) return;
@@ -1439,7 +1442,7 @@ function LogsTab({ profile }: { profile: Profile }) {
             <strong>{open?.name}</strong>
             <span className="faint log-meta">
               <span>{t(open?.kind === "crash" ? "workspace.logs.crashReport" : open?.name === "flint-launch.log" ? "workspace.logs.launchLog" : "workspace.logs.minecraftLog")} · {t("workspace.logs.tokensHidden")}</span>
-              {running && open?.kind === "log" && <span className="log-live" title={t("workspace.logs.live")}><i />LIVE</span>}
+              {gameActive && open?.kind === "log" && <span className="log-live" title={t("workspace.logs.live")}><i />LIVE</span>}
             </span>
           </span>
           <span className="log-counts">

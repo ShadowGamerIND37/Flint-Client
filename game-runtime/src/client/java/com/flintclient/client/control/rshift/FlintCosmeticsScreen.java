@@ -76,26 +76,41 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 		return on;
 	}
 
-	private final WardrobePage wardrobe;
+	private final @Nullable CosmeticsPage page;
+	private final @Nullable WardrobePage wardrobe;
 
 	public FlintCosmeticsScreen(@Nullable Object parent) {
-		super("Cosmetics", parent, 1500, 840);
-		wardrobe = new WardrobePage(this, this::openLink, false, true);
+		// Do not force the skin-library-only mode here: it skips the Store list and hides capes, pets, emotes and other cosmetics.
+		super("Cosmetics", parent, wardrobe() ? 1500 : 1240, wardrobe() ? 840 : 680);
+		if (wardrobe()) {
+			page = null;
+			wardrobe = new WardrobePage(this, this::openLink, false);
+		} else {
+			page = new CosmeticsPage();
+			wardrobe = null;
+		}
 	}
 
 	@Override
 	protected boolean bare() {
-		return true;
+		return wardrobe();
 	}
 
 	@Override
 	protected Node content() {
-		return wardrobe;
+		return wardrobe != null ? wardrobe : java.util.Objects.requireNonNull(page);
 	}
 
 	@Override
 	protected void step() {
-		wardrobe.step();
+		if (wardrobe != null) {
+			wardrobe.step();
+			return;
+		}
+		CosmeticsPage p = java.util.Objects.requireNonNull(page);
+		p.client.tick();
+		p.followLauncher();
+		p.rebuild();
 	}
 
 	@Override
@@ -105,7 +120,7 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 	/** Escape clears the search first, then closes the window. */
 	@Override
 	protected void onEscape() {
-		boolean cleared = wardrobe.clearSearch();
+		boolean cleared = wardrobe != null ? wardrobe.clearSearch() : java.util.Objects.requireNonNull(page).clearSearch();
 		if (!cleared) {
 			super.onEscape();
 		}

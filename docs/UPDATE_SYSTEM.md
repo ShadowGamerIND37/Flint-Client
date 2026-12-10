@@ -6,31 +6,34 @@ is installed. This document describes how it works, what was tested, and its lim
 
 ## How it works
 
-1. **Check.** About 4 seconds after start-up, and every 6 hours while Flint is open, the launcher fetches
-   `https://github.com/IconicDemon/Flint-Client/releases/download/updater-beta/latest.json` (15-second timeout).
-   The request runs in the background and never delays the launcher. A quiet check that fails (offline, server down,
-   no build for this computer) shows nothing.
-2. **Offer.** If the manifest names a version newer than the installed one (semantic-version comparison), an
-   **Update** chip appears in the top bar, beside the account chip. Its panel shows the version and release notes.
-3. **Download.** "Download update" downloads with real progress (bytes received from the updater's events; the chip
-   shows the percentage). The download is then checked against the signature in the manifest and the public key in
-   the app. A file that fails the check is discarded.
-4. **Install.** "Restart to update" replaces the app and restarts Flint into the new version. It is disabled while a
-   game launched from Flint is starting or running, so a game is never cut short. Profiles, worlds, accounts and
-   settings live in TGGClient's data folder (`~/Library/Application Support/TGGClient`, `%APPDATA%\TGGClient`; older folder names are migrated safely on first start)
-   and are not touched.
-5. **Manual check.** Settings → General → About Flint → "Check for updates" reports "You're up to date", the new
-   version, or a short error.
+1. **Check.** About 4 seconds after start-up, then every 6 hours, the launcher checks the configured Tauri updater
+   endpoint in the background (15-second timeout). A quiet network failure never blocks launch or replaces a good
+   status; it is retried with backoff. Settings → General → About → "Check for updates" also checks on demand.
+2. **No update.** A successful check with no newer version records "You're up to date" in Settings → About.
+3. **Automatic update.** When a newer version is offered, the launcher immediately downloads it and shows real progress
+   from the updater's byte events. Tauri verifies the signature against the public key compiled into the app; a bad or
+   incomplete download is rejected.
+4. **Safe install.** Once verified, the launcher installs and restarts itself automatically as soon as no Minecraft
+   game launched by TGGClient is starting or running. If a game is active, the download waits ready and installation
+   resumes automatically after the game closes. The game is never interrupted. Profiles, worlds, accounts and settings
+   are not touched.
+5. **Recovery.** Failed downloads or installs show a short error and a Retry action. Check failures are retried quietly;
+   a manual check reports "You're up to date", the available version, or a short error.
 
-| State | Top bar | Settings → About Flint |
+| State | Top bar | Settings → About |
 |---|---|---|
-| Up to date / quiet check | nothing | "You're up to date" (after a manual check) |
+| Up to date | nothing | "You're up to date" (after any successful check) |
 | Checking (manual) | nothing | "Checking…" |
-| Update available | **Update** | "Flint x.y.z is available" |
-| Downloading | spinner and percentage | "Downloading Flint x.y.z" |
-| Ready | **Restart to update** (filled orange) | "Restart Flint to finish updating" |
+| Downloading | spinner and real percentage | "Downloading TGGClient x.y.z" |
+| Waiting for Minecraft to close | ready update chip | update version and wait message |
+| Installing | spinner | install/restart message |
 | Failed check (manual) | nothing | the error |
 | Failed download or install | **Update failed** (red) with Retry | nothing |
+
+**Publishing prerequisite:** auto-update is intentionally signed-only. A release must include a valid `latest.json`,
+update archive/installer, and matching signature for the user's platform. The Windows release workflow currently builds
+an installer but does not publish updater manifests or signatures, so releases cannot yet offer signed in-place updates;
+users can install the published installer. Do not weaken signature verification to work around missing release assets.
 
 ### Safety properties
 
@@ -42,11 +45,10 @@ is installed. This document describes how it works, what was tested, and its lim
 - **No downgrades.** Only a strictly newer version is offered (`allowDowngrades` is off).
 - **HTTPS only.** Release builds refuse a plain-HTTP update address. Local tests pass a test-only override on the build
   command line; it is never in `tauri.conf.json` (a unit test checks this).
-- **Only built platforms.** `latest.json` lists only the platforms that were built and signed in that release
-  (`app/scripts/updater-manifest.mjs` refuses a platform without a signature file, or a non-HTTPS URL). Until Windows is
-  verified on a real PC, the manifest lists only `darwin-aarch64`, and Windows copies see no update.
-- **Players get an update only when it is promoted.** Releases are created as drafts. Installed copies read only the
-  `updater-beta` release, which changes only through the "Promote update" workflow, started by the owner.
+- **Only built platforms.** `latest.json` lists only platforms explicitly supplied with a signed artifact
+  (`app/scripts/updater-manifest.mjs` refuses a missing signature file or a non-HTTPS URL).
+- **No unsigned fallback.** If a published release has no valid manifest and signed artifact for the current platform,
+   the launcher keeps running and does not install anything. Current releases have no updater manifest/signature asset.
 
 ## Files
 
