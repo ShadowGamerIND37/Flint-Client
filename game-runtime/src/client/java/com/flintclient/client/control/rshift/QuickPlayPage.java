@@ -4,8 +4,6 @@ import static com.flintclient.client.control.rshift.MenuStyle.d;
 
 import com.flintclient.client.control.rshift.MenuStyle.Label;
 import com.flintclient.client.control.rshift.MenuStyle.Type;
-import com.flintclient.client.module.servers.QuickPlay;
-import com.flintclient.client.module.servers.ServerShortcuts;
 import com.flintclient.client.platform.MenuHost;
 import com.flintclient.client.render.Canvas;
 import com.flintclient.client.render.Palette;
@@ -31,7 +29,7 @@ final class QuickPlayPage extends Node {
 	private final Label message = new Label(Type.ROW_NOTE, "");
 	private final ScrollView scroll;
 	private final Rows rows = new Rows();
-	private List<QuickPlay.Entry> pins = List.of();
+	private List<MenuHost.PinnedServer> pins = List.of();
 	private long noteAt;
 	private boolean noteBad;
 
@@ -43,17 +41,17 @@ final class QuickPlayPage extends Node {
 	}
 
 	private void refresh() {
-		pins = ServerShortcuts.pins();
+		pins = MenuHost.quickPlayPins();
 		while (rows.childCount() > 0) {
 			rows.remove(rows.child(0));
 		}
-		for (QuickPlay.Entry pin : pins) {
+		for (MenuHost.PinnedServer pin : pins) {
 			rows.add(new ServerCard(pin));
 		}
 		invalidate();
 	}
 
-	private void join(QuickPlay.Entry pin) {
+	private void join(MenuHost.PinnedServer pin) {
 		String blocked = MenuHost.multiplayerBlocked();
 		if (blocked != null) {
 			say(blocked, true);
@@ -114,7 +112,7 @@ final class QuickPlayPage extends Node {
 		private final Label address;
 		private final Label join = new Label(Type.BUTTON, "Join");
 
-		ServerCard(QuickPlay.Entry pin) {
+		ServerCard(MenuHost.PinnedServer pin) {
 			super(() -> join(pin));
 			name = new Label(Type.SENTENCE, pin.name());
 			address = new Label(Type.ROW_NOTE, pin.address());

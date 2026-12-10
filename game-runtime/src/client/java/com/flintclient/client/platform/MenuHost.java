@@ -11,6 +11,7 @@ import com.flintclient.client.control.platform.Mc263ControlPlatform;
 import com.flintclient.client.control.rshift.PacksPanel;
 import com.flintclient.client.control.rshift.TierTaggerPanel;
 import com.flintclient.client.control.store.ControlSettings;
+import com.flintclient.client.module.servers.ServerShortcuts;
 import com.flintclient.client.ui.kit.Node;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -24,6 +25,10 @@ import org.jspecify.annotations.Nullable;
  * these are TGGClient's Control Center ({@code control.ControlCenter}) and Minecraft's key mappings. Platform class (see {@link Clock}). Render thread.
  */
 public final class MenuHost {
+	/** A pinned server as the shared menu needs it; Minecraft-facing pin storage stays behind this platform boundary. */
+	public record PinnedServer(String name, String address) {
+	}
+
 	private MenuHost() {
 	}
 
@@ -240,6 +245,11 @@ public final class MenuHost {
 	public static @Nullable String languageCode() {
 		Minecraft mc = Minecraft.getInstance();
 		return mc == null || mc.options == null ? null : mc.options.languageCode;
+	}
+
+	/** The pins shown by the shared Right Shift Quick Play page. */
+	public static List<PinnedServer> quickPlayPins() {
+		return ServerShortcuts.pins().stream().map(pin -> new PinnedServer(pin.name(), pin.address())).toList();
 	}
 
 	/** Why the player can't play online now (Minecraft's own reason: a ban, parental controls), or null when they can. */
