@@ -176,10 +176,11 @@ async fn download_runtime(state: &AppState, line: &str) -> Result<Vec<u8>, Strin
     Ok(bytes.to_vec())
 }
 
-/// Minecraft versions the runtime is built against and tested on, with the line whose jar they get
-/// (that jar's fabric.mod.json requires ~line on 26.x, and exactly the versions listed here on 1.21.x and 1.19.x). One
-/// 26.1 jar serves every 26.1 release. A release newer than all of them gets the newest line (see [NEWEST_LINE]).
+/// Minecraft versions and the runtime line assigned to them. Native lines are built and tested individually; 26.4 currently
+/// uses the 26.3 compatibility jar until a 26.4 overlay can be built and verified. A jar's `fabric.mod.json` requires ~line
+/// on 26.x, and exactly the versions listed here on 1.21.x and 1.19.x. A newer release falls back to [NEWEST_LINE].
 const SUPPORTED_VERSIONS: &[(&str, &str)] = &[
+    ("26.4", "26.3"),
     ("26.3", "26.3"),
     ("26.2", "26.2"),
     ("26.1.2", "26.1"),
@@ -505,12 +506,12 @@ mod tests {
     }
 
     #[test]
-    fn only_fabric_on_a_tested_version_gets_the_runtime() {
+    fn only_fabric_on_supported_or_compatibility_versions_gets_the_runtime() {
         assert!(supports(&profile("26.3", "fabric")));
         assert!(supports(&profile("26.2", "fabric")));
         assert!(!supports(&profile("26.3", "vanilla")));
         assert!(!supports(&profile("26.2", "quilt")));
-        // Newer releases than any line get the newest line's jar; snapshots don't.
+        // 26.4 and newer releases use the newest compatibility jar; snapshots don't.
         assert!(supports(&profile("26.3.1", "fabric")));
         assert!(supports(&profile("26.4", "fabric")));
         assert!(!supports(&profile("26.4", "vanilla")));

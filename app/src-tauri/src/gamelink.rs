@@ -1651,10 +1651,11 @@ impl Backend for AppBackend {
         let app = self.app.clone();
         async move {
             let state = tauri::Manager::state::<crate::core::AppState>(&app);
-            crate::skin_library::apply(&app, &state, &playing, &id, &variant).await?;
+            let profile = crate::skin_library::apply(&app, &state, &playing, &id, &variant).await?;
+            let local_only = profile["local"].as_bool().unwrap_or(false);
             // The launcher's window shows the new skin too (its Skins page and account card read it again).
             let _ = tauri::Emitter::emit(&app, "skin-library-changed", json!({ "account": playing, "applied": id }));
-            Ok(json!({ "applied": id, "variant": variant }))
+            Ok(json!({ "applied": id, "variant": variant, "localOnly": local_only }))
         }
     }
 

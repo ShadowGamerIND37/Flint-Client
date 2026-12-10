@@ -1,6 +1,6 @@
 [package]
 name = "flint-app"
-version = "1.0.7"
+version = "1.0.8"
 description = "The TGGClient desktop application"
 authors = ["TGGClient"]
 license = "GPL-3.0-only"

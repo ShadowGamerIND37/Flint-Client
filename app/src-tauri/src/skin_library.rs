@@ -1,8 +1,8 @@
 //! The skin changer's list: skins the player added, by a Minecraft username or by an image's address, kept on this computer
-//! per account. Adding never changes anything on the account: a skin only goes on when the player picks it, chooses Classic
-//! or Slim and presses Apply, which uploads it with Minecraft's official skin endpoint (`skins::upload`), the same call the
-//! Skins page's Apply makes. Shared by the launcher's wardrobe (the `skin_library_*` commands) and the game's Cosmetics
-//! window (the game link's `skinsList`, `skinAdd`, `skinArt`, `skinApply`, `skinRemove`).
+//! per account. Adding never changes anything on the account: a skin only goes on when the player picks it and presses Apply.
+//! For an authenticated account, Apply uploads through Minecraft's official skin endpoint; for an offline identity, it saves a
+//! local skin for that identity and never contacts Mojang's skin endpoint. Shared by the launcher's wardrobe (`skin_library_*`)
+//! and the game's Cosmetics window (the game link's `skinsList`, `skinAdd`, `skinArt`, `skinApply`, `skinRemove`).
 //!
 //! - Stored in `<data>/skins/library/<account>/`: `library.json` (the list, newest first) and `<id>.png` per skin, where the
 //!   id is the PNG's SHA-256. The same picture added twice is one entry (moved to the top).
@@ -402,13 +402,14 @@ fn now_ms() -> u64 {
 
 // ---------- the app's side: the account's folder, the signed-in account for Apply ----------
 
-/// Accounts the list may be kept for: TGGClient's signed-in Minecraft accounts (not the QA identity).
+/// Accounts the list may be kept for: TGGClient's signed-in or offline identities (not the QA identity).
 fn check_account(state: &AppState, account: &str) -> CmdResult<String> {
     let uuid = crate::store::canonical(account).ok_or("That isn't a Minecraft account.")?;
     let accounts = crate::auth::load_accounts(state);
     let found = accounts.accounts.iter().find(|a| crate::store::canonical(&a.uuid).as_deref() == Some(uuid.as_str()));
     match found {
         None => Err("That account isn't signed in to TGGClient.".into()),
+        Some(a) if a.qa => Err("Test identities can't save or apply skins.".into()),
         Some(a) => Ok(a.uuid.clone()),
     }
 }

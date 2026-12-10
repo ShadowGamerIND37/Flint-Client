@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.0.8",
+    "date": "2026-12-07",
+    "page_url": "https://flintclient.com/releases/1.0.8/",
+    "title": "Offline identity skins and Minecraft 26.4 artwork",
+    "summary": "Use a local skin with an offline identity, see custom Minecraft 26.4 Deep Freeze artwork, and receive refreshed game-runtime mods.",
+    "points": [
+      "Offline skins stay on this computer and are tied only to the selected offline identity; they are never uploaded or shown to other players.",
+      "Minecraft 26.4 now has its own launcher listing and Deep Freeze banner artwork. The available runtime is a 26.3 compatibility build, not a native 26.4-tested mod.",
+      "Refreshed the launcher and game-runtime builds for supported Minecraft versions."
+    ]
+  },
+  {
     "version": "1.0.7",
     "date": "2026-12-07",
     "page_url": "https://flintclient.com/releases/1.0.7/",

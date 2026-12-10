@@ -19,6 +19,7 @@ abstract class MinecraftMixin {
 	@Inject(method = "tick()V", at = @At("HEAD"))
 	private void flint$watchHeldKeys(CallbackInfo callback) {
 		ControlCenter.onClientTick();
+		com.flintclient.client.control.rshift.OfflineSkin.tick();
 	}
 
 	@Inject(method = "handleKeybinds", at = @At("HEAD"))

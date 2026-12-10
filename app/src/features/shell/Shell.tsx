@@ -8,6 +8,7 @@ import { prefetchSkinProfile } from "../../lib/skinProfiles";
 import { bytes } from "../../lib/format";
 import { useT, type MessageKey } from "../../lib/i18n";
 import { sidebarProfiles } from "../../lib/profileOrder";
+import { versionMeta } from "../../lib/versions";
 import { useSettings } from "../../lib/settings";
 import { jobActive, useStoreSelect } from "../../lib/store";
 import { Button, IconButton, Progress, Spinner } from "../../ui/controls";
@@ -309,7 +310,18 @@ function SidebarProfiles({ button, active, navigate, openId }: { button: React.R
                       setMenuFor(p);
                     }}
                   >
-                    <ProfileIcon profile={p} size={34} />
+                    <span
+                      className="rail-profile-versioned"
+                      style={{ backgroundImage: `url(${versionMeta(p.gameVersion).thumb})` }}
+                      aria-hidden="true"
+                    >
+                      {(p.icon || p.modpack?.iconUrl) && (
+                        <span className="rail-profile-own-icon">
+                          <ProfileIcon profile={p} size={17} />
+                        </span>
+                      )}
+                      <span className="rail-profile-version">{p.gameVersion}</span>
+                    </span>
                     {p.pinnedAt ? <span className="rail-pin" aria-hidden /> : null}
                   </button>
                 </Tooltip>

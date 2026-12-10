@@ -143,13 +143,14 @@ function SkinsPageRevamped({ navigate }: { navigate: Navigate }) {
   /** undefined = not previewing; null = previewing "no cape". */
   const [capePreview, setCapePreview] = useState<string | null | undefined>(undefined);
   const fileInput = useRef<HTMLInputElement>(null);
-  const previewOnly = !!(account?.qa || account?.offline);
+  const previewOnly = !!account?.qa;
+  const localOnly = !!account?.offline;
   const accountVariant: Variant = profile?.variant ?? current?.model ?? "classic";
   // Keyed on the account's identity, not the object: every reloadAccounts() (including the one after
   // each skin or cape change below) hands out new account objects, which used to clear the profile
   // and fetch it from Minecraft again.
   const accountUuid = account?.uuid ?? null;
-  const accountQa = !!(account?.qa || account?.offline);
+  const accountQa = !!account?.qa;
   const profileRequest = useRef(0);
   /** The account the page shows now, for answers that come back after a switch (they belong to the account they began on). */
   const shownAccount = useRef(accountUuid);
@@ -371,6 +372,8 @@ function SkinsPageRevamped({ navigate }: { navigate: Navigate }) {
             </span>
             {previewOnly ? (
               <Badge tone="warning">{t("skins.who.previewOnly")}</Badge>
+            ) : localOnly ? (
+              <Badge tone="warning">Local only</Badge>
             ) : (
               <Badge>{accountVariant === "slim" ? t("skins.who.slimArms") : t("skins.who.classicArms")}</Badge>
             )}
@@ -428,7 +431,8 @@ function SkinsPageRevamped({ navigate }: { navigate: Navigate }) {
                     {t("skins.change.apply")}
                   </Button>
                 </div>
-                {previewOnly && <p className="faint skins-note">{t(account.offline ? "onboarding.account.offlineLimitations" : "skins.change.testNote")}</p>}
+                {previewOnly && <p className="faint skins-note">{t("skins.change.testNote")}</p>}
+                {localOnly && <p className="faint skins-note">This skin is saved on this computer for this offline identity and appears in your local or single-player game. It is not uploaded or visible to other players.</p>}
               </>
             ) : (
               <>
@@ -470,7 +474,7 @@ function SkinsPageRevamped({ navigate }: { navigate: Navigate }) {
           </div>
         </aside>
 
-        {!previewOnly && (
+        {!previewOnly && !localOnly && (
           <section className="skins-capes" aria-label={t("skins.capes.title")}>
             <div className="skins-card">
               <h2 className="skins-h">
@@ -540,7 +544,7 @@ function SkinsPageRevamped({ navigate }: { navigate: Navigate }) {
       <Modal
         open={confirming}
         onClose={() => busy !== "upload" && setConfirming(false)}
-        title={t("skins.apply.title")}
+        title={localOnly ? "Apply local skin?" : t("skins.apply.title")}
         width={440}
         footer={
           <>
@@ -548,13 +552,15 @@ function SkinsPageRevamped({ navigate }: { navigate: Navigate }) {
               {t("common.cancel")}
             </Button>
             <Button variant="primary" loading={busy === "upload"} onClick={() => void upload()}>
-              {uploadError ? t("common.tryAgain") : t("skins.apply.confirm", { name: account.username })}
+              {uploadError ? t("common.tryAgain") : localOnly ? "Apply locally" : t("skins.apply.confirm", { name: account.username })}
             </Button>
           </>
         }
       >
         <p className="muted modal-copy">
-          {t.rich(variant === "slim" ? "skins.apply.bodySlim" : "skins.apply.bodyClassic", { file: <strong>{pending?.name}</strong> })}
+          {localOnly
+            ? <>Save <strong>{pending?.name}</strong> for this offline identity on this computer? It will appear in your local or single-player game, but won't be uploaded or shown to other players.</>
+            : t.rich(variant === "slim" ? "skins.apply.bodySlim" : "skins.apply.bodyClassic", { file: <strong>{pending?.name}</strong> })}
         </p>
         {uploadError && (
           <p className="install-warn" role="alert">
@@ -567,7 +573,7 @@ function SkinsPageRevamped({ navigate }: { navigate: Navigate }) {
       <Modal
         open={resetting}
         onClose={() => busy !== "reset" && setResetting(false)}
-        title={t("skins.reset.title")}
+        title={localOnly ? "Reset local skin?" : t("skins.reset.title")}
         width={440}
         footer={
           <>
@@ -580,7 +586,7 @@ function SkinsPageRevamped({ navigate }: { navigate: Navigate }) {
           </>
         }
       >
-        <p className="muted modal-copy">{t("skins.reset.body")}</p>
+        <p className="muted modal-copy">{localOnly ? "Remove the saved local skin for this offline identity? This won't affect any Minecraft account." : t("skins.reset.body")}</p>
       </Modal>
     </div>
   );
