@@ -31,7 +31,7 @@ public final class OfflineSkin {
 		Texture skin = texture;
 		if (skin != null) {
 			try {
-				worn = com.flintclient.client.compat.McCompat.wearOwnSkin(skin, slim);
+				worn = com.flintclient.client.platform.MenuHost.wearOwnSkin(skin, slim);
 			} catch (RuntimeException | LinkageError e) {
 				com.flintclient.client.FlintLog.LOGGER.warn("TGGClient: couldn't apply this offline identity's saved local skin", e);
 				worn = true;
