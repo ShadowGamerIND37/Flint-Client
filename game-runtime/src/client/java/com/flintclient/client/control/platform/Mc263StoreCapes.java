@@ -88,6 +88,11 @@ public final class Mc263StoreCapes {
 	private static @Nullable StoreCapes<Texture> capes;
 	private static int ticks;
 	private static @Nullable StoreHandoff handoff;
+
+	/** The TGGClient Store has been retired; runtime player rendering no longer contacts it for cosmetics. */
+	private static boolean enabled() {
+		return false;
+	}
 	private static long equipRevision;
 	/** {@link #handoffChanged} found the file changed: {@link #handoff} reads what it says. */
 	private static boolean handoffPolled;
@@ -195,7 +200,7 @@ public final class Mc263StoreCapes {
 
 	/** Every client tick. */
 	public static void tick() {
-		if (!GUARD.on()) {
+		if (!enabled() || !GUARD.on()) {
 			return;
 		}
 		try {
@@ -288,6 +293,7 @@ public final class Mc263StoreCapes {
 	 * last second to the wall clock's frame. A clock read when nothing plays.
 	 */
 	public static void frame() {
+		if (!enabled()) return;
 		StoreCapes<Texture> service = capes;
 		if (service == null || !GUARD.on()) {
 			return;
@@ -354,6 +360,7 @@ public final class Mc263StoreCapes {
 	 * when there are none). A Store cape takes the place of any of their capes, and the wings keep Minecraft's elytra texture.
 	 */
 	public static PlayerSkin skin(PlayerInfo info, PlayerSkin skin, PlayerSkin vanilla) {
+		if (!enabled()) return skin;
 		StoreCapes<Texture> service = capes;
 		if (service == null || !GUARD.on()) {
 			return skin;
@@ -390,7 +397,7 @@ public final class Mc263StoreCapes {
 	 * the elytra's own texture), exactly as without TGGClient. Render thread.
 	 */
 	public static ClientAsset.@Nullable Texture wingsCape(PlayerSkin skin, ClientAsset.@Nullable Texture cape) {
-		if (cape == null || capes == null || !GUARD.on()) {
+		if (!enabled() || cape == null || capes == null || !GUARD.on()) {
 			return cape;
 		}
 		try {
@@ -410,7 +417,7 @@ public final class Mc263StoreCapes {
 	 * cape-derived elytra ({@link Mc263CapeElytra}); null for any other skin, or while Store capes are off. Render thread.
 	 */
 	public static @Nullable Identifier storeCape(PlayerSkin skin) {
-		if (capes == null || !GUARD.on()) {
+		if (!enabled() || capes == null || !GUARD.on()) {
 			return null;
 		}
 		try {
@@ -445,6 +452,7 @@ public final class Mc263StoreCapes {
 
 	/** One line for the dev tour: what the Store capes know and show. */
 	public static String describe() {
+		if (!enabled()) return "Store cosmetics disabled";
 		StoreCapes<Texture> service = capes;
 		return (service == null ? "Store capes: not started" : service.describe()) + "; " + OfflineIdentities.get().describe()
 			+ "; aliases " + ALIASES;

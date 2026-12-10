@@ -539,12 +539,8 @@ public final class Catalog {
 			if (!nametags.isEmpty()) {
 				sections.add(new Section("Nametags", nametags));
 			}
-			// What players equipped in the TGGClient Store (in the launcher): beside the marks, also in plain view.
-			List<Row> cosmetics = new ArrayList<>();
-			clientRows.removeIf(row -> (row.setting() == GameOptions.STORE_CAPES || row.setting() == GameOptions.CAPE_ELYTRA) && cosmetics.add(row));
-			if (!cosmetics.isEmpty()) {
-				sections.add(new Section("Cosmetics", cosmetics));
-			}
+			// Retired Store-cosmetic toggles remain registered only so older settings files still parse; don't show inert controls.
+			clientRows.removeIf(row -> row.setting() == GameOptions.STORE_CAPES || row.setting() == GameOptions.CAPE_ELYTRA);
 			if (!clientRows.isEmpty()) {
 				sections.add(new Section(MORE, clientRows));
 			}

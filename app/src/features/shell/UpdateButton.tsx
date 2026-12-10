@@ -29,7 +29,7 @@ function WhatsNew({ notes }: { notes: string }) {
 /**
  * The top bar's Update action, beside the account chip. Nothing shows while TGGClient is current (or while a quiet check
  * runs); once a newer version is published it appears as a compact "Update" chip. Its panel is short on purpose (owner,
- * 1.0.4): the version, the release's name and one Update button. The full notes are in News and on flintclient.com.
+ * 1.0.4): the version, the release's name and one Update button. The full notes are in News and on the GitHub release page.
  * Update downloads with real progress, checks the signature, then restarts TGGClient into the new version by itself, unless
  * Minecraft is running: then it waits, so a game is never cut short.
  */

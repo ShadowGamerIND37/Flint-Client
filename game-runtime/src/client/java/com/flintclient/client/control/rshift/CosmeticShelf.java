@@ -79,6 +79,11 @@ public final class CosmeticShelf {
 
 	private static @Nullable CosmeticShelf shared;
 
+	/** Remote Store cosmetics are retired; the runtime uses the local skin library instead. */
+	private static boolean storeCosmeticsEnabled() {
+		return false;
+	}
+
 	public static CosmeticShelf get() {
 		CosmeticShelf s = shared;
 		if (s == null) {
@@ -93,6 +98,7 @@ public final class CosmeticShelf {
 	 * every picture and the first animations are loaded, so the window opens with them. Render thread; never throws.
 	 */
 	public static void warmUp() {
+		if (!storeCosmeticsEnabled()) return;
 		try {
 			get().warm();
 		} catch (RuntimeException | LinkageError e) {
@@ -102,6 +108,7 @@ public final class CosmeticShelf {
 
 	/** {@link #pump} from a screen that isn't the window (the menu, the title screen): finished loads get uploaded meanwhile. */
 	public static void pumpShared() {
+		if (!storeCosmeticsEnabled()) return;
 		CosmeticShelf s = shared;
 		if (s != null) {
 			try {

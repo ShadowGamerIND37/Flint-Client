@@ -13,11 +13,9 @@
 import { ClampToEdgeWrapping, LinearFilter, LinearMipmapLinearFilter, NearestFilter, Texture, type Material, type WebGLRenderer } from "three";
 import type { SkinViewer } from "skinview3d";
 import { ATLAS, aimStrip, frameAt, framePlace, heldFrame, previewScale, textureSize, untilNextFrame } from "./capeAnimation";
-import { sameCape, type PlayableAnimation, type ShownCape } from "./capeSource";
+import { sameCape, type PlayableAnimation, type ShownCape } from "./capeDisplay";
 import { onWindowMinimized } from "./windowFocus";
 import { smoothSource } from "./capeSampling";
-
-export { decodeStrip, loadStrips, releaseStrips } from "./capeStrips";
 
 /** Draws frame `f` into `canvas` (64×32 per unit at the preview scale): the atlas only; the rest stays transparent. */
 export function drawFrame(canvas: HTMLCanvasElement, anim: PlayableAnimation<ImageBitmap>, f: number) {
@@ -262,7 +260,7 @@ export function createCapeDriver(viewer: SkinViewer, requestRender: () => void):
         requestRender();
         return;
       }
-      if (cape.source === "flint" && cape.animation) {
+      if (cape.source === "local" && cape.animation) {
         try {
           startAnimation(cape.animation, cape.url, mine);
           return;

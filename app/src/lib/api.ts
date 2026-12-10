@@ -3,13 +3,8 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { t } from "./i18n";
 import { PERF, recordCall } from "./perf";
-import { keptPicture } from "./artKept";
 import type { MemoryLimits } from "./memory";
-import { storeFeed, type StoreChanges, type StoreInfo, type StoreOrder, type StoreShopItem, type StoreSlot, type StoreView, type StoreWallet } from "./storeSync";
 import type { ChatMessage, Me, MyStatus, SearchPlayer, SocialSnapshot } from "./social";
-import type { AttemptView, CommunityCatalog, ConnectionsView, LinkStart, Recheck, RewardsView } from "./community";
-import type { CapeConflict } from "./capeConflict";
-import type { Badges } from "./badges";
 import type { SignInHealth } from "./connectionStatus";
 import type { PlaySession } from "./playStats";
 import { confirmExternal } from "./externalLinks";
@@ -604,19 +599,16 @@ export type ErrorEntry = { at: number; kind: "job" | "profile" | "game"; title: 
 export type EnvironmentInfo = { os: string; arch: string; cpu: string | null; threads: number; memoryMb: number | null };
 export type SavedDiagnostics = { path: string; size: number; files: number };
 
-/** `news_feed`: a release from TGGClient's public release feed, already checked field by field (src-tauri/src/data.rs
- *  `feed_releases`; lib/newsLinks.ts `newsReleases` checks it again). `page_url` only when it is exactly the version's page. */
+/** `news_feed`: a release from TGGClient's public release feed, checked field by field in Rust and again in lib/newsLinks.ts. */
 export type FeedRelease = {
   version: string;
   date: string;
   title: string;
   summary: string;
   page_url: string | null;
-  /** The release's cover on flintclient.com (1.0.3+ feeds; only that version's own cover address), or null. */
-  image?: { url: string; width: number; height: number; alt: string } | null;
 };
 
-/** `partners_feed` (src-tauri/src/partners): the Store's Partners API v1 body as it came (parse with lib/partners.ts), and where it came from. */
+/** `partners_feed` (src-tauri/src/partners): the partner listing body as it came (parse with lib/partners.ts), and where it came from. */
 export type PartnersAnswer = {
   source: "network" | "confirmed" | "cache" | "none";
   problem: "offline" | "unavailable" | "rate-limited" | "invalid" | null;
@@ -726,133 +718,6 @@ export type JavaOverview = {
   automatic: boolean;
 };
 
-// ---------- the 1.0.5 Store pages (src-tauri/src/store/storefront.rs) ----------
-
-/** One item as the Store pages show it: the game's locked-item shape plus the Store-page fields. Pictures: storeShopAsset(id). */
-export type StorefrontItem = {
-  id: string;
-  slug: string;
-  kind: string;
-  slot: StoreSlot | null;
-  name: string;
-  /** Merit price now (after any markdown); null: not sold for Merit (card only, or a reward). */
-  priceCoins: number | null;
-  /** Card price now in minor units (499 is $4.99) and its currency. */
-  priceMinor?: number;
-  currency?: string;
-  art: number | null;
-  animated: boolean;
-  animation?: unknown;
-  model?: unknown;
-  /** "store": for sale; "reward": a community reward (earned). */
-  source: "store" | "reward";
-  unlock?: string;
-  /** null: one of TGGClient's own. */
-  creator: { handle: string; name: string } | null;
-  /** Staff collections by slug; `collection` is the first of them. */
-  collections: string[];
-  collection: string | null;
-  /** Prices before the markdown (the price itself when not on sale). */
-  listPrice: number | null;
-  listPriceMinor: number | null;
-  /** 0-99: on sale when above 0. */
-  markdownPercent: number;
-  limited: boolean;
-  seasonal: boolean;
-  seasonLabel: string | null;
-  tags: string[];
-  hd: boolean;
-  description: string | null;
-  releasedAt: string | null;
-  owned: boolean;
-};
-
-export type StorefrontCollection = { slug: string; title: string; description: string | null; ids: string[] };
-
-export type StorefrontCatalog = { items: StorefrontItem[]; collections: StorefrontCollection[]; signedIn: boolean; stale: boolean };
-
-export type StorefrontBanner = {
-  id: string;
-  title: string;
-  alt: string;
-  /** The picture itself, a data URL (the launcher's store_home; null when it couldn't be had). */
-  art: string | null;
-  imageUrl: string | null;
-  width: number | null;
-  height: number | null;
-  /** Where it leads: a collection slug or an item (only when listed), else linkUrl (https on the Store's host) in the browser. */
-  collection: string | null;
-  linkCosmeticId: string | null;
-  linkUrl: string | null;
-};
-
-export type StorefrontHome = { banners: StorefrontBanner[]; featured: string[]; collections: StorefrontCollection[]; rotateMs: number };
-
-export type StorefrontCreator = {
-  handle: string;
-  name: string;
-  displayName: string;
-  /** "#rrggbb" */
-  accent: string | null;
-  bio: string | null;
-  links: { url: string; label: string }[];
-  itemCount: number;
-  /** Picture ids: storeArt(avatar). */
-  avatar: string | null;
-  banner: string | null;
-  /** The checked https addresses of the same pictures. */
-  avatarUrl: string | null;
-  bannerUrl: string | null;
-  /** In the list only: the newest items (at most 3), as ids and as catalog items. */
-  previewIds?: string[];
-  previewItems?: StorefrontItem[];
-};
-
-export type StorefrontCreatorPage = { creator: StorefrontCreator; items: StorefrontItem[]; featured: string[]; sections: { title: string; ids: string[] }[] };
-
-/** A Merit purchase's answer (never thrown: `ok` says). */
-export type StorefrontBuyResult =
-  | { ok: true; balance: number | null; orderId: string | null; replay: boolean }
-  | {
-      ok: false;
-      error:
-        | "insufficient_coins"
-        | "price_changed"
-        | "already_owned"
-        | "not_for_sale"
-        | "gift_requires_cart"
-        | "invalid"
-        | "rate_limited"
-        | "signed_out"
-        | "offline"
-        | "unavailable";
-      message: string;
-      /** insufficient_coins: the balance now. */
-      balance?: number | null;
-      /** price_changed: the new Merit price. */
-      price?: number | null;
-    };
-
-/** The result of linking a creator code (store_creator_link). "linked" carries the grant; the rest are friendly refusals. */
-export type CreatorLink =
-  | { status: "linked"; creator: { username: string; displayName: string }; capesOwned: number; capesGiven: number; version: number }
-  | { status: "invalidCode" }
-  | { status: "alreadyLinked" }
-  | { status: "locked" }
-  | { status: "limited" };
-
-/** The creator the player supports in the Store (store_supported_creator): kept 30 days from savedAt (seconds). */
-export type SupportedCreator = { code: string; name: string; username: string; savedAt: number };
-
-/** What a typed creator code came to (store_support_creator); "supported" is now kept. */
-export type CreatorSupport =
-  | ({ status: "supported" } & SupportedCreator)
-  | { status: "invalid" }
-  | { status: "notFound" }
-  | { status: "limited" }
-  | { status: "offline" }
-  | { status: "unavailable" };
-
 export type AiQuota = { limit: number; remaining: number; resetInMs: number | null };
 
 /** The `ai_suggest` answer (the gateway's /v1/intents contract after TGGClient's validation). */
@@ -885,7 +750,7 @@ export async function initBridge() {
 
 export const isDesktop = () => inTauri;
 
-/** Any command by name (the Store 1.0.5 pages adapt the newer commands in lib/storeApi.ts). */
+/** Invokes a native Tauri command by name. */
 export const callCommand = <T,>(command: string, args?: Record<string, unknown>) => call<T>(command, args);
 
 function call<T>(command: string, args?: Record<string, unknown>): Promise<T> {
@@ -944,20 +809,6 @@ export function subscribe<T>(event: string, handler: (payload: T) => void): () =
     disposed = true;
     off?.();
   };
-}
-
-/** Passes a Store answer on to `storeFeed` and returns it. */
-function fed(view: StoreView): StoreView {
-  storeFeed.publish({ kind: "view", view });
-  return view;
-}
-
-/**
- * Store answers the app didn't ask for (a cape put on in a game's Cosmetics window: src-tauri `store::announce`), passed on
- * to `storeFeed` like its own. Returns the unsubscribe.
- */
-export function followStoreAnswers(): () => void {
-  return subscribe<StoreView>("store-view", (view) => void fed(view));
 }
 
 export function errorText(error: unknown): string {
@@ -1049,7 +900,7 @@ export const api = {
   catalog: () => call<Catalog>("version_catalog"),
   news: () => call<{ entries: FeedRelease[]; offline: boolean }>("news_feed"),
 
-  /** Partners (src-tauri/src/partners). `cache`: the cached copy only; `auto`: asks the Store unless it did within its max-age. */
+  /** Partners (src-tauri/src/partners). `cache`: the cached copy only; `auto`: refreshes the public partner feed when its max-age expires. */
   partnersFeed: (mode: "cache" | "auto" | "force" = "auto") => call<PartnersAnswer>("partners_feed", { mode }),
   partnersFavorites: () => call<string[]>("partners_favorites"),
   partnersSetFavorite: (id: string, on: boolean) => call<string[]>("partners_set_favorite", { id, on }),
@@ -1083,7 +934,7 @@ export const api = {
     call<{ versions: LibraryVersion[]; stale: boolean }>("library_versions", { id, kind, gameVersion }),
   libraryTags: () => call<{ categories: Category[] }>("library_tags"),
   libraryStatus: () => call<{ base: string; staging: boolean; userAgent: string; rateLimit: RateLimit }>("library_status"),
-  /** CurseForge through TGGClient's Store proxy (src-tauri/src/curseforge.rs). Projects and versions open with libraryProject/libraryVersions (`cf:` ids). */
+  /** CurseForge through TGGClient's API proxy (src-tauri/src/curseforge.rs). Projects and versions open with libraryProject/libraryVersions (`cf:` ids). */
   curseforgeSearch: (params: LibrarySearchParams) => call<LibraryResults>("curseforge_search", { params }),
   curseforgeCategories: () => call<{ categories: Category[] }>("curseforge_categories"),
   /** A CurseForge file's changelog (HTML, sanitized when shown), fetched when it's opened. */
@@ -1199,84 +1050,6 @@ export const api = {
   /** Server-list ping: connect and round-trip time in milliseconds (measurement only). */
   serverPing: (address: string) =>
     call<{ host: string; port: number; connectMs: number; pingMs: number; version: string | null; playersOnline: number | null; playersMax: number | null }>("server_ping", { address }),
-
-  /**
-   * The TGGClient Store (src-tauri/src/store; the Store's launcher API v1). Every call names the Minecraft account; the Store
-   * session stays in Rust and the system credential store, never here.
-   */
-  storeInfo: () => call<StoreInfo>("store_info"),
-  /** `interactive: false` never asks the system for the saved Store sign-in again after it refused. */
-  // Every answer also goes to `storeFeed`, so the character previews' cape (lib/displayedCape.ts) follows the Store page.
-  storeInventory: (uuid: string, interactive = false) => call<StoreView>("store_inventory", { uuid, interactive }).then(fed),
-  storeSignIn: (uuid: string) => call<StoreView>("store_sign_in", { uuid }).then(fed),
-  storeSignOut: (uuid: string) => call<void>("store_sign_out", { uuid }).then(() => storeFeed.publish({ kind: "signedOut", uuid })),
-  storeChanges: (uuid: string, since: number | null) => call<StoreChanges>("store_changes", { uuid, since }),
-  storeEquip: (uuid: string, slot: StoreSlot, cosmeticId: string | null) => call<StoreView>("store_equip", { uuid, slot, cosmeticId }).then(fed),
-  /** The emote wheel (8 places, an emote id or null each): the Store decides, and the answer is shown like an equip. */
-  storeSetEmotes: (uuid: string, slots: (string | null)[]) => call<StoreView>("store_set_emotes", { uuid, slots }).then(fed),
-  /** A file of a 3D cosmetic this account owns, checked against the Store's SHA-256 and size: a data URL (texture, thumbnail) or JSON text. */
-  storeModelFile: (uuid: string, cosmeticId: string, part: "geometry" | "texture" | "animation" | "thumbnail") => call<string>("store_model_file", { uuid, cosmeticId, part }),
-  /** The profiles where a mod that shows its own capes is on (src-tauri/src/capemods.rs): they can hide a TGGClient cape there. */
-  capeModConflicts: () => call<CapeConflict[]>("cape_mod_conflicts"),
-  /** The texture of an item this account owns, checked against the Store's SHA-256 (a data URL); kept across runs per approved version (lib/artKept.ts). */
-  storeAsset: (uuid: string, cosmeticId: string) => keptPicture(uuid, cosmeticId, () => call<string>("store_asset", { uuid, cosmeticId })),
-  /** Strip `index` of an animated cape this account owns (PNG bytes), checked against the Store's SHA-256 and size. */
-  storeCapeStrip: (uuid: string, cosmeticId: string, index: number, preview = false, warm = false) => call<ArrayBuffer>("store_cape_strip", { uuid, cosmeticId, index, preview, warm }),
-  /** The Store's listed cosmetics for sale (its public catalog, checked in Rust): the wardrobe shows the ones not owned locked. */
-  storeShop: () => call<StoreShopItem[]>("store_shop"),
-  /** A listed item's picture (its texture, else its thumbnail), checked against the catalog's SHA-256 (a data URL). */
-  storeShopAsset: (cosmeticId: string) => keptPicture("shop", cosmeticId, () => call<string>("store_shop_asset", { cosmeticId })),
-  /** `warm`: only into TGGClient's disk cache (nothing comes back): the Store page fetching what a hover will play. */
-  storeShopStrip: (cosmeticId: string, index: number, preview = false, warm = false) => call<ArrayBuffer>("store_shop_strip", { cosmeticId, index, preview, warm }),
-  storeWallet: (uuid: string) => call<StoreWallet>("store_wallet", { uuid }),
-  /** Every listed item and reward with the Store-page fields, marked owned for `uuid` (none: nothing owned), and the collections. */
-  storeCatalog: (uuid?: string | null) => call<StorefrontCatalog>("store_catalog", { uuid: uuid ?? null }),
-  /** Store Home: the website's banners, featured ids and collections (until it has them: no banners, the newest 8 items). */
-  storeHome: () => call<StorefrontHome>("store_home"),
-  /** The Store's creators; `available: false` (never an error) when the Store has no creators route or can't be reached. */
-  storeCreators: () => call<{ available: boolean; creators: StorefrontCreator[] }>("store_creators"),
-  /** One creator's page (`uuid`: mark what it owns). Errors: "not_found", "offline", "unavailable", "bad request". */
-  storeCreator: (handle: string, uuid?: string | null) => call<StorefrontCreatorPage>("store_creator", { handle, uuid: uuid ?? null }),
-  /** A creator avatar/banner or Home banner by its picture id, as a data URL (checked, cached in Rust). */
-  storeArt: (id: string) => call<string>("store_art", { id }),
-  /** Buys with Store Merit at the price the player saw (the dialog's idempotency key, reused for its retries; none: a fresh one); the Store page hears the inventory after it. */
-  storeBuy: (uuid: string, cosmeticId: string, expectedPrice: number | null, idempotencyKey?: string | null) =>
-    call<StorefrontBuyResult>("store_buy", { uuid, cosmeticId, expectedPrice, idempotencyKey: idempotencyKey ?? null }),
-  /** The Store page that gifts this item to `to` (a Minecraft UUID); none: the item's page. Open it with the opener. */
-  storeGiftLink: (cosmeticId: string, to?: string | null) => call<string>("store_gift_link", { cosmeticId, to: to ?? null }),
-  storeOrders: (uuid: string) => call<StoreOrder[]>("store_orders", { uuid }),
-  /** The role badges this account owns and the one other players see (src-tauri/src/store/badges.rs; `known: false`: the Store sends none yet). */
-  badgeList: (uuid: string) => call<Badges>("badge_list", { uuid }),
-  /** Shows `tag` (one of the owned badges) to other players: the Store's answer. */
-  badgeSet: (uuid: string, tag: string) => call<Badges>("badge_set", { uuid, tag }),
-  /** Signs the browser showing `code` in to the Store as this account. Only after the player confirmed the code. */
-  storeApproveLink: (uuid: string, code: string) => call<void>("store_approve_link", { uuid, code }),
-
-  /**
-   * Discord connected accounts and community rewards (src-tauri/src/store/community.rs). A Store without them answers
-   * `state: "off"`; nothing about Discord is ever sent from the launcher.
-   */
-  storeConnections: (uuid: string) => call<ConnectionsView>("store_connections", { uuid }),
-  /** Starts linking and opens Discord's own page in the system browser (checked in Rust first). */
-  storeDiscordLinkStart: (uuid: string) => call<LinkStart>("store_discord_link_start", { uuid }),
-  storeDiscordLinkReopen: (uuid: string, attemptId: string) => call<void>("store_discord_link_reopen", { uuid, attemptId }),
-  storeDiscordLinkAttempt: (uuid: string, attemptId: string) => call<AttemptView>("store_discord_link_attempt", { uuid, attemptId }),
-  storeDiscordUnlink: (uuid: string) => call<ConnectionsView>("store_discord_unlink", { uuid }),
-  storeRewards: (uuid: string) => call<RewardsView>("store_rewards", { uuid }),
-  /** "Check again": at most once a minute (Rust keeps the limit too). */
-  storeRewardsRecheck: (uuid: string) => call<Recheck>("store_rewards_recheck", { uuid }),
-  /** The public community catalog; Rust asks the Store at most once a minute. */
-  storeCommunityCatalog: () => call<CommunityCatalog>("store_community_catalog"),
-  /** A listed reward's texture (owned or not), checked against the catalog's SHA-256 (a data URL). */
-  storeRewardAsset: (cosmeticId: string) => call<string>("store_reward_asset", { cosmeticId }),
-  storeRewardStrip: (cosmeticId: string, index: number, preview = false, warm = false) => call<ArrayBuffer>("store_reward_strip", { cosmeticId, index, preview, warm }),
-  /** A reward's Discord invite (join, finish joining, boost), opened in the system browser after Rust checked it. */
-  storeOpenDiscordInvite: (url: string) => call<void>("store_open_discord_invite", { url }),
-  /** Links the account to a creator with a one-time code; on success the creator's capes are owned (refetch the inventory). */
-  storeCreatorLink: (uuid: string, code: string) => call<CreatorLink>("store_creator_link", { uuid, code }),
-  storeSupportedCreator: () => call<SupportedCreator | null>("store_supported_creator"),
-  storeSupportCreator: (code: string) => call<CreatorSupport>("store_support_creator", { code }),
-  storeForgetSupportedCreator: () => call<void>("store_forget_supported_creator"),
 
   /**
    * Friends (src-tauri/src/social.rs), for TGGClient's active account. The backend keeps the state in sync in the background

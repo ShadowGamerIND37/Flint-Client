@@ -9,7 +9,7 @@ let memory: string[] | null = null;
 let confirmer: ((url: string, host: string) => Promise<boolean>) | null = null;
 
 /** TGGClient's own sites open without asking; trust only the exact Netlify site, not every `netlify.app` tenant. */
-export const isFirstParty = (host: string) => host === "tgglauncher.netlify.app" || host === "flintclient.com" || host.endsWith(".flintclient.com");
+export const isFirstParty = (host: string) => host === "tgglauncher.netlify.app";
 
 /** The site a link opens (lower case, without "www."), or null for anything that is not a web link. */
 export function hostOf(url: string): string | null {

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import notes from "../data/releaseNotes.json" with { type: "json" };
-import { coverThumbnail, NEWS_SINCE, newsReleases, releasePage } from "./newsLinks.ts";
+import { NEWS_SINCE, newsReleases, releasePage } from "./newsLinks.ts";
 
 test("every TGGClient release opens its matching GitHub release tag", () => {
   for (const note of notes) assert.equal(releasePage(note), `https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v${note.version}`, note.version);
@@ -21,7 +21,7 @@ const atLeastSince = (version: string) => {
 };
 /** This build's own releases that count as news, newest first (the notes are newest first). */
 const ownNews = () => versions(notes.filter((n) => atLeastSince(n.version)));
-const feedRelease = (version: string, extra: Record<string, unknown> = {}) => ({ version, date: "2026-11-20", title: "Next", summary: "What's new.", page_url: `https://flintclient.com/releases/${version}/`, ...extra });
+const feedRelease = (version: string, extra: Record<string, unknown> = {}) => ({ version, date: "2026-11-20", title: "Next", summary: "What's new.", page_url: `https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v${version}`, ...extra });
 
 test("news is this build's own releases when the feed can't be read", () => {
   const own = ownNews().slice(0, 3);
@@ -64,21 +64,5 @@ test("a feed release that fails any check is left out", () => {
     7,
   ]) {
     assert.deepEqual(versions(newsReleases(notes, [bad])), own, JSON.stringify(bad));
-  }
-});
-
-test("a release's cover comes only from its own cover address on flintclient.com, as the 960-wide row picture", () => {
-  const base = "https://flintclient.com/releases/covers";
-  assert.equal(coverThumbnail("9.0.1", { url: `${base}/9.0.1.webp` }), `${base}/9.0.1-960.webp`);
-  assert.equal(coverThumbnail("9.0.1", { url: `${base}/9.0.1.png` }), `${base}/9.0.1-960.webp`);
-  for (const image of [null, undefined, "x", { url: `${base}/9.0.0.webp` }, { url: `http://flintclient.com/releases/covers/9.0.1.webp` }, { url: `${base}/9.0.1.svg` }, { url: `https://evil.example/releases/covers/9.0.1.webp` }]) {
-    assert.equal(coverThumbnail("9.0.1", image), null, JSON.stringify(image));
-  }
-  assert.equal(coverThumbnail("../9.0.1", { url: `${base}/../9.0.1.webp` }), null);
-  const [newer] = newsReleases(notes, [{ version: "9.0.1", date: "2026-12-01", title: "Next", summary: "", page_url: null, image: { url: `${base}/9.0.1.webp`, width: 1920, height: 1080, alt: "" } }]);
-  assert.equal(newer.cover, `${base}/9.0.1-960.webp`, "a newer release from the feed brings its cover");
-  for (const note of notes) {
-    const expected = note.image ? `${base}/${note.version}-960.webp` : null;
-    assert.equal(coverThumbnail(note.version, note.image), expected, `${note.version} only gets a row cover when its release note includes one`);
   }
 });

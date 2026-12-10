@@ -76,48 +76,26 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 		return on;
 	}
 
-	private final @Nullable CosmeticsPage page;
-	private final @Nullable WardrobePage wardrobe;
-
-	/** The Store screen rather than Cosmetics. */
-	private final boolean store;
+	private final WardrobePage wardrobe;
 
 	public FlintCosmeticsScreen(@Nullable Object parent) {
-		this(parent, false);
-	}
-
-	private FlintCosmeticsScreen(@Nullable Object parent, boolean store) {
-		super(store ? "TGGClient Store" : "Cosmetics", parent, wardrobe() || store ? 1500 : 1240, wardrobe() || store ? 840 : 680);
-		this.store = store;
-		if (wardrobe() || store) {
-			page = null;
-			wardrobe = new WardrobePage(this, this::openLink, store);
-		} else {
-			page = new CosmeticsPage();
-			wardrobe = null;
-		}
+		super("Cosmetics", parent, 1500, 840);
+		wardrobe = new WardrobePage(this, this::openLink, false, true);
 	}
 
 	@Override
 	protected boolean bare() {
-		return wardrobe() || store;
+		return true;
 	}
 
 	@Override
 	protected Node content() {
-		return wardrobe != null ? wardrobe : java.util.Objects.requireNonNull(page);
+		return wardrobe;
 	}
 
 	@Override
 	protected void step() {
-		if (wardrobe != null) {
-			wardrobe.step();
-			return;
-		}
-		CosmeticsPage p = java.util.Objects.requireNonNull(page);
-		p.client.tick();
-		p.followLauncher();
-		p.rebuild();
+		wardrobe.step();
 	}
 
 	@Override
@@ -127,7 +105,7 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 	/** Escape clears the search first, then closes the window. */
 	@Override
 	protected void onEscape() {
-		boolean cleared = wardrobe != null ? wardrobe.clearSearch() : java.util.Objects.requireNonNull(page).clearSearch();
+		boolean cleared = wardrobe.clearSearch();
 		if (!cleared) {
 			super.onEscape();
 		}

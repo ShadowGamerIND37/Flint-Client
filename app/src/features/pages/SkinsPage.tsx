@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IdleAnimation, SkinViewer, WalkingAnimation, type PlayerObject } from "skinview3d";
 import { api, errorText, type SkinProfile } from "../../lib/api";
-import type { ShownCape } from "../../lib/capeSource";
+import type { ShownCape } from "../../lib/capeDisplay";
 import { createCapeDriver, type CapeDriver } from "../../lib/capeTexture";
 import { useDisplayedCape } from "../../lib/displayedCape";
 import { bytes } from "../../lib/format";
@@ -533,7 +533,7 @@ function SkinsPageRevamped({ navigate }: { navigate: Navigate }) {
                     ))}
                   </div>
                   <p className="faint skins-note">{t("skins.capes.hint")}</p>
-                  {displayedCape.source === "flint" && !displayedCape.pending && <p className="faint skins-note">{t("skins.capes.flintWorn")}</p>}
+
                 </>
               ) : null}
             </div>

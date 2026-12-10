@@ -468,7 +468,7 @@ function NewsSection() {
             branded
             href={releasePage(note)}
             label={t("home.news.openTGGClient", { version: note.version })}
-            art={<NewsArt cover={RELEASE_COVERS[note.version] ?? note.cover} />}
+            art={<NewsArt cover={RELEASE_COVERS[note.version]} />}
             title={`TGGClient ${note.version} · ${note.title}`}
             // A date without a time is that day where the player is, not midnight UTC (the day before in the Americas).
             meta={`TGGClient · ${shortDate(`${note.date}T12:00:00`)}`}

@@ -1,7 +1,7 @@
-// Run with `npm test`. The Friends page's own logic: sections, the badge, the chat's rows and the gift link.
+// Run with `npm test`. The Friends page's own logic: sections, the badge and the chat's rows.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { badgeCount, CHAT_WINDOW, chatItems, EMPTY_SNAPSHOT, errorKey, friendSections, giftUrl, isPlayerName, mergeMessages, sameChatRow, sameFriend, statusKey, unsent, WINDOW_TOP, windowStart, type ChatMessage, type Friend, type PendingMessage } from "./social.ts";
+import { badgeCount, CHAT_WINDOW, chatItems, EMPTY_SNAPSHOT, errorKey, friendSections, isPlayerName, mergeMessages, sameChatRow, sameFriend, statusKey, unsent, WINDOW_TOP, windowStart, type ChatMessage, type Friend, type PendingMessage } from "./social.ts";
 
 const friend = (name: string, extra: Partial<Friend> = {}): Friend => ({ uuid: name.toLowerCase().padEnd(32, "0"), name, status: "online", inGame: false, lastSeen: null, pinned: false, since: null, unread: 0, ...extra });
 const ME = "a".repeat(32);
@@ -63,10 +63,6 @@ test("a send whose message arrived already shows once", () => {
   const arrived = [message(7, ME, 1, { clientId: "c-1" }), message(8, ME, 1, { clientId: "c-3" }), message(9, YOU, 1)];
   assert.deepEqual(unsent(pending, arrived, YOU).map((p) => p.key), ["p2", "p3"]);
   assert.deepEqual(unsent(pending, [], YOU).map((p) => p.key), ["p1", "p2", "p3"]);
-});
-
-test("the gift link names the friend for the Store", () => {
-  assert.equal(giftUrl("https://tgglauncher.netlify.app/", "8667ba71-b85a-4004-af54-457a9734eed7", "Steve & co"), "https://tgglauncher.netlify.app/store/cosmetics/?for=gift&to=8667ba71b85a4004af54457a9734eed7&toName=Steve%20%26%20co");
 });
 
 test("names and error codes", () => {

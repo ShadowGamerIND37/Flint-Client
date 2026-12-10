@@ -1,8 +1,8 @@
 import { shownProfiles } from "../../lib/skinProfiles";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IdleAnimation, SkinViewer, WalkingAnimation, type PlayerObject } from "skinview3d";
-import { api, errorText, type SkinProfile } from "../../lib/api";
-import type { ShownCape } from "../../lib/capeSource";
+import { api, errorText, type SavedSkin, type SkinProfile } from "../../lib/api";
+import type { ShownCape } from "../../lib/capeDisplay";
 import { createCapeDriver, type CapeDriver } from "../../lib/capeTexture";
 import { useDisplayedCape } from "../../lib/displayedCape";
 import { bytes } from "../../lib/format";
@@ -125,6 +125,7 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
   const account = store.activeAccount;
   const current = account ? store.skins[account.uuid] : undefined;
   const [profile, setProfile] = useState<SkinProfile | null>(null);
+  const [localSkins, setLocalSkins] = useState<(SavedSkin & { dataUrl: string | null })[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   /** The capes list needs the saved sign-in, which this run hasn't read yet. */
   const [locked, setLocked] = useState(false);
@@ -163,7 +164,7 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
   const loadProfile = useCallback(
     async (interactive: boolean) => {
       const request = ++profileRequest.current;
-      if (!accountUuid || accountQa) return setProfile(null);
+      if (!accountUuid || accountQa || localOnly) return setProfile(null);
       setLoadError(null);
       setLocked(false);
       if (interactive) setProfile(null);
@@ -180,8 +181,27 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
         if (request === profileRequest.current) setLoadError(errorText(e));
       }
     },
-    [accountUuid, accountQa],
+    [accountUuid, accountQa, localOnly],
   );
+
+  const reloadLocalSkins = useCallback(async (uuid: string) => {
+    const saved = await api.skinLibraryList(uuid);
+    const withPictures = await Promise.all(saved.map(async (skin) => ({ ...skin, dataUrl: await api.skinLibraryPng(uuid, skin.id).catch(() => null) })));
+    if (shownAccount.current === uuid) setLocalSkins(withPictures);
+  }, []);
+
+  useEffect(() => {
+    if (!accountUuid || previewOnly) {
+      setLocalSkins([]);
+      return;
+    }
+    let live = true;
+    void api.skinLibraryList(accountUuid).then(async (saved) => {
+      const withPictures = await Promise.all(saved.map(async (skin) => ({ ...skin, dataUrl: await api.skinLibraryPng(accountUuid, skin.id).catch(() => null) })));
+      if (live && shownAccount.current === accountUuid) setLocalSkins(withPictures);
+    }).catch(() => { if (live) setLocalSkins([]); });
+    return () => { live = false; };
+  }, [accountUuid, previewOnly]);
 
   useEffect(() => {
     setPending(null);
@@ -208,6 +228,53 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
       setVariant(next.detected ?? accountVariant);
     } catch (e) {
       setFileError(errorText(e));
+    }
+  };
+
+  const saveToLocalLibrary = async () => {
+    if (!accountUuid || !pending || !localOnly) return;
+    const uuid = accountUuid;
+    setBusy("save-local-skin");
+    setFileError(null);
+    try {
+      const raw = atob(pending.base64);
+      const png = Uint8Array.from(raw, (character) => character.charCodeAt(0));
+      await api.skinLibraryUpload(uuid, pending.name, png, variant);
+      await reloadLocalSkins(uuid);
+      setPending(null);
+      toast({ tone: "success", title: "Saved to your local skin library" });
+    } catch (e) {
+      setFileError(errorText(e));
+    } finally {
+      if (shownAccount.current === uuid) setBusy(null);
+    }
+  };
+
+  const applyLocalSkin = async (skin: SavedSkin) => {
+    if (!accountUuid || !localOnly) return;
+    const uuid = accountUuid;
+    setBusy(`local-skin:${skin.id}`);
+    try {
+      const result = await api.skinLibraryApply(uuid, skin.id, skin.variant);
+      await after(uuid, result, "Local skin applied");
+    } catch (e) {
+      if (shownAccount.current === uuid) toast({ tone: "danger", title: "Couldn't apply local skin", body: errorText(e) });
+    } finally {
+      if (shownAccount.current === uuid) setBusy(null);
+    }
+  };
+
+  const removeLocalSkin = async (skin: SavedSkin) => {
+    if (!accountUuid || !localOnly) return;
+    const uuid = accountUuid;
+    setBusy(`remove-local-skin:${skin.id}`);
+    try {
+      await api.skinLibraryRemove(uuid, skin.id);
+      await reloadLocalSkins(uuid);
+    } catch (e) {
+      if (shownAccount.current === uuid) toast({ tone: "danger", title: "Couldn't remove local skin", body: errorText(e) });
+    } finally {
+      if (shownAccount.current === uuid) setBusy(null);
     }
   };
 
@@ -443,7 +510,14 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
                   </Button>
                 </div>
                 {previewOnly && <p className="faint skins-note">{t("skins.change.testNote")}</p>}
-                {localOnly && <p className="faint skins-note">This skin is saved on this computer for this offline identity and appears in your local or single-player game. It is not uploaded or visible to other players.</p>}
+                {localOnly && (
+                  <>
+                    <p className="faint skins-note">This skin is saved on this computer for this offline identity and appears in your local or single-player game. It is not uploaded or visible to other players.</p>
+                    <Button variant="ghost" disabled={busy === "save-local-skin"} onClick={() => void saveToLocalLibrary()}>
+                      {busy === "save-local-skin" ? "Saving…" : "Save in local library"}
+                    </Button>
+                  </>
+                )}
               </>
             ) : (
               <>
@@ -473,6 +547,25 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
                       ))}
                     </div>
                     <span className="faint">Included with TGGClient; free and kept on this device.</span>
+                    <strong>Your local skins</strong>
+                    {localSkins.length === 0 ? <span className="faint">No saved skins yet. Pick a PNG above, then choose “Save in local library”.</span> : (
+                      <div className="skins-builtins-grid">
+                        {localSkins.map((skin) => (
+                          <div key={skin.id} className="skins-builtin">
+                            {skin.dataUrl && <img src={skin.dataUrl} alt="" />}
+                            <span title={skin.name}>{skin.name}</span>
+                            <div className="skins-actions">
+                              <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void applyLocalSkin(skin)}>
+                                {busy === `local-skin:${skin.id}` ? "Applying…" : "Apply"}
+                              </Button>
+                              <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void removeLocalSkin(skin)} aria-label={`Remove ${skin.name}`}>
+                                Remove
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
                 {fileError && (
@@ -557,7 +650,7 @@ export default function SkinsPageClassic({ navigate }: { navigate: Navigate }) {
                     ))}
                   </div>
                   <p className="faint skins-note">{t("skins.capes.hint")}</p>
-                  {displayedCape.source === "flint" && !displayedCape.pending && <p className="faint skins-note">{t("skins.capes.flintWorn")}</p>}
+
                 </>
               ) : null}
             </div>

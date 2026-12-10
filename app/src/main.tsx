@@ -20,9 +20,6 @@ import "./styles/profiles.css";
 import "./styles/onboarding.css";
 import "./styles/import.css";
 import "./styles/friends.css";
-import "./styles/store.css";
-import "./styles/wardrobe.css";
-import "./styles/cosmetics.css";
 import "./styles/partners.css";
 
 const root = ReactDOM.createRoot(document.getElementById("root") as HTMLElement);

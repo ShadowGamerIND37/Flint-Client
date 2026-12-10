@@ -1,16 +1,13 @@
 #!/usr/bin/env node
-// Writes release-notes.json, the public changelog feed flintclient.com builds its release list and one page per version from,
-// using the same release notes the launcher's "What's new" shows (src/data/releaseNotes.json). Every public release carries
-// it as an asset, and promote-update.yml copies it to the fixed `site-data` release, which is where the site reads it:
-// https://github.com/<repo>/releases/download/site-data/release-notes.json (Flint's releases are prereleases, so
-// releases/latest/ does not resolve).
+// Writes release-notes.json from the same source the launcher's "What's new" shows (src/data/releaseNotes.json).
+// Each public release carries it as an asset, and promote-update.yml copies it to the fixed `site-data` release:
+// https://github.com/<repo>/releases/download/site-data/release-notes.json.
 //
 //   node scripts/release-notes-feed.mjs --repo IconicDemon/Flint-Client --version 1.0.0 --out dist/release-notes.json [--dist dist]
 //
 // Schema 1 (agreed with the site): { schema, generated_at, versions: [{ version, date (YYYY-MM-DD), title, summary, points,
-// sections?: [{heading, points}], release_url, page_url, image? (1.0.3+: {url, width, height, alt}), downloads? }] }, newest first, plain text only. `page_url` is the
-// version's own page on the site, exactly https://flintclient.com/releases/<version>/ (agreed with the site; the launcher's
-// news opens it), as releaseNotes.json gives it. The version being released gets `downloads` when --dist holds its files:
+// sections?: [{heading, points}], release_url, page_url, downloads? }] }, newest first, plain text only. `page_url` is the
+// fixed GitHub release tag for each version, as releaseNotes.json gives it. The version being released gets `downloads` when --dist holds its files:
 // per platform { url, file_name, size_bytes, sha256 }, only for files that exist.
 // The site skips a version whose text says "beta", "soon", "yet", "planned" or "coming soon", so the release stops instead.
 import { createHash } from "node:crypto";
@@ -38,7 +35,7 @@ if (!Array.isArray(notes) || !notes.some((n) => n.version === current)) {
 }
 
 const UNFINISHED = /\b(beta|soon|yet|planned)\b|coming soon/i;
-// The site's own checks (flintclient.com drops a version that fails any): no HTML or Markdown, no control characters.
+// Release notes must be plain text: no HTML or Markdown, no control characters.
 const plain = (t) => typeof t === "string" && !/[<>]/.test(t) && !/[\u0000-\u001f\u007f]/.test(t) && !/\[[^\]]*\]\(|\*\*|__|`/.test(t);
 const realDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? "") && new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d;
 const semver = (v) => v.split(/[.-]/).map((p) => (/^\d+$/.test(p) ? Number(p) : p));
@@ -54,8 +51,8 @@ const newerFirst = (a, b) => {
 };
 
 const base = `https://github.com/${repo}/releases`;
-/** A version's page on flintclient.com, the one address the site serves it at. */
-const pageUrl = (v) => `https://flintclient.com/releases/${v}/`;
+/** A version's GitHub release tag, the fixed GitHub tag for this release. */
+const pageUrl = (v) => `https://github.com/${repo}/releases/tag/v${v}`;
 /** The files the release publishes per platform (as release.yml collects them), by folder under --dist. */
 const installers = (v) => ({
   windows: ["windows", `Flint_Client_${v}_x64-setup.exe`],
@@ -99,18 +96,6 @@ const versions = notes
     if (n.page_url !== page) problems.push(`${n.version}: page_url must be exactly ${page}`);
     const entry = { version: n.version, date: n.date, title: n.title ?? "", summary: n.summary ?? "", points, release_url: `${base}/tag/v${n.version}`, page_url: page };
     if (sections?.length) entry.sections = sections;
-    // The release's cover (1.0.3+, agreed with the site): exactly that version's cover on flintclient.com, with its size and a
-    // plain description. The launcher (data.rs feed_image) and the site check it again; older launchers ignore it.
-    if (n.image != null) {
-      const im = n.image;
-      const cover = `https://flintclient.com/releases/covers/${n.version}`;
-      const sized = (x) => Number.isInteger(x) && x >= 1 && x <= 8192;
-      if (im && (im.url === `${cover}.webp` || im.url === `${cover}.png`) && sized(im.width) && sized(im.height) && (im.alt == null || (typeof im.alt === "string" && im.alt.length <= 200 && plain(im.alt)))) {
-        entry.image = { url: im.url, width: im.width, height: im.height, alt: im.alt ?? "" };
-      } else {
-        problems.push(`${n.version}: image must be { url: ${cover}.webp|.png, width, height, alt }`);
-      }
-    }
     if (n.version === current) {
       const d = downloads(current);
       if (d) entry.downloads = d;
