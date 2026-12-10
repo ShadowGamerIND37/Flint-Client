@@ -64,6 +64,7 @@ class StoreEndpointTest {
 	void assetsComeFromTheStoreOrItsSupabaseBucketOnly() {
 		assertTrue(STORE.allowsAsset(URI.create("https://tgglauncher.netlify.app/test-capes/ember-cape.png")));
 		assertTrue(STORE.allowsAsset(URI.create("https://STORE.flintclient.com:443/test-capes/ember-cape.png")));
+		assertFalse(STORE.allowsAsset(URI.create("https://store.flintclient.com:8443/test-capes/ember-cape.png")), "the Store alias has one TLS origin");
 		assertTrue(STORE.allowsAsset(URI.create(SUPABASE + "staff/123/cape.png")));
 		assertFalse(STORE.allowsAsset(URI.create("https://evil.example/cape.png")));
 		assertFalse(STORE.allowsAsset(URI.create("https://tgglauncher.netlify.app.evil.example/cape.png")));
