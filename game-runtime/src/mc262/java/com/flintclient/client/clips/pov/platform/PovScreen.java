@@ -13,7 +13,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * The POV viewer's controls over the re-rendered world: a top bar ("Viewing NAME's POV", Back) and a bottom bar (play/pause,
- * time, a seek bar, and everyone whose POV can be watched). Space plays/pauses, arrows seek 5 s, Esc goes back.
+ * speed, time, a seek bar, and everyone whose POV can be watched). Space plays/pauses, arrows seek 5 s, Esc goes back.
  * Black/white/orange, Minecraft's font, no world blur behind (the world IS the content).
  */
 final class PovScreen extends Screen {
@@ -42,8 +42,10 @@ final class PovScreen extends Screen {
 	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 	}
 
+	private static final double[] PLAYBACK_RATES = {0.25, 0.5, 1.0, 2.0, 4.0};
+
 	private int seekLeft() {
-		return 92;
+		return 138;
 	}
 
 	private int seekRight() {
@@ -104,8 +106,12 @@ final class PovScreen extends Screen {
 		g.fill(0, top, width, top + 46, BAR);
 		g.fill(0, top, width, top + 1, LINE);
 		String play = session.playing ? "Pause" : "Play";
-		g.text(font, Component.literal(play), 10, seekY() - 4, mouseX < 60 && mouseY > top && mouseY < top + 46 ? ORANGE : TEXT);
-		g.text(font, Component.literal(clock(t)), 52, seekY() - 4, TEXT);
+		g.text(font, Component.literal(play), 10, seekY() - 4, mouseX < 46 && mouseY > top && mouseY < top + 26 ? ORANGE : TEXT);
+		String rate = rateLabel(session.speed);
+		boolean rateHover = mouseX >= 46 && mouseX < 90 && mouseY > top && mouseY < top + 26;
+		g.fill(46, seekY() - 8, 90, seekY() + 9, rateHover ? 0x44FFFFFF : 0x22222222);
+		g.text(font, Component.literal("‹ " + rate + " ›"), 49, seekY() - 4, rateHover ? ORANGE : TEXT);
+		g.text(font, Component.literal(clock(t)), 98, seekY() - 4, TEXT);
 		int l = seekLeft();
 		int r = seekRight();
 		int y = seekY();
@@ -155,6 +161,10 @@ final class PovScreen extends Screen {
 		return (s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
 	}
 
+	private static String rateLabel(double rate) {
+		return rate == Math.rint(rate) ? (int) rate + "×" : rate + "×";
+	}
+
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		double mx = event.x();
@@ -179,6 +189,17 @@ final class PovScreen extends Screen {
 		}
 		if (mx < 46 && my > BAR_TOP && my < BAR_TOP + 26) {
 			session.setPlaying(!session.playing);
+			return true;
+		}
+		if (mx >= 46 && mx < 90 && my > BAR_TOP && my < BAR_TOP + 26) {
+			int current = 2;
+			for (int i = 0; i < PLAYBACK_RATES.length; i++) {
+				if (Math.abs(PLAYBACK_RATES[i] - session.speed) < 0.001) {
+					current = i;
+					break;
+				}
+			}
+			session.setSpeed(PLAYBACK_RATES[(current + 1) % PLAYBACK_RATES.length]);
 			return true;
 		}
 		for (int i = 0; i < chips.size(); i++) {

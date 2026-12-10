@@ -550,6 +550,13 @@ public final class Mc263PovViewer {
 			baseNanos = System.nanoTime();
 		}
 
+		/** Changes playback rate without jumping the playhead. */
+		void setSpeed(double next) {
+			base = time();
+			baseNanos = System.nanoTime();
+			speed = Math.max(0.25, Math.min(4.0, next));
+		}
+
 		String watchingName() {
 			PovTimeline.Actor a = timeline == null ? null : timeline.actor(watching);
 			return a == null ? "" : PovViewer.displayName(a.name);

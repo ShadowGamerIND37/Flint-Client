@@ -168,10 +168,10 @@ final class WardrobePage extends Node {
 	/** The Store capes' preview failed once: the preview's capes are its own still textures for the session. */
 	private static boolean storeCapesFailed;
 	/** The category last open, and in which group (the window opens on it again this session). */
-	private static Category lastCategory = Category.CAPES;
-	private static boolean lastOwned;
+	private static Category lastCategory = Category.WINGS;
+	private static boolean lastOwned = true;
 	/** The kind the Owned view showed last (it opens on it again). */
-	private static Category lastOwnedKind = Category.CAPES;
+	private static Category lastOwnedKind = Category.WINGS;
 
 	private final FlintCosmeticsScreen screen;
 	private final Consumer<String> openLink;
@@ -430,7 +430,7 @@ final class WardrobePage extends Node {
 			view.scrollToTop();
 		}));
 		add(bannerArea);
-		shown = shelf.list(client.playing());
+		shown = withFree(shelf.list(client.playing()));
 		shelf.opened();
 		restoreMemo();
 		if (category == Category.SKINS) {
@@ -445,6 +445,25 @@ final class WardrobePage extends Node {
 				loadCatalogOnly();
 			}
 		}
+	}
+
+	/** Keeps Flint's local, free packs visible alongside account cosmetics, even when no launcher list is available. */
+	private static @Nullable Cosmetics withFree(@Nullable Cosmetics source) {
+		List<Item> local = com.flintclient.client.control.feature.FreeCosmetics.items();
+		if (local.isEmpty()) {
+			return source;
+		}
+		List<Item> merged = new ArrayList<>(local);
+		if (source != null) {
+			for (Item item : source.items()) {
+				if (merged.stream().noneMatch(existing -> existing.id().equals(item.id()))) {
+					merged.add(item);
+				}
+			}
+			return new Cosmetics(source.storeUrl(), merged, source.equipped(), source.stale(), source.problem(), source.version(),
+				source.shop(), source.emotes());
+		}
+		return new Cosmetics("", merged, Map.of(), false, null, -1);
 	}
 
 	/** Cosmetics: the Store's catalog for its collections (the "All Collections" select). */
@@ -574,18 +593,24 @@ final class WardrobePage extends Node {
 	private void took(Cosmetics got) {
 		Cosmetics now = shown;
 		if (now == null || got.version() < 0 || now.version() < 0 || got.version() >= now.version()) {
-			shown = got;
+			shown = withFree(got);
 		}
 	}
 
 	/** Whether {@code item} is worn now (an emote: on the wheel), the picks on their way included. */
 	private boolean worn(Item item) {
+		if (com.flintclient.client.control.feature.FreeCosmetics.contains(item.id())) {
+			return Objects.equals(com.flintclient.client.control.feature.FreeCosmetics.equipped(item.slot()), item.id());
+		}
 		if ("emote".equals(item.kind())) {
 			List<String> now = wheelNow();
 			return now != null && now.contains(item.id());
 		}
 		String slot = item.slot();
 		if (slot == null) {
+			return false;
+		}
+		if (com.flintclient.client.control.feature.FreeCosmetics.equipped(slot) != null) {
 			return false;
 		}
 		String putting = wearing.get(slot);
@@ -601,7 +626,8 @@ final class WardrobePage extends Node {
 		Map<String, String> out = new LinkedHashMap<>();
 		Cosmetics now = shown;
 		for (String slot : CosmeticKinds.SLOTS) {
-			String id = wearing.containsKey(slot) ? wearing.get(slot) : now == null ? null : now.worn(slot);
+			String local = com.flintclient.client.control.feature.FreeCosmetics.equipped(slot);
+			String id = local != null ? local : wearing.containsKey(slot) ? wearing.get(slot) : now == null ? null : now.worn(slot);
 			if (id != null && !id.isEmpty()) {
 				out.put(slot, id);
 			}
@@ -611,6 +637,24 @@ final class WardrobePage extends Node {
 
 	/** Wears {@code id} in {@code slot} ({@code null}: takes it off): shown at once, asked of the Store; the latest pick wins. */
 	private void wear(String slot, @Nullable String id) {
+		if (id != null && com.flintclient.client.control.feature.FreeCosmetics.contains(id)) {
+			if (com.flintclient.client.control.feature.FreeCosmetics.equip(slot, id)) {
+				wearing.remove(slot);
+				invalidate();
+				rebuild(true);
+			}
+			return;
+		}
+		if (id == null && com.flintclient.client.control.feature.FreeCosmetics.equipped(slot) != null) {
+			com.flintclient.client.control.feature.FreeCosmetics.equip(slot, null);
+			wearing.remove(slot);
+			invalidate();
+			rebuild(true);
+			return;
+		}
+		if (id != null) {
+			com.flintclient.client.control.feature.FreeCosmetics.equip(slot, null);
+		}
 		String player = client.playing();
 		Cosmetics now = shown;
 		if (link == null || player == null || now == null || now.stale()) {
@@ -4664,10 +4708,10 @@ final class WardrobePage extends Node {
 					mainShown = false;
 				} else {
 					boolean on = worn(item);
-					main.setText(on ? "Unequip" : "Equip");
+					main.setText(on ? "Unequip" : com.flintclient.client.control.feature.FreeCosmetics.contains(item.id()) ? "Equip locally" : "Equip");
 					main.setLook(on ? PageControls.Look.PLAIN : PageControls.Look.ACCENT);
 				}
-				if (shown != null && shown.stale() && item.owned()) {
+				if (shown != null && shown.stale() && item.owned() && !com.flintclient.client.control.feature.FreeCosmetics.contains(item.id())) {
 					disabled = "You're offline: what you wear can't change right now";
 				}
 			} else if (e.outfit != null) {
@@ -4762,6 +4806,7 @@ final class WardrobePage extends Node {
 				// A locked item's price leads its words, whole (the caption above is too narrow for it).
 				String price = e.locked != null && !"In the Store".equals(e.locked) ? e.locked + ". " : "";
 				body = gift + (unlock != null ? unlock.body() : !item.owned() ? price + "Get it in the TGGClient Store to " + ("emote".equals(item.kind()) ? "play it." : "wear it.")
+					: com.flintclient.client.control.feature.FreeCosmetics.contains(item.id()) ? "Free Flint original. Equipping it is local to this client; it works offline and is not sent to other players."
 					: "emote".equals(item.kind()) ? "Plays from your emote wheel in game."
 					: CosmeticPreview.renderer() == null && !"cape".equals(item.kind()) ? "It shows on you once TGGClient draws " + category.title.toLowerCase(Locale.ROOT) + "."
 					: worn(item) ? "You're wearing it. Other TGGClient players see it on you." : "Equip it to wear it.");

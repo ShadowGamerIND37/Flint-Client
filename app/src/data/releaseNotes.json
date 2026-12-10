@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.0.11",
+    "date": "2026-12-07",
+    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.11",
+    "title": "Free cosmetics and a refreshed screenshot gallery",
+    "summary": "An original offline cosmetic collection, a more complete in-game screenshot gallery, Quick Play in Right Shift, and restored Recap capture.",
+    "points": [
+      "Added seven original free Flint cosmetics across wings, headwear, aura, pet, shield, gloves and bodywear. Local equipment is saved on this client and is never sent to a Store or other players.",
+      "The screenshot gallery now opens from the pause screen, refreshes on demand, and shows PNG and JPEG captures, including screenshots saved with the optional JPEG setting.",
+      "Hardened screenshot loading against symbolic links, corrupt headers and extreme image dimensions before native decoding.",
+      "Added Quick Play to Right Shift using the same saved server pins, and restored Recap/POV capture with playback-rate controls."
+    ]
+  },
+  {
     "version": "1.0.10",
     "date": "2026-12-07",
     "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.10",

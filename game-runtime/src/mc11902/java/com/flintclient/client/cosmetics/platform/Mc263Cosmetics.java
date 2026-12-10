@@ -89,21 +89,29 @@ public final class Mc263Cosmetics {
 	private Mc263Cosmetics() {
 	}
 
-	/** The service, made (or made again) for the Store capes service in use; null until that exists. */
+	/** A local renderer always exists; when Store capes starts, it is rebound to their verified lookup/cache service. */
 	static @Nullable ModelCosmetics<Texture> service() {
+		Path freeRoot = Minecraft.getInstance().gameDirectory.toPath().resolve("flint").resolve("cosmetics").toAbsolutePath().normalize();
+		Path configDir = com.flintclient.client.control.feature.Features.flintDir();
+		Path freeConfig = (configDir == null ? Path.of("config", "flintclient") : configDir).resolve("free-cosmetics.json");
+		com.flintclient.client.control.feature.FreeCosmetics.load(freeRoot, freeConfig);
 		StoreCapes<?> capes = StoreCapes.shared();
-		if (capes == null) {
-			return null;
-		}
 		ModelCosmetics<Texture> s = service;
 		if (s == null || boundTo != capes) {
 			if (s != null) {
 				s.clear();
 			}
 			Path cache = Minecraft.getInstance().gameDirectory.toPath().resolve("flint").resolve("cache").resolve("cosmetics3d");
-			s = new ModelCosmetics<>(capes.client(), cache, TEXTURES, ModelCosmetics.loaderThread());
+			com.flintclient.client.control.store.StoreEndpoint endpoint = capes == null
+				? java.util.Objects.requireNonNullElse(com.flintclient.client.control.store.StoreEndpoint.fromProperty(),
+					com.flintclient.client.control.store.StoreEndpoint.defaults()) : capes.client().endpoint();
+			com.flintclient.client.control.store.StoreCosmeticsClient client = capes == null
+				? new com.flintclient.client.control.store.StoreCosmeticsClient(endpoint,
+					com.flintclient.client.control.store.StoreCosmeticsClient.http()) : capes.client();
+			s = new ModelCosmetics<>(client, cache, TEXTURES, ModelCosmetics.loaderThread());
 			s.allowLocal(DevCosmetics.root());
-			if (capes.cache() != null) {
+			s.allowLocalAlso(freeRoot);
+			if (capes != null && capes.cache() != null) {
 				// Flint's shared cache of verified files (the launcher's and every profile's), Flint's CDN first: a model file is
 				// downloaded once per computer. Dev items (file: addresses) keep this class's own reading.
 				StoreCapes<?> files = capes;
@@ -121,16 +129,18 @@ public final class Mc263Cosmetics {
 			});
 			// Your emotes go to the server's emote room, so the Flint players there see them.
 			Mc263Emotes.RELAY = Mc263EmoteRoom::relay;
-			ModelCosmetics<Texture> bound = s;
-			capes.listen((asked, lookup) -> {
-				if (GUARD.on()) {
-					try {
-						bound.answered(asked, lookup);
-					} catch (RuntimeException | LinkageError e) {
-						failed(e);
+			if (capes != null) {
+				ModelCosmetics<Texture> bound = s;
+				capes.listen((asked, lookup) -> {
+					if (GUARD.on()) {
+						try {
+							bound.answered(asked, lookup);
+						} catch (RuntimeException | LinkageError e) {
+							failed(e);
+						}
 					}
-				}
-			});
+				});
+			}
 			service = s;
 			boundTo = capes;
 			WORN.clear();
@@ -154,12 +164,12 @@ public final class Mc263Cosmetics {
 			s.upload(2);
 			Mc263Emotes.tick(s);
 			Mc263EmoteRoom.tick(Minecraft.getInstance(), s);
+			wearDev(s);
 			if (++ticks % EVERY != 0) {
 				return;
 			}
 			gather();
 			boolean on = ControlState.settings().gameBool(GameOptions.STORE_CAPES);
-			wearDev(s);
 			s.update(System.nanoTime(), on, IN_VIEW);
 			long now = System.nanoTime();
 			WORN.values().removeIf(w -> now - w.lastSeen > 10_000_000_000L);
@@ -203,7 +213,8 @@ public final class Mc263Cosmetics {
 				FlintClient.LOGGER.info("Flint 3D cosmetics: {} dev items from {}", dev.size(), root);
 			}
 		}
-		if (dev.isEmpty() && preview == null) {
+		List<ModelItem> free = com.flintclient.client.control.feature.FreeCosmetics.worn();
+		if (dev.isEmpty() && preview == null && free.isEmpty()) {
 			return;
 		}
 		for (int i = 0; i < IN_VIEW.size(); i++) {
@@ -213,6 +224,9 @@ public final class Mc263Cosmetics {
 				for (ModelItem item : preview) {
 					items.add(item);
 				}
+			}
+			if (i == 0) {
+				items.addAll(free);
 			}
 			for (DevCosmetics.DevItem d : dev) {
 				if (d.item().kind() != CosmeticKind.EMOTE && (i == 0 || d.everyone())) {

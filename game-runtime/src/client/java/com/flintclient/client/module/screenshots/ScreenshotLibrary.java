@@ -21,7 +21,7 @@ import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Reads the profile's real screenshots (the {@code screenshots} folder Minecraft saves F2 captures to).
+ * Reads the profile's real PNG and JPEG screenshots (the {@code screenshots} folder Minecraft saves F2 captures to).
  * Listing and decoding happen off the render thread; images are scaled down to the size they're shown
  * at, so the gallery never holds full-size screenshots in GPU memory.
  *
@@ -31,6 +31,10 @@ import org.jspecify.annotations.Nullable;
  */
 public final class ScreenshotLibrary {
 	private static final long DECODER_IDLE_SECONDS = 30;
+	/** Reject corrupt or extreme images before NativeImage allocates their decoded pixel buffer. */
+	private static final long MAX_SCREENSHOT_BYTES = 256L * 1024 * 1024;
+	private static final long MAX_SCREENSHOT_PIXELS = 24_000_000L;
+	private static final int MAX_SCREENSHOT_SIDE = 16_384;
 	private static boolean ownDecoder;
 	private static @Nullable ThreadPoolExecutor decoder;
 
@@ -52,7 +56,7 @@ public final class ScreenshotLibrary {
 		return Minecraft.getInstance().gameDirectory.toPath().resolve("screenshots");
 	}
 
-	/** PNG screenshots, newest first. */
+	/** PNG and JPEG screenshots, newest first. */
 	public static CompletableFuture<List<Shot>> list() {
 		return CompletableFuture.supplyAsync(() -> {
 			Path folder = folder();
@@ -61,10 +65,15 @@ public final class ScreenshotLibrary {
 			}
 			List<Shot> shots = new ArrayList<>();
 			try (Stream<Path> files = Files.list(folder)) {
-				files.filter(p -> p.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".png") && Files.isRegularFile(p))
+				files.filter(p -> {
+					String name = p.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
+					return (name.endsWith(".png") || name.endsWith(".jpg") || name.endsWith(".jpeg"))
+						&& !Files.isSymbolicLink(p) && Files.isRegularFile(p);
+				})
 					.forEach(p -> {
 						try {
-							shots.add(new Shot(p, Files.getLastModifiedTime(p).toMillis(), Files.size(p)));
+							long size = Files.size(p);
+							if (size <= MAX_SCREENSHOT_BYTES) shots.add(new Shot(p, Files.getLastModifiedTime(p).toMillis(), size));
 						} catch (IOException ignored) {
 							// A file that vanished while listing is simply skipped.
 						}
@@ -90,6 +99,11 @@ public final class ScreenshotLibrary {
 			if (!wanted.getAsBoolean()) {
 				return null;
 			}
+			try {
+				validateImage(path);
+			} catch (IOException e) {
+				throw new IllegalStateException("Screenshot is invalid or too large: " + path.getFileName(), e);
+			}
 			try (InputStream in = Files.newInputStream(path); NativeImage full = NativeImage.read(in)) {
 				size[0] = full.getWidth();
 				size[1] = full.getHeight();
@@ -111,6 +125,80 @@ public final class ScreenshotLibrary {
 				throw new IllegalStateException("Couldn't read " + path.getFileName(), e);
 			}
 		}, decodeExecutor());
+	}
+
+	/** Checks PNG/JPEG dimensions and file size before passing the image to Minecraft's native decoder. */
+	static void validateImage(Path path) throws IOException {
+		long bytes = Files.size(path);
+		if (bytes < 4 || bytes > MAX_SCREENSHOT_BYTES) {
+			throw new IOException("file size outside screenshot limits");
+		}
+		try (java.io.DataInputStream in = new java.io.DataInputStream(Files.newInputStream(path))) {
+			int first = in.readUnsignedByte();
+			int second = in.readUnsignedByte();
+			if (first == 0x89 && second == 'P') {
+				byte[] header = new byte[24];
+				header[0] = (byte) first;
+				header[1] = (byte) second;
+				in.readFully(header, 2, 22);
+				byte[] signature = {(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10};
+				for (int i = 0; i < signature.length; i++) {
+					if (header[i] != signature[i]) throw new IOException("not a PNG image");
+				}
+				if (pngInt(header, 8) != 13 || header[12] != 'I' || header[13] != 'H' || header[14] != 'D' || header[15] != 'R') {
+					throw new IOException("invalid PNG header");
+				}
+				checkDimensions(Integer.toUnsignedLong(pngInt(header, 16)), Integer.toUnsignedLong(pngInt(header, 20)));
+			} else if (first == 0xFF && second == 0xD8) {
+				validateJpeg(in);
+			} else {
+				throw new IOException("not a PNG or JPEG image");
+			}
+		}
+	}
+
+	private static void validateJpeg(java.io.DataInputStream in) throws IOException {
+		long metadataBytes = 0;
+		for (int segments = 0; segments < 4096; segments++) {
+			int prefix = in.readUnsignedByte();
+			if (prefix != 0xFF) throw new IOException("invalid JPEG marker");
+			int marker;
+			do {
+				marker = in.readUnsignedByte();
+			} while (marker == 0xFF);
+			if (marker == 0xD9 || marker == 0xDA) throw new IOException("JPEG has no frame dimensions");
+			if (marker == 0x01 || marker >= 0xD0 && marker <= 0xD7) continue;
+			int length = in.readUnsignedShort();
+			if (length < 2) throw new IOException("invalid JPEG segment length");
+			if (isJpegFrame(marker)) {
+				if (length < 8) throw new IOException("invalid JPEG frame header");
+				in.readUnsignedByte(); // sample precision
+				long height = in.readUnsignedShort();
+				long width = in.readUnsignedShort();
+				checkDimensions(width, height);
+				return;
+			}
+			metadataBytes += length;
+			if (metadataBytes > 8L * 1024 * 1024) throw new IOException("excessive JPEG metadata");
+			in.skipNBytes(length - 2L);
+		}
+		throw new IOException("too many JPEG segments");
+	}
+
+	private static boolean isJpegFrame(int marker) {
+		return marker >= 0xC0 && marker <= 0xC3 || marker >= 0xC5 && marker <= 0xC7 || marker >= 0xC9 && marker <= 0xCB
+			|| marker >= 0xCD && marker <= 0xCF;
+	}
+
+	private static void checkDimensions(long width, long height) throws IOException {
+		if (width == 0 || height == 0 || width > MAX_SCREENSHOT_SIDE || height > MAX_SCREENSHOT_SIDE
+			|| width > MAX_SCREENSHOT_PIXELS / height) {
+			throw new IOException("image dimensions exceed screenshot limits");
+		}
+	}
+
+	private static int pngInt(byte[] bytes, int offset) {
+		return (bytes[offset] & 255) << 24 | (bytes[offset + 1] & 255) << 16 | (bytes[offset + 2] & 255) << 8 | bytes[offset + 3] & 255;
 	}
 
 	/** Render thread (where decodes are requested). */

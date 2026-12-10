@@ -160,7 +160,7 @@ public final class ModelCosmetics<T> {
 	private int answers;
 	private int refusedCount;
 	private boolean prunedCache;
-	private @Nullable Path devRoot;
+	private volatile List<Path> localRoots = List.of();
 
 	public ModelCosmetics(StoreCosmeticsClient client, @Nullable Path cacheDir, Textures<T> textures, Executor loader) {
 		this.client = client;
@@ -183,9 +183,20 @@ public final class ModelCosmetics<T> {
 		return client.endpoint();
 	}
 
-	/** Lets local files under {@code root} be read ({@link DevCosmetics}: TGGClient's developers only). */
+	/** Replaces the roots from which local cosmetic files may be read. Every file remains confined to one of these directories. */
 	public void allowLocal(@Nullable Path root) {
-		devRoot = root == null ? null : root.toAbsolutePath().normalize();
+		localRoots = root == null ? List.of() : List.of(root.toAbsolutePath().normalize());
+	}
+
+	/** Adds a separate confined root for local user cosmetics. */
+	public void allowLocalAlso(@Nullable Path root) {
+		if (root == null) return;
+		Path normalized = root.toAbsolutePath().normalize();
+		if (!localRoots.contains(normalized)) {
+			List<Path> next = new ArrayList<>(localRoots);
+			next.add(normalized);
+			localRoots = List.copyOf(next);
+		}
 	}
 
 	// ---------- what players wear ----------
@@ -770,10 +781,24 @@ public final class ModelCosmetics<T> {
 	}
 
 	private byte[] local(java.net.URI uri, int cap) throws IOException, Refused {
-		Path root = devRoot;
-		Path path = Path.of(uri).toAbsolutePath().normalize();
-		if (root == null || !path.startsWith(root)) {
-			throw new Refused("a local file outside the dev items folder");
+		Path requested = Path.of(uri).toAbsolutePath().normalize();
+		if (Files.isSymbolicLink(requested)) {
+			throw new Refused("a symbolic link isn't a local cosmetic file");
+		}
+		Path path = requested.toRealPath();
+		boolean inside = false;
+		for (Path root : localRoots) {
+			try {
+				if (path.startsWith(root.toRealPath())) {
+					inside = true;
+					break;
+				}
+			} catch (IOException ignored) {
+				// A root that disappeared is not an allowed source.
+			}
+		}
+		if (!inside || !Files.isRegularFile(path)) {
+			throw new Refused("a local file outside the allowed cosmetics folders");
 		}
 		if (Files.size(path) > cap) {
 			throw new Refused("a local file larger than " + cap + " bytes");

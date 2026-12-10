@@ -44,6 +44,7 @@ final class ModMenuWindow extends Node implements Host {
 	enum Place {
 		MODS,
 		PAGE,
+		QUICKPLAY,
 		PROFILES,
 		THEME,
 		WAYPOINTS
@@ -78,6 +79,7 @@ final class ModMenuWindow extends Node implements Host {
 	ModMenuWindow(ModMenuScreen screen) {
 		this.screen = screen;
 		tabs.add(add(new Parts.Tab("Mod Menu", Glyph.GRID, () -> place == Place.MODS, () -> show(Place.MODS, 0))));
+		tabs.add(add(new Parts.Tab("Quick Play", Glyph.SERVER, () -> place == Place.QUICKPLAY, () -> show(Place.QUICKPLAY, 0))));
 		for (int i = 0; i < catalog.pages().size(); i++) {
 			int index = i;
 			Catalog.Page p = catalog.pages().get(i);
@@ -116,6 +118,7 @@ final class ModMenuWindow extends Node implements Host {
 		mods.setVisible(where == Place.MODS);
 		page = switch (where) {
 			case MODS -> null;
+			case QUICKPLAY -> new QuickPlayPage(screen);
 			case PAGE -> {
 				Catalog.Page p = catalog.pages().get(pageIndex);
 				String about = p.unavailable() != null ? "Not available in TGGClient" : switch (p.key()) {

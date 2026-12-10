@@ -87,6 +87,7 @@
   "flintclient.rewards.open": "Daily rewards: claim Merits every day",
   "flintclient.news.version": "TGGClient %s · %s",
   "flintclient.screenshots.folder": "Open folder",
+  "flintclient.screenshots.refresh": "Refresh",
   "flintclient.screenshots.reveal": "Show in folder",
   "flintclient.screenshots.open": "Open",
   "flintclient.screenshots.loading": "Loading screenshots…",

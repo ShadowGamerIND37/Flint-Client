@@ -12,10 +12,9 @@ use crate::jobs::{download_verified, Expected, Fetch};
 use std::path::{Path, PathBuf};
 use tauri::AppHandle;
 
-/// Whether this release ships Recap (the game runtime's `FlintFeatures.RECAP`, the same switch). Off in 1.0.5 (owner,
-/// 11-26): no launch fetches the encoder or puts it on the class path, and nothing is written under `<data>/recap`.
-/// 1.0.6 turns it back on here and in the runtime.
-pub const ENABLED: bool = false;
+/// Whether this release ships Recap (the game runtime's `FlintFeatures.RECAP`, the same switch). When enabled, supported
+/// Windows/Linux x86-64 Fabric launches fetch the pinned encoder jars on first Play; unsupported platforms still launch without it.
+pub const ENABLED: bool = true;
 
 const MAVEN: &str = "https://repo1.maven.org/maven2/org/bytedeco";
 const HOSTS: &[&str] = &["repo1.maven.org"];

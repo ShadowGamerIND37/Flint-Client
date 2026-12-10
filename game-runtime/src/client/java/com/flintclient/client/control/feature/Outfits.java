@@ -85,7 +85,7 @@ public final class Outfits {
 			JsonElement id = slots.getAsJsonObject().get(slot);
 			if (id != null && id.isJsonPrimitive()) {
 				String v = id.getAsString();
-				if (v.isEmpty() || v.matches("[0-9a-fA-F-]{36}")) {
+				if (v.isEmpty() || v.matches("[0-9a-fA-F-]{36}") || v.matches("dev-[a-z0-9_.-]{1,80}")) {
 					worn.put(slot, v.toLowerCase(java.util.Locale.ROOT));
 				}
 			}

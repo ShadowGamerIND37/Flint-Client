@@ -16,8 +16,9 @@ import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Local test items for TGGClient's developers and QA, so every kind can be tried before the Store serves real ones: only when the
- * game is started with {@code -Dflint.cosmetics.dev=FOLDER}, never otherwise. Each subfolder of FOLDER is one item:
+ * The local model-pack parser used by Flint's free collection and the developer/QA loader. Ordinary free packs live in the game
+ * directory's {@code flint/cosmetics}; the developer-only {@code -Dflint.cosmetics.dev=FOLDER} option remains separate. Each
+ * subfolder is one item:
  *
  * <pre>
  * item.json        {"kind": "wings", "attach": {"anchor": "anchor_body", "side": "left"}, "texture_frames": 4, "frame_ms": 100,
@@ -54,7 +55,7 @@ public final class DevCosmetics {
 	public static List<DevItem> read(Path root) {
 		List<DevItem> out = new ArrayList<>();
 		try (Stream<Path> dirs = Files.list(root)) {
-			for (Path dir : dirs.filter(Files::isDirectory).sorted().toList()) {
+			for (Path dir : dirs.filter(p -> Files.isDirectory(p) && !Files.isSymbolicLink(p)).sorted().toList()) {
 				try {
 					DevItem item = item(dir);
 					if (item != null) {
@@ -72,7 +73,7 @@ public final class DevCosmetics {
 
 	static @Nullable DevItem item(Path dir) throws IOException {
 		Path json = dir.resolve("item.json");
-		if (!Files.isRegularFile(json) || Files.size(json) > 16 * 1024) {
+		if (!Files.isRegularFile(json) || Files.isSymbolicLink(json) || Files.size(json) > 16 * 1024) {
 			return null;
 		}
 		JsonElement parsed = JsonParser.parseString(Files.readString(json, StandardCharsets.UTF_8));
@@ -98,7 +99,12 @@ public final class DevCosmetics {
 		JsonObject attach = Json.object(o, "attach");
 		int anchor = CosmeticKind.anchor(Json.string(attach, "anchor"));
 		boolean mirror = kind == CosmeticKind.PET && "left".equals(Json.string(attach, "side"));
-		String id = "dev-" + dir.getFileName().toString().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_.-]", "_");
+		String folder = dir.getFileName().toString();
+		if (folder.length() > 76) {
+			FlintLog.LOGGER.warn("TGGClient 3D cosmetics: dev item {}: folder name is too long", folder);
+			return null;
+		}
+		String id = "dev-" + folder.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_.-]", "_");
 		if (kind == CosmeticKind.EMOTE ? animation == null : texture == null || geometry == null && kind != CosmeticKind.SHIELD) {
 			FlintLog.LOGGER.warn("TGGClient 3D cosmetics: dev item {}: files missing for a {}", dir.getFileName(), kind.id);
 			return null;
@@ -115,6 +121,7 @@ public final class DevCosmetics {
 		Path found = null;
 		try (Stream<Path> files = Files.list(dir)) {
 			for (Path f : files.sorted().toList()) {
+				if (!Files.isRegularFile(f) || Files.isSymbolicLink(f)) continue;
 				String n = f.getFileName().toString().toLowerCase(Locale.ROOT);
 				if (n.equals(name) || n.endsWith(suffix) && !(suffix.equals(".png") && n.startsWith("thumb"))) {
 					found = f;
