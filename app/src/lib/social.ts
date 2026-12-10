@@ -3,6 +3,7 @@
  * the Friends page and its notifications share. Times are milliseconds since the epoch; UUIDs are 32 lowercase hex.
  */
 import type { MessageKey } from "./i18n";
+import { storeWebsiteBase } from "./storeWeb.ts";
 
 export type FriendStatus = "online" | "busy" | "away" | "offline";
 export type MyStatus = "online" | "busy" | "away" | "invisible";
@@ -134,7 +135,7 @@ export const errorKey = (code: unknown): MessageKey => (typeof code === "string"
 
 /** Where "Send a gift" goes: the Store's cosmetics, set up as a gift for this friend. */
 export function giftUrl(storeUrl: string, uuid: string, name: string): string {
-  const base = storeUrl.replace(/\/+$/, "");
+  const base = storeWebsiteBase(storeUrl);
   return `${base}/cosmetics/?for=gift&to=${encodeURIComponent(uuid.replace(/-/g, ""))}&toName=${encodeURIComponent(name)}`;
 }
 

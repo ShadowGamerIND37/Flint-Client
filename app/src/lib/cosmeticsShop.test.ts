@@ -71,11 +71,11 @@ test("every Merit purchase answer has its state", () => {
 
 test("gift and creator links", () => {
   const s = "https://store.flintclient.com/";
-  assert.equal(giftItemLink(s, "frost-cape", "069A79F4-44E9-4726-A5BE-FCA90E38AAF5"), "https://store.flintclient.com/cosmetics/frost-cape/?for=gift&to=069a79f444e94726a5befca90e38aaf5");
-  assert.equal(giftItemLink(s, "frost-cape"), "https://store.flintclient.com/cosmetics/frost-cape/");
-  assert.equal(giftItemLink(s, "../x"), "https://store.flintclient.com/cart/?for=gift");
-  assert.equal(creatorLink(s, "kestrel"), "https://store.flintclient.com/creators/kestrel/");
-  assert.equal(creatorLink(s, "a/b"), "https://store.flintclient.com/");
+  assert.equal(giftItemLink(s, "frost-cape", "069A79F4-44E9-4726-A5BE-FCA90E38AAF5"), "https://tgglauncher.netlify.app/store/cosmetics/frost-cape/?for=gift&to=069a79f444e94726a5befca90e38aaf5");
+  assert.equal(giftItemLink(s, "frost-cape"), "https://tgglauncher.netlify.app/store/cosmetics/frost-cape/");
+  assert.equal(giftItemLink(s, "../x"), "https://tgglauncher.netlify.app/store/cart/?for=gift");
+  assert.equal(creatorLink(s, "kestrel"), "https://tgglauncher.netlify.app/store/creators/kestrel/");
+  assert.equal(creatorLink(s, "a/b"), "https://tgglauncher.netlify.app/store/");
 });
 
 test("the daily check-in strip counts days in a row", () => {

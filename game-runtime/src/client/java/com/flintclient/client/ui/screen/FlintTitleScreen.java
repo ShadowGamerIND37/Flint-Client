@@ -990,7 +990,7 @@ public final class FlintTitleScreen extends TitleScreen {
 		} catch (RuntimeException e) {
 			// The built-in Store, as the game's capes use without a handoff.
 		}
-		net.minecraft.client.gui.screens.ConfirmLinkScreen.confirmLinkNow(this, java.net.URI.create(store));
+		net.minecraft.client.gui.screens.ConfirmLinkScreen.confirmLinkNow(this, java.net.URI.create(com.flintclient.client.control.store.StoreEndpoint.browserUrl(store + "/store")));
 	}
 
 	/** A small card in the middle of the screen, Close and Open Store side by side at its foot. */

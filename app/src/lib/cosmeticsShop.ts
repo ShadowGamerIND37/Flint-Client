@@ -8,6 +8,7 @@
 import { categoryOf, type CategoryId } from "./cosmeticTypes.ts";
 import type { MessageKey } from "./i18n.ts";
 import { numberFormat } from "./intlCache.ts";
+import { storeWebsiteBase } from "./storeWeb.ts";
 import type { StoreItem, StoreWallet } from "./storeSync.ts";
 
 /** The collection select (Feather's "All collections"). */
@@ -191,7 +192,7 @@ export function balanceAfter(balance: number | null | undefined, price: number |
 
 // ---------- links ----------
 
-const base = (storeUrl: string) => storeUrl.replace(/\/+$/, "");
+const base = storeWebsiteBase;
 const goodSlug = (slug: string | null | undefined) => !!slug && /^[a-z0-9][a-z0-9-]{0,79}$/.test(slug);
 
 /** "Gift to Player": the item's Store page set to gift it to a friend (`?for=gift&to=<uuid>`), or to anyone. */

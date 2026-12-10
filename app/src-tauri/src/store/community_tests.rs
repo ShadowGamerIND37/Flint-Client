@@ -121,7 +121,7 @@ async fn discord_unconfigured_or_switched_off_hides_connect_but_keeps_a_link_vis
 
 // ---------- addresses ----------
 
-const GOOD_AUTHORIZE: &str = "https://discord.com/oauth2/authorize?client_id=1300000000000000001&redirect_uri=https%3A%2F%2Fstore.flintclient.com%2Fconnect%2Fdiscord%2Fcallback%2F&response_type=code&scope=identify&state=Zq3vY0b8xQm1Lr7tWc5nHk2pJd9sFg4a_-Ae&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&prompt=consent";
+const GOOD_AUTHORIZE: &str = "https://discord.com/oauth2/authorize?client_id=1300000000000000001&redirect_uri=https%3A%2F%2Ftgglauncher.netlify.app%2Fconnect%2Fdiscord%2Fcallback%2F&response_type=code&scope=identify&state=Zq3vY0b8xQm1Lr7tWc5nHk2pJd9sFg4a_-Ae&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&prompt=consent";
 
 /// The Store this launcher uses, for the authorize page's callback.
 fn live() -> Url {
@@ -139,7 +139,7 @@ fn only_discords_own_authorize_page_with_identify_and_pkce_is_opened() {
     assert!(authorize_url_release(&GOOD_AUTHORIZE.replace("https://discord.com", "https://DISCORD.com")).is_some(), "host case doesn't matter");
     // A staging or local Store's own callback is its own host.
     let staging = Url::parse("https://store-staging.example.workers.dev").unwrap();
-    let staged = GOOD_AUTHORIZE.replace("store.flintclient.com", "store-staging.example.workers.dev");
+    let staged = GOOD_AUTHORIZE.replace("tgglauncher.netlify.app", "store-staging.example.workers.dev");
     assert!(super::community::authorize_url_release(&staged, &staging).is_some());
     assert!(authorize_url_release(&staged).is_none(), "but not for a launcher using the live Store");
 
@@ -168,12 +168,12 @@ fn only_discords_own_authorize_page_with_identify_and_pkce_is_opened() {
         ("no state", GOOD_AUTHORIZE.replace("&state=Zq3vY0b8xQm1Lr7tWc5nHk2pJd9sFg4a_-Ae", "")),
         ("a short state", GOOD_AUTHORIZE.replace("state=Zq3vY0b8xQm1Lr7tWc5nHk2pJd9sFg4a_-Ae", "state=abc")),
         ("no client", GOOD_AUTHORIZE.replace("client_id=1300000000000000001&", "")),
-        ("a callback elsewhere", GOOD_AUTHORIZE.replace("store.flintclient.com%2Fconnect", "evil.example%2Fconnect")),
+        ("a callback elsewhere", GOOD_AUTHORIZE.replace("tgglauncher.netlify.app%2Fconnect", "evil.example%2Fconnect")),
         ("a callback over http", GOOD_AUTHORIZE.replace("https%3A%2F%2Fstore", "http%3A%2F%2Fstore")),
         ("another callback path", GOOD_AUTHORIZE.replace("%2Fconnect%2Fdiscord%2Fcallback%2F", "%2Fsteal")),
-        ("a callback on a look-alike", GOOD_AUTHORIZE.replace("store.flintclient.com%2F", "store.flintclient.com.evil.example%2F")),
-        ("a callback with a port", GOOD_AUTHORIZE.replace("store.flintclient.com%2F", "store.flintclient.com%3A8443%2F")),
-        ("no callback", GOOD_AUTHORIZE.replace("redirect_uri=https%3A%2F%2Fstore.flintclient.com%2Fconnect%2Fdiscord%2Fcallback%2F&", "")),
+        ("a callback on a look-alike", GOOD_AUTHORIZE.replace("tgglauncher.netlify.app%2F", "tgglauncher.netlify.app.evil.example%2F")),
+        ("a callback with a port", GOOD_AUTHORIZE.replace("tgglauncher.netlify.app%2F", "tgglauncher.netlify.app%3A8443%2F")),
+        ("no callback", GOOD_AUTHORIZE.replace("redirect_uri=https%3A%2F%2Ftgglauncher.netlify.app%2Fconnect%2Fdiscord%2Fcallback%2F&", "")),
         ("a fragment", format!("{GOOD_AUTHORIZE}#x")),
         ("javascript", "javascript:alert(1)".into()),
         ("data", "data:text/html,<script>alert(1)</script>".into()),
@@ -189,7 +189,7 @@ fn only_discords_own_authorize_page_with_identify_and_pkce_is_opened() {
     // The Store's local demo Discord: development builds only, http on this computer only, the same query checks.
     let demo = GOOD_AUTHORIZE
         .replace("https://discord.com/oauth2/authorize", "http://127.0.0.1:54321/discord/oauth2/authorize")
-        .replace("https%3A%2F%2Fstore.flintclient.com", "http%3A%2F%2Flocalhost%3A3214");
+        .replace("https%3A%2F%2Ftgglauncher.netlify.app", "http%3A%2F%2Flocalhost%3A3214");
     assert!(authorize_url_release(&demo).is_none(), "release builds refuse a loopback authorize page");
     assert_eq!(authorize_url(&demo).is_some(), cfg!(debug_assertions), "development builds accept the local demo");
     for bad in [

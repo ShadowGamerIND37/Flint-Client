@@ -291,7 +291,7 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 
 		private void openStore() {
 			Cosmetics c = shown;
-			openLink((c != null ? c.storeUrl() : StoreEndpoint.DEFAULT_BASE) + "/cosmetics/");
+			openLink(StoreEndpoint.browserUrl((c != null ? c.storeUrl() : StoreEndpoint.DEFAULT_BASE) + "/cosmetics/"));
 		}
 
 		private void load() {

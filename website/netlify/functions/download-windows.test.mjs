@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import downloadWindows from "./download-windows.mjs";
 
-const fallback = "https://github.com/ShadowGamerIND37/Flint-Client/releases/download/v1.0.7/TGGClient_1.0.7_x64-setup.exe";
+const fallback = "https://github.com/ShadowGamerIND37/Flint-Client/releases/download/v1.0.9/TGGClient_1.0.9_x64-setup.exe";
 const originalFetch = globalThis.fetch;
 
 async function withRelease(release, run) {

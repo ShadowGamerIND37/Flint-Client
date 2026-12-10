@@ -5,6 +5,7 @@ import meritStar3x from "../../assets/brand/merit-star-69.png";
 import wallpaper from "../../assets/wallpapers/26_3.jpg";
 import { api, errorText, type Account } from "../../lib/api";
 import { storeItemLink, storeLink } from "../../lib/storeLinks";
+import { storeWebsiteUrl } from "../../lib/storeWeb";
 import { capeNoticeKey, type CapeConflict } from "../../lib/capeConflict";
 import { NO_CAPE, type ShownCape } from "../../lib/capeSource";
 import { joinRewards } from "../../lib/community";
@@ -567,7 +568,7 @@ function StoreAccount({ account, info, test, navigate }: { account: Account; inf
           onOpenStore={openStore}
           storeUrl={storeUrl}
           wallet={activity.data?.wallet ?? null}
-          onOpenUrl={(url) => void api.openExternal(url).catch((e) => toast({ tone: "danger", title: t("store.openFailed"), body: errorText(e) }))}
+          onOpenUrl={(url) => void api.openExternal(storeWebsiteUrl(url)).catch((e) => toast({ tone: "danger", title: t("store.openFailed"), body: errorText(e) }))}
           onOpenMerit={() => setPanel("merit")}
           onBought={() => {
             // The purchase moves the item to COSMETICS: the inventory and the wallet again now, and once more shortly

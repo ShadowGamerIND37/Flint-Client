@@ -21,7 +21,7 @@ pub struct Handoff {
     pub schema: u32,
     /// The Store launcher API version the launcher speaks (`/api/v1/`).
     pub contract_version: u32,
-    /// The Store's origin, without a trailing slash: `https://store.flintclient.com`.
+    /// The Store's origin, without a trailing slash: `https://tgglauncher.netlify.app`.
     pub store_base_url: String,
     /// The public lookup the game uses: `<storeBaseUrl>/api/v1/players/cosmetics/`.
     pub public_cosmetics_url: String,

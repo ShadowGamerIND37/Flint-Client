@@ -363,8 +363,8 @@ final class FriendsChat extends Node {
 	private void sendGift() {
 		Friend f = current();
 		if (f != null) {
-			page.openLink(StoreEndpoint.DEFAULT_BASE + "/cosmetics/?for=gift&to=" + f.uuid() + "&toName="
-				+ URLEncoder.encode(f.name(), StandardCharsets.UTF_8));
+			page.openLink(StoreEndpoint.browserUrl(StoreEndpoint.DEFAULT_BASE + "/cosmetics/?for=gift&to=" + f.uuid() + "&toName="
+				+ URLEncoder.encode(f.name(), StandardCharsets.UTF_8)));
 		}
 	}
 

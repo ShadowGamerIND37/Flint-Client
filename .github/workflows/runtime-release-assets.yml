@@ -3,19 +3,42 @@ name: TGGClient runtime release assets
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag to rebuild (for example v1.0.8)
+        required: true
+        default: v1.0.8
+        type: string
 
 permissions:
   contents: write
 
 jobs:
   runtimes:
-    if: startsWith(github.event.release.tag_name, 'v')
+    if: startsWith(github.event.release.tag_name || inputs.release_tag, 'v')
     runs-on: ubuntu-latest
+    environment: release
     timeout-minutes: 90
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+      FLINT_SUPABASE_URL: ${{ vars.FLINT_SUPABASE_URL }}
+      FLINT_SUPABASE_ANON_KEY: ${{ vars.FLINT_SUPABASE_ANON_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name }}
+          ref: ${{ github.event.release.tag_name || inputs.release_tag }}
+
+      - name: Require production services for online features
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Release tag must look like v1.0.8."
+            exit 1
+          fi
+          if [[ -z "$FLINT_SUPABASE_URL" || -z "$FLINT_SUPABASE_ANON_KEY" ]]; then
+            echo "::error::Set FLINT_SUPABASE_URL and FLINT_SUPABASE_ANON_KEY as variables in this repository's release environment. Without them, daily rewards and presence are omitted from every runtime."
+            exit 1
+          fi
 
       - name: Java 25 (Gradle runtime builds)
         uses: actions/setup-java@v4
@@ -24,9 +47,9 @@ jobs:
           java-version: "25"
 
       - name: Build the release's per-Minecraft runtime jars
-        run: node app/scripts/runtime-release-assets.mjs "${GITHUB_REF_NAME#v}"
+        run: node app/scripts/runtime-release-assets.mjs "${RELEASE_TAG#v}"
 
       - name: Attach versioned runtimes and their SHA-256 manifest to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" app/src-tauri/target.noindex/runtime-release-assets/* --clobber --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "$RELEASE_TAG" app/src-tauri/target.noindex/runtime-release-assets/* --clobber --repo "$GITHUB_REPOSITORY"

@@ -101,7 +101,7 @@ pub fn tag_url(url: &str, store_base: &str, code: Option<&str>) -> String {
     let Ok(mut parsed) = Url::parse(url) else { return url.to_owned() };
     let store = Url::parse(store_base).ok();
     let same = |u: &Url| u.scheme() == parsed.scheme() && u.host_str() == parsed.host_str() && u.port_or_known_default() == parsed.port_or_known_default();
-    let is_store = store.as_ref().is_some_and(same) || (parsed.scheme() == "https" && parsed.host_str() == Some("store.flintclient.com"));
+    let is_store = store.as_ref().is_some_and(same) || (parsed.scheme() == "https" && parsed.host_str() == Some("tgglauncher.netlify.app"));
     if !is_store || parsed.query_pairs().any(|(k, _)| k == "ref") {
         return url.to_owned();
     }
@@ -198,14 +198,14 @@ mod tests {
 
     #[test]
     fn store_pages_get_the_ref_and_nothing_else_does() {
-        let base = "https://store.flintclient.com";
-        assert_eq!(tag_url("https://store.flintclient.com/cosmetics/frost/", base, Some("NOVA10")), "https://store.flintclient.com/cosmetics/frost/?ref=NOVA10");
-        assert_eq!(tag_url("https://store.flintclient.com/gift/?to=abc", base, Some("NOVA10")), "https://store.flintclient.com/gift/?to=abc&ref=NOVA10");
-        assert_eq!(tag_url("https://store.flintclient.com/?ref=OTHER", base, Some("NOVA10")), "https://store.flintclient.com/?ref=OTHER", "a link's own ref stays");
+        let base = "https://tgglauncher.netlify.app";
+        assert_eq!(tag_url("https://tgglauncher.netlify.app/cosmetics/frost/", base, Some("NOVA10")), "https://tgglauncher.netlify.app/cosmetics/frost/?ref=NOVA10");
+        assert_eq!(tag_url("https://tgglauncher.netlify.app/gift/?to=abc", base, Some("NOVA10")), "https://tgglauncher.netlify.app/gift/?to=abc&ref=NOVA10");
+        assert_eq!(tag_url("https://tgglauncher.netlify.app/?ref=OTHER", base, Some("NOVA10")), "https://tgglauncher.netlify.app/?ref=OTHER", "a link's own ref stays");
         assert_eq!(tag_url("https://modrinth.com/mod/sodium", base, Some("NOVA10")), "https://modrinth.com/mod/sodium");
-        assert_eq!(tag_url("https://store.flintclient.com.evil.example/", base, Some("NOVA10")), "https://store.flintclient.com.evil.example/");
-        assert_eq!(tag_url("https://store.flintclient.com/", base, None), "https://store.flintclient.com/");
+        assert_eq!(tag_url("https://tgglauncher.netlify.app.evil.example/", base, Some("NOVA10")), "https://tgglauncher.netlify.app.evil.example/");
+        assert_eq!(tag_url("https://tgglauncher.netlify.app/", base, None), "https://tgglauncher.netlify.app/");
         assert_eq!(tag_url("http://localhost:3214/cosmetics/", "http://localhost:3214", Some("NOVA10")), "http://localhost:3214/cosmetics/?ref=NOVA10");
-        assert_eq!(tag_url("https://store.flintclient.com/x/", "http://localhost:3214", Some("NOVA10")), "https://store.flintclient.com/x/?ref=NOVA10");
+        assert_eq!(tag_url("https://tgglauncher.netlify.app/x/", "http://localhost:3214", Some("NOVA10")), "https://tgglauncher.netlify.app/x/?ref=NOVA10");
     }
 }
