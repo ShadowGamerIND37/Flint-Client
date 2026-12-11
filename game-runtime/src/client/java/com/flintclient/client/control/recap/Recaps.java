@@ -234,8 +234,8 @@ public final class Recaps {
 
 	/** Recap's card while the current session is written (up to the selected limit). */
 	public static NoticeCard.Recap saving(int seconds) {
-		String duration = seconds >= 3600 ? (seconds / 3600) + " hours maximum" : "up to " + time(seconds * 1000L);
-		return new NoticeCard.Recap(NoticeCard.Phase.SAVING, "Saving session…", duration);
+		String duration = seconds >= 3600 ? "Up to " + (seconds / 3600) + " hours" : "Up to " + time(seconds * 1000L);
+		return new NoticeCard.Recap(NoticeCard.Phase.SAVING, "Saving checkpoint…", duration);
 	}
 
 	/** Recap's card for a kept clip: "Clip saved" over "0:30 · 14.2 MB". */
