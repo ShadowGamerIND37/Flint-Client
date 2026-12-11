@@ -43,12 +43,12 @@ skip mixin/bridge/ContainerContentsBridgeMixin.java
 
 # ---------- screens and widgets: 1.19.2 hands them a PoseStack (compat/GuiGraphics is made over it) ----------
 # A screen's render, and a widget's (1.20's renderWidget is 1.19.2's renderButton, which is public).
-s-in {platform/HostScreen.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java,control/platform/CrosshairDrawScreen.java} public (final )?void render\(GuiGraphics (\w+), int (\w+), int (\w+), float (\w+)\) \{ => public $1void render(com.mojang.blaze3d.vertex.PoseStack flint\$pose, int $3, int $4, float $5) {\n\t\tGuiGraphics $2 = GuiGraphics.of(flint\$pose);
-s-in ui/widget/*.java (?:protected|public) (final )?void renderWidget\(GuiGraphics (\w+), int (\w+), int (\w+), float (\w+)\) \{ => public $1void renderButton(com.mojang.blaze3d.vertex.PoseStack flint\$pose, int $3, int $4, float $5) {\n\t\tGuiGraphics $2 = GuiGraphics.of(flint\$pose);
+s-in {platform/HostScreen.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java,control/platform/CrosshairDrawScreen.java} public (final )?void render\(GuiGraphics (\w+), int (\w+), int (\w+), float (\w+)\) \{ => public $1void render(com.mojang.blaze3d.vertex.PoseStack tgg\$pose, int $3, int $4, float $5) {\n\t\tGuiGraphics $2 = GuiGraphics.of(tgg\$pose);
+s-in ui/widget/*.java (?:protected|public) (final )?void renderWidget\(GuiGraphics (\w+), int (\w+), int (\w+), float (\w+)\) \{ => public $1void renderButton(com.mojang.blaze3d.vertex.PoseStack tgg\$pose, int $3, int $4, float $5) {\n\t\tGuiGraphics $2 = GuiGraphics.of(tgg\$pose);
 s-in {ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java,control/platform/CrosshairDrawScreen.java} \b(\w+)\.render\((graphics|guiGraphics), => $1.render($2.pose(),
 # A TGG Client screen's background, which 1.20.2 draws before render(): 1.19.2's renderBackground(PoseStack), which compat/ScreenFrame
 # calls for TGG Client's screens before they draw (with the frame's pointer and partial tick).
-s-in {platform/HostScreen.java,ui/screen/*.java,control/platform/WorldMapScreen.java} public (final )?void renderBackground\(GuiGraphics (\w+), int (\w+), int (\w+), float (\w+)\) \{ => public $1void renderBackground(com.mojang.blaze3d.vertex.PoseStack flint\$pose) {\n\t\tGuiGraphics $2 = GuiGraphics.of(flint\$pose);\n\t\tint $3 = com.tggclient.client.compat.ScreenFrame.mouseX();\n\t\tint $4 = com.tggclient.client.compat.ScreenFrame.mouseY();\n\t\tfloat $5 = com.tggclient.client.compat.ScreenFrame.partialTick();
+s-in {platform/HostScreen.java,ui/screen/*.java,control/platform/WorldMapScreen.java} public (final )?void renderBackground\(GuiGraphics (\w+), int (\w+), int (\w+), float (\w+)\) \{ => public $1void renderBackground(com.mojang.blaze3d.vertex.PoseStack tgg\$pose) {\n\t\tGuiGraphics $2 = GuiGraphics.of(tgg\$pose);\n\t\tint $3 = com.tggclient.client.compat.ScreenFrame.mouseX();\n\t\tint $4 = com.tggclient.client.compat.ScreenFrame.mouseY();\n\t\tfloat $5 = com.tggclient.client.compat.ScreenFrame.partialTick();
 
 
 # ---------- entity and world rendering ----------
@@ -106,7 +106,7 @@ file control/platform/Mc263ChatSafety.java
 # 1.19.2 has no chat sessions (1.19.3): the server learns your key from the login hello and nowhere else, and a connection's
 # key state is decided as it begins (compat/net/LoginSigning), so signing allowed during a session starts with the next join and
 # what waited for a session to start is dropped.
-s (?s)ClientPacketListener connection = mc\.player\.connection;\n\t+Session session = \(Session\) connection;\n\t+if \(session\.flint\$chatSession\(\) == null\) \{\n.*?\}\), mc\);\n\t+\} => SIGNING_ACTIONS.clear();
+s (?s)ClientPacketListener connection = mc\.player\.connection;\n\t+Session session = \(Session\) connection;\n\t+if \(session\.tgg\$chatSession\(\) == null\) \{\n.*?\}\), mc\);\n\t+\} => SIGNING_ACTIONS.clear();
 # 1.19.2's key manager is a class with no prepareKeyPair: its key is read off the render thread (joining its own first lookup).
 s real\.prepareKeyPair\(\)\.whenComplete => java.util.concurrent.CompletableFuture.supplyAsync(real::profilePublicKey, net.minecraft.Util.backgroundExecutor()).whenComplete
 # A join that already signs (Always, or allowed when the server turned the last try away for want of a key) is on a server
@@ -131,8 +131,8 @@ file module/account/SessionSwitch.java
 # user); its user API service fetches its own properties as it's made; and it makes telemetry for each connection from the user
 # and the service, so there is none to replace. Every user has a key manager of its own (an offline one has no keys:
 # compat/net/NoKeys).
-s (?s)\t\tgame\.flint\$setProfileFuture\(.*?\}, Util\.(?:nonCriticalIoPool|ioPool)\(\)\)\);\n => \t\tgame.flint\$profileProperties().clear();\n
-s (?s)\t\tClientTelemetryManager telemetry = game\.flint\$telemetryManager\(\);\n.*?\t\t\}\n(\t\tgame\.flint\$setProfileKeyPairManager) => $1
+s (?s)\t\tgame\.tgg\$setProfileFuture\(.*?\}, Util\.(?:nonCriticalIoPool|ioPool)\(\)\)\);\n => \t\tgame.tgg\$profileProperties().clear();\n
+s (?s)\t\tClientTelemetryManager telemetry = game\.tgg\$telemetryManager\(\);\n.*?\t\t\}\n(\t\tgame\.tgg\$setProfileKeyPairManager) => $1
 s import net\.minecraft\.client\.telemetry\.ClientTelemetryManager;\n =>
 s ProfileKeyPairManager\.EMPTY_KEY_MANAGER\n(\t+): ProfileKeyPairManager\.create\(api, user, minecraft\.gameDirectory\.toPath\(\)\) => com.tggclient.client.compat.net.NoKeys.MANAGER\n$1: new ProfileKeyPairManager(api, user.getGameProfile().getId(), minecraft.gameDirectory.toPath())
 
@@ -204,11 +204,11 @@ s NativeImage\.read\(bytes\) => NativeImage.read(new java.io.ByteArrayInputStrea
 # keeps the screen; 1.19.2 builds it again): here shown() runs before the first init, the initial focus after each init,
 # and a resize updates the size and lays the kit out again without building it anew.
 file platform/HostScreen.java
-s (\t@Override\n\tprotected final void init\(\) \{\n)(\t\ttry \{\n\t\t\topened\(\);\n\t\t\} catch \(RuntimeException \| LinkageError e\) \{\n\t\t\tbroke\("opening", e\);\n\t\t\}\n)(\t\})\n => $1\t\tif (!flint\$shown) {\n\t\t\tflint\$shown = true;\n\t\t\tflint\$added();\n\t\t}\n$2\t\tflint\$setInitialFocus();\n$3\n\n\t/** Whether shown() has run for this showing (1.19.2 has no added()). */\n\tprivate boolean flint\$shown;\n\n\t@Override\n\tpublic final void resize(net.minecraft.client.Minecraft flint\$minecraft, int flint\$width, int flint\$height) {\n\t\twidth = flint\$width;\n\t\theight = flint\$height;\n\t\tflint\$repositionElements();\n\t}\n
-s \t@Override\n\tprotected final void repositionElements\(\) \{ => \tprivate void flint\$repositionElements() {
-s \t@Override\n\tprotected final void setInitialFocus\(\) \{ => \tprivate void flint\$setInitialFocus() {
-s \t@Override\n\tpublic final void added\(\) \{ => \tprivate void flint\$added() {
-s (\t@Override\n\tpublic final void removed\(\) \{\n) => $1\t\tflint\$shown = false;\n
+s (\t@Override\n\tprotected final void init\(\) \{\n)(\t\ttry \{\n\t\t\topened\(\);\n\t\t\} catch \(RuntimeException \| LinkageError e\) \{\n\t\t\tbroke\("opening", e\);\n\t\t\}\n)(\t\})\n => $1\t\tif (!tgg\$shown) {\n\t\t\ttgg\$shown = true;\n\t\t\ttgg\$added();\n\t\t}\n$2\t\ttgg\$setInitialFocus();\n$3\n\n\t/** Whether shown() has run for this showing (1.19.2 has no added()). */\n\tprivate boolean tgg\$shown;\n\n\t@Override\n\tpublic final void resize(net.minecraft.client.Minecraft tgg\$minecraft, int tgg\$width, int tgg\$height) {\n\t\twidth = tgg\$width;\n\t\theight = tgg\$height;\n\t\ttgg\$repositionElements();\n\t}\n
+s \t@Override\n\tprotected final void repositionElements\(\) \{ => \tprivate void tgg\$repositionElements() {
+s \t@Override\n\tprotected final void setInitialFocus\(\) \{ => \tprivate void tgg\$setInitialFocus() {
+s \t@Override\n\tpublic final void added\(\) \{ => \tprivate void tgg\$added() {
+s (\t@Override\n\tpublic final void removed\(\) \{\n) => $1\t\ttgg\$shown = false;\n
 s \t@Override\n(\tprotected final boolean shouldNarrateNavigation\(\)) => $1
 
 
@@ -317,9 +317,9 @@ file ui/widget/TGGButton.java
 # 1.19.2's widgets narrate in updateNarration itself (1.19.3 split out updateWidgetNarration).
 s @Override\n\tprotected void updateWidgetNarration\(NarrationElementOutput output\) \{ => @Override\n\tpublic void updateNarration(NarrationElementOutput output) {
 # The focus as a control standing in for this one sets it (1.19.2's setFocused is protected).
-s (\tpublic void activate\(\) \{) => \t/** Sets the focus (MenuScaled's stand-in; 1.19.2's setFocused is protected). */\n\tpublic void flint\$setFocused(boolean focused) {\n\t\tsetFocused(focused);\n\t}\n\n$1
+s (\tpublic void activate\(\) \{) => \t/** Sets the focus (MenuScaled's stand-in; 1.19.2's setFocused is protected). */\n\tpublic void tgg\$setFocused(boolean focused) {\n\t\tsetFocused(focused);\n\t}\n\n$1
 file ui/widget/MenuScaled.java
-s inner\.setFocused\(isFocused\(\)\) => inner.flint\$setFocused(isFocused())
+s inner\.setFocused\(isFocused\(\)\) => inner.tgg\$setFocused(isFocused())
 file ui/widget/SpriteButton.java
 s , DEFAULT_NARRATION\) => )
 file ui/screen/TGGCreditsScreen.java
@@ -343,7 +343,7 @@ s import net\.minecraft\.network\.chat\.numbers\.StyledFormat;\n =>
 s import net\.minecraft\.world\.scores\.DisplaySlot;\n =>
 s import net\.minecraft\.world\.scores\.PlayerScoreEntry;\n => import net.minecraft.world.scores.Score;\n
 s (?s)\t/\*\* \{@code Hud\.SCORE_DISPLAY_ORDER\}.*?String\.CASE_INSENSITIVE_ORDER\);\n\n =>
-s DisplaySlot slot = (com\.flintclient\.client\.compat\.McCompat\.teamSidebar\(team\));\n(\t+)if \(slot != null\) \{ => int slot = $1;\n$2if (slot >= 0) {
+s DisplaySlot slot = (com\.tggclient\.client\.compat\.McCompat\.teamSidebar\(team\));\n(\t+)if \(slot != null\) \{ => int slot = $1;\n$2if (slot >= 0) {
 s DisplaySlot\.SIDEBAR => Scoreboard.DISPLAY_SLOT_SIDEBAR
 s (?s)\t\tList<PlayerScoreEntry> shown = new ArrayList<>\(\);\n.*?\t\treturn new int\[\] \{widest, lines, \(int\) Math\.floor\(left\), \(int\) Math\.ceil\(right\)\};\n => \t\tjava.util.Collection<Score> scores = scoreboard.getPlayerScores(objective);\n\t\tList<Score> shown = new ArrayList<>();\n\t\tfor (Score score : scores) {\n\t\t\tif (score.getOwner() != null && !score.getOwner().startsWith("#")) {\n\t\t\t\tshown.add(score);\n\t\t\t}\n\t\t}\n\t\tif (shown.size() > 15) {\n\t\t\tshown = shown.subList(Math.min(shown.size(), scores.size() - 15), shown.size());\n\t\t}\n\t\tint lines = shown.size();\n\t\tif (lines == 0) {\n\t\t\treturn null;\n\t\t}\n\t\tFont font = minecraft.font;\n\t\tint widest = font.width(objective.getDisplayName());\n\t\tint spacer = font.width(": ");\n\t\tfor (Score score : shown) {\n\t\t\tComponent name = PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(score.getOwner()), Component.literal(score.getOwner()));\n\t\t\twidest = Math.max(widest, font.width(name) + spacer + font.width(Integer.toString(score.getScore())));\n\t\t}\n\t\t// What the title really draws (a server's logo after negative spacing), as on the newer lines.\n\t\tComponent title = objective.getDisplayName();\n\t\tint titleWidth = font.width(title);\n\t\tfloat[] extent = new float[2];\n\t\tdrawnExtent(font, title, extent);\n\t\tint left = Math.min(0, (int) Math.floor(widest / 2 - titleWidth / 2 + extent[0]));\n\t\tint right = Math.max(widest, (int) Math.ceil(widest / 2 - titleWidth / 2 + extent[1]));\n\t\treturn new int[] {widest, lines, left, right};\n
 # 1.19.2's worlds always run at 20 ticks a second (1.20.3 let servers change the tick rate).
@@ -425,15 +425,15 @@ s return e\(effect\)\.endsWithin\(ticks\); => MobEffectInstance instance = e(eff
 
 # TGG Client's toasts: 1.19.2 hands a toast a PoseStack, and has no notification time setting (1.20 added it): a toast shows for
 # its own time.
-s-in {control/platform/Mc263HintToast.java,control/platform/Mc263NoticeToast.java} public Visibility render\(GuiGraphics graphics, ToastComponent manager, long visibleMillis\) \{ => public Visibility render(com.mojang.blaze3d.vertex.PoseStack flint\$pose, ToastComponent manager, long visibleMillis) {\n\t\tGuiGraphics graphics = GuiGraphics.of(flint\$pose);
+s-in {control/platform/Mc263HintToast.java,control/platform/Mc263NoticeToast.java} public Visibility render\(GuiGraphics graphics, ToastComponent manager, long visibleMillis\) \{ => public Visibility render(com.mojang.blaze3d.vertex.PoseStack tgg\$pose, ToastComponent manager, long visibleMillis) {\n\t\tGuiGraphics graphics = GuiGraphics.of(tgg\$pose);
 s-in {control/platform/Mc263HintToast.java,control/platform/Mc263NoticeToast.java} SHOW_MILLIS \* manager\.getNotificationDisplayTimeMultiplier\(\) => SHOW_MILLIS
 
 file ui/screen/ChatSafetyScreens.java
 # 1.19.2's warning screen asks for its buttons with initButtons(text height) and has no layouts (1.19.3 brought them): the
 # footer row is compat/screens/ButtonRow, centred under the checkbox where 1.19.2 puts a warning's buttons.
 s import net\.minecraft\.client\.gui\.layouts\.Layout;\nimport net\.minecraft\.client\.gui\.layouts\.LinearLayout;\n =>
-s protected Layout addFooterButtons\(\) \{\n(\t+)LinearLayout row = LinearLayout\.horizontal\(\)\.spacing\(8\); => protected void initButtons(int flint\$textHeight) {\n$1com.tggclient.client.compat.screens.ButtonRow row = com.tggclient.client.compat.screens.ButtonRow.horizontal().spacing(8);
-s (\t+)return row; => $1row.arrange(width / 2, 100 + flint\$textHeight).forEach(this::addRenderableWidget);
+s protected Layout addFooterButtons\(\) \{\n(\t+)LinearLayout row = LinearLayout\.horizontal\(\)\.spacing\(8\); => protected void initButtons(int tgg\$textHeight) {\n$1com.tggclient.client.compat.screens.ButtonRow row = com.tggclient.client.compat.screens.ButtonRow.horizontal().spacing(8);
+s (\t+)return row; => $1row.arrange(width / 2, 100 + tgg\$textHeight).forEach(this::addRenderableWidget);
 # 1.20's ConfirmLinkScreen.confirmLink (a button's action, the link trusted): asks before opening the page, then comes back.
 s ConfirmLinkScreen\.confirmLink\(this, WIKI, true\) => button -> com.tggclient.client.compat.McCompat.confirmLink(this, WIKI)
 
@@ -466,16 +466,16 @@ file control/keys/KeyBindsSearchScreen.java
 # 1.19.2's lists take their top and bottom (1.20.3 their height) and draw dirt over what is above and below them (here the
 # search row and Done): this one draws only inside itself, as 1.20.3's does (a scissor), with 1.20.5's scrollbar beside the
 # rows (1.19.2's sits at the middle + 124, over these wide rows, and takes the clicks right of it).
-s super\(minecraft, width, height, top, rowHeight\);\n\t\t\} => super(minecraft, width, top + height, top, top + height, rowHeight);\n\t\t\tsetRenderTopAndBottom(false);\n\t\t}\n\n\t\t@Override\n\t\tpublic void render(com.mojang.blaze3d.vertex.PoseStack flint\$pose, int mouseX, int mouseY, float partialTick) {\n\t\t\tGuiGraphics graphics = GuiGraphics.of(flint\$pose);\n\t\t\tgraphics.enableScissor(x0, y0, x1, y1);\n\t\t\tsuper.render(flint\$pose, mouseX, mouseY, partialTick);\n\t\t\tgraphics.disableScissor();\n\t\t}\n\n\t\t@Override\n\t\tprotected int getScrollbarPosition() {\n\t\t\treturn x0 + width / 2 - getRowWidth() / 2 + getRowWidth() + 10;\n\t\t}
+s super\(minecraft, width, height, top, rowHeight\);\n\t\t\} => super(minecraft, width, top + height, top, top + height, rowHeight);\n\t\t\tsetRenderTopAndBottom(false);\n\t\t}\n\n\t\t@Override\n\t\tpublic void render(com.mojang.blaze3d.vertex.PoseStack tgg\$pose, int mouseX, int mouseY, float partialTick) {\n\t\t\tGuiGraphics graphics = GuiGraphics.of(tgg\$pose);\n\t\t\tgraphics.enableScissor(x0, y0, x1, y1);\n\t\t\tsuper.render(tgg\$pose, mouseX, mouseY, partialTick);\n\t\t\tgraphics.disableScissor();\n\t\t}\n\n\t\t@Override\n\t\tprotected int getScrollbarPosition() {\n\t\t\treturn x0 + width / 2 - getRowWidth() / 2 + getRowWidth() + 10;\n\t\t}
 # A list entry draws with 1.19.2's PoseStack.
-s public void render\(GuiGraphics graphics, int index, int top, int left, int lineWidth, int lineHeight, int mouseX, int mouseY, boolean hovered, float partialTick\) \{ => public void render(com.mojang.blaze3d.vertex.PoseStack flint\$pose, int index, int top, int left, int lineWidth, int lineHeight, int mouseX, int mouseY, boolean hovered, float partialTick) {\n\t\t\t\tGuiGraphics graphics = GuiGraphics.of(flint\$pose);
+s public void render\(GuiGraphics graphics, int index, int top, int left, int lineWidth, int lineHeight, int mouseX, int mouseY, boolean hovered, float partialTick\) \{ => public void render(com.mojang.blaze3d.vertex.PoseStack tgg\$pose, int index, int top, int left, int lineWidth, int lineHeight, int mouseX, int mouseY, boolean hovered, float partialTick) {\n\t\t\t\tGuiGraphics graphics = GuiGraphics.of(tgg\$pose);
 
 file ui/screen/TGGTitleScreen.java
 # 1.19.2's screens have no added() (1.19.4 brought it, run before the first init after Gui.setScreen): here the first init
 # after the menu is shown runs it (removed() ends the showing; a resize builds the menu anew without showing it again).
-s \t@Override\n\tpublic void added\(\) \{ => \t/** Whether added() has run for this showing (1.19.2 has no added()). */\n\tprivate boolean flint\$shown;\n\n\tprivate void added() {
-s (\t@Override\n\tprotected void init\(\) \{\n) => $1\t\tif (!flint\$shown) {\n\t\t\tflint\$shown = true;\n\t\t\tadded();\n\t\t}\n
-s (\t@Override\n\tpublic void removed\(\) \{\n) => $1\t\tflint\$shown = false;\n
+s \t@Override\n\tpublic void added\(\) \{ => \t/** Whether added() has run for this showing (1.19.2 has no added()). */\n\tprivate boolean tgg\$shown;\n\n\tprivate void added() {
+s (\t@Override\n\tprotected void init\(\) \{\n) => $1\t\tif (!tgg\$shown) {\n\t\t\ttgg\$shown = true;\n\t\t\tadded();\n\t\t}\n
+s (\t@Override\n\tpublic void removed\(\) \{\n) => $1\t\ttgg\$shown = false;\n
 
 file ui/screen/MultiplayerAccess.java
 # 1.19.2 bans no names (a later Minecraft added name bans): its title screen gives the multiplayer ban, or none.
@@ -498,7 +498,7 @@ s text == null \? "" : text\.getString\(\) => text == null ? "" : text
 
 file control/platform/Mc263GameOptions.java
 # 1.19.2's pause menu leaves at once: it has no report drafts to offer first (1.19.3 added them).
-s mc\.getReportingContext\(\)\.draftReportHandled\(mc, back, \(\) -> com\.flintclient\.client\.compat\.McCompat\.leaveWorld\(mc\),\n\t+true\) => com.tggclient.client.compat.McCompat.leaveWorld(mc)
+s mc\.getReportingContext\(\)\.draftReportHandled\(mc, back, \(\) -> com\.tggclient\.client\.compat\.McCompat\.leaveWorld\(mc\),\n\t+true\) => com.tggclient.client.compat.McCompat.leaveWorld(mc)
 s \(a report draft is offered first, as there\) => (1.19.2's offers no report draft first)
 
 # ---------- vertices: 1.19.2's poses hold its own matrices, and a vertex ends with endVertex (compat/render/Verts) ----------
@@ -539,7 +539,7 @@ s net\.minecraft\.client\.renderer\.entity\.ItemRenderer\.ENCHANTED_GLINT_ITEM =
 s \t+apply\(1, net\.minecraft\.client\.renderer\.entity\.ItemRenderer\.ENCHANTED_GLINT_ENTITY, [^\n]*\n =>
 
 # Tooltip pictures (Saturation, shulker previews): 1.19.2 hands them a PoseStack, the item renderer and the depth.
-s-in {control/platform/Mc263Food.java,control/platform/Mc263Containers.java} public void renderImage\(Font font, int (\w+), int (\w+), GuiGraphics graphics\) \{ => public void renderImage(Font font, int $1, int $2, com.mojang.blaze3d.vertex.PoseStack flint\$pose, net.minecraft.client.renderer.entity.ItemRenderer flint\$items, int flint\$z) {\n\t\t\tGuiGraphics graphics = GuiGraphics.of(flint\$pose);
+s-in {control/platform/Mc263Food.java,control/platform/Mc263Containers.java} public void renderImage\(Font font, int (\w+), int (\w+), GuiGraphics graphics\) \{ => public void renderImage(Font font, int $1, int $2, com.mojang.blaze3d.vertex.PoseStack tgg\$pose, net.minecraft.client.renderer.entity.ItemRenderer tgg\$items, int tgg\$z) {\n\t\t\tGuiGraphics graphics = GuiGraphics.of(tgg\$pose);
 
 file control/platform/Mc263Hitbox.java
 # Reach: 1.19.2 has no interaction-range attribute (survival 3, creative 6 for entities, as its GameRenderer picks them).
@@ -605,7 +605,7 @@ s (ConnectScreen\.startConnecting\([^;]*?), false, null\) => $1)
 # game crashed at start with it. Particle Changer's opacity hook (mixin/feature/ParticleOpacityMixin) is left out while Sodium
 # is loaded (its particles are drawn by Sodium's own writer then).
 file TGGMixinPlugin.java
-s (\t+)return com\.flintclient\.client\.integrity\.Integrity\.active\(\); => $1return com.tggclient.client.integrity.Integrity.active()\n$1	&& (!mixinClassName.endsWith(".ParticleOpacityMixin") || !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("sodium"));
+s (\t+)return com\.tggclient\.client\.integrity\.Integrity\.active\(\); => $1return com.tggclient.client.integrity.Integrity.active()\n$1	&& (!mixinClassName.endsWith(".ParticleOpacityMixin") || !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("sodium"));
 
 # Clip POV: not on 1.19.x yet (an older engine: no stream codecs, entity data values or GuiGraphics); PovViewer.available() is false here.
 skip clips/pov/platform/Mc263Pov.java
