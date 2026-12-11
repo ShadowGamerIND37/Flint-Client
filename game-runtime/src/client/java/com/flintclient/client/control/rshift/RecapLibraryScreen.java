@@ -143,9 +143,11 @@ public final class RecapLibraryScreen extends WindowScreen {
 			String why = Recaps.recordingNote();
 			String key = KeyNames.display(Recaps.settings().text(Recap.SAVE_KEY));
 			int seconds = Recap.lengthSeconds(Recaps.settings());
-			recordingDot = why == null;
-			status.set(why == null ? "Recording · " + key + " saves checkpoints up to " + (seconds / 3600) + " hours" : why);
-			emptyNote.set(why == null ? "The session saves here when you leave the world. Press " + key + " to save a checkpoint early (up to " + (seconds / 3600) + " hours)." : "Clips you save with "
+			com.flintclient.client.control.feature.clips.ClipService engine = Recaps.engine();
+			boolean saving = engine != null && engine.status().state() == com.flintclient.client.control.feature.clips.ClipStatus.State.SAVING;
+			recordingDot = why == null && !saving;
+			status.set(saving ? "Saving session…" : why == null ? "Recording · " + key + " saves checkpoints up to " + (seconds / 3600) + " hours" : why);
+			emptyNote.set(saving ? "Finalizing the recording; it will appear here when the save finishes." : why == null ? "The session saves here when you leave the world. Press " + key + " to save a checkpoint early (up to " + (seconds / 3600) + " hours)." : "Clips you save with "
 				+ key + " show here. " + why + ".");
 		}
 

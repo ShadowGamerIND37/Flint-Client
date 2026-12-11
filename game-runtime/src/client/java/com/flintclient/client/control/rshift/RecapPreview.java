@@ -46,11 +46,12 @@ final class RecapPreview extends Node {
 			recording = why == null;
 			ClipService engine = Recaps.engine();
 			ClipStatus status = engine != null ? engine.status() : ClipStatus.OFF;
+			boolean saving = status.state() == ClipStatus.State.SAVING;
 			int length = Recap.lengthSeconds(module);
 			buffered = recording ? Math.min(1, status.bufferedMs() / (length * 1000F)) : 0;
 			String key = KeyNames.display(module.text(Recap.SAVE_KEY));
-			state.set(recording ? "Recording · " + key + " saves a checkpoint (up to " + (length / 3600) + " h)" : why);
-			detail.set(recording ? (!status.message().isEmpty() ? status.message() : (status.encoderName().isEmpty() ? "" : status.encoderName() + " · ")
+			state.set(saving ? "Saving session…" : recording ? "Recording · " + key + " saves a checkpoint (up to " + (length / 3600) + " h)" : why);
+			detail.set(saving ? status.message() : recording ? (!status.message().isEmpty() ? status.message() : (status.encoderName().isEmpty() ? "" : status.encoderName() + " · ")
 				+ status.width() + "×" + status.height() + " · " + status.fps() + " FPS")
 				: "Clips you saved are in the library: the Recap button at the top right");
 		}

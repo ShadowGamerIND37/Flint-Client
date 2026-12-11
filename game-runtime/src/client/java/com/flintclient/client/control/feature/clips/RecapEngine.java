@@ -550,6 +550,10 @@ public final class RecapEngine implements ClipService, FrameIntake {
 	public ClipStatus status() {
 		ClipStatus s = status;
 		FfLive l = live;
+		if (l == null && saving) {
+			return new ClipStatus(ClipStatus.State.SAVING, s.encoderName(), s.width(), s.height(), s.fps(), s.bufferedMs(), s.droppedFrames(),
+				"Finalizing the session recording.");
+		}
 		if (l != null && s.state() == ClipStatus.State.RECORDING || l != null && s.state() == ClipStatus.State.SAVING) {
 			String message = l.storageLimited() ? "Storage limit reached; oldest footage is rolling off." : s.message();
 			return new ClipStatus(saving ? ClipStatus.State.SAVING : ClipStatus.State.RECORDING, s.encoderName(), l.width, l.height, l.fps,
