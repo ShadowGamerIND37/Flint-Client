@@ -8,14 +8,6 @@ import official26_1 from "../assets/wallpapers/official/26_1.jpg";
 import official26_2 from "../assets/wallpapers/official/26_2.jpg";
 import official26_3 from "../assets/wallpapers/official/26_3.jpg";
 import custom26_4 from "../assets/wallpapers/custom/26_4.jpg";
-import t1_8_9 from "../assets/wallpapers/thumbs/1_8_9.jpg";
-import t1_21_1 from "../assets/wallpapers/thumbs/1_21_1.jpg";
-import t1_21_10 from "../assets/wallpapers/thumbs/1_21_10.jpg";
-import t1_21_11 from "../assets/wallpapers/thumbs/1_21_11.jpg";
-import t26_1_1 from "../assets/wallpapers/thumbs/26_1_1.jpg";
-import t26_2 from "../assets/wallpapers/thumbs/26_2.jpg";
-import t26_3 from "../assets/wallpapers/thumbs/26_3.jpg";
-import custom26_4Thumb from "../assets/wallpapers/thumbs/26_4.jpg";
 // Portrait crops for the Profiles carousel, sized for its largest card (300×420 CSS px) at 2× density.
 import c1_8_9 from "../assets/wallpapers/cards/1_8_9.jpg";
 import c1_19 from "../assets/wallpapers/cards/1_19.jpg";
@@ -41,24 +33,24 @@ export type VersionMeta = {
 };
 
 export const VERSIONS: VersionMeta[] = [
-  // User-supplied 26.4 banner, used as the release art across Home, version thumbnails, and profile cards.
-  { id: "26.4", java: 25, wallpaper: custom26_4, thumb: custom26_4Thumb, card: custom26_4Card, fabric: true },
-  { id: "26.3", java: 25, wallpaper: official26_3, thumb: t26_3, card: c26_3, fabric: true },
-  { id: "26.2", java: 25, wallpaper: official26_2, thumb: t26_2, card: c26_2, fabric: true },
-  { id: "26.1.2", java: 25, wallpaper: official26_1, thumb: t26_2, card: c26_2, fabric: true },
-  { id: "26.1.1", java: 25, wallpaper: official26_1, thumb: t26_1_1, card: c26_1_1, fabric: true },
-  { id: "26.1", java: 25, wallpaper: official26_1, thumb: t26_2, card: c26_2, fabric: true },
-  { id: "1.21.11", drop: "Mounts of Mayhem", java: 21, wallpaper: official1_21_11, thumb: t1_21_11, card: c1_21_11, fabric: true },
-  { id: "1.21.10", drop: "The Copper Age", java: 21, wallpaper: official1_21_10, thumb: t1_21_10, card: c1_21_10, fabric: true },
-  { id: "1.21.1", drop: "Tricky Trials", java: 21, wallpaper: official1_21_1, thumb: t1_21_1, card: c1_21_1, fabric: true },
-  { id: "1.19.2", drop: "The Wild Update", java: 17, wallpaper: official1_19, thumb: t26_1_1, card: c1_19, fabric: true },
-  { id: "1.19", drop: "The Wild Update", java: 17, wallpaper: official1_19, thumb: t26_1_1, card: c1_19, fabric: true },
+  // Version art comes from the official (or user-supplied) wallpaper directly; no separate thumbnail images.
+  { id: "26.4", java: 25, wallpaper: custom26_4, thumb: custom26_4, card: custom26_4Card, fabric: true },
+  { id: "26.3", java: 25, wallpaper: official26_3, thumb: official26_3, card: c26_3, fabric: true },
+  { id: "26.2", java: 25, wallpaper: official26_2, thumb: official26_2, card: c26_2, fabric: true },
+  { id: "26.1.2", java: 25, wallpaper: official26_1, thumb: official26_1, card: c26_2, fabric: true },
+  { id: "26.1.1", java: 25, wallpaper: official26_1, thumb: official26_1, card: c26_1_1, fabric: true },
+  { id: "26.1", java: 25, wallpaper: official26_1, thumb: official26_1, card: c26_2, fabric: true },
+  { id: "1.21.11", drop: "Mounts of Mayhem", java: 21, wallpaper: official1_21_11, thumb: official1_21_11, card: c1_21_11, fabric: true },
+  { id: "1.21.10", drop: "The Copper Age", java: 21, wallpaper: official1_21_10, thumb: official1_21_10, card: c1_21_10, fabric: true },
+  { id: "1.21.1", drop: "Tricky Trials", java: 21, wallpaper: official1_21_1, thumb: official1_21_1, card: c1_21_1, fabric: true },
+  { id: "1.19.2", drop: "The Wild Update", java: 17, wallpaper: official1_19, thumb: official1_19, card: c1_19, fabric: true },
+  { id: "1.19", drop: "The Wild Update", java: 17, wallpaper: official1_19, thumb: official1_19, card: c1_19, fabric: true },
   {
     id: "1.8.9",
     drop: "Bountiful Update",
     java: 8,
     wallpaper: official1_8_9,
-    thumb: t1_8_9,
+    thumb: official1_8_9,
     card: c1_8_9,
     fabric: true,
     // Read when shown, so it's in the interface language of that moment.
@@ -80,7 +72,7 @@ function javaFor(id: string): number {
 
 /** Wallpapers come only from the explicit mapping; anything else (and Home with no profile) uses the newest version art. */
 export const versionMeta = (id: string): VersionMeta =>
-  VERSIONS.find((v) => v.id === id) ?? { id, java: javaFor(id), wallpaper: official26_3, thumb: t26_3, card: c26_3, fabric: true };
+  VERSIONS.find((v) => v.id === id) ?? { id, java: javaFor(id), wallpaper: official26_3, thumb: official26_3, card: c26_3, fabric: true };
 
 export const loaderLabel = (loader: string) => (loader === "fabric" ? "Fabric" : "Vanilla");
 
