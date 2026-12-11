@@ -5,6 +5,7 @@ import com.flintclient.client.control.feature.clips.Clips;
 import com.flintclient.client.control.model.BoolSetting;
 import com.flintclient.client.control.model.Category;
 import com.flintclient.client.control.model.IconId;
+import com.flintclient.client.control.model.IntSetting;
 import com.flintclient.client.control.model.KeySetting;
 import com.flintclient.client.control.model.ModuleDescriptor;
 import com.flintclient.client.control.model.ModuleState;
