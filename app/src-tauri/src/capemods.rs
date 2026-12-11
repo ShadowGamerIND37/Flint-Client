@@ -26,7 +26,7 @@ use tauri::AppHandle;
 ///
 /// Not listed since TGGClient 1.0.5: Essential (`essential`, `essential-container`). It changes the cape in
 /// `AbstractClientPlayer.getSkin` (1.19.x: `getCloakTextureLocation`); the game wraps that whole too and keeps the TGGClient cape on
-/// its wearers, and leaves Essential's item out where a TGGClient item is shown (game-runtime `cosmetics/platform/FlintFirst`).
+/// its wearers, and leaves Essential's item out where a TGGClient item is shown (game-runtime `cosmetics/platform/TGGFirst`).
 ///
 /// Not listed, as the TGGClient cape still shows with them: mods that only animate or restyle the skin's own cape (Wavey Capes,
 /// Legacy WaveyCapes, Elytra Physics, Cloth Cloaks, Cape Tweaks, the transparent-cape and jitter fixes), and mods that
@@ -207,7 +207,7 @@ mod tests {
     /// with the same ids, in the same order.
     #[test]
     fn the_game_has_the_same_list() {
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../game-runtime/src/client/java/com/flintclient/client/control/feature/CapeMods.java");
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../game-runtime/src/client/java/com/tggclient/client/control/feature/CapeMods.java");
         let java = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         let block = java.split("KNOWN = List.of(").nth(1).and_then(|rest| rest.split(");").next()).expect("CapeMods.KNOWN = List.of(…);");
         let game: Vec<Vec<String>> = block

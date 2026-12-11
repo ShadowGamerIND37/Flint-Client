@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "flintqa",
   "version": "${version}",
-  "name": "Flint QA Tour",
-  "description": "Dev-only QA driver: runs a scripted tour of Flint's screens and records screenshots. Inert unless -Dflintqa.script is set. Never shipped.",
+  "name": "TGG Client QA Tour",
+  "description": "Dev-only QA driver: runs a scripted tour of TGG Client's screens and records screenshots. Inert unless -Dflintqa.script is set. Never shipped.",
   "authors": [
     "TGGClient Team"
   ],
@@ -11,7 +11,7 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "com.flintclient.qa.FlintQa"
+      "com.tggclient.qa.TGGQa"
     ]
   },
   "mixins": [

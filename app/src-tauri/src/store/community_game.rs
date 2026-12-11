@@ -211,7 +211,7 @@ mod tests {
             can_link: state == Avail::Ok,
             discord: member.map(|m| DiscordLink {
                 username: "flintfan".into(),
-                display_name: Some("FlintFan".into()),
+                display_name: Some("TGGFan".into()),
                 avatar_url: None,
                 linked_at: Some("2026-11-01T00:00:00Z".into()),
                 guild: Guild { state: "verified".into(), member: Some(m), booster: Some(false), checked_at: None, verified_at: None },
@@ -260,7 +260,7 @@ mod tests {
         let json = serde_json::to_value(&shown).unwrap();
         assert_eq!(json["discordEnabled"], true);
         assert_eq!(json["canLink"], true);
-        assert_eq!(json["discord"]["displayName"], "FlintFan");
+        assert_eq!(json["discord"]["displayName"], "TGGFan");
         assert_eq!(json["discord"]["linkedAt"], "2026-11-01T00:00:00Z");
         assert_eq!(json["rewards"][0]["requirement"], "discord_member");
         assert_eq!(json["rewards"][0]["art"], 1);

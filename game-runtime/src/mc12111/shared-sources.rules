@@ -33,26 +33,26 @@ s-in mixin/{control,feature}/{HudBarsMixin,HudFeatureMixin,HudOverlayMixin,Playe
 # ---------- single lines ----------
 file control/platform/Mc263Chat.java
 s import net\.minecraft\.client\.multiplayer\.chat\.GuiMessageSource;\n =>
-s message\.source\(\) == GuiMessageSource\.PLAYER => com.flintclient.client.compat.McCompat.fromPlayer(message)
-s message\.source\(\) != GuiMessageSource\.PLAYER => !com.flintclient.client.compat.McCompat.fromPlayer(message)
+s message\.source\(\) == GuiMessageSource\.PLAYER => com.tggclient.client.compat.McCompat.fromPlayer(message)
+s message\.source\(\) != GuiMessageSource\.PLAYER => !com.tggclient.client.compat.McCompat.fromPlayer(message)
 
 file control/platform/Mc263Nametags.java
 s state\.scoreText != null => false
 
 file control/platform/Mc263Features.java
 # 1.21.11's FogData has no colour: the colour setupFog worked out is set instead (mixin.feature.FogRendererMixin).
-s fog\.color\.set\( => com.flintclient.client.compat.McCompat.fogColor().set(
+s fog\.color\.set\( => com.tggclient.client.compat.McCompat.fogColor().set(
 
 file control/platform/BuiltInResources.java
-s metadata = ResourceMetadata\.of\(PackMetadataSection\.CLIENT_TYPE, pack\); => metadata = com.flintclient.client.compat.McCompat.packMetadata(pack);
+s metadata = ResourceMetadata\.of\(PackMetadataSection\.CLIENT_TYPE, pack\); => metadata = com.tggclient.client.compat.McCompat.packMetadata(pack);
 
 file control/platform/Mc263World.java
 # 1.21.11 culls a gizmo quad's back face (26.x doesn't): Light Overlay's solid squares are given both ways round.
-s Gizmos\.rect\( => com.flintclient.client.compat.McCompat.rectBothSides(
+s Gizmos\.rect\( => com.tggclient.client.compat.McCompat.rectBothSides(
 
 file control/platform/Mc263Waypoints.java
 # 1.21.11's camera state has no projection or view matrices: the world's own, kept as it was drawn (McCompat.worldProjection).
-s (?s)CameraRenderState camera = com\.flintclient\.client\.compat\.McCompat\.cameraState\(\);.*?return camera\.pos; => return com.flintclient.client.compat.McCompat.worldProjection(out);
+s (?s)CameraRenderState camera = com\.flintclient\.client\.compat\.McCompat\.cameraState\(\);.*?return camera\.pos; => return com.tggclient.client.compat.McCompat.worldProjection(out);
 
 file control/platform/Mc263LookMods.java
 s ItemFeatureRenderer\.ENCHANTED_GLINT_ => net.minecraft.client.renderer.entity.ItemRenderer.ENCHANTED_GLINT_
@@ -91,7 +91,7 @@ s method = "resizeGui" => method = "resizeDisplay"
 file mixin/MinecraftMixin.java
 s method = "resizeGui" => method = "resizeDisplay"
 
-file mixin/TitleScreenFlintButtonMixin.java
+file mixin/TitleScreenTGGButtonMixin.java
 # The title screen draws in render on 1.21.x (the veil goes over it at the end).
 s method = "extractRenderState" => method = "render"
 

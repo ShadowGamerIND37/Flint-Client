@@ -1,4 +1,4 @@
-// Dev-only: a stand-in for Flint's CurseForge proxy (the Store's /api/v1/curseforge, which mirrors api.curseforge.com/v1
+// Dev-only: a stand-in for TGG Client's CurseForge proxy (the Store's /api/v1/curseforge, which mirrors api.curseforge.com/v1
 // and adds the API key), on this computer, for developing and testing the Library's CurseForge source without the
 // Store or a key. It answers in CurseForge's documented shapes (docs.curseforge.com/rest-api: Mod, File,
 // FileDependency, Category, and `{ data, pagination }`) and the Store's own rules:
@@ -51,7 +51,7 @@ if (real) {
 
 // ---------- archives ----------
 
-/** A zip of stored (uncompressed) entries: enough for a jar Fabric and Flint can read. */
+/** A zip of stored (uncompressed) entries: enough for a jar Fabric and TGG Client can read. */
 function zip(entries) {
   const locals = [];
   const centrals = [];
@@ -124,7 +124,7 @@ const MODS = [
   [451136, 6, "simple-voice-chat", "Simple Voice Chat", "A working voice chat in Minecraft!", "henkelmax", 60_100_400, [435], false],
   [60089, 6, "mouse-tweaks", "Mouse Tweaks", "Enhances inventory management by adding various functions to the mouse buttons.", "YaLTeR", 230_002_118, [5191], true],
   [396246, 4471, "fabulously-optimized", "Fabulously Optimized", "Improved performance, graphics and familiar features.", "robotkoer", 21_000_000, [4484], true],
-  [999001, 4471, "forge-adventure", "Forge Adventure", "A Forge pack (Flint refuses it).", "someone", 1_200_000, [4484], true],
+  [999001, 4471, "forge-adventure", "Forge Adventure", "A Forge pack (TGG Client refuses it).", "someone", 1_200_000, [4484], true],
   [457458, 12, "stay-true", "Stay True", "A vanilla-faithful resource pack.", "haaayden", 4_800_000, [393], true],
   [385587, 6552, "complementary-reimagined", "Complementary Reimagined", "Shaders with a vanilla-faithful look.", "EminGTR", 9_300_000, [6554], true],
   [667899, 6945, "terralith", "Terralith", "Over 95 new biomes, using only vanilla blocks.", "Starmute", 12_000_000, [6946], true],

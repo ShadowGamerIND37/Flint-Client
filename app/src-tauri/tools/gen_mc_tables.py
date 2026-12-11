@@ -222,7 +222,7 @@ LOCAL = re.compile(r"^(\s*\d+:\s*)([adfil])(load|store)(?:_(\d)|\s+(\d+))\s*$")
 
 def assume_64bit(lines):
     """The constructor's instructions without what only runs on a 32-bit Java (`Minecraft.is64Bit()` false: 1.19.x's
-    render and simulation distances), which Flint never starts: it is built for 64-bit systems only and runs Mojang's
+    render and simulation distances), which TGG Client never starts: it is built for 64-bit systems only and runs Mojang's
     64-bit Java. The flag's local variable goes too, so the ones after it are numbered as in versions without it."""
     def offset(line):
         return int(re.match(r"\s*(\d+):", line).group(1))
@@ -643,7 +643,7 @@ def main():
     out.append("    /// Each version in the family with its data version (`world_version`, options.txt's `version:`).")
     out.append("    pub versions: &'static [(&'static str, u32)],")
     out.append("    pub input: Input,")
-    out.append("    /// The newest options.txt data fixer's schema: a file with an older `version:` would have Flint's values")
+    out.append("    /// The newest options.txt data fixer's schema: a file with an older `version:` would have TGG Client's values")
     out.append("    /// rewritten by Minecraft's upgrade at load.")
     out.append("    pub options_fix_floor: u32,")
     out.append("    /// Every key `Options.processOptions` reads and writes, apart from the `key_`, `soundCategory_` and")

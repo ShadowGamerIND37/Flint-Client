@@ -1,6 +1,6 @@
 import groovy.json.JsonSlurper
 
-// Flint's game runtime for an obfuscated Minecraft line (1.21.x), built from the same sources as the 26.x build in ../:
+// TGG Client's game runtime for an obfuscated Minecraft line (1.21.x), built from the same sources as the 26.x build in ../:
 // Loom's remap plugin with Mojang's names, Java 21, and the shared sources adapted by the line's overlay
 // (../src/mc<line>/shared-sources.rules, see buildSrc/SharedSources). The jar lands where the 26.x lines put theirs:
 // ../build/mc-<line>/libs/flint-game-runtime-<app>+<line>.jar.
@@ -169,7 +169,7 @@ tasks.named("test") {
 def generatedResources = layout.buildDirectory.dir("generated/flint-resources")
 
 // The launcher's release notes, bundled for the in-game "What's new" card (as in the 26.x build).
-def generateFlintResources = tasks.register("generateFlintResources") {
+def generateTGGResources = tasks.register("generateTGGResources") {
 	def notes = file("../../app/src/data/releaseNotes.json")
 	inputs.file(notes)
 	def coverDir = file("../../app/src/assets/news")
@@ -196,7 +196,7 @@ def generateFlintResources = tasks.register("generateFlintResources") {
 
 sourceSets.client.resources.srcDir(generatedResources)
 
-// Flint's online services (short profile codes), from FLINT_SUPABASE_URL / FLINT_SUPABASE_ANON_KEY at build time (as in ../).
+// TGG Client's online services (short profile codes), from FLINT_SUPABASE_URL / FLINT_SUPABASE_ANON_KEY at build time (as in ../).
 apply from: "../flint-services.gradle"
 
 processResources {
@@ -217,7 +217,7 @@ processResources {
 }
 
 processClientResources {
-	dependsOn generateFlintResources
+	dependsOn generateTGGResources
 	// Mixin refuses a compatibility level above the running Java: 1.21.x runs on Java 21, 1.19.x on Java 17 (an overlay's own
 	// mixin config may say JAVA_21 too).
 	def java = javaLevel
@@ -254,7 +254,7 @@ tasks.matching { it.name in ["jar", "sourcesJar", "remapJar", "remapSourcesJar"]
 
 tasks.configureEach { task ->
 	if (task.name.toLowerCase().contains("sourcesjar")) {
-		task.dependsOn generateFlintResources
+		task.dependsOn generateTGGResources
 	}
 }
 

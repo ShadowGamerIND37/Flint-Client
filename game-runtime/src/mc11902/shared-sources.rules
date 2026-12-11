@@ -3,27 +3,27 @@
 # Rule forms: legacy/buildSrc/src/main/java/SharedSources.java. Every rule must still match.
 #
 # 1.19.2 predates what 1.21.1 already had and the shared sources draw with: GuiGraphics (1.20; compat/GuiGraphics stands in, drawing
-# with 1.19's PoseStack and GuiComponent calls), JOML (1.19.3; Flint carries it, compat/MatrixBridge reads Minecraft's own
+# with 1.19's PoseStack and GuiComponent calls), JOML (1.19.3; TGG Client carries it, compat/MatrixBridge reads Minecraft's own
 # matrices as JOML's), the built-in registries (1.19.3), data components (1.20.5), GUI sprites (1.20.2; compat/GuiSprites) and the
 # widget, tooltip and toast APIs of 1.19.3 to 1.20. It runs on Java 17 (compat/J17 has the Java 21 methods the sources use).
 
 # ---------- Java 17: Java 21's library methods (compat/J17) ----------
-s-in ** \bMath\.clamp\( => com.flintclient.client.compat.J17.clamp(
-s-in ** ([\w.]+(?:\(\))?)\.threadId\(\) => com.flintclient.client.compat.J17.threadId($1)
+s-in ** \bMath\.clamp\( => com.tggclient.client.compat.J17.clamp(
+s-in ** ([\w.]+(?:\(\))?)\.threadId\(\) => com.tggclient.client.compat.J17.threadId($1)
 
-# ---------- GuiGraphics (1.20): Flint's stand-in, made over the PoseStack 1.19.2 hands out ----------
-replace net.minecraft.client.gui.GuiGraphics com.flintclient.client.compat.GuiGraphics
+# ---------- GuiGraphics (1.20): TGG Client's stand-in, made over the PoseStack 1.19.2 hands out ----------
+replace net.minecraft.client.gui.GuiGraphics com.tggclient.client.compat.GuiGraphics
 
 # ---------- names 1.19.3 to 1.21 brought ----------
 s-in ** (?:net\.minecraft\.resources\.)?ResourceLocation\.fromNamespaceAndPath\( => new net.minecraft.resources.ResourceLocation(
 s-in ** (?:net\.minecraft\.resources\.)?ResourceLocation\.withDefaultNamespace\( => new net.minecraft.resources.ResourceLocation(
 s-in ** (?:net\.minecraft\.resources\.)?ResourceLocation\.parse\( => new net.minecraft.resources.ResourceLocation(
 
-# ---------- classes 1.19.3 to 1.21 added: Flint's stand-ins (compat/) ----------
-word com.mojang.math.Axis com.flintclient.client.compat.Axis
-word net.minecraft.client.DeltaTracker com.flintclient.client.compat.DeltaTracker
-word net.minecraft.client.gui.navigation.ScreenRectangle com.flintclient.client.compat.ScreenRectangle
-word net.minecraft.client.gui.components.Tooltip com.flintclient.client.compat.Tooltip
+# ---------- classes 1.19.3 to 1.21 added: TGG Client's stand-ins (compat/) ----------
+word com.mojang.math.Axis com.tggclient.client.compat.Axis
+word net.minecraft.client.DeltaTracker com.tggclient.client.compat.DeltaTracker
+word net.minecraft.client.gui.navigation.ScreenRectangle com.tggclient.client.compat.ScreenRectangle
+word net.minecraft.client.gui.components.Tooltip com.tggclient.client.compat.Tooltip
 # Classes 1.19.3 to 1.21 moved.
 word net.minecraft.client.gui.screens.options.ChatOptionsScreen net.minecraft.client.gui.screens.ChatOptionsScreen
 word net.minecraft.client.gui.screens.options.LanguageSelectScreen net.minecraft.client.gui.screens.LanguageSelectScreen
@@ -35,7 +35,7 @@ word net.minecraft.world.level.chunk.status.ChunkStatus net.minecraft.world.leve
 word GenericMessageScreen GenericDirtMessageScreen
 
 # ---------- mixins 1.19.2 can't take, or has its own of (java/) ----------
-# GuiGraphics is Flint's own class on 1.19.2 (compat/GuiGraphics, which has the bridge's methods itself).
+# GuiGraphics is TGG Client's own class on 1.19.2 (compat/GuiGraphics, which has the bridge's methods itself).
 skip mixin/GraphicsBridgeMixin.java
 skip mixin/bridge/GuiGraphicsInvoker.java
 # Data components (1.20.5): 1.19.2 keeps a container's items in its NBT.
@@ -46,20 +46,20 @@ skip mixin/bridge/ContainerContentsBridgeMixin.java
 s-in {platform/HostScreen.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java,control/platform/CrosshairDrawScreen.java} public (final )?void render\(GuiGraphics (\w+), int (\w+), int (\w+), float (\w+)\) \{ => public $1void render(com.mojang.blaze3d.vertex.PoseStack flint\$pose, int $3, int $4, float $5) {\n\t\tGuiGraphics $2 = GuiGraphics.of(flint\$pose);
 s-in ui/widget/*.java (?:protected|public) (final )?void renderWidget\(GuiGraphics (\w+), int (\w+), int (\w+), float (\w+)\) \{ => public $1void renderButton(com.mojang.blaze3d.vertex.PoseStack flint\$pose, int $3, int $4, float $5) {\n\t\tGuiGraphics $2 = GuiGraphics.of(flint\$pose);
 s-in {ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java,control/platform/CrosshairDrawScreen.java} \b(\w+)\.render\((graphics|guiGraphics), => $1.render($2.pose(),
-# A Flint screen's background, which 1.20.2 draws before render(): 1.19.2's renderBackground(PoseStack), which compat/ScreenFrame
-# calls for Flint's screens before they draw (with the frame's pointer and partial tick).
-s-in {platform/HostScreen.java,ui/screen/*.java,control/platform/WorldMapScreen.java} public (final )?void renderBackground\(GuiGraphics (\w+), int (\w+), int (\w+), float (\w+)\) \{ => public $1void renderBackground(com.mojang.blaze3d.vertex.PoseStack flint\$pose) {\n\t\tGuiGraphics $2 = GuiGraphics.of(flint\$pose);\n\t\tint $3 = com.flintclient.client.compat.ScreenFrame.mouseX();\n\t\tint $4 = com.flintclient.client.compat.ScreenFrame.mouseY();\n\t\tfloat $5 = com.flintclient.client.compat.ScreenFrame.partialTick();
+# A TGG Client screen's background, which 1.20.2 draws before render(): 1.19.2's renderBackground(PoseStack), which compat/ScreenFrame
+# calls for TGG Client's screens before they draw (with the frame's pointer and partial tick).
+s-in {platform/HostScreen.java,ui/screen/*.java,control/platform/WorldMapScreen.java} public (final )?void renderBackground\(GuiGraphics (\w+), int (\w+), int (\w+), float (\w+)\) \{ => public $1void renderBackground(com.mojang.blaze3d.vertex.PoseStack flint\$pose) {\n\t\tGuiGraphics $2 = GuiGraphics.of(flint\$pose);\n\t\tint $3 = com.tggclient.client.compat.ScreenFrame.mouseX();\n\t\tint $4 = com.tggclient.client.compat.ScreenFrame.mouseY();\n\t\tfloat $5 = com.tggclient.client.compat.ScreenFrame.partialTick();
 
 
 # ---------- entity and world rendering ----------
-# Player skins (1.20.2's record): Flint's stand-in (compat/PlayerSkin), which PlayerInfoMixin and AbstractClientPlayerMixin hand
+# Player skins (1.20.2's record): TGG Client's stand-in (compat/PlayerSkin), which PlayerInfoMixin and AbstractClientPlayerMixin hand
 # out from 1.19.2's four skin getters (compat.render.SkinBridge, added to both classes by loom/fabric.mod.json).
-replace net.minecraft.client.resources.PlayerSkin com.flintclient.client.compat.PlayerSkin
-s-in ** \bDefaultPlayerSkin\.get\( => com.flintclient.client.compat.render.SkinBridge.byDefault(
+replace net.minecraft.client.resources.PlayerSkin com.tggclient.client.compat.PlayerSkin
+s-in ** \bDefaultPlayerSkin\.get\( => com.tggclient.client.compat.render.SkinBridge.byDefault(
 # 1.19.4's font display modes: 1.19.2's font takes a see-through flag (compat.render.DisplayMode stands in).
-replace Font.DisplayMode com.flintclient.client.compat.render.DisplayMode
-# 1.20's debug quads, Flint's on 1.19.2 (compat.render.DebugRenderTypes; debugFilledBox() too, which only compat/gizmos used).
-replace RenderType.debugQuads() com.flintclient.client.compat.render.DebugRenderTypes.debugQuads()
+replace Font.DisplayMode com.tggclient.client.compat.render.DisplayMode
+# 1.20's debug quads, TGG Client's on 1.19.2 (compat.render.DebugRenderTypes; debugFilledBox() too, which only compat/gizmos used).
+replace RenderType.debugQuads() com.tggclient.client.compat.render.DebugRenderTypes.debugQuads()
 # 1.19.4's item display contexts are 1.19.2's item transform types (the same constants).
 replace net.minecraft.world.item.ItemDisplayContext net.minecraft.client.renderer.block.model.ItemTransforms
 word ItemDisplayContext ItemTransforms.TransformType
@@ -72,30 +72,30 @@ s (?s)\t/\*\* A server's text-display nametag as last changed.*?\n\tprivate stat
 s (?s)\n\t/\*\*\n\t \* A server's text-display nametag riding a player:.*\n\}\n?$ => }\n
 file platform/FontSets.java
 # 1.19.2 makes and measures a TrueType font its own way (1.20 brought the definitions, the em sizing and the fixed baseline):
-# compat/render/TrueTypeFonts makes Flint's fonts the size and place 1.20 gives them; a font it can't read throws, as a definition does.
+# compat/render/TrueTypeFonts makes TGG Client's fonts the size and place 1.20 gives them; a font it can't read throws, as a definition does.
 s import net\.minecraft\.client\.gui\.font\.providers\.TrueTypeGlyphProviderDefinition; => import net.minecraft.client.gui.font.providers.TrueTypeGlyphProviderBuilder;
-s (?s)TrueTypeGlyphProviderDefinition definition = new TrueTypeGlyphProviderDefinition\(\n\t+(new net\.minecraft\.resources\.ResourceLocation\(FlintClient\.MOD_ID, path\)), size, oversample, TrueTypeGlyphProviderDefinition\.Shift\.NONE, ""\);\n(\t+)return definition\.unpack\(\)\.left\(\)\.orElseThrow\(\)\.load\(resources\); => return com.flintclient.client.compat.render.TrueTypeFonts.load(resources, $1, size, oversample);
+s (?s)TrueTypeGlyphProviderDefinition definition = new TrueTypeGlyphProviderDefinition\(\n\t+(new net\.minecraft\.resources\.ResourceLocation\(TGGClient\.MOD_ID, path\)), size, oversample, TrueTypeGlyphProviderDefinition\.Shift\.NONE, ""\);\n(\t+)return definition\.unpack\(\)\.left\(\)\.orElseThrow\(\)\.load\(resources\); => return com.tggclient.client.compat.render.TrueTypeFonts.load(resources, $1, size, oversample);
 
 
-# ---------- Flint's built-in resource pack (no Fabric API): 1.19.2 has no PackLocationInfo, PackSelectionConfig or
+# ---------- TGG Client's built-in resource pack (no Fabric API): 1.19.2 has no PackLocationInfo, PackSelectionConfig or
 # PathPackResources (1.19.3 to 1.20.5): compat/misc/BuiltInPack makes the pack and mixin/control/ClientPackSourceMixin offers it ----------
 skip control/platform/BuiltInPackSupplier.java
 file control/platform/BuiltInResources.java
-s import net\.minecraft\.server\.packs\.PackLocationInfo;\n => 
-s import net\.minecraft\.server\.packs\.PackSelectionConfig;\n => 
-s import net\.minecraft\.server\.packs\.PathPackResources;\n => 
-s import net\.minecraft\.server\.packs\.metadata\.MetadataSectionType;\n => 
-s import net\.minecraft\.server\.packs\.resources\.ResourceMetadata;\n => 
-s \tprivate static final PackSelectionConfig SELECTION = [^\n]*\n => 
+s import net\.minecraft\.server\.packs\.PackLocationInfo;\n =>
+s import net\.minecraft\.server\.packs\.PackSelectionConfig;\n =>
+s import net\.minecraft\.server\.packs\.PathPackResources;\n =>
+s import net\.minecraft\.server\.packs\.metadata\.MetadataSectionType;\n =>
+s import net\.minecraft\.server\.packs\.resources\.ResourceMetadata;\n =>
+s \tprivate static final PackSelectionConfig SELECTION = [^\n]*\n =>
 s // Called by Minecraft straight after the scan; a null pack is left out \(BuiltInPackSource\.listBundledPacks\)\. => // Called as the scan offers the pack (ClientPackSourceMixin); a null pack is left out.
-s (?s)\t\t\tPackLocationInfo location = new PackLocationInfo\([^\n]*\n\t\t\treturn Pack\.readMetaAndCreate\([^\n]*\n => \t\t\treturn com.flintclient.client.compat.misc.BuiltInPack.create(id, Component.literal(FlintClient.NAME), root);\n
+s (?s)\t\t\tPackLocationInfo location = new PackLocationInfo\([^\n]*\n\t\t\treturn Pack\.readMetaAndCreate\([^\n]*\n => \t\t\treturn com.tggclient.client.compat.misc.BuiltInPack.create(id, Component.literal(TGGClient.NAME), root);\n
 s (?s)\n\t/\*\* The jar's files, with the pack's metadata answered from code.*?\n\t\}\n\}\n?$ => }\n
 
 
 # ---------- network, chat safety, account switching (the net group: java/ has 1.19.2's own of the rest) ----------
 # 1.21's disconnection details: 1.19.2's disconnects carry only their reason (compat/net/DisconnectionDetails, which the
 # network mixins make from it).
-word net.minecraft.network.DisconnectionDetails com.flintclient.client.compat.net.DisconnectionDetails
+word net.minecraft.network.DisconnectionDetails com.tggclient.client.compat.net.DisconnectionDetails
 
 file mixin/ncr/NcrOptionsSubScreenMixin.java
 # 1.19.2's chat options are a SimpleOptionsSubScreen, which keeps the option list (privately).
@@ -134,7 +134,7 @@ file module/account/SessionSwitch.java
 s (?s)\t\tgame\.flint\$setProfileFuture\(.*?\}, Util\.(?:nonCriticalIoPool|ioPool)\(\)\)\);\n => \t\tgame.flint\$profileProperties().clear();\n
 s (?s)\t\tClientTelemetryManager telemetry = game\.flint\$telemetryManager\(\);\n.*?\t\t\}\n(\t\tgame\.flint\$setProfileKeyPairManager) => $1
 s import net\.minecraft\.client\.telemetry\.ClientTelemetryManager;\n =>
-s ProfileKeyPairManager\.EMPTY_KEY_MANAGER\n(\t+): ProfileKeyPairManager\.create\(api, user, minecraft\.gameDirectory\.toPath\(\)\) => com.flintclient.client.compat.net.NoKeys.MANAGER\n$1: new ProfileKeyPairManager(api, user.getGameProfile().getId(), minecraft.gameDirectory.toPath())
+s ProfileKeyPairManager\.EMPTY_KEY_MANAGER\n(\t+): ProfileKeyPairManager\.create\(api, user, minecraft\.gameDirectory\.toPath\(\)\) => com.tggclient.client.compat.net.NoKeys.MANAGER\n$1: new ProfileKeyPairManager(api, user.getGameProfile().getId(), minecraft.gameDirectory.toPath())
 
 # ---------- chat safety mixins 1.19.2 can't take ----------
 # The options' Telemetry Data button came in 1.19.3 (and 1.19.2 has no GridLayout): nothing to remove.
@@ -146,12 +146,12 @@ skip mixin/ncr/NcrServerboundChatPacketMixin.java
 skip mixin/ncr/NcrServerboundCommandSignedMixin.java
 
 # ConnectScreen.startConnecting has no Quick Play flag or transfer on 1.19.2 (Reconnect, the title screen's server slots).
-s-in {control/platform/Mc263Reconnect.java,ui/screen/FlintTitleScreen.java} (ConnectScreen\.startConnecting\([^;]*?), false, null\) => $1)
+s-in {control/platform/Mc263Reconnect.java,ui/screen/TGGTitleScreen.java} (ConnectScreen\.startConnecting\([^;]*?), false, null\) => $1)
 
 # ---------- GUI mixins 1.19.2 has no use for (the gui group: java/ has 1.19.2's own of the rest) ----------
 # 1.19.2's F3 switch is options.renderDebug, not a field of the overlay (compat/DebugEntries reads it).
 skip mixin/bridge/DebugScreenOverlayAccessor.java
-# Flint draws every tooltip on 1.19.2 (compat/Tooltips, with Scrollable Tooltips and Glint's backgrounds in it).
+# TGG Client draws every tooltip on 1.19.2 (compat/Tooltips, with Scrollable Tooltips and Glint's backgrounds in it).
 skip mixin/feature/GuiGraphicsTooltipMixin.java
 skip mixin/feature/GlintBackgroundMixin.java
 # Menu blur (1.20.5): 1.19.2 has no blur option; Menu Blur blurs its menus itself (mixin/feature/ScreenContainerAnimationMixin).
@@ -160,7 +160,7 @@ skip mixin/feature/OptionsFeatureMixin.java
 # ---------- advancements: 1.20.2's tree over 1.19.2's list (compat/AdvancementTree), an advancement is its own holder ----------
 word net.minecraft.advancements.AdvancementHolder net.minecraft.advancements.Advancement
 word AdvancementHolder Advancement
-word net.minecraft.advancements.AdvancementNode com.flintclient.client.compat.AdvancementNode
+word net.minecraft.advancements.AdvancementNode com.tggclient.client.compat.AdvancementNode
 
 # ---------- the scroll wheel: 1.20.2 added a horizontal amount; 1.19.2 hands over the vertical one only ----------
 s-in {platform/HostScreen.java,ui/screen/*.java,control/platform/WorldMapScreen.java} public (final )?boolean mouseScrolled\(double (\w+), double (\w+), double (\w+), double (\w+)\) \{ => public $1boolean mouseScrolled(double $2, double $3, double $5) {\n\t\tdouble $4 = 0.0;
@@ -173,7 +173,7 @@ replace net.minecraft.core.registries.Registries net.minecraft.core.Registry
 s-in ** \bRegistries\.([A-Z_]+)\b => Registry.$1_REGISTRY
 
 # ---------- names 1.19.3 to 1.20 changed ----------
-# An entity's level is a field with a getter on 1.19.2 (1.20 made level() the getter); Flint's own static level() stays.
+# An entity's level is a field with a getter on 1.19.2 (1.20 made level() the getter); TGG Client's own static level() stays.
 s-in ** \b(?!(?:Mc263)?HudData\b)(\w+)\.level\(\) => $1.getLevel()
 s-in ** \.onGround\(\) => .isOnGround()
 # 1.19.4's BlockPos.containing: 1.19.2's constructor floors the same way.
@@ -185,21 +185,21 @@ s-in ** \.getEffect\(\)\.value\(\) => .getEffect()
 s-in ** \.isInfiniteDuration\(\) => .isNoCounter()
 s-in ** \bHolder<MobEffect>(\s) => MobEffect$1
 s-in ** \(Holder<MobEffect>\) => (MobEffect)
-# 1.19.3's ResourceLocation.withPath (Flint's maps and leaves name a sprite's file from its id).
+# 1.19.3's ResourceLocation.withPath (TGG Client's maps and leaves name a sprite's file from its id).
 s-in ** \b(\w+)\.withPath\((\w+) -> ([^;]*?)\);\n => new net.minecraft.resources.ResourceLocation($1.getNamespace(), java.util.Objects.requireNonNull(((java.util.function.UnaryOperator<String>) $2 -> $3).apply($1.getPath())));\n
 
 # ---------- widgets and screens 1.19.3 to 1.20.2 added (compat/) ----------
-s-in ** \bButton\.builder\( => com.flintclient.client.compat.ButtonBuilder.of(
-word net.minecraft.client.gui.screens.FaviconTexture com.flintclient.client.compat.FaviconTexture
-s-in ** (?:net\.minecraft\.client\.gui\.screens\.)?ConfirmLinkScreen\.confirmLinkNow\( => com.flintclient.client.compat.McCompat.confirmLink(
+s-in ** \bButton\.builder\( => com.tggclient.client.compat.ButtonBuilder.of(
+word net.minecraft.client.gui.screens.FaviconTexture com.tggclient.client.compat.FaviconTexture
+s-in ** (?:net\.minecraft\.client\.gui\.screens\.)?ConfirmLinkScreen\.confirmLinkNow\( => com.tggclient.client.compat.McCompat.confirmLink(
 # 1.20.2's server kinds: 1.19.2's ServerData only says whether a server is on your LAN.
 s-in ** new ServerData\(([^;]*?), ServerData\.Type\.(?:OTHER|REALM)\) => new ServerData($1, false)
-file ui/screen/FlintTitleScreen.java
+file ui/screen/TGGTitleScreen.java
 # 1.19.2 keeps a server's icon as base64 text (1.20 as bytes), read as an image from a stream.
-s data\.getIconBytes\(\) => com.flintclient.client.compat.McCompat.iconBytes(data)
+s data\.getIconBytes\(\) => com.tggclient.client.compat.McCompat.iconBytes(data)
 s NativeImage\.read\(bytes\) => NativeImage.read(new java.io.ByteArrayInputStream(bytes))
 
-# ---------- Flint's host screen on 1.19.2's screen life cycle ----------
+# ---------- TGG Client's host screen on 1.19.2's screen life cycle ----------
 # 1.19.3 to 1.20 added added() (before the first init), setInitialFocus() (after init) and repositionElements() (a resize
 # keeps the screen; 1.19.2 builds it again): here shown() runs before the first init, the initial focus after each init,
 # and a resize updates the size and lays the kit out again without building it anew.
@@ -213,29 +213,29 @@ s \t@Override\n(\tprotected final boolean shouldNarrateNavigation\(\)) => $1
 
 
 # ---------- item data: 1.20.5's data components and 1.21's data-driven enchantments, which 1.19.2 keeps in an item's NBT ----------
-# compat/item has Flint's stand-ins, read from 1.19.2's item and NBT: DataComponents (the components the sources read), a stack's
+# compat/item has TGG Client's stand-ins, read from 1.19.2's item and NBT: DataComponents (the components the sources read), a stack's
 # get/has/getOrDefault/set (compat.item.ItemStackBridge, added to ItemStack by loom/fabric.mod.json and mixin.bridge
 # .ItemStackBridgeMixin), the enchantments (by registry holder, with Enchantments' 1.21 keys), potion contents, lore, a
 # container's and a bundle's items, and the food values (saturation as 1.20.5 stores it: nutrition × modifier × 2).
-word net.minecraft.core.component.DataComponents com.flintclient.client.compat.item.DataComponents
-word net.minecraft.world.item.enchantment.ItemEnchantments com.flintclient.client.compat.item.ItemEnchantments
-word net.minecraft.world.item.enchantment.Enchantments com.flintclient.client.compat.item.Enchantments
-word net.minecraft.world.item.alchemy.PotionContents com.flintclient.client.compat.item.PotionContents
-word net.minecraft.world.item.component.ItemLore com.flintclient.client.compat.item.ItemLore
-word net.minecraft.world.item.component.ItemContainerContents com.flintclient.client.compat.item.ItemContainerContents
-word net.minecraft.world.item.component.BundleContents com.flintclient.client.compat.item.BundleContents
-word-in control/platform/Mc263Food.java net.minecraft.world.food.FoodProperties com.flintclient.client.compat.item.FoodProperties
+word net.minecraft.core.component.DataComponents com.tggclient.client.compat.item.DataComponents
+word net.minecraft.world.item.enchantment.ItemEnchantments com.tggclient.client.compat.item.ItemEnchantments
+word net.minecraft.world.item.enchantment.Enchantments com.tggclient.client.compat.item.Enchantments
+word net.minecraft.world.item.alchemy.PotionContents com.tggclient.client.compat.item.PotionContents
+word net.minecraft.world.item.component.ItemLore com.tggclient.client.compat.item.ItemLore
+word net.minecraft.world.item.component.ItemContainerContents com.tggclient.client.compat.item.ItemContainerContents
+word net.minecraft.world.item.component.BundleContents com.tggclient.client.compat.item.BundleContents
+word-in control/platform/Mc263Food.java net.minecraft.world.food.FoodProperties com.tggclient.client.compat.item.FoodProperties
 # 1.19.2 compares two stacks' NBT where 1.20.5 compares their components (the same test), and keeps a rarity's colour as a field.
 word isSameItemSameComponents isSameItemSameTags
 replace getRarity().color() getRarity().color
 # An enchantment names itself at a level (1.21 asks Enchantment with its holder), and EnchantmentHelper.getEnchantments is
 # 1.21's getEnchantmentsForCrafting (a book's stored enchantments, any other item's own).
 s-in ** \bEnchantment\.getFullname\(([\w.]+(?:\(\))?),\s* => $1.value().getFullname(
-s-in ** \bEnchantmentHelper\.getEnchantmentsForCrafting\( => com.flintclient.client.compat.item.ItemEnchantments.forCrafting(
+s-in ** \bEnchantmentHelper\.getEnchantmentsForCrafting\( => com.tggclient.client.compat.item.ItemEnchantments.forCrafting(
 # A dye's texture colour: 1.19.2 keeps it as three floats (ItemCompat makes 1.21's ARGB of them).
-s-in ** \b([\w.]+(?:\(\))?)\.getTextureDiffuseColor\(\) => com.flintclient.client.compat.item.ItemCompat.textureDiffuseColor($1)
+s-in ** \b([\w.]+(?:\(\))?)\.getTextureDiffuseColor\(\) => com.tggclient.client.compat.item.ItemCompat.textureDiffuseColor($1)
 # 1.21.1's Equipable items (1.19.4 added the interface): 1.19.2's armor, horse armor, elytra and shields (ItemCompat).
-s-in ** \b([\w.]+(?:\(\))?) instanceof net\.minecraft\.world\.item\.Equipable\b => com.flintclient.client.compat.item.ItemCompat.equipable($1)
+s-in ** \b([\w.]+(?:\(\))?) instanceof net\.minecraft\.world\.item\.Equipable\b => com.tggclient.client.compat.item.ItemCompat.equipable($1)
 # 1.19.2 has no sword, axe, pickaxe or shovel item tags (1.19.4 added them): its tools of each kind are of their item class.
 s-in ** \b([\w.]+(?:\(\))?)\.is\((?:net\.minecraft\.tags\.)?ItemTags\.SWORDS\) => ($1.getItem() instanceof net.minecraft.world.item.SwordItem)
 s-in ** \b([\w.]+(?:\(\))?)\.is\((?:net\.minecraft\.tags\.)?ItemTags\.AXES\) => ($1.getItem() instanceof net.minecraft.world.item.AxeItem)
@@ -260,7 +260,7 @@ file control/platform/Mc263Food.java
 s !flag\.isCreative\(\) && stack\.has\(DataComponents\.HIDE_TOOLTIP\) => stack.has(DataComponents.HIDE_TOOLTIP)
 file control/platform/Mc263OriginalHud.java
 # A potion holder's registry name ("minecraft:long_swiftness", 1.20.5's Holder.getRegisteredName).
-s potion\.getRegisteredName\(\) => com.flintclient.client.compat.item.PotionContents.registeredName(potion)
+s potion\.getRegisteredName\(\) => com.tggclient.client.compat.item.PotionContents.registeredName(potion)
 file control/platform/Mc263Animations.java
 # Maps have no MapId on 1.19.2 (1.20.5); the held-map code that used it is left out below 1.21.2 already.
 s import net\.minecraft\.world\.level\.saveddata\.maps\.MapId;\n =>
@@ -288,8 +288,8 @@ s \bstack\.is\(Items\.PIGLIN_HEAD\) => false
 s \bstack\.is\(net\.minecraft\.tags\.ItemTags\.ARMOR_ENCHANTABLE\) => (stack.getItem() instanceof net.minecraft.world.item.ArmorItem)
 
 # ---------- Java 17: Java 21's sequenced-collection methods on lists (compat/J17; a Deque has its own) ----------
-s-in {ui/kit/KitScreen.java,ui/kit/Dialog.java,ui/widget/NewsCard.java,ui/FlintTooltip.java,control/store/ControlSettings.java,control/feature/ChatStack.java,control/platform/Mc263ChatHeads.java,control/platform/Mc263ChatScreen.java,control/platform/EntityIcons.java,control/platform/Mc263OriginalHud.java} \b([\w.]+(?:\(\))?)\.(getFirst|getLast|removeFirst|removeLast)\(\) => com.flintclient.client.compat.J17.$2($1)
-s-in control/feature/ChatStack.java \b(\w+)\.addFirst\( => com.flintclient.client.compat.J17.addFirst($1,
+s-in {ui/kit/KitScreen.java,ui/kit/Dialog.java,ui/widget/NewsCard.java,ui/TGGTooltip.java,control/store/ControlSettings.java,control/feature/ChatStack.java,control/platform/Mc263ChatHeads.java,control/platform/Mc263ChatScreen.java,control/platform/EntityIcons.java,control/platform/Mc263OriginalHud.java} \b([\w.]+(?:\(\))?)\.(getFirst|getLast|removeFirst|removeLast)\(\) => com.tggclient.client.compat.J17.$2($1)
+s-in control/feature/ChatStack.java \b(\w+)\.addFirst\( => com.tggclient.client.compat.J17.addFirst($1,
 
 # ---------- sounds: 1.19.2's sound events are made with a constructor and its SoundEvents are events, not holders ----------
 s-in ** \bSoundEvent\.createVariableRangeEvent\( => new SoundEvent(
@@ -297,9 +297,9 @@ s-in ** \bSoundEvent\.createFixedRangeEvent\( => new SoundEvent(
 s-in ** \b(SoundEvents\.[A-Z_]+)\.value\(\) => $1
 
 # ---------- faces, chat, the debug screen (compat/McCompat) ----------
-s-in ** \b(?:net\.minecraft\.client\.gui\.components\.)?PlayerFaceRenderer\.draw\( => com.flintclient.client.compat.McCompat.face(
-s-in {control/platform/*.java,ui/**} \b((?:\w+(?:\(\))?\.)*\w+(?:\(\))?)\.sendCommand\( => com.flintclient.client.compat.McCompat.sendCommand($1, 
-s-in {control/platform/*.java,ui/**} \b((?:\w+(?:\(\))?\.)*\w+(?:\(\))?)\.sendChat\( => com.flintclient.client.compat.McCompat.sendChat($1, 
+s-in ** \b(?:net\.minecraft\.client\.gui\.components\.)?PlayerFaceRenderer\.draw\( => com.tggclient.client.compat.McCompat.face(
+s-in {control/platform/*.java,ui/**} \b((?:\w+(?:\(\))?\.)*\w+(?:\(\))?)\.sendCommand\( => com.tggclient.client.compat.McCompat.sendCommand($1,
+s-in {control/platform/*.java,ui/**} \b((?:\w+(?:\(\))?\.)*\w+(?:\(\))?)\.sendChat\( => com.tggclient.client.compat.McCompat.sendChat($1,
 s-in ** Minecraft\.getInstance\(\)(?:\.gui)?\.getDebugOverlay\(\)\.showDebugScreen\(\) => Minecraft.getInstance().options.renderDebug
 replace net.minecraft.network.chat.contents.PlainTextContents net.minecraft.network.chat.contents.LiteralContents
 word PlainTextContents LiteralContents
@@ -307,13 +307,13 @@ word SystemToastId SystemToastIds
 s-in ** new SystemToast\.SystemToastIds\(\d+L\) => SystemToast.SystemToastIds.PERIODIC_NOTIFICATION
 replace net.minecraft.util.StringUtil.isAllowedChatCharacter net.minecraft.SharedConstants.isAllowedChatCharacter
 s-in ** \bStringUtil\.filterText\( => net.minecraft.SharedConstants.filterText(
-s-in ** \.getMenuBackgroundBlurriness\(\) => .hashCode() * 0 + com.flintclient.client.compat.McCompat.menuBlur()
+s-in ** \.getMenuBackgroundBlurriness\(\) => .hashCode() * 0 + com.tggclient.client.compat.McCompat.menuBlur()
 # 1.19.2's text boxes take focus with setFocus (AbstractWidget's setFocused is protected there).
 s-in {control/platform/Mc263ChatScreen.java,control/platform/Mc263Inventory.java,control/platform/WorldMapScreen.java} \b(box|input|search|name)\.setFocused\((true|false)\) => $1.setFocus($2)
 s-in control/platform/Mc263ChatScreen.java \b(box)\.render\((g), => $1.render($2.pose(),
 
-# ---------- Flint's buttons on 1.19.2's widgets ----------
-file ui/widget/FlintButton.java
+# ---------- TGG Client's buttons on 1.19.2's widgets ----------
+file ui/widget/TGGButton.java
 # 1.19.2's widgets narrate in updateNarration itself (1.19.3 split out updateWidgetNarration).
 s @Override\n\tprotected void updateWidgetNarration\(NarrationElementOutput output\) \{ => @Override\n\tpublic void updateNarration(NarrationElementOutput output) {
 # The focus as a control standing in for this one sets it (1.19.2's setFocused is protected).
@@ -322,14 +322,14 @@ file ui/widget/MenuScaled.java
 s inner\.setFocused\(isFocused\(\)\) => inner.flint\$setFocused(isFocused())
 file ui/widget/SpriteButton.java
 s , DEFAULT_NARRATION\) => )
-file ui/screen/FlintCreditsScreen.java
+file ui/screen/TGGCreditsScreen.java
 # 1.19.2 shows Minecraft's credits on the end poem's screen (without the poem); the attribution screen came in 1.20.
-s import net\.minecraft\.client\.gui\.screens\.CreditsAndAttributionScreen;\n => 
+s import net\.minecraft\.client\.gui\.screens\.CreditsAndAttributionScreen;\n =>
 s new CreditsAndAttributionScreen\(this\) => new net.minecraft.client.gui.screens.WinScreen(false, () -> minecraft.gui.setScreen(this))
 file ui/screen/UtilitiesScreen.java
 s minecraft\.getResourcePackDirectory\(\)\) => minecraft.getResourcePackDirectory().toPath())
-# A Flint screen's background drawn inside another (the menu behind a blend): with the pointer and partial tick given.
-s-in {ui/screen/MenuBlend.java,ui/screen/MenuSizesScreen.java} \b(\w+)\.renderBackground\((graphics), ([^,()]+), ([^,()]+), (\w+)\) => com.flintclient.client.compat.ScreenFrame.background($1, $2, $3, $4, $5)
+# A TGG Client screen's background drawn inside another (the menu behind a blend): with the pointer and partial tick given.
+s-in {ui/screen/MenuBlend.java,ui/screen/MenuSizesScreen.java} \b(\w+)\.renderBackground\((graphics), ([^,()]+), ([^,()]+), (\w+)\) => com.tggclient.client.compat.ScreenFrame.background($1, $2, $3, $4, $5)
 
 # ---------- the HUD's and F3's readings, sounds, maps and packs on 1.19.2 (helper "data"; compat/data has the helpers) ----------
 
@@ -353,13 +353,13 @@ file control/platform/Mc263BetterF3.java
 # Custom F3 (unavailable on 1.19.x, ModuleAvailability; the file stays whole for what other modules call): 1.19.2's F3 charts
 # are switches in the options, the profiler pie and the FPS + TPS graphs, with no network charts (1.20.2), read and set
 # through compat/data/DebugCharts.
-s \(Charts\) (?:Minecraft\.getInstance\(\)|mc)\.getDebugOverlay\(\) => com.flintclient.client.compat.data.DebugCharts.INSTANCE
-s (?:Minecraft\.getInstance\(\)|mc)\.getDebugOverlay\(\)\.(showNetworkCharts|showProfilerChart|toggleProfilerChart|toggleFpsCharts)\(\) => com.flintclient.client.compat.data.DebugCharts.$1()
+s \(Charts\) (?:Minecraft\.getInstance\(\)|mc)\.getDebugOverlay\(\) => com.tggclient.client.compat.data.DebugCharts.INSTANCE
+s (?:Minecraft\.getInstance\(\)|mc)\.getDebugOverlay\(\)\.(showNetworkCharts|showProfilerChart|toggleProfilerChart|toggleFpsCharts)\(\) => com.tggclient.client.compat.data.DebugCharts.$1()
 # 1.19.2 keeps the frame rate to itself (it heads the fps text, compat/data/DataCompat.fps), the server's brand on the player
 # and the integrated server's smoothed tick time as its average tick time; its worlds always tick normally (1.20.3 added
 # freezing, stepping and sprinting), and a server chunk's future holds the chunk or why it failed.
 s import net\.minecraft\.world\.TickRateManager;\n =>
-s mc\.getFps\(\) => com.flintclient.client.compat.data.DataCompat.fps(mc)
+s mc\.getFps\(\) => com.tggclient.client.compat.data.DataCompat.fps(mc)
 s connection\.serverBrand\(\) => mc.player.getServerBrand()
 s integrated\.getCurrentSmoothedTickTime\(\) => integrated.getAverageTickTime()
 s (?s)\t\t\t\tTickRateManager ticks = mc\.level\.tickRateManager\(\);\n.*?\t\t\t\tline\("tick_manager_status", true, lang\("text\.flintf3\.line\.tick_manager_status\." \+ status\)\); => \t\t\t\tline("tick_manager_status", true, lang("text.flintf3.line.tick_manager_status.normal"));
@@ -388,7 +388,7 @@ file control/platform/Mc263SoundActivity.java
 # (more for a sound louder than 1); and its engine puts the listener at the camera (SoundEngine.updateSource), not saying where.
 s public void onPlaySound\(SoundInstance sound, WeighedSoundEvents events, float range\) \{ => public void onPlaySound(SoundInstance sound, WeighedSoundEvents events) {
 s (\t+)(if \(caption == null\) \{\n\t+return;\n\t+\}\n) => $1$2$1float range = Math.max(sound.getVolume(), 1.0F) * sound.getSound().getAttenuationDistance();\n
-s Minecraft\.getInstance\(\)\.getSoundManager\(\)\.getListenerTransform\(\)\.position\(\) => com.flintclient.client.compat.McCompat.mainCamera().getPosition()
+s Minecraft\.getInstance\(\)\.getSoundManager\(\)\.getListenerTransform\(\)\.position\(\) => com.tggclient.client.compat.McCompat.mainCamera().getPosition()
 
 file control/platform/ambient/AmbientCompat.java
 # ProblemReporter came in 1.20.5 (the 1.21.1 rules save the entity without one already).
@@ -402,8 +402,8 @@ s holder\.value\(\)\.getPrecipitationAt\(pos\) == Biome\.Precipitation\.RAIN => 
 # Resource packs: 1.19.2's repository sets the whole selection (no addPack or removePack, 1.20) and its options have no
 # updateResourcePacks (1.20): compat/data/DataCompat does each as the newer method does, saving the list and reloading as
 # Done on 1.19.2's Resource Packs screen does. It has no feature packs (1.19.3), so there are none to leave out.
-s-in {control/platform/Mc263Packs.java,control/platform/Mc263LivePacks.java} \b(\w+)\.(addPack|removePack)\((\w) => com.flintclient.client.compat.data.DataCompat.$2($1, $3
-s-in {control/platform/Mc263Packs.java,control/platform/Mc263LivePacks.java} \b((?:Minecraft\.getInstance\(\)|mc)\.options)\.updateResourcePacks\((\w+)\) => com.flintclient.client.compat.data.DataCompat.updateResourcePacks($1, $2)
+s-in {control/platform/Mc263Packs.java,control/platform/Mc263LivePacks.java} \b(\w+)\.(addPack|removePack)\((\w) => com.tggclient.client.compat.data.DataCompat.$2($1, $3
+s-in {control/platform/Mc263Packs.java,control/platform/Mc263LivePacks.java} \b((?:Minecraft\.getInstance\(\)|mc)\.options)\.updateResourcePacks\((\w+)\) => com.tggclient.client.compat.data.DataCompat.updateResourcePacks($1, $2)
 file control/platform/Mc263Packs.java
 s \n\t+\|\| pack\.getPackSource\(\) == net\.minecraft\.server\.packs\.repository\.PackSource\.FEATURE\) => )
 file control/platform/Mc263HudExtras.java
@@ -411,7 +411,7 @@ s (isFixedPosition\(\)) \|\| pack\.getPackSource\(\) == PackSource\.FEATURE\) =>
 
 file platform/AtlasImage.java
 # 1.19.2's NativeImage copies a block within one image only: compat/data/DataCompat copies it into another, a row at a time.
-s from\.texture\.getPixels\(\)\.copyRect\(texture\.getPixels\(\), fromU, fromV, u, v, w, h, false, false\); => com.flintclient.client.compat.data.DataCompat.copyRect(from.texture.getPixels(), texture.getPixels(), fromU, fromV, u, v, w, h);
+s from\.texture\.getPixels\(\)\.copyRect\(texture\.getPixels\(\), fromU, fromV, u, v, w, h, false, false\); => com.tggclient.client.compat.data.DataCompat.copyRect(from.texture.getPixels(), texture.getPixels(), fromU, fromV, u, v, w, h);
 
 file platform/HudData.java
 # 1.19.2's language has no getOrDefault with a fallback (1.19.4): it answers a missing key with the key itself, so has() decides.
@@ -421,9 +421,9 @@ file platform/HudEffects.java
 # MobEffectInstance.endsWithin came in 1.20: the duration compared, an effect without a counter (1.19.2's infinite one) never ending.
 s return e\(effect\)\.endsWithin\(ticks\); => MobEffectInstance instance = e(effect);\n\t\treturn !instance.isNoCounter() && instance.getDuration() <= ticks;
 
-# ---------- screens (the screens helper): Flint's screens and toasts on 1.19.2's screen, list, toast and skin APIs ----------
+# ---------- screens (the screens helper): TGG Client's screens and toasts on 1.19.2's screen, list, toast and skin APIs ----------
 
-# Flint's toasts: 1.19.2 hands a toast a PoseStack, and has no notification time setting (1.20 added it): a toast shows for
+# TGG Client's toasts: 1.19.2 hands a toast a PoseStack, and has no notification time setting (1.20 added it): a toast shows for
 # its own time.
 s-in {control/platform/Mc263HintToast.java,control/platform/Mc263NoticeToast.java} public Visibility render\(GuiGraphics graphics, ToastComponent manager, long visibleMillis\) \{ => public Visibility render(com.mojang.blaze3d.vertex.PoseStack flint\$pose, ToastComponent manager, long visibleMillis) {\n\t\tGuiGraphics graphics = GuiGraphics.of(flint\$pose);
 s-in {control/platform/Mc263HintToast.java,control/platform/Mc263NoticeToast.java} SHOW_MILLIS \* manager\.getNotificationDisplayTimeMultiplier\(\) => SHOW_MILLIS
@@ -432,20 +432,20 @@ file ui/screen/ChatSafetyScreens.java
 # 1.19.2's warning screen asks for its buttons with initButtons(text height) and has no layouts (1.19.3 brought them): the
 # footer row is compat/screens/ButtonRow, centred under the checkbox where 1.19.2 puts a warning's buttons.
 s import net\.minecraft\.client\.gui\.layouts\.Layout;\nimport net\.minecraft\.client\.gui\.layouts\.LinearLayout;\n =>
-s protected Layout addFooterButtons\(\) \{\n(\t+)LinearLayout row = LinearLayout\.horizontal\(\)\.spacing\(8\); => protected void initButtons(int flint\$textHeight) {\n$1com.flintclient.client.compat.screens.ButtonRow row = com.flintclient.client.compat.screens.ButtonRow.horizontal().spacing(8);
+s protected Layout addFooterButtons\(\) \{\n(\t+)LinearLayout row = LinearLayout\.horizontal\(\)\.spacing\(8\); => protected void initButtons(int flint\$textHeight) {\n$1com.tggclient.client.compat.screens.ButtonRow row = com.tggclient.client.compat.screens.ButtonRow.horizontal().spacing(8);
 s (\t+)return row; => $1row.arrange(width / 2, 100 + flint\$textHeight).forEach(this::addRenderableWidget);
 # 1.20's ConfirmLinkScreen.confirmLink (a button's action, the link trusted): asks before opening the page, then comes back.
-s ConfirmLinkScreen\.confirmLink\(this, WIKI, true\) => button -> com.flintclient.client.compat.McCompat.confirmLink(this, WIKI)
+s ConfirmLinkScreen\.confirmLink\(this, WIKI, true\) => button -> com.tggclient.client.compat.McCompat.confirmLink(this, WIKI)
 
 file control/platform/TierSearchScreen.java
 # 1.19.2 has no StringWidget (1.19.4) or PlayerSkinWidget (1.20.2): compat/screens has both (the player's model in their skin,
 # turned by dragging, drawn as 1.20.2 draws it).
-s import net\.minecraft\.client\.gui\.components\.PlayerSkinWidget; => import com.flintclient.client.compat.screens.PlayerSkinWidget;
-s import net\.minecraft\.client\.gui\.components\.StringWidget; => import com.flintclient.client.compat.screens.StringWidget;
+s import net\.minecraft\.client\.gui\.components\.PlayerSkinWidget; => import com.tggclient.client.compat.screens.PlayerSkinWidget;
+s import net\.minecraft\.client\.gui\.components\.StringWidget; => import com.tggclient.client.compat.screens.StringWidget;
 # A player's profile by name, and their skin: 1.19.2 has its profile cache only while a world is open, and no skin lookup that
 # answers with a supplier (compat/screens/Skins).
-s net\.minecraft\.world\.level\.block\.entity\.SkullBlockEntity\.fetchGameProfile\(query\)\.join\(\) => com.flintclient.client.compat.screens.Skins.profileByName(mc, query)
-s mc\.getSkinManager\(\)\.lookupInsecure\(profile\) => com.flintclient.client.compat.screens.Skins.lookupInsecure(mc, profile)
+s net\.minecraft\.world\.level\.block\.entity\.SkullBlockEntity\.fetchGameProfile\(query\)\.join\(\) => com.tggclient.client.compat.screens.Skins.profileByName(mc, query)
+s mc\.getSkinManager\(\)\.lookupInsecure\(profile\) => com.tggclient.client.compat.screens.Skins.lookupInsecure(mc, profile)
 
 file ui/screen/DemoWorld.java
 # 1.19.2 starts the demo as its own title screen does: the world is there when it has a summary, an existing one loads with
@@ -459,8 +459,8 @@ s (\t+)minecraft\.createWorldOpenFlows\(\)\n\t+\.createFreshLevel\(LEVEL_ID, Min
 file module/account/AccountSkin.java
 # 1.19.2 has no Minecraft.getGameProfile() and no skin record: compat/screens/Skins fetches the signed-in profile's properties
 # (Minecraft keeps them once fetched) and loads a profile's skin as 1.20.2's skin manager does.
-s minecraft::getGameProfile => () -> com.flintclient.client.compat.screens.Skins.ownProfile(minecraft)
-s minecraft\.getSkinManager\(\)\.getOrLoad\(profile\) => com.flintclient.client.compat.screens.Skins.getOrLoad(minecraft, profile)
+s minecraft::getGameProfile => () -> com.tggclient.client.compat.screens.Skins.ownProfile(minecraft)
+s minecraft\.getSkinManager\(\)\.getOrLoad\(profile\) => com.tggclient.client.compat.screens.Skins.getOrLoad(minecraft, profile)
 
 file control/keys/KeyBindsSearchScreen.java
 # 1.19.2's lists take their top and bottom (1.20.3 their height) and draw dirt over what is above and below them (here the
@@ -470,7 +470,7 @@ s super\(minecraft, width, height, top, rowHeight\);\n\t\t\} => super(minecraft,
 # A list entry draws with 1.19.2's PoseStack.
 s public void render\(GuiGraphics graphics, int index, int top, int left, int lineWidth, int lineHeight, int mouseX, int mouseY, boolean hovered, float partialTick\) \{ => public void render(com.mojang.blaze3d.vertex.PoseStack flint\$pose, int index, int top, int left, int lineWidth, int lineHeight, int mouseX, int mouseY, boolean hovered, float partialTick) {\n\t\t\t\tGuiGraphics graphics = GuiGraphics.of(flint\$pose);
 
-file ui/screen/FlintTitleScreen.java
+file ui/screen/TGGTitleScreen.java
 # 1.19.2's screens have no added() (1.19.4 brought it, run before the first init after Gui.setScreen): here the first init
 # after the menu is shown runs it (removed() ends the showing; a resize builds the menu anew without showing it again).
 s \t@Override\n\tpublic void added\(\) \{ => \t/** Whether added() has run for this showing (1.19.2 has no added()). */\n\tprivate boolean flint\$shown;\n\n\tprivate void added() {
@@ -482,14 +482,14 @@ file ui/screen/MultiplayerAccess.java
 s \t\tif \(minecraft\.isNameBanned\(\)\) \{\n\t\t\treturn Component\.translatable\("title\.multiplayer\.disabled\.banned\.name"\);\n\t\t\}\n =>
 
 file platform/Services.java
-# 1.19.2 has no panorama speed (1.19.4 added it): nothing signals reduced motion, so Flint's transitions play.
+# 1.19.2 has no panorama speed (1.19.4 added it): nothing signals reduced motion, so TGG Client's transitions play.
 s (\t\t)Minecraft minecraft = Minecraft\.getInstance\(\);\n\t\treturn minecraft\.options != null && minecraft\.options\.panoramaSpeed\(\)\.get\(\) <= 0\.0; => $1return false;
 
 file module/servers/ServerShortcuts.java
 # 1.19.2's pinger doesn't say when a ping has finished (1.20 calls back after the pong): compat/screens/ServerPings watches for
 # the measured ping on the ticks the menu runs.
-s activePinger\.pingServer\(data, \(\) -> \{\n\t+\}, \(\) -> onReply\.accept\(result\(data\)\)\); => com.flintclient.client.compat.screens.ServerPings.ping(activePinger, data, () -> onReply.accept(result(data)));
-s (\t+)pinger\.tick\(\);\n => $1pinger.tick();\n$1com.flintclient.client.compat.screens.ServerPings.tick();\n
+s activePinger\.pingServer\(data, \(\) -> \{\n\t+\}, \(\) -> onReply\.accept\(result\(data\)\)\); => com.tggclient.client.compat.screens.ServerPings.ping(activePinger, data, () -> onReply.accept(result(data)));
+s (\t+)pinger\.tick\(\);\n => $1pinger.tick();\n$1com.tggclient.client.compat.screens.ServerPings.tick();\n
 
 file control/rshift/AdvancementsListScreen.java
 # 1.19.2's progress text is plain text ("2/5"; 1.20 made it a component).
@@ -498,14 +498,14 @@ s text == null \? "" : text\.getString\(\) => text == null ? "" : text
 
 file control/platform/Mc263GameOptions.java
 # 1.19.2's pause menu leaves at once: it has no report drafts to offer first (1.19.3 added them).
-s mc\.getReportingContext\(\)\.draftReportHandled\(mc, back, \(\) -> com\.flintclient\.client\.compat\.McCompat\.leaveWorld\(mc\),\n\t+true\) => com.flintclient.client.compat.McCompat.leaveWorld(mc)
+s mc\.getReportingContext\(\)\.draftReportHandled\(mc, back, \(\) -> com\.flintclient\.client\.compat\.McCompat\.leaveWorld\(mc\),\n\t+true\) => com.tggclient.client.compat.McCompat.leaveWorld(mc)
 s \(a report draft is offered first, as there\) => (1.19.2's offers no report draft first)
 
 # ---------- vertices: 1.19.2's poses hold its own matrices, and a vertex ends with endVertex (compat/render/Verts) ----------
-s-in {control/platform/Mc263Skins.java,control/platform/Mc263Capes.java,control/platform/Mc263CapeElytra.java} \bMatrix4f (\w+) = (\w+)\.pose\(\); => Matrix4f $1 = com.flintclient.client.compat.render.Verts.joml($2);
-s-in {control/platform/Mc263Skins.java,control/platform/Mc263Capes.java,control/platform/Mc263CapeElytra.java} \bpose\.transformNormal\( => com.flintclient.client.compat.render.Verts.transformNormal(pose,
-s-in {control/platform/Mc263Skins.java,control/platform/Mc263Capes.java,control/platform/Mc263CapeElytra.java} \b(buffer|b)\.addVertex\(POS\.x\(\), => com.flintclient.client.compat.render.Verts.vertex($1, POS.x(),
-s-in control/platform/Mc263Skins.java \bpose\.last\(\)\.pose\(\)\.getTranslation\( => com.flintclient.client.compat.render.Verts.joml(pose.last()).getTranslation(
+s-in {control/platform/Mc263Skins.java,control/platform/Mc263Capes.java,control/platform/Mc263CapeElytra.java} \bMatrix4f (\w+) = (\w+)\.pose\(\); => Matrix4f $1 = com.tggclient.client.compat.render.Verts.joml($2);
+s-in {control/platform/Mc263Skins.java,control/platform/Mc263Capes.java,control/platform/Mc263CapeElytra.java} \bpose\.transformNormal\( => com.tggclient.client.compat.render.Verts.transformNormal(pose,
+s-in {control/platform/Mc263Skins.java,control/platform/Mc263Capes.java,control/platform/Mc263CapeElytra.java} \b(buffer|b)\.addVertex\(POS\.x\(\), => com.tggclient.client.compat.render.Verts.vertex($1, POS.x(),
+s-in control/platform/Mc263Skins.java \bpose\.last\(\)\.pose\(\)\.getTranslation\( => com.tggclient.client.compat.render.Verts.joml(pose.last()).getTranslation(
 s-in control/platform/Mc263Visuals.java buffer\.addVertex\(pose, (\w+), (\w+), (\w+)\)\.setColor\(color\); => buffer.vertex(pose.pose(), $1, $2, $3).color(color).endVertex();
 s-in control/platform/Mc263LootBeams.java vc\.addVertex\(p, x, y, z\)\.setColor\(r, g, b, a\)\.setUv\(u, v\)\.setOverlay\(OverlayTexture\.NO_OVERLAY\)\.setLight\(FULL_BRIGHT\)\.setNormal\(p, 0, 1, 0\); => vc.vertex(p.pose(), x, y, z).color(r, g, b, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(FULL_BRIGHT).normal(p.normal(), 0, 1, 0).endVertex();
 
@@ -520,10 +520,10 @@ file control/platform/Mc263HealthIndicators.java
 s new net\.minecraft\.resources\.ResourceLocation\("textures/atlas/gui\.png"\) => new net.minecraft.resources.ResourceLocation("textures/gui/icons.png")
 s import net\.minecraft\.client\.renderer\.texture\.TextureAtlasSprite;\n =>
 s \t+TextureAtlas atlas = \(TextureAtlas\) Minecraft\.getInstance\(\)\.getTextureManager\(\)\.getTexture\(GUI_ATLAS\);\n =>
-s atlas\.getSprite\((\w+)\) => com.flintclient.client.compat.GuiSprites.region($1)
-s \bTextureAtlasSprite\b => com.flintclient.client.compat.GuiSprites.Region
+s atlas\.getSprite\((\w+)\) => com.tggclient.client.compat.GuiSprites.region($1)
+s \bTextureAtlasSprite\b => com.tggclient.client.compat.GuiSprites.Region
 s !\(state instanceof Health health\) => !(((Object) state) instanceof Health health)
-s poseStack\.mulPose\(new Matrix4f\(\)\.rotation\(camera\.orientation\)\); => com.flintclient.client.compat.McCompat.rotate(poseStack, camera.orientation);
+s poseStack\.mulPose\(new Matrix4f\(\)\.rotation\(camera\.orientation\)\); => com.tggclient.client.compat.McCompat.rotate(poseStack, camera.orientation);
 s Matrix4f model = entry\.pose\(\); => com.mojang.math.Matrix4f model = entry.pose();
 s private static void drawHeart\(Matrix4f model, => private static void drawHeart(com.mojang.math.Matrix4f model,
 s private static void vertex\(Matrix4f model, => private static void vertex(com.mojang.math.Matrix4f model,
@@ -543,15 +543,15 @@ s-in {control/platform/Mc263Food.java,control/platform/Mc263Containers.java} pub
 
 file control/platform/Mc263Hitbox.java
 # Reach: 1.19.2 has no interaction-range attribute (survival 3, creative 6 for entities, as its GameRenderer picks them).
-s box\.distanceToSqr\( => com.flintclient.client.compat.McCompat.distanceToSqr(box,
-s player\.entityInteractionRange\(\) \* player\.entityInteractionRange\(\) => com.flintclient.client.compat.McCompat.entityReach(player) * com.flintclient.client.compat.McCompat.entityReach(player)
+s box\.distanceToSqr\( => com.tggclient.client.compat.McCompat.distanceToSqr(box,
+s player\.entityInteractionRange\(\) \* player\.entityInteractionRange\(\) => com.tggclient.client.compat.McCompat.entityReach(player) * com.tggclient.client.compat.McCompat.entityReach(player)
 s vehicle\.getPassengerRidingPosition\(entity\) => vehicle.position().add(0.0, vehicle.getPassengersRidingOffset() + entity.getMyRidingOffset(), 0.0)
 
 file control/platform/Mc263Features.java
-s target\.getBoundingBox\(\)\.distanceToSqr\( => com.flintclient.client.compat.McCompat.distanceToSqr(target.getBoundingBox(),
+s target\.getBoundingBox\(\)\.distanceToSqr\( => com.tggclient.client.compat.McCompat.distanceToSqr(target.getBoundingBox(),
 
 file control/platform/Mc263HudExtras.java
-s InventoryScreen\.renderEntityInInventoryFollowsMouse\(graphics, => com.flintclient.client.compat.McCompat.entityInInventory(graphics,
+s InventoryScreen\.renderEntityInInventoryFollowsMouse\(graphics, => com.tggclient.client.compat.McCompat.entityInInventory(graphics,
 
 file control/platform/Mc263Animations.java
 s horse\.walkAnimation\.position\(\) => horse.animationPosition
@@ -573,7 +573,7 @@ file control/platform/Mc263Nametags.java
 # A nametag's place: 1.19.2 puts it over the entity's box (no attachment points, 1.20.5).
 s import net\.minecraft\.world\.entity\.EntityAttachment;\n =>
 s entity\.getAttachments\(\)\.getNullable\(EntityAttachment\.NAME_TAG, 0, net\.minecraft\.util\.Mth\.lerp\(partialTick, entity\.yRotO, entity\.getYRot\(\)\)\) => new net.minecraft.world.phys.Vec3(0.0, entity.getBbHeight(), 0.0)
-s bound\.chatType\(\)\.is\((ChatType\.\w+)\) => com.flintclient.client.compat.McCompat.chatTypeIs(bound, $1)
+s bound\.chatType\(\)\.is\((ChatType\.\w+)\) => com.tggclient.client.compat.McCompat.chatTypeIs(bound, $1)
 
 # ---------- Gson 2.8.9 (1.19.2's): no JsonObject.isEmpty (2.10.1) ----------
 file control/store/ShareCodes.java
@@ -581,7 +581,7 @@ s if \(!inner\.isEmpty\(\)\) \{ => if (inner.size() != 0) {
 
 # A widget moved in one call (1.19.3's setPosition): compat/WidgetBridge.place (1.19.2's own setPosition on some buttons
 # would clash with an added method of that name).
-s-in {control/platform/Mc263Reconnect.java,control/platform/TierSearchScreen.java} \b(shown|skin)\.setPosition\( => com.flintclient.client.compat.WidgetBridge.place($1, 
+s-in {control/platform/Mc263Reconnect.java,control/platform/TierSearchScreen.java} \b(shown|skin)\.setPosition\( => com.tggclient.client.compat.WidgetBridge.place($1,
 
 # ---------- fair play and Item Customizer (fp-104) on 1.19.2 ----------
 file control/platform/Mc263ServerRules.java
@@ -604,8 +604,8 @@ s (ConnectScreen\.startConnecting\([^;]*?), false, null\) => $1)
 # Sodium 0.4.4 (1.19.2's) overwrites SingleQuadParticle.render (MixinBillboardParticle), which Mixin won't inject into: the
 # game crashed at start with it. Particle Changer's opacity hook (mixin/feature/ParticleOpacityMixin) is left out while Sodium
 # is loaded (its particles are drawn by Sodium's own writer then).
-file FlintMixinPlugin.java
-s (\t+)return com\.flintclient\.client\.integrity\.Integrity\.active\(\); => $1return com.flintclient.client.integrity.Integrity.active()\n$1	&& (!mixinClassName.endsWith(".ParticleOpacityMixin") || !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("sodium"));
+file TGGMixinPlugin.java
+s (\t+)return com\.flintclient\.client\.integrity\.Integrity\.active\(\); => $1return com.tggclient.client.integrity.Integrity.active()\n$1	&& (!mixinClassName.endsWith(".ParticleOpacityMixin") || !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("sodium"));
 
 # Clip POV: not on 1.19.x yet (an older engine: no stream codecs, entity data values or GuiGraphics); PovViewer.available() is false here.
 skip clips/pov/platform/Mc263Pov.java

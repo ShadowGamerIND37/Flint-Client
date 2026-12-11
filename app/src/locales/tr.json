@@ -1455,9 +1455,15 @@
   "settings.audio.volume.value": "%{percent}",
   "settings.folder.open": "Aç",
   "settings.folder.openFailed": "Klasör açılamadı",
+  "settings.general.about.available": "TGGClient {version} mevcut",
+  "settings.general.about.check": "Güncellemeleri kontrol et",
+  "settings.general.about.checking": "Kontrol ediliyor…",
   "settings.general.about.desc": "Sürüm {version} · {platform} {arch}",
+  "settings.general.about.downloading": "TGGClient {version} indiriliyor",
   "settings.general.about.keywords": "sürüm derleme güncelleme version build update release",
+  "settings.general.about.restart": "Güncellemeyi bitirmek için TGGClient'i yeniden başlat",
   "settings.general.about.title": "TGGClient hakkında",
+  "settings.general.about.upToDate": "Güncelsin",
   "settings.general.discord.desc": "Discord'da TGGClient'te olduğunu ve oyun başlayınca ne oynadığını göster.",
   "settings.general.discord.keywords": "discord rich presence etkinlik durum profil activity status profile",
   "settings.general.discord.noteConnected": "Şu an Discord ile paylaşılıyor.",
@@ -2405,6 +2411,5 @@
   "workspace.added.loader": "{names} gerektirdiği için Fabric Loader {from} sürümünden {to} sürümüne geçti.",
   "workspace.added.installed": "İhtiyaç duydukları da eklendi: {names}.",
   "workspace.row.custom": "Senin dosyan",
-  "workspace.row.customHint": "Modrinth'in tanımadığı, sana ait bir mod dosyası. TGGClient adını, sürümünü ve neye ihtiyaç duyduğunu jar dosyasından okur.",
-  "settings.general.about.updatesComingSoon": "Otomatik güncellemeler yakında"
+  "workspace.row.customHint": "Modrinth'in tanımadığı, sana ait bir mod dosyası. TGGClient adını, sürümünü ve neye ihtiyaç duyduğunu jar dosyasından okur."
 }

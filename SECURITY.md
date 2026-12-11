@@ -12,12 +12,12 @@ Please give us a reasonable time to release a fix before disclosing it.
 Especially in scope:
 - the updater: signature checks, the update manifest, install and restart;
 - Microsoft account sign-in and token storage (macOS Keychain, Windows Credential Manager);
-- anything that lets downloaded content (mods, packs, skins) run code or write outside Flint's folders;
+- anything that lets downloaded content (mods, packs, skins) run code or write outside TGG Client's folders;
 - the in-game runtime's handling of server data.
 
 ## Supported versions
 
-Only the latest released version receives fixes. Flint updates itself, so most players get fixes automatically.
+Only the latest released version receives fixes. TGG Client updates itself, so most players get fixes automatically.
 
 ## How updates are protected
 

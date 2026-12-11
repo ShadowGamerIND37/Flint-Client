@@ -1,6 +1,6 @@
 // The mixin audit (tools/mixin_audit), part of every line's build: the built jar's mixin hooks are checked against the Minecraft
 // it runs on (in the names the jar uses), and the build fails when a hook targets a method, field or call this Minecraft doesn't
-// have, unless tools/mixin_audit/allowlist.txt allows it for this line with a reason. Flint's mixin configs have
+// have, unless tools/mixin_audit/allowlist.txt allows it for this line with a reason. TGG Client's mixin configs have
 // "defaultRequire": 0, so such a hook would otherwise be skipped at run time without a word (round 12: the watermark on
 // 1.21.11). Applied by build.gradle, legacy/build.gradle and legacy189/build.gradle after Loom is set up; ext.mixinAuditJarTask
 // names the jar task to check (jar, or remapJar where the jar is remapped). Up to date when neither the jar nor the list changed.
@@ -55,7 +55,7 @@ def mcJars = providers.provider {
 
 def audit = tasks.register("mixinAudit", Exec) {
 	group = "verification"
-	description = "Fails when a Flint mixin hook targets something this Minecraft doesn't have (tools/mixin_audit)."
+	description = "Fails when a TGG Client mixin hook targets something this Minecraft doesn't have (tools/mixin_audit)."
 	dependsOn auditJarTask
 	def jarFile = auditJarTask.flatMap { it.archiveFile }
 	inputs.file(jarFile)
@@ -93,7 +93,7 @@ def audit = tasks.register("mixinAudit", Exec) {
 		def text = out.get().asFile.text
 		text.readLines().findAll { it.startsWith("MISS") || it.startsWith("ALLOWED") || it.startsWith("SUMMARY") }.each { logger.lifecycle("mixinAudit ${line}: ${it}") }
 		if (executionResult.get().exitValue != 0) {
-			throw new GradleException("mixinAudit ${line}: Flint mixin hooks target what Minecraft ${line} doesn't have (see above; ${out.get().asFile})")
+			throw new GradleException("mixinAudit ${line}: TGG Client mixin hooks target what Minecraft ${line} doesn't have (see above; ${out.get().asFile})")
 		}
 	}
 }

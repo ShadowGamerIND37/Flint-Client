@@ -8,7 +8,7 @@ param([Parameter(Mandatory = $true)][int]$ProcessId, [int]$Seconds = 90)
 Add-Type @"
 using System;
 using System.Runtime.InteropServices;
-public static class FlintBackground {
+public static class TGGBackground {
 	[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
 	[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
 	[DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hWnd);
@@ -17,7 +17,7 @@ public static class FlintBackground {
 }
 "@
 
-$owner = [FlintBackground]::GetForegroundWindow()
+$owner = [TGGBackground]::GetForegroundWindow()
 $deadline = (Get-Date).AddSeconds($Seconds)
 $bottom = [IntPtr]1
 # SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE
@@ -26,13 +26,13 @@ while ((Get-Date) -lt $deadline) {
 	$process = Get-Process -Id $ProcessId -ErrorAction SilentlyContinue
 	if ($null -eq $process) { exit 0 }
 	$window = $process.MainWindowHandle
-	if ($window -ne [IntPtr]::Zero -and [FlintBackground]::GetForegroundWindow() -eq $window) {
-		[void][FlintBackground]::SetWindowPos($window, $bottom, 0, 0, 0, 0, $flags)
-		if ($owner -ne [IntPtr]::Zero -and $owner -ne $window -and [FlintBackground]::IsWindow($owner)) {
+	if ($window -ne [IntPtr]::Zero -and [TGGBackground]::GetForegroundWindow() -eq $window) {
+		[void][TGGBackground]::SetWindowPos($window, $bottom, 0, 0, 0, 0, $flags)
+		if ($owner -ne [IntPtr]::Zero -and $owner -ne $window -and [TGGBackground]::IsWindow($owner)) {
 			# Windows lets a process set the foreground right after a key event of its own: a lone Alt tap.
-			[FlintBackground]::keybd_event(0x12, 0x38, 0, [UIntPtr]::Zero)
-			[FlintBackground]::keybd_event(0x12, 0x38, 2, [UIntPtr]::Zero)
-			[void][FlintBackground]::SetForegroundWindow($owner)
+			[TGGBackground]::keybd_event(0x12, 0x38, 0, [UIntPtr]::Zero)
+			[TGGBackground]::keybd_event(0x12, 0x38, 2, [UIntPtr]::Zero)
+			[void][TGGBackground]::SetForegroundWindow($owner)
 		}
 		Write-Output "moved the game behind"
 	}

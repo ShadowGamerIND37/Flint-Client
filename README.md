@@ -55,6 +55,6 @@ The source code is GPL-3.0-only; see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES
 TGGClient is a community rebrand and is not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang Synergies AB;
 you need to own Minecraft: Java Edition to play. This repository does not include Minecraft game files.
 
-Some technical identifiers, data-folder paths, service hostnames, protocol names, and legacy assets retain their upstream
-Flint identifiers so existing profiles, integrations and migrations continue to work. Replace those deliberately before
-publishing a fully independent fork; changing them blindly can break sign-in, profiles, and updates.
+Some internal compatibility identifiers, data-folder paths, service hostnames, protocol names, and legacy assets are
+retained so existing profiles, integrations, and migrations continue to work. These are implementation details, not product
+branding; changing them requires dedicated compatibility migrations and end-to-end verification.

@@ -1,17 +1,17 @@
-// Dev-only (Windows QA): packs added by the Flint app while Minecraft runs, checked in a real game. Runs a tour with the QA
+// Dev-only (Windows QA): packs added by the TGG Client app while Minecraft runs, checked in a real game. Runs a tour with the QA
 // runner (run_qa_windows.mjs, or run_qa_189.mjs for 1.8.9) and, whenever the tour waits on a signal ("await-signal NAME"),
 // does what the launcher does at that point through the launcher's own Rust code (app/src-tauri content.rs
 // `qa_live_pack_change`: `commit_staged` / `remove_items`, the profile counting as running), then answers the signal.
 //
 // usage: node qa/tools/live-packs.mjs TOUR --mc VERSION [--mods DIR] [--run NAME] [--size WxH]
 //
-// - The game folder is %USERPROFILE%\FlintQA\live-packs\root\profiles\lp-<mc> (laid out as Flint's data folder, so the
-//   launcher code finds it as profile lp-<mc>), made fresh for each run; results go to FlintQA\runs\live-packs\<mc>.
-// - Test packs are generated into FlintQA\live-packs\fixtures\<mc> (no licence questions): resource packs that recolour dirt,
-//   grass and stone in Flint's orange, one of another pack format, shader packs that tint the screen (a "final" pass), a data
+// - The game folder is %USERPROFILE%\TGGQA\live-packs\root\profiles\lp-<mc> (laid out as TGG Client's data folder, so the
+//   launcher code finds it as profile lp-<mc>), made fresh for each run; results go to TGGQA\runs\live-packs\<mc>.
+// - Test packs are generated into TGGQA\live-packs\fixtures\<mc> (no licence questions): resource packs that recolour dirt,
+//   grass and stone in TGG Client's orange, one of another pack format, shader packs that tint the screen (a "final" pass), a data
 //   pack with one function.
-// - The game files come from the QA cache only (APPDATA points at FlintQA\no-appdata for the runner): the installed app's
-//   folder is never read. One game at a time: FlintQA\game.lock is held while the game runs (the 1.8.9 runner holds it itself).
+// - The game files come from the QA cache only (APPDATA points at TGGQA\no-appdata for the runner): the installed app's
+//   folder is never read. One game at a time: TGGQA\game.lock is held while the game runs (the 1.8.9 runner holds it itself).
 //
 // Signals the tours use: rp-on, rp-listed, rp-while-open, rp-incompatible, rp-remove, shader-on, shader-listed, mod-blocked, datapack.
 import { spawn, spawnSync } from "node:child_process";
@@ -24,7 +24,7 @@ import zlib from "node:zlib";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const QA = path.resolve(HERE, "..");
 const REPO = path.resolve(QA, "..", "..");
-const QA_ROOT = path.join(os.homedir(), "FlintQA");
+const QA_ROOT = path.join(os.homedir(), "TGGQA");
 const LOCK = path.join(QA_ROOT, "game.lock");
 const LOCK_STALE_MS = 15 * 60 * 1000;
 const TAR = path.join(process.env.SystemRoot, "System32", "tar.exe");
@@ -111,8 +111,8 @@ function fixtures(mc) {
 	const tile = (fn) => png(16, 16, fn);
 
 	const packs = {
-		"Flint Dirt Tint.zip": {
-			"pack.mcmeta": packMeta(mc, "Flint QA: dirt, grass and stone in Flint orange"),
+		"TGG Client Dirt Tint.zip": {
+			"pack.mcmeta": packMeta(mc, "TGG Client QA: dirt, grass and stone in TGG Client orange"),
 			"pack.png": icon(ORANGE),
 			[blocks + names.dirt + ".png"]: tile(checker(ORANGE, BLACK)),
 			[blocks + names.side + ".png"]: tile(checker(ORANGE, BLACK)),
@@ -122,19 +122,19 @@ function fixtures(mc) {
 			// Tinted by the biome's grass colour: green and black squares.
 			[blocks + names.top + ".png"]: tile(checker(WHITE, GREY)),
 		},
-		"Flint Blue Stone.zip": {
-			"pack.mcmeta": packMeta(mc, "Flint QA: blue stone"),
+		"TGG Client Blue Stone.zip": {
+			"pack.mcmeta": packMeta(mc, "TGG Client QA: blue stone"),
 			"pack.png": icon([0x2f, 0x6f, 0xe0, 255]),
 			[blocks + names.stone + ".png"]: tile(checker([0x2f, 0x6f, 0xe0, 255], BLACK)),
 		},
-		"Flint Gold Gravel.zip": {
-			"pack.mcmeta": packMeta(mc, "Flint QA: gold gravel"),
+		"TGG Client Gold Gravel.zip": {
+			"pack.mcmeta": packMeta(mc, "TGG Client QA: gold gravel"),
 			"pack.png": icon([0xf0, 0xc0, 0x30, 255]),
 			[blocks + names.gravel + ".png"]: tile(checker([0xf0, 0xc0, 0x30, 255], BLACK)),
 		},
-		"Flint Old Format.zip": {
+		"TGG Client Old Format.zip": {
 			// Another version's format: Minecraft lists it as incompatible.
-			"pack.mcmeta": JSON.stringify({ pack: { description: "Flint QA: another version's pack", pack_format: legacy ? 3 : mc === "1.21.1" ? 99 : 34 } }, null, 2),
+			"pack.mcmeta": JSON.stringify({ pack: { description: "TGG Client QA: another version's pack", pack_format: legacy ? 3 : mc === "1.21.1" ? 99 : 34 } }, null, 2),
 			"pack.png": icon([0xd0, 0x30, 0x30, 255]),
 			[blocks + names.dirt + ".png"]: tile(checker([0xd0, 0x30, 0x30, 255], BLACK)),
 		},
@@ -154,11 +154,11 @@ function fixtures(mc) {
 		"shaders/final.fsh": `#version 120\n\nuniform sampler2D colortex0;\nvarying vec2 texcoord;\n\nvoid main() {\n\tvec3 color = texture2D(colortex0, texcoord).rgb;\n\tfloat edge = smoothstep(0.35, 0.95, distance(texcoord, vec2(0.5)));\n\tgl_FragColor = vec4(mix(color * vec3(${tint}), vec3(0.05), edge * 0.8), 1.0);\n}\n`,
 	});
 	if (!legacy) {
-		packs["Flint Tint Shader.zip"] = shader("1.0, 0.55, 0.2");
-		packs["Flint Green Shader.zip"] = shader("0.4, 1.0, 0.4");
-		packs["Flint QA Data.zip"] = {
-			"pack.mcmeta": packMeta(mc, "Flint QA: one function", true),
-			"data/flint_qa/function/hello.mcfunction": "say Flint live data pack loaded\n",
+		packs["TGG Client Tint Shader.zip"] = shader("1.0, 0.55, 0.2");
+		packs["TGG Client Green Shader.zip"] = shader("0.4, 1.0, 0.4");
+		packs["TGG Client QA Data.zip"] = {
+			"pack.mcmeta": packMeta(mc, "TGG Client QA: one function", true),
+			"data/flint_qa/function/hello.mcfunction": "say TGG Client live data pack loaded\n",
 		};
 	}
 	for (const [zip, files] of Object.entries(packs)) {
@@ -177,15 +177,15 @@ function fixtures(mc) {
 function plan(fx) {
 	const f = (name) => path.join(fx, name);
 	return {
-		"rp-on": [{ action: "install", kind: "resourcepack", file: f("Flint Dirt Tint.zip"), title: "Flint Dirt Tint", enable: true }],
-		"rp-listed": [{ action: "install", kind: "resourcepack", file: f("Flint Blue Stone.zip"), title: "Flint Blue Stone", enable: false }],
-		"rp-while-open": [{ action: "install", kind: "resourcepack", file: f("Flint Gold Gravel.zip"), title: "Flint Gold Gravel", enable: true }],
-		"rp-incompatible": [{ action: "install", kind: "resourcepack", file: f("Flint Old Format.zip"), title: "Flint Old Format", enable: true }],
-		"rp-remove": [{ action: "remove", kind: "resourcepack", file: "Flint Blue Stone.zip" }],
-		"shader-on": [{ action: "install", kind: "shader", file: f("Flint Tint Shader.zip"), title: "Flint Tint Shader", enable: true }],
-		"shader-listed": [{ action: "install", kind: "shader", file: f("Flint Green Shader.zip"), title: "Flint Green Shader", enable: false }],
+		"rp-on": [{ action: "install", kind: "resourcepack", file: f("TGG Client Dirt Tint.zip"), title: "TGG Client Dirt Tint", enable: true }],
+		"rp-listed": [{ action: "install", kind: "resourcepack", file: f("TGG Client Blue Stone.zip"), title: "TGG Client Blue Stone", enable: false }],
+		"rp-while-open": [{ action: "install", kind: "resourcepack", file: f("TGG Client Gold Gravel.zip"), title: "TGG Client Gold Gravel", enable: true }],
+		"rp-incompatible": [{ action: "install", kind: "resourcepack", file: f("TGG Client Old Format.zip"), title: "TGG Client Old Format", enable: true }],
+		"rp-remove": [{ action: "remove", kind: "resourcepack", file: "TGG Client Blue Stone.zip" }],
+		"shader-on": [{ action: "install", kind: "shader", file: f("TGG Client Tint Shader.zip"), title: "TGG Client Tint Shader", enable: true }],
+		"shader-listed": [{ action: "install", kind: "shader", file: f("TGG Client Green Shader.zip"), title: "TGG Client Green Shader", enable: false }],
 		"mod-blocked": [{ action: "install", kind: "mod", file: f("flint-qa-mod.jar"), title: "QA Mod", enable: true }],
-		datapack: [{ action: "install", kind: "datapack", file: f("Flint QA Data.zip"), title: "Flint QA Data", world: "LivePacks", enable: true }],
+		datapack: [{ action: "install", kind: "datapack", file: f("TGG Client QA Data.zip"), title: "TGG Client QA Data", world: "LivePacks", enable: true }],
 	};
 }
 

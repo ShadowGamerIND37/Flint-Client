@@ -1,4 +1,4 @@
-// Dev only (Windows): what a Discord / OBS viewer sees of a Flint game. Runs one QA game (run_qa_windows.mjs, or
+// Dev only (Windows): what a Discord / OBS viewer sees of a TGG Client game. Runs one QA game (run_qa_windows.mjs, or
 // run_qa_189.mjs for 1.8.9) through a list of segments (windowed / borderless / exclusive fullscreen; FPS limit; VSync), and
 // for each segment captures the game the way screen sharing does while the camera turns:
 //   wgc60 / wgc30: Windows.Graphics.Capture of the game window (Discord "share an application"), 60 or 30 fps, encoded with
@@ -14,7 +14,7 @@
 //        node qa/tools/capture-test.mjs --analyze RUN          (again, from the files of an earlier run)
 // PLAN.json: { "setup": [tour steps], "segments": [{ "name", "mode": "windowed|borderless|exclusive", "steps": [tour steps],
 //              "capture": "wgc60|wgc30|dda60|none", "seconds": 15 }] }
-// Needs ffmpeg with gfxcapture and ddagrab (FFMPEG, default %USERPROFILE%\FlintQA\tools\ffmpeg\...\bin) and nvidia-smi.
+// Needs ffmpeg with gfxcapture and ddagrab (FFMPEG, default %USERPROFILE%\TGGQA\tools\ffmpeg\...\bin) and nvidia-smi.
 // Run it inside heavy-slot.mjs (it runs a game). The game window is put on --display (on top there, never activated, so the
 // owner keeps the keyboard and mouse); exclusive fullscreen needs focus, which it takes only if nobody has touched the PC for
 // --focus-idle-s seconds (else that segment runs without focus, and says so). Capture files are deleted unless --keep.
@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const QA = path.resolve(HERE, "..");
-const QA_ROOT = path.join(os.homedir(), "FlintQA");
+const QA_ROOT = path.join(os.homedir(), "TGGQA");
 const FFMPEG_DIR = process.env.FFMPEG ?? path.join(QA_ROOT, "tools", "ffmpeg", "ffmpeg-master-latest-win64-gpl", "bin");
 const FFMPEG = path.join(FFMPEG_DIR, "ffmpeg.exe");
 const FFPROBE = path.join(FFMPEG_DIR, "ffprobe.exe");
@@ -248,7 +248,7 @@ function tourFor(plan, mc) {
 	const legacy = mc === "1.8.9";
 	const hasExclusiveOption = /^26\./.test(mc);
 	// 1.8.9's QA mod has its own steps: the plan's option steps become LegacyStamp's helpers (or are dropped there).
-	const STAMP = legacy ? "com.flintclient.qa.legacy.LegacyStamp" : "com.flintclient.qa.QaStamp";
+	const STAMP = legacy ? "com.tggclient.qa.legacy.LegacyStamp" : "com.tggclient.qa.QaStamp";
 	const step = (line) => {
 		if (!legacy) return line;
 		const [op, key, value] = line.split(/\s+/);
@@ -279,7 +279,7 @@ function tourFor(plan, mc) {
 		// "during": steps run while the segment is recorded and captured (a fight, say): every frame is timed from the first of
 		// them to the last, then the segment ends.
 		const measure = seg.during
-			? ["call com.flintclient.qa.QaFrames.begin " + (seg.turn ?? 0), ...seg.during, `frames 0 ${seg.name}`]
+			? ["call com.tggclient.qa.QaFrames.begin " + (seg.turn ?? 0), ...seg.during, `frames 0 ${seg.name}`]
 			: [`frames ${seg.seconds ?? 15} ${seg.name} ${seg.turn ?? 45}`];
 		steps.push(...(seg.steps ?? []), "sleep 3", `await-signal ${seg.name} 180`, `call ${STAMP}.on`, ...measure, `call ${STAMP}.dump ${seg.name}`);
 	}
@@ -356,7 +356,7 @@ async function main() {
 	const focusIdle = Number(opt("focus-idle-s", "120"));
 	const plan = JSON.parse(fs.readFileSync(planFile, "utf8"));
 	// Fullscreen and on-top segments cover the owner's screen: they run only with --allow-on-top, which needs the owner's OK.
-	// --borderless-behind: a borderless fullscreen window (26.x's own; Flint's Borderless fullscreen on 1.21.x and 1.8.9, on by
+	// --borderless-behind: a borderless fullscreen window (26.x's own; TGG Client's Borderless fullscreen on 1.21.x and 1.8.9, on by
 	// default) kept behind the owner's windows.
 	const behindOk = (s) => !s.visible && (s.mode === "windowed" || (s.mode === "borderless" && flag("borderless-behind")));
 	const onTop = plan.segments.filter((s) => !behindOk(s)).map((s) => s.name);
@@ -367,12 +367,12 @@ async function main() {
 	const game = path.join(QA_ROOT, "games", `cap-${run}`);
 	const tour = path.join(QA_ROOT, "runs", `${run}-tour.txt`);
 	fs.writeFileSync(tour, tourFor(plan, mc));
-	// Dynamic FPS (Flint's performance set) would hold an unfocused window at 1 FPS and a hovered one at 60: off, as the bench does.
+	// Dynamic FPS (TGG Client's performance set) would hold an unfocused window at 1 FPS and a hovered one at 60: off, as the bench does.
 	fs.rmSync(game, { recursive: true, force: true });
 	fs.mkdirSync(path.join(game, "config"), { recursive: true });
 	const unlimited = { frame_rate_target: -1, volume_multipliers: {} };
 	fs.writeFileSync(path.join(game, "config", "dynamic_fps.json"), JSON.stringify({ idle: { timeout: 0 }, states: { hovered: unlimited, unfocused: unlimited, abandoned: unlimited } }, null, 2));
-	// --no-smooth-sharing: turn Flint's own Smooth screen sharing off, so Flint doesn't reset the game's GPU priority every tick
+	// --no-smooth-sharing: turn TGG Client's own Smooth screen sharing off, so TGG Client doesn't reset the game's GPU priority every tick
 	// and each segment's --gpuPriority is what's actually in effect (to A/B the GPU-priority the feature itself sets).
 	if (flag("no-smooth-sharing")) {
 		const fc = path.join(game, "config", "flintclient");
@@ -385,7 +385,7 @@ async function main() {
 		fs.copyFileSync(opt("shader"), path.join(game, "shaderpacks", path.basename(opt("shader"))));
 		fs.writeFileSync(path.join(game, "config", "iris.properties"), `shaderPack=${path.basename(opt("shader"))}\nenableShaders=true\n`);
 	}
-	// --perf-json JSON: Flint Performance Core's config for this game (as the launcher writes it), e.g. '{"modules":{"framePacing":false}}'.
+	// --perf-json JSON: TGG Client Performance Core's config for this game (as the launcher writes it), e.g. '{"modules":{"framePacing":false}}'.
 	if (opt("perf-json", null)) fs.writeFileSync(path.join(game, "config", "flint-performance.json"), opt("perf-json"));
 	// --sodium-ahead N: Sodium's CPU render-ahead limit (frames in flight to the GPU; Sodium's default is 3).
 	if (opt("sodium-ahead", null)) {
@@ -395,7 +395,7 @@ async function main() {
 	const args = [path.join(QA, runner), tour, run, "--game", `cap-${run}`, "--reuse", "--size", opt("size", "1600x900"), "--timeout", "2400"];
 	if (mc !== "1.8.9") args.push("--mc", mc);
 	if (opt("mods", null)) args.push("--mods", opt("mods"));
-	// --no-runtime: the same game and mods without Flint's runtime (a plain Fabric game, as the Modrinth App runs it).
+	// --no-runtime: the same game and mods without TGG Client's runtime (a plain Fabric game, as the Modrinth App runs it).
 	if (flag("no-runtime")) args.push("--no-runtime");
 	console.log(`[cap] ${runner} ${run} (${plan.segments.length} segments)`);
 	// An earlier run's folder (its game.log) would be taken for this run's before the harness clears it: gone first.

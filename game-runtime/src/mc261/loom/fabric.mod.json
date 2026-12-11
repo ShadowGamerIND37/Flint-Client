@@ -4,7 +4,7 @@
   "version": "0",
   "custom": {
     "loom:injected_interfaces": {
-      "net/minecraft/client/gui/Gui": ["com/flintclient/client/compat/GuiBridge"]
+      "net/minecraft/client/gui/Gui": ["com/tggclient/client/compat/GuiBridge"]
     }
   }
 }

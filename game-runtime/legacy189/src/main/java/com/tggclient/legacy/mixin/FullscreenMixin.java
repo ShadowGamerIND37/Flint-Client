@@ -1,0 +1,80 @@
+package com.tggclient.legacy.mixin;
+
+import com.tggclient.legacy.BorderlessWindow189;
+import net.minecraft.client.Minecraft;
+import org.lwjgl.LWJGLException;
+import org.lwjgl.opengl.Display;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/**
+ * TGGClient's Borderless fullscreen (BorderlessWindow189): Minecraft's switches to fullscreen go through it. In borderless mode the
+ * fullscreen display mode isn't picked (no mode change), and the game takes the borderless window's size, as Minecraft's own
+ * resize check skips fullscreen windows.
+ */
+@Mixin(Minecraft.class)
+public abstract class FullscreenMixin {
+	@Shadow
+	public int width;
+	@Shadow
+	public int height;
+
+	@Shadow
+	private void resize(int width, int height) {
+		throw new AssertionError();
+	}
+
+	@Redirect(method = "toggleFullscreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;updateDisplayMode()V"))
+	private void tgg$displayMode(Minecraft mc) throws LWJGLException {
+		if (!BorderlessWindow189.wanted()) {
+			((MinecraftDisplayModeInvoker) mc).tgg$updateDisplayMode();
+		}
+	}
+
+	@Redirect(method = "toggleFullscreen", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/Display;setFullscreen(Z)V", remap = false))
+	private void tgg$toggle(boolean fullscreen) throws LWJGLException {
+		BorderlessWindow189.setFullscreen(fullscreen);
+		if (BorderlessWindow189.active()) {
+			tgg$takeWindowSize();
+		}
+	}
+
+	@Redirect(method = "initDisplayMode", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/Display;setFullscreen(Z)V", remap = false))
+	private void tgg$start(boolean fullscreen) throws LWJGLException {
+		BorderlessWindow189.atStart(fullscreen);
+	}
+
+	@Inject(method = "tick", at = @At("HEAD"))
+	private void tgg$startBorderless(CallbackInfo ci) {
+		if (BorderlessWindow189.tick()) {
+			tgg$takeWindowSize();
+			return;
+		}
+		Minecraft mc = (Minecraft) (Object) this;
+		if (BorderlessWindow189.switchedWhileFullscreen(mc.options.fullscreen)) {
+			// TGGClient's switch changed while fullscreen: what Minecraft's toggleFullscreen would make now, without a windowed step.
+			try {
+				if (BorderlessWindow189.wanted()) {
+					BorderlessWindow189.setFullscreen(true);
+				} else {
+					BorderlessWindow189.setFullscreen(false);
+					((MinecraftDisplayModeInvoker) mc).tgg$updateDisplayMode();
+					Display.setFullscreen(true);
+				}
+				tgg$takeWindowSize();
+			} catch (LWJGLException | RuntimeException e) {
+				org.apache.logging.log4j.LogManager.getLogger("TGGClient").warn("TGGClient: couldn't switch Borderless fullscreen while fullscreen", e);
+			}
+		}
+	}
+
+	private void tgg$takeWindowSize() {
+		width = Math.max(1, Display.getWidth());
+		height = Math.max(1, Display.getHeight());
+		resize(width, height);
+	}
+}

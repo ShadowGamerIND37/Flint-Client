@@ -228,8 +228,8 @@ function websiteExample() {
         updated_at: "2026-11-05T04:00:00.000Z",
       },
       {
-        id: builders, slug: "flint-builders", name: "Flint Builders", kind: "discord", label: "Partner",
-        summary: "A community of builders who play on Flint.", in_library: true, sort: 20,
+        id: builders, slug: "flint-builders", name: "TGG Client Builders", kind: "discord", label: "Partner",
+        summary: "A community of builders who play on TGG Client.", in_library: true, sort: 20,
         primary: { kind: "open_url", label: "Join Discord", url: "https://discord.gg/flintbuild" },
         links: { discord: "https://discord.gg/flintbuild" },
         discord_stats: { members: 1520, online: 300, checked_at: "2026-11-05T04:28:40.000Z" },
@@ -238,7 +238,7 @@ function websiteExample() {
       },
       {
         id: blaze, slug: "blaze-hosting", name: "Blaze Hosting", kind: "hosting", label: "Sponsored",
-        summary: "Minecraft server hosting with Flint-ready setups.", in_library: true, sort: 30,
+        summary: "Minecraft server hosting with TGG Client-ready setups.", in_library: true, sort: 30,
         primary: { kind: "open_url", label: "Visit website", url: "https://blazehost.net/flint" },
         links: { website: "https://blazehost.net/" },
         featured_image: { url: mediaUrl(blaze, d, "png", STAGING), width: 1600, height: 900, sha256: d },

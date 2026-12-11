@@ -1,0 +1,216 @@
+package com.tggclient.client.ui;
+
+import com.tggclient.client.TGGClient;
+import com.tggclient.client.graphics.GpuResourceTracker;
+import com.tggclient.client.render.Canvas;
+import com.tggclient.client.render.Palette;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.SimpleTexture;
+import net.minecraft.client.renderer.texture.TextureContents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The background behind every TGGClient screen: TGGClient's menu artwork, scaled to cover the window (aspect
+ * ratio kept, centred, cropped only on the overflowing side; never stretched, never letterboxed),
+ * under a light dark veil so text and controls stay readable. One textured quad and one fill.
+ *
+ * <p>While a world is played the artwork's texture can be released (the {@code menuResources} module).
+ * When the world is left it's decoded again on a worker thread, and the first menu frame uploads that
+ * result, exactly as Minecraft would have loaded it; if it isn't ready, drawing loads it the usual way.
+ */
+public final class Backdrop {
+	private static final Identifier ARTWORK = Identifier.fromNamespaceAndPath(TGGClient.MOD_ID, "textures/gui/menu_background.png");
+	private static final int ARTWORK_W = 1600;
+	private static final int ARTWORK_H = 900;
+	/** The artwork's texture as Minecraft loads it: one RGBA8 level. */
+	private static final long ARTWORK_BYTES = GpuResourceTracker.rgba8(ARTWORK_W, ARTWORK_H);
+
+	/** Veil strength on the main menu (the artwork is already dark) and on text-heavy pages. */
+	public static final float MENU = 0.16F;
+	public static final float PAGE = 0.42F;
+
+	/** The crop of the current frame, reused (render thread only). */
+	private static final float[] CROP = new float[4];
+	/** The texture was released and hasn't been put back yet. */
+	private static boolean released;
+	/** Counted as a live texture (from the first draw that loads it until it's released). */
+	private static boolean counted;
+	private static @Nullable CompletableFuture<TextureContents> preloaded;
+	/** The resource packs the preload read from; a reload since then makes it stale. */
+	private static List<PackResources> preloadedFrom = List.of();
+
+	private Backdrop() {
+	}
+
+	/**
+	 * The part of the artwork shown in a {@code w}×{@code h} window, as {u, v, width, height} in artwork
+	 * pixels: the larger scale factor fills the window and the other axis is cropped evenly.
+	 */
+	static float[] cover(int w, int h) {
+		return cover(w, h, new float[4]);
+	}
+
+	/** {@link #cover(int, int)} into {@code into}, which is returned. */
+	static float[] cover(int w, int h, float[] into) {
+		float scale = Math.max(w / (float) ARTWORK_W, h / (float) ARTWORK_H);
+		float visibleW = w / scale;
+		float visibleH = h / scale;
+		into[0] = (ARTWORK_W - visibleW) / 2.0F;
+		into[1] = (ARTWORK_H - visibleH) / 2.0F;
+		into[2] = visibleW;
+		into[3] = visibleH;
+		return into;
+	}
+
+	public static void paint(Canvas c, int widthGui, int heightGui, float veil) {
+		if (veil <= MENU) {
+			// The main menu: the picture as it is in every theme (a light theme lightens its buttons and cards, not the picture);
+			// the wallpaper gets no veil at all, only its vignette, and its text reads in light ink (inkOnArt).
+			paintArtwork(c, widthGui, heightGui, veil, 0.0F, MenuWallpaper.shade());
+		} else if (Palette.light()) {
+			// A page whose text is drawn straight on the picture: a light theme washes it in its cream for its dark text.
+			float wash = Math.min(0.85F, veil + 0.55F);
+			paintArtwork(c, widthGui, heightGui, wash, wash, Palette.BACKGROUND_TOP);
+		} else {
+			paintArtwork(c, widthGui, heightGui, veil, veil, Palette.BACKGROUND_TOP);
+		}
+	}
+
+	/** The artwork under a veil of {@code colour} at {@code veil} (the wallpaper, when there is one, at {@code wallpaperVeil}). */
+	private static void paintArtwork(Canvas c, int widthGui, int heightGui, float veil, float wallpaperVeil, int colour) {
+		// This launch's wallpaper (MenuWallpaper) when there is one; the artwork otherwise.
+		if (MenuWallpaper.paint(c, c.px(widthGui + 1), c.px(heightGui + 1), wallpaperVeil, colour)) {
+			return;
+		}
+		if (released) {
+			restore();
+		}
+		if (!counted) {
+			// The blit below loads the texture if restore didn't put it in place.
+			counted = true;
+			GpuResourceTracker.get().register(GpuResourceTracker.Kind.BACKDROP, ARTWORK_BYTES);
+		}
+		// One unit past each edge: a screen's size in units is the window's rounded down (1080 px at 2.75 px a unit is 392
+		// units, 1078 px), and the strip left over showed the clear colour (Mojang's red after the loading screen on 1.21.1).
+		int w = c.px(widthGui + 1);
+		int h = c.px(heightGui + 1);
+		float[] crop = cover(w, h, CROP);
+		c.frame().graphics().blit(RenderPipelines.GUI_TEXTURED, ARTWORK, 0, 0, crop[0], crop[1], w, h,
+			Math.round(crop[2]), Math.round(crop[3]), ARTWORK_W, ARTWORK_H, c.tint(0xFFFFFFFF));
+		c.fill(0, 0, w, h, Palette.withAlpha(colour, veil));
+	}
+
+	/** The artwork behind a window ({@link #windowVeil}): the picture in view, the window's panels carrying its text. */
+	public static void paintBehindWindow(Canvas c, int widthGui, int heightGui) {
+		float veil = windowVeil(Palette.light());
+		paintArtwork(c, widthGui, heightGui, veil, veil, MenuWallpaper.shade());
+	}
+
+	/**
+	 * The veil over the artwork behind a window (the Right Shift menu, Cosmetics, Library, Friends opened from the title screen).
+	 * Their text sits on the window's own panels, so the picture stays in view, dimmed a little in the dark in every theme (a
+	 * light theme's cream wash over the picture made it look washed out and blurry: owner round 5). Pure.
+	 */
+	static float windowVeil(boolean light) {
+		return PAGE;
+	}
+
+	/** The ink for text drawn straight on the main menu's picture: the theme's own, or a light one under a light theme. */
+	public static int inkOnArt(int themed, boolean muted) {
+		if (!Palette.light()) {
+			return themed;
+		}
+		return muted ? 0xD9E6E2DC : 0xFFF7F4EF;
+	}
+
+	/** Frees the artwork's texture (a world was joined); drawing brings it back. Render thread. */
+	public static void release() {
+		MenuWallpaper.release();
+		dropPreload();
+		Minecraft.getInstance().getTextureManager().release(ARTWORK);
+		released = true;
+		if (counted) {
+			counted = false;
+			GpuResourceTracker.get().release(GpuResourceTracker.Kind.BACKDROP, ARTWORK_BYTES);
+		}
+	}
+
+	/** Starts decoding the released artwork on a worker thread (a world was left), for the next menu frame. */
+	public static void preload() {
+		MenuWallpaper.preload();
+		if (!released || preloaded != null || MenuWallpaper.active()) {
+			return;
+		}
+		ResourceManager resources = Minecraft.getInstance().getResourceManager();
+		preloadedFrom = resources.listPacks().toList();
+		preloaded = CompletableFuture.supplyAsync(() -> {
+			try {
+				return TextureContents.load(resources, ARTWORK);
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
+		}, Util.backgroundExecutor());
+	}
+
+	/**
+	 * Puts the preloaded artwork in place, as {@code TextureManager.getTexture} would have loaded it (same
+	 * contents, same texture class and sampler). Anything else (not decoded yet, failed, or resource packs
+	 * reloaded since) leaves the id unregistered, so the draw loads it synchronously as before.
+	 */
+	private static void restore() {
+		released = false;
+		CompletableFuture<TextureContents> pending = preloaded;
+		List<PackResources> from = preloadedFrom;
+		preloaded = null;
+		preloadedFrom = List.of();
+		if (pending == null) {
+			return;
+		}
+		if (!pending.isDone() || pending.isCompletedExceptionally()) {
+			pending.thenAccept(TextureContents::close);
+			return;
+		}
+		TextureContents contents = pending.join();
+		Minecraft minecraft = Minecraft.getInstance();
+		if (!samePacks(from, minecraft.getResourceManager().listPacks().toList())) {
+			contents.close();
+			return;
+		}
+		SimpleTexture texture = new SimpleTexture(ARTWORK);
+		texture.apply(contents);
+		minecraft.getTextureManager().register(ARTWORK, texture);
+	}
+
+	private static void dropPreload() {
+		if (preloaded != null) {
+			preloaded.thenAccept(TextureContents::close);
+			preloaded = null;
+			preloadedFrom = List.of();
+		}
+	}
+
+	/**
+	 * A reload opens resource and server packs again (only the unchanging built-in ones are reused), so
+	 * the same instances in the same order mean the same resources.
+	 */
+	private static boolean samePacks(List<PackResources> a, List<PackResources> b) {
+		if (a.size() != b.size()) {
+			return false;
+		}
+		for (int i = 0; i < a.size(); i++) {
+			if (a.get(i) != b.get(i)) {
+				return false;
+			}
+		}
+		return true;
+	}
+}

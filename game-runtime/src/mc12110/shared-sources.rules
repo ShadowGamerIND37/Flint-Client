@@ -25,16 +25,16 @@ word IN_OVERLAY IN_F3
 word toggleDebugOverlay toggleF3Visible
 
 # ---------- what 1.21.11 added ----------
-# Debug gizmos (world-space lines, boxes and labels): Flint's own drawing of the same calls (compat/gizmos). What the client
+# Debug gizmos (world-space lines, boxes and labels): TGG Client's own drawing of the same calls (compat/gizmos). What the client
 # tick emits is kept until the next tick, as 1.21.11's per-tick gizmo collection is.
-replace net.minecraft.gizmos. com.flintclient.client.compat.gizmos.
+replace net.minecraft.gizmos. com.tggclient.client.compat.gizmos.
 
 file control/platform/Mc263Features.java
-s -> Mc263World\.tick\(\); => -> com.flintclient.client.compat.gizmos.Gizmos.tickCollection(Mc263World::tick);
+s -> Mc263World\.tick\(\); => -> com.tggclient.client.compat.gizmos.Gizmos.tickCollection(Mc263World::tick);
 
 # GPU samplers: 1.21.10 keeps filtering and edge mode on the texture itself.
-s-in {platform/Texture,control/platform/Mc263Overlay,control/platform/Mc263LookMods}.java this\.sampler = com\.flintclient\.client\.compat\.McCompat\.linear(Clamp|Repeat)Sampler\(\); => com.flintclient.client.compat.McCompat.linear$1(this);
-s-in control/fx/ColorGrade.java pass\.bindTexture\("InSampler", (\w+), RenderSystem\.getSamplerCache\(\)\.getClampToEdge\(FilterMode\.NEAREST\)\); => com.flintclient.client.compat.McCompat.bindNearestClamped(pass, "InSampler", $1);
+s-in {platform/Texture,control/platform/Mc263Overlay,control/platform/Mc263LookMods}.java this\.sampler = com\.flintclient\.client\.compat\.McCompat\.linear(Clamp|Repeat)Sampler\(\); => com.tggclient.client.compat.McCompat.linear$1(this);
+s-in control/fx/ColorGrade.java pass\.bindTexture\("InSampler", (\w+), RenderSystem\.getSamplerCache\(\)\.getClampToEdge\(FilterMode\.NEAREST\)\); => com.tggclient.client.compat.McCompat.bindNearestClamped(pass, "InSampler", $1);
 # Motion Blur binds every sampler through one helper: 1.21.10 sets the filter on the texture and binds it.
 s-in control/fx/MotionBlur.java pass\.bindTexture\(name, view, RenderSystem\.getSamplerCache\(\)\.getClampToEdge\(filter\)\); => view.texture().setTextureFilter(filter, false);\n\t\tview.texture().setAddressMode(com.mojang.blaze3d.textures.AddressMode.CLAMP_TO_EDGE);\n\t\tpass.bindSampler(name, view);
 
@@ -78,11 +78,11 @@ file control/platform/Mc263Overlay.java
 # 1.21.10 has no spears.
 s held\.is\(net\.minecraft\.tags\.ItemTags\.SPEARS\) => false
 
-file ui/screen/FlintTitleScreen.java
+file ui/screen/TGGTitleScreen.java
 s public void resize\(int width, int height\) \{ => public void resize(net.minecraft.client.Minecraft minecraft, int width, int height) {
 s super\.resize\(width, height\); => super.resize(minecraft, width, height);
 
-file ui/widget/FlintButton.java
+file ui/widget/TGGButton.java
 # 1.21.10's buttons draw in renderWidget.
 s protected final void renderContents\( => protected final void renderWidget(
 

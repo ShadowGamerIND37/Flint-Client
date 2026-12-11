@@ -12,10 +12,10 @@
   "environment": "client",
   "entrypoints": {
     "preLaunch": [
-      "com.flintclient.legacy.FlintPreLaunch189"
+      "com.tggclient.legacy.TGGPreLaunch189"
     ],
     "client": [
-      "com.flintclient.legacy.FlintLegacy"
+      "com.tggclient.legacy.TGGLegacy"
     ]
   },
   "mixins": [

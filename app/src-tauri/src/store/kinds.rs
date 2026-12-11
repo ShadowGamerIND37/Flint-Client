@@ -1,5 +1,5 @@
 //! The Store's cosmetic kinds and the slot each one is worn in: the one place in Rust that names them. The Store owns the
-//! names (its cosmetics v2 contract, `FlintQA/release-104/cosmetics-contract-website.md`); a rename there is a one-line
+//! names (its cosmetics v2 contract, `TGGQA/release-104/cosmetics-contract-website.md`); a rename there is a one-line
 //! change here. The interface has the same table in `src/lib/cosmeticTypes.ts`.
 //!
 //! A kind TGGClient doesn't know yet (a newer Store) is kept, never refused: the launcher shows it under "More", and it isn't

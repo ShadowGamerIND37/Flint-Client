@@ -1,4 +1,4 @@
-// Dev only: writes the benchmark tours (QA scripts, one step per client tick) into %USERPROFILE%\FlintQA\bench\scripts.
+// Dev only: writes the benchmark tours (QA scripts, one step per client tick) into %USERPROFILE%\TGGQA\bench\scripts.
 // Each tour is one game session, every scenario in the same fixed-seed creative world (QaGame.creativeLevel, seed 20261016),
 // so every configuration sees the same terrain, packs, entities and explosions:
 //   standing / turning (default settings), the 32x pack, the 128x pack, both packs, render 24 / simulation 16, 300 mobs,
@@ -45,7 +45,7 @@ function grid(n, spacing, ahead, summon) {
 
 function modern({ normalPack, demandingPack }) {
 	const steps = [
-		"# Flint benchmark: one session, every scenario in the same world.",
+		"# TGG Client benchmark: one session, every scenario in the same world.",
 		...header(),
 		"mem",
 		"frames 20 standing",
@@ -121,7 +121,7 @@ function long() {
 // (run-bench.mjs); render distance 16 is its "far" (the default slider's end), and it has no simulation distance.
 function legacy({ packs }) {
 	const steps = [
-		"# Flint benchmark on 1.8.9: one session, every scenario in the same world.",
+		"# TGG Client benchmark on 1.8.9: one session, every scenario in the same world.",
 		"wait-title 300",
 		"sleep 3",
 		"create-world bench default 20261016",

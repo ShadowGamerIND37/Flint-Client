@@ -1,4 +1,4 @@
-// Dev-only: a stand-in for the Flint app's game link for the in-game Library and Instant Swap (the launcher's
+// Dev-only: a stand-in for the TGG Client app's game link for the in-game Library and Instant Swap (the launcher's
 // content/ingame.rs and swap.rs), to check them in real 26.3 games without the launcher: the Library's ops against real
 // Modrinth (search, a project's 26.3 Fabric build and its required libraries downloaded into the QA game's folder, removals
 // held until the game that loaded them ends) and CurseForge search through the local relay; and the swap: a mod change

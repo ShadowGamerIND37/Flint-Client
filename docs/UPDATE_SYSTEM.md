@@ -1,15 +1,10 @@
 # Update system
 
-# Update system — Coming Soon
+TGGClient updates itself with Tauri's official updater (`tauri-plugin-updater` 2.14, `tauri-plugin-process` 2.4).
+Every update is signed with the release signing key and checked against the public key built into the app before anything
+is installed. This document describes how it works, what was tested, and its limits.
 
-Automatic self-updates are intentionally disabled in the current launcher. Settings → General → About displays
-“Automatic updates coming soon”; no background checks, downloads, installs, updater manifest, or updater signing secrets
-are required for the current release. Install new launcher versions manually from GitHub Releases.
-
-The signed Tauri updater described below is a future implementation plan and remains inactive until its release pipeline
-is ready and verified. Do not treat its previous tests or configuration notes as proof that current builds auto-update.
-
-## Planned behavior (inactive)
+## How it works
 
 1. **Check.** About 4 seconds after start-up, then every 6 hours, the launcher checks the configured Tauri updater
    endpoint in the background (15-second timeout). A quiet network failure never blocks launch or replaces a good
@@ -35,8 +30,12 @@ is ready and verified. Do not treat its previous tests or configuration notes as
 | Failed check (manual) | nothing | the error |
 | Failed download or install | **Update failed** (red) with Retry | nothing |
 
-The current release intentionally has no active updater channel. When self-updates are resumed, require verified signed
-artifacts and a tested release pipeline; do not weaken signature verification to work around missing assets.
+**Why v1.0.11 could not update:** release v1.0.12's `latest.json` has an empty `platforms` object. The check therefore
+has no Windows package to offer, and automatic download/install can never start. This is a release-pipeline issue, not a
+button or polling issue. The Windows workflow now requires the updater signing secrets on version tags, produces the
+signed NSIS updater archive, and refuses to publish a no-platform manifest. If either secret is absent, the tagged build
+fails before publishing updater assets; configure the secrets in the public repository's `release` environment first.
+Do not weaken signature verification to work around missing release assets.
 
 ### Safety properties
 
@@ -57,13 +56,16 @@ artifacts and a tested release pipeline; do not weaken signature verification to
 
 | File | Role |
 |---|---|
-| `app/src/lib/updater.ts` and its tests | Dormant updater implementation; it is not imported by the launcher shell |
-| `app/src/features/pages/SettingsPage.tsx` (`AboutVersion`) | Shows “Automatic updates coming soon” |
-| `app/src-tauri/tauri.conf.json` | Updater artifacts and endpoint configuration are disabled |
-| `app/src-tauri/src/lib.rs` and `capabilities/default.json` | Do not register or grant updater/restart permissions |
-| `app/scripts/updater-manifest.mjs` | Legacy helper; not called by the current release workflow |
-| `app/scripts/release-build.mjs` | Builds the launcher installer without updater signing credentials |
-| `.github/workflows/windows-beta.yml` | Builds and attaches the Windows installer only; no updater secret, archive, or manifest is needed |
+| `app/src/lib/updater.ts` | Shared update state, checks, download with progress, install and restart, error messages |
+| `app/src/features/shell/UpdateButton.tsx` | The top-bar chip and its panel |
+| `app/src/features/pages/SettingsPage.tsx` (`AboutVersion`) | Manual check in Settings |
+| `app/src/styles/shell.css` (`.update-*`) | Styling (TGG Client charcoal and orange, same chip shape as Downloads) |
+| `app/src-tauri/tauri.conf.json` → `plugins.updater` | Public key, update address, `requireSignedVersion`; `bundle.createUpdaterArtifacts` |
+| `app/src-tauri/src/lib.rs` | Registers the updater and process plugins |
+| `app/src-tauri/capabilities/default.json` | `updater:default`, `process:allow-restart` |
+| `app/scripts/updater-manifest.mjs` | Writes `latest.json` from the signed build outputs |
+| `app/scripts/release-build.mjs` | Release build; produces signed update archives when the key is present |
+| `.github/workflows/windows-beta.yml` | Builds Windows release artifacts; version tags require the updater key and publish a signed NSIS archive and non-empty manifest |
 
 ## The update manifest (`latest.json`)
 
@@ -84,32 +86,38 @@ artifacts and a tested release pipeline; do not weaken signature verification to
 Platform keys: `darwin-aarch64` (Apple silicon), `darwin-x86_64` (Intel Mac, not built yet), `windows-x86_64` (NSIS
 installer `…_x64-setup.exe`, not verified yet).
 
-## Signing key (inactive)
+## TGG Client updater signing key
 
-The updater signing key is not used by the current public release workflow. Do not add updater signing secrets for the
-current release: the launcher updater is marked Coming Soon and Windows installers are published without updater
-archives or manifests. If signed self-updates are re-enabled later, the existing key and its password must be recovered
-from the maintainer's secure backup and wired into a verified release process; never generate a replacement key casually,
-commit it, or share it in chat/issues/logs. Updater signing is separate from Apple code signing and notarization.
+The updater signing keypair is generated by the release owner; the private key file and chosen password must remain in
+that owner's secure storage and must never be committed. The matching public key is embedded in `app/src-tauri/tauri.conf.json`.
+For Windows release builds, add the private key contents and its password as GitHub environment secrets
+`TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` under `ShadowGamerIND37/Flint-Client` → Settings →
+Environments → `release`. GitHub will not show a secret's value again after saving it, so keep a separate secure backup.
+Never paste either secret into chat, an issue, source, or a workflow log.
 
-## Historical test results (2026-10-17, macOS 27, Apple silicon; updater currently inactive)
+Version 1.0.14 was published without the updater. The first build using the newly configured key must be installed manually;
+properly signed newer releases can then update automatically. If the key is lost, users must manually install a build
+containing its replacement public key before automatic updates can resume.
 
-These tests describe an earlier updater-enabled build and do not mean current releases auto-update. Two builds of the real
-launcher from that source were signed with Flint's key: 0.5.0 and 0.5.1 (the same code; 0.5.1 only by a build-time
-version override). Both pointed at a local test server through the test-only command-line override.
+Updater signing is separate from Windows publisher signing and Apple code signing/notarization.
 
-### In the app (isolated copy, own data folder; the owner's installed Flint and account untouched)
+## Test results (2026-10-17, macOS 27, Apple silicon)
+
+Two builds of the real launcher from this source were signed with the previous release key: 0.5.0 and 0.5.1 (the same code; 0.5.1
+only by a build-time version override). Both pointed at a local test server through the test-only command-line override.
+
+### In the app (isolated copy, own data folder; the owner's installed launcher and account untouched)
 
 | Check | Result |
 |---|---|
 | 0.5.0 finds 0.5.1 a few seconds after start-up; Update chip beside the account | PASS |
-| Panel shows version, notes, "Signed by Flint" | PASS |
+| Panel shows version, notes, "Signature verified" | PASS |
 | Download progress is real (12% → 25% → 37% …, "2.0 MB of 15.6 MB") | PASS |
 | "Restart to update" installs and relaunches; app bundle now 0.5.1; signature valid | PASS |
 | Relaunched app shows 0.5.1 and offers no update | PASS |
 | Data folder byte-identical before and after (checksums) | PASS |
 | Settings → Check for updates → "You're up to date" | PASS |
-| Corrupted download → "didn't pass Flint's signature check", app stays 0.5.0, Retry shown | PASS |
+| Corrupted download → "didn't pass the signature check", app stays 0.5.0, Retry shown | PASS |
 
 ### Windowless (`tauri-plugin-updater` 2.14 on Tauri's mock runtime, same plugin code as the app)
 
@@ -151,7 +159,7 @@ starting or running.
   (right-click → Open, or System Settings → Privacy & Security → Open Anyway). Updates installed by the updater are not
   quarantined, so they open normally. Because an ad-hoc build's identity is its code hash, macOS may ask once for
   Keychain access to the saved account after each update. A Developer ID certificate removes both.
-- **Games started outside Flint** aren't detected, so they don't hold back the install button.
+- **Games started outside TGG Client** aren't detected, so they don't hold back the install button.
 - **Install location.** If the app sits where the user can't write (installed by another admin account), macOS asks for
   an administrator password during install.
 - **Prerelease labels.** Use plain versions (0.5.1, 0.6.0). The channel check in `promote-update.yml` uses `sort -V`,

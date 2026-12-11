@@ -1,5 +1,5 @@
-// Dev-only (Windows QA): the game files for a Minecraft version the Flint launcher hasn't downloaded (say 26.1.2, when the
-// launcher only has 26.1.1's version file). Everything missing is fetched once into %USERPROFILE%\FlintQA\mc-cache, never
+// Dev-only (Windows QA): the game files for a Minecraft version the TGG Client launcher hasn't downloaded (say 26.1.2, when the
+// launcher only has 26.1.1's version file). Everything missing is fetched once into %USERPROFILE%\TGGQA\mc-cache, never
 // into the launcher's own folder, which is only read. Every file is checked against the sha1 its publisher lists before it
 // is used: the version file against Mojang's version manifest, the client jar, libraries and asset index against the
 // version file, each asset object against its own name (its sha1), and Fabric's libraries against Fabric's profile.

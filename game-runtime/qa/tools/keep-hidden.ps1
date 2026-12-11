@@ -4,7 +4,7 @@
 #   screen, where it keeps rendering (it isn't minimised: Minecraft can't draw into a minimised window);
 # - a test launcher (flint-0.5.5-perf, flint-0.6.0-perf, any flint-*-perf process) is minimised without activating it;
 # - the window that was in front before is given the front back.
-# The owner's installed Flint (flint-app.exe) is never touched. Runs until killed or for -Hours.
+# The owner's installed TGG Client (flint-app.exe) is never touched. Runs until killed or for -Hours.
 # usage: powershell -NoProfile -ExecutionPolicy Bypass -File keep-hidden.ps1 [-Hours 8]
 param([double]$Hours = 8)
 
@@ -40,7 +40,7 @@ public static class KeepHidden {
 
 	static readonly System.Collections.Generic.Dictionary<uint, bool> bench = new System.Collections.Generic.Dictionary<uint, bool>();
 
-	/** Whether the window's Java was started for a benchmark: its command line names FlintQA\games or FlintQA\launcher-bench. */
+	/** Whether the window's Java was started for a benchmark: its command line names TGGQA\games or TGGQA\launcher-bench. */
 	static bool IsBench(IntPtr hwnd) {
 		uint pid;
 		GetWindowThreadProcessId(hwnd, out pid);

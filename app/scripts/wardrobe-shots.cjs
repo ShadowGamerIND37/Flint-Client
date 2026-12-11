@@ -109,7 +109,7 @@ const category = async (page, name) => {
     await category(page, "Pets");
     await shot("empty-pets");
 
-    // A kind Flint doesn't know yet shows under More.
+    // A kind TGG Client doesn't know yet shows under More.
     await open(page, "v2,future");
     await category(page, "More");
     await page.locator(".wd-card").first().click();

@@ -1455,9 +1455,15 @@
   "settings.audio.volume.value": "{percent} %",
   "settings.folder.open": "Ouvrir",
   "settings.folder.openFailed": "Impossible d’ouvrir le dossier",
+  "settings.general.about.available": "TGGClient {version} est disponible",
+  "settings.general.about.check": "Rechercher des mises à jour",
+  "settings.general.about.checking": "Vérification…",
   "settings.general.about.desc": "Version {version} · {platform} {arch}",
+  "settings.general.about.downloading": "Téléchargement de TGGClient {version}",
   "settings.general.about.keywords": "mise à jour maj nouvelle version numéro propos",
+  "settings.general.about.restart": "Redémarrer TGGClient pour terminer la mise à jour",
   "settings.general.about.title": "À propos de TGGClient",
+  "settings.general.about.upToDate": "Vous êtes à jour",
   "settings.general.discord.desc": "Indique sur Discord que vous êtes dans TGGClient, et à quoi vous jouez une fois la partie lancée.",
   "settings.general.discord.keywords": "statut activité présence profil",
   "settings.general.discord.noteConnected": "Partagé avec Discord en ce moment.",
@@ -2405,6 +2411,5 @@
   "workspace.added.loader": "Fabric Loader est passé de {from} à {to}, la version dont {names} a besoin.",
   "workspace.added.installed": "Ce dont ils ont besoin a aussi été ajouté : {names}.",
   "workspace.row.custom": "Votre fichier",
-  "workspace.row.customHint": "Un fichier de mod personnel que Modrinth ne connaît pas. TGGClient lit son nom, sa version et ses dépendances dans le .jar.",
-  "settings.general.about.updatesComingSoon": "Les mises à jour automatiques arrivent bientôt"
+  "workspace.row.customHint": "Un fichier de mod personnel que Modrinth ne connaît pas. TGGClient lit son nom, sa version et ses dépendances dans le .jar."
 }

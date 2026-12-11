@@ -1,4 +1,4 @@
-// Dev-only: Java 25's start-up cache for a QA launch, as the Flint app uses it (app/src-tauri/src/jvmcache.rs), for both QA
+// Dev-only: Java 25's start-up cache for a QA launch, as the TGG Client app uses it (app/src-tauri/src/jvmcache.rs), for both QA
 // runners (FLINTQA_AOT=DIR): the client jar becomes an unsigned copy (qa/tools/Unsign.java, as the app's
 // unsigned_client_jar); without a cache for this Minecraft the launch records the classes it loads, and the cache is built
 // after the game exits cleanly; with one, the launch starts from it. One cache per Minecraft version in DIR (the QA runs

@@ -9,15 +9,15 @@
 //        [--no-runtime] [--mods DIR] [--options K:V,K:V] [--java 8|21]
 //
 // - Build first (from game-runtime): ./gradlew -p legacy189 build && ./gradlew -p qa/legacy189 build
-// - Game folders and results live in %USERPROFILE%\FlintQA (games\<game>, runs\<run>), never in the owner's profiles; the
-//   game's files come from %USERPROFILE%\FlintQA\mc-cache, every one checked against its publisher's sha1 (Mojang's version
+// - Game folders and results live in %USERPROFILE%\TGGQA (games\<game>, runs\<run>), never in the owner's profiles; the
+//   game's files come from %USERPROFILE%\TGGQA\mc-cache, every one checked against its publisher's sha1 (Mojang's version
 //   file and manifest; Fabric's and Ornithe's mavens publish a .sha1 beside each jar the profile lists without one).
 // - Mods: Flint's 1.8.9 runtime (build/mc-1.8.9/libs) and the QA tour (qa/build/mc-1.8.9/libs); --no-runtime leaves Flint
 //   out (the baseline for FPS comparisons); --mods adds every jar in DIR.
-// - Only one game runs at a time on this machine: the runner creates %USERPROFILE%\FlintQA\game.lock exclusively before
+// - Only one game runs at a time on this machine: the runner creates %USERPROFILE%\TGGQA\game.lock exclusively before
 //   launching and deletes it when the game exits. A lock younger than 15 minutes means another game is running: wait and
 //   retry. An older one is stale and is taken over.
-// - Offline QA identity ("FlintQA", access token 0). Muted. The window is kept behind the owner's windows unless --front.
+// - Offline QA identity ("TGGQA", access token 0). Muted. The window is kept behind the owner's windows unless --front.
 // Prints every "QA PASS/FAIL/FPS" line and the summary; exit code 0 when the tour finished with no failures.
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -34,7 +34,7 @@ const REPO = path.resolve(HERE, "..", "..");
 const APP_DATA = ["TGGClient", "Flint Client", "com.flintclient.desktop"].map((name) => path.join(process.env.APPDATA, name)).find((dir) => fs.existsSync(dir))
 	?? path.join(process.env.APPDATA, "TGGClient");
 const GAME_ROOT = path.join(APP_DATA, "minecraft");
-const QA_ROOT = path.join(os.homedir(), "FlintQA");
+const QA_ROOT = path.join(os.homedir(), "TGGQA");
 const CACHE_ROOT = path.join(QA_ROOT, "mc-cache");
 const LOCK = path.join(QA_ROOT, "game.lock");
 const LOCK_STALE_MS = 15 * 60 * 1000;
@@ -277,7 +277,7 @@ function argv(game, natives, out, script, args, files) {
 		`-Dflintqa.script=${script}`, `-Dflintqa.out=${out}`,
 		// FLINTQA_CP: extra jars on the class path (the launcher-provisioned Recap encoder, say), ";"-separated (as run_qa_windows.mjs).
 		"-cp", [...files.jars, ...(process.env.FLINTQA_CP ? process.env.FLINTQA_CP.split(";").filter(Boolean) : [])].join(";")];
-	const game_ = ["--username", "FlintQA", "--version", fabric.id, "--gameDir", game, "--assetsDir", files.assetsDir,
+	const game_ = ["--username", "TGGQA", "--version", fabric.id, "--gameDir", game, "--assetsDir", files.assetsDir,
 		"--assetIndex", vanilla.assetIndex.id, "--uuid", "f1e7a00000004000800000000000f1a7", "--accessToken", "0", "--userProperties", "{}",
 		"--userType", "legacy"];
 	if (args.size) {

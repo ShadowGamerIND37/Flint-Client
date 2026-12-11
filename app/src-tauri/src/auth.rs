@@ -941,7 +941,7 @@ pub fn auth_qa_account(state: State<'_, AppState>) -> CmdResult<StoredAccount> {
     }
     let account = StoredAccount {
         uuid: "00000000000040008000000000f11a7e".into(),
-        username: "FlintQA".into(),
+        username: "TGGQA".into(),
         skin_url: None,
         skin_model: Some("classic".into()),
         added_at: now_secs(),
@@ -1029,7 +1029,7 @@ mod tests {
     #[test]
     fn only_a_real_account_is_signed_in_ahead_and_only_where_that_never_asks() {
         let real = StoredAccount { uuid: "u1".into(), username: "Player".into(), ..Default::default() };
-        let qa = StoredAccount { uuid: "qa".into(), username: "FlintQA".into(), qa: true, ..Default::default() };
+        let qa = StoredAccount { uuid: "qa".into(), username: "TGGQA".into(), qa: true, ..Default::default() };
         assert_eq!(renew_ahead_for(true, Some(real.clone())).as_deref(), Some("u1"));
         assert_eq!(renew_ahead_for(false, Some(real)), None, "the macOS Keychain or a Linux keyring may ask the player");
         assert_eq!(renew_ahead_for(true, Some(qa)), None, "the offline QA identity has nothing to renew");
@@ -1295,7 +1295,7 @@ mod tests {
     fn a_test_identity_gets_an_offline_session_and_unknown_accounts_none() {
         let (_dir, state, _store) = state_with_store();
         let mut file = AccountsFile::default();
-        file.accounts.push(StoredAccount { uuid: "q".into(), username: "FlintQA".into(), qa: true, ..Default::default() });
+        file.accounts.push(StoredAccount { uuid: "q".into(), username: "TGGQA".into(), qa: true, ..Default::default() });
         file.accounts.push(StoredAccount { uuid: "m".into(), username: "Steve".into(), ..Default::default() });
         file.accounts.push(StoredAccount { uuid: "o".into(), username: "OfflinePlayer".into(), offline: true, ..Default::default() });
         save_accounts(&state, &file).unwrap();

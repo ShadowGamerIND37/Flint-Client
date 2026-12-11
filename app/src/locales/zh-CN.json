@@ -1395,9 +1395,15 @@
   "settings.audio.volume.value": "{percent}%",
   "settings.folder.open": "打开",
   "settings.folder.openFailed": "无法打开文件夹",
+  "settings.general.about.available": "TGGClient {version} 可用",
+  "settings.general.about.check": "检查更新",
+  "settings.general.about.checking": "检查中…",
   "settings.general.about.desc": "版本 {version} · {platform} {arch}",
+  "settings.general.about.downloading": "正在下载 TGGClient {version}",
   "settings.general.about.keywords": "版本 构建 更新 发布 version build update release",
+  "settings.general.about.restart": "重启 TGGClient 以完成更新",
   "settings.general.about.title": "关于 TGGClient",
+  "settings.general.about.upToDate": "已是最新版本",
   "settings.general.discord.desc": "在 Discord 上显示你正在使用 TGGClient，游戏开始后显示你在玩什么。",
   "settings.general.discord.keywords": "discord 状态 动态 活动 rich presence activity status profile",
   "settings.general.discord.noteConnected": "已与 Discord 共享。",
@@ -2309,6 +2315,5 @@
   "workspace.added.loader": "Fabric Loader 已从 {from} 更改为 {to}，因为 {names} 需要它。",
   "workspace.added.installed": "还添加了它们需要的内容：{names}。",
   "workspace.row.custom": "你的文件",
-  "workspace.row.customHint": "Modrinth 不认识的你自己的模组文件。TGGClient 会从 jar 中读取它的名称、版本和依赖。",
-  "settings.general.about.updatesComingSoon": "自动更新即将推出"
+  "workspace.row.customHint": "Modrinth 不认识的你自己的模组文件。TGGClient 会从 jar 中读取它的名称、版本和依赖。"
 }

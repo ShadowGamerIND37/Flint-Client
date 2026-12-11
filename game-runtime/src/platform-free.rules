@@ -5,12 +5,12 @@
 # file, with the files Minecraft 1.8.9 compiles (src/mc189/shared-sources.rules), and fails the build otherwise.
 # Same forms as shared-sources.rules: include GLOB, skip PATH.
 
-# Flint's log, without the 26.x entry point.
-include FlintLog.java
+# TGG Client's log, without the 26.x entry point.
+include TGGLog.java
 # Start-up timings for the log, and the worker that loads the Right Shift menu's classes ahead.
 include StartupTrace.java
 # Which features this release ships with (compile-time switches).
-include FlintFeatures.java
+include TGGFeatures.java
 include ClassWarmer.java
 # The saved settings and layouts every screen reads, and the quick state lookup over them.
 include control/ControlState.java
@@ -20,7 +20,7 @@ include control/feature/ServerRules.java
 # Recap: the clips engine's API and the library, and Recap's own screens' helpers.
 include control/feature/clips/**
 include control/recap/**
-# The count of what Flint keeps on the GPU (the mask atlas reports its textures).
+# The count of what TGG Client keeps on the GPU (the mask atlas reports its textures).
 include graphics/GpuResourceTracker.java
 # Canvas, text, the mask atlas, icons, card pictures (FontPreload prepares 26.x's TrueType fonts: engine code).
 include render/**
@@ -28,8 +28,8 @@ skip render/FontPreload.java
 # The kit: nodes, controls, focus, scrolling, the kit screen.
 include ui/kit/**
 include ui/Motion.java
-include ui/FlintFrame.java
-# This launch's menu wallpaper (the Flint app picks it).
+include ui/TGGFrame.java
+# This launch's menu wallpaper (the TGG Client app picks it).
 include ui/MenuWallpaper.java
 # The Right Shift menu.
 include control/rshift/**
@@ -45,9 +45,9 @@ include control/editor/**
 include control/platform/HookGuard.java
 # The frame times FPS reads (each engine records them from its own frame hook).
 include perf/FrameStats.java
-# The game link to the Flint app (Music Player asks it what's playing; the account card its accounts).
+# The game link to the TGG Client app (Music Player asks it what's playing; the account card its accounts).
 include module/account/LauncherLink.java
-# Friends and the Flint Store through the same link (the Friends and Cosmetics windows), and the credential guard.
+# Friends and the TGG Client Store through the same link (the Friends and Cosmetics windows), and the credential guard.
 include module/social/**
 # Clip POV: the timeline/world sidecar formats, the recorder rings and the viewer entry point (clips/pov, pure JDK).
 include clips/pov/*.java

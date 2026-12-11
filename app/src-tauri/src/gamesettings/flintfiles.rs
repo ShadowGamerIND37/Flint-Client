@@ -96,14 +96,14 @@ pub fn valid_layout_id(id: &str) -> bool {
 
 /// TGGClient's files in one profile.
 #[derive(Clone, Debug, Default, PartialEq)]
-pub struct FlintDocs {
+pub struct TGGDocs {
     /// Layouts by id, sorted.
     pub layouts: Vec<(String, JsonFile)>,
     pub control_center: JsonFileOrMissing,
     pub shortcuts: JsonFileOrMissing,
 }
 
-/// `JsonFile` with a default, so `FlintDocs` can derive one.
+/// `JsonFile` with a default, so `TGGDocs` can derive one.
 #[derive(Clone, Debug, PartialEq)]
 pub struct JsonFileOrMissing(pub JsonFile);
 
@@ -117,9 +117,9 @@ impl Default for JsonFileOrMissing {
 pub type Seen = Vec<(String, Option<Vec<u8>>)>;
 
 /// Reads TGGClient's files under `profile_dir`; also returns what was read, for the plan's fingerprint.
-pub fn load(profile_dir: &Path) -> (FlintDocs, Seen) {
+pub fn load(profile_dir: &Path) -> (TGGDocs, Seen) {
     let mut seen = Vec::new();
-    let mut docs = FlintDocs::default();
+    let mut docs = TGGDocs::default();
     if let Ok(entries) = std::fs::read_dir(profile_dir.join(LAYOUTS_DIR)) {
         let mut ids: Vec<String> = entries
             .flatten()
@@ -151,7 +151,7 @@ pub fn layout_path(id: &str) -> String {
 
 /// What copying TGGClient's files would change in one destination.
 #[derive(Default)]
-pub struct FlintPlan {
+pub struct TGGPlan {
     pub changes: Vec<PlanChange>,
     pub skipped: Vec<PlanSkip>,
     pub unchanged: usize,
@@ -160,8 +160,8 @@ pub struct FlintPlan {
 
 /// Plans the chosen TGGClient categories from `source` into `target`. `excluded` holds setting ids the person
 /// left out.
-pub fn plan(source: &FlintDocs, source_name: &str, target: &FlintDocs, categories: &[SyncCategory], excluded: &HashSet<String>) -> FlintPlan {
-    let mut out = FlintPlan::default();
+pub fn plan(source: &TGGDocs, source_name: &str, target: &TGGDocs, categories: &[SyncCategory], excluded: &HashSet<String>) -> TGGPlan {
+    let mut out = TGGPlan::default();
     let layouts = categories.contains(&SyncCategory::HudLayouts);
     let prefs = categories.contains(&SyncCategory::ControlCenter);
     if layouts {
@@ -176,11 +176,11 @@ pub fn plan(source: &FlintDocs, source_name: &str, target: &FlintDocs, categorie
     out
 }
 
-fn skip(out: &mut FlintPlan, id: Option<String>, label: impl Into<String>, category: SyncCategory, reason: impl Into<String>) {
+fn skip(out: &mut TGGPlan, id: Option<String>, label: impl Into<String>, category: SyncCategory, reason: impl Into<String>) {
     out.skipped.push(PlanSkip { setting_id: id, label: label.into(), category, reason: reason.into() });
 }
 
-fn left_out(excluded: &HashSet<String>, id: &str, out: &mut FlintPlan, label: &str, category: SyncCategory) -> bool {
+fn left_out(excluded: &HashSet<String>, id: &str, out: &mut TGGPlan, label: &str, category: SyncCategory) -> bool {
     if excluded.contains(id) {
         skip(out, Some(id.to_owned()), label, category, "You left this out.");
         return true;
@@ -193,7 +193,7 @@ fn layout_name(id: &str, file: &JsonFile) -> String {
     format!("Layout “{}”", name.unwrap_or(id))
 }
 
-fn plan_layouts(source: &FlintDocs, source_name: &str, target: &FlintDocs, excluded: &HashSet<String>, out: &mut FlintPlan) {
+fn plan_layouts(source: &TGGDocs, source_name: &str, target: &TGGDocs, excluded: &HashSet<String>, out: &mut TGGPlan) {
     let category = SyncCategory::HudLayouts;
     if source.layouts.is_empty() {
         skip(out, None, "HUD layouts", category, format!("{source_name} has no HUD layouts yet."));
@@ -277,11 +277,11 @@ fn show(value: Option<&Json>, section: &str, key: &str) -> String {
     }
 }
 
-fn plan_control_center(source: &FlintDocs, source_name: &str, target: &FlintDocs, layouts: bool, prefs: bool, excluded: &HashSet<String>, out: &mut FlintPlan) {
+fn plan_control_center(source: &TGGDocs, source_name: &str, target: &TGGDocs, layouts: bool, prefs: bool, excluded: &HashSet<String>, out: &mut TGGPlan) {
     let category = SyncCategory::ControlCenter;
     let src = &source.control_center.0;
     let dst = &target.control_center.0;
-    let refuse = |out: &mut FlintPlan, reason: String| {
+    let refuse = |out: &mut TGGPlan, reason: String| {
         if prefs {
             skip(out, None, "Control Center preferences", category, reason.clone());
         }
@@ -425,7 +425,7 @@ fn show_shortcuts(names: &[Option<String>]) -> String {
     if named.is_empty() { "None".into() } else { named.join(", ") }
 }
 
-fn plan_shortcuts(source: &FlintDocs, source_name: &str, target: &FlintDocs, excluded: &HashSet<String>, out: &mut FlintPlan) {
+fn plan_shortcuts(source: &TGGDocs, source_name: &str, target: &TGGDocs, excluded: &HashSet<String>, out: &mut TGGPlan) {
     let category = SyncCategory::ServerShortcuts;
     let id = "serverShortcuts";
     let label = "Server shortcuts";
@@ -454,7 +454,7 @@ fn plan_shortcuts(source: &FlintDocs, source_name: &str, target: &FlintDocs, exc
     if left_out(excluded, id, out, label, category) {
         return;
     }
-    // FlintConfig keeps only `shortcuts`, but anything else already in the file stays as found.
+    // TGGConfig keeps only `shortcuts`, but anything else already in the file stays as found.
     root.insert("shortcuts".into(), list.clone());
     let names = |file: &JsonFile| shortcut_names(file).map(|n| show_shortcuts(&n)).unwrap_or_else(|| "None".into());
     out.changes.push(PlanChange {
@@ -484,8 +484,8 @@ mod tests {
         (id.to_owned(), file(value))
     }
 
-    fn docs(layouts: Vec<(String, JsonFile)>, cc: JsonFile, shortcuts: JsonFile) -> FlintDocs {
-        FlintDocs { layouts, control_center: JsonFileOrMissing(cc), shortcuts: JsonFileOrMissing(shortcuts) }
+    fn docs(layouts: Vec<(String, JsonFile)>, cc: JsonFile, shortcuts: JsonFile) -> TGGDocs {
+        TGGDocs { layouts, control_center: JsonFileOrMissing(cc), shortcuts: JsonFileOrMissing(shortcuts) }
     }
 
     fn none() -> HashSet<String> {
@@ -630,7 +630,7 @@ mod tests {
         let written: Json = serde_json::from_slice(&plan.writes[0].bytes).unwrap();
         assert_eq!(written, json!({ "shortcuts": [{ "name": "Hub", "address": "hub.example.net" }, null], "extra": 1 }));
         assert_eq!((plan.changes[0].current.as_str(), plan.changes[0].proposed.as_str()), ("None", "Hub"));
-        // Into a profile without the file: just the list, as FlintConfig writes it.
+        // Into a profile without the file: just the list, as TGGConfig writes it.
         let empty = docs(vec![], JsonFile::Missing, JsonFile::Missing);
         let fresh = super::plan(&source, "Main", &empty, &[SyncCategory::ServerShortcuts], &none());
         let written: Json = serde_json::from_slice(&fresh.writes[0].bytes).unwrap();

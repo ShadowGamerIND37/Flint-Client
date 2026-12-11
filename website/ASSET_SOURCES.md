@@ -1,6 +1,6 @@
 # Website asset notes
 
-- `assets/tggclient-logo.webp` — TGGClient logo from the application brand assets.
+- `assets/flintclient-logo.webp` — TGGClient logo from the application brand assets.
 - `assets/minecraft-26-1.jpg` — Minecraft.net, [Tiny Takeover drop](https://www.minecraft.net/en-us/article/play-the-tiny-takeover-drop).
 - `assets/minecraft-26-2.jpg` — Minecraft.net, [Java Edition 26.2](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-2).
 - `assets/minecraft-26-3.jpg` — Minecraft.net, [Java Edition 26.3](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3).

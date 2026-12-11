@@ -1,5 +1,5 @@
 #version 150
-// Flint (Mob Overlay's outline thickness): Minecraft 1.21.1's outline blur with the radius read from a uniform (Minecraft's
+// TGG Client (Mob Overlay's outline thickness): Minecraft 1.21.1's outline blur with the radius read from a uniform (Minecraft's
 // own copy fixes it at 2).
 
 uniform sampler2D DiffuseSampler;

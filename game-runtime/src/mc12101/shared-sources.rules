@@ -8,13 +8,13 @@
 # switched off with the reason on their page (compat/McCompat.unavailable).
 
 # ---------- input events: 1.21.9's records are TGGClient's own here (compat/input), and the overrides take 1.21.1's raw values ----------
-replace net.minecraft.client.input. com.flintclient.client.compat.input.
+replace net.minecraft.client.input. com.tggclient.client.compat.input.
 s-in {platform/HostScreen.java,ui/kit/InlineConfirm.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean keyPressed\(((?:[\w.]+\.)?KeyEvent) (\w+)\) \{ => public boolean keyPressed(int flint\$key, int flint\$scancode, int flint\$modifiers) {\n\t\t$1 $2 = new $1(flint\$key, flint\$scancode, flint\$modifiers);
 s-in {platform/HostScreen.java,ui/screen/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/WorldMapScreen.java} public boolean keyReleased\(KeyEvent (\w+)\) \{ => public boolean keyReleased(int flint\$key, int flint\$scancode, int flint\$modifiers) {\n\t\tKeyEvent $1 = new KeyEvent(flint\$key, flint\$scancode, flint\$modifiers);
 s-in {platform/HostScreen.java,ui/screen/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean charTyped\(CharacterEvent (\w+)\) \{ => public boolean charTyped(char flint\$char, int flint\$modifiers) {\n\t\tCharacterEvent $1 = new CharacterEvent(flint\$char, flint\$modifiers);
-s-in {platform/HostScreen.java,ui/kit/InlineConfirm.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean mouseClicked\(MouseButtonEvent (\w+), boolean (\w+)\) \{ => public boolean mouseClicked(double flint\$x, double flint\$y, int flint\$button) {\n\t\tMouseButtonEvent $1 = com.flintclient.client.compat.input.Events.mouse(flint\$x, flint\$y, flint\$button);\n\t\tboolean $2 = com.flintclient.client.compat.input.Events.doubleClick(flint\$x, flint\$y, flint\$button);
-s-in {platform/HostScreen.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean mouseReleased\(MouseButtonEvent (\w+)\) \{ => public boolean mouseReleased(double flint\$x, double flint\$y, int flint\$button) {\n\t\tMouseButtonEvent $1 = com.flintclient.client.compat.input.Events.mouse(flint\$x, flint\$y, flint\$button);
-s-in {platform/HostScreen.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean mouseDragged\(MouseButtonEvent (\w+), double (\w+), double (\w+)\) \{ => public boolean mouseDragged(double flint\$x, double flint\$y, int flint\$button, double $2, double $3) {\n\t\tMouseButtonEvent $1 = com.flintclient.client.compat.input.Events.mouse(flint\$x, flint\$y, flint\$button);
+s-in {platform/HostScreen.java,ui/kit/InlineConfirm.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean mouseClicked\(MouseButtonEvent (\w+), boolean (\w+)\) \{ => public boolean mouseClicked(double flint\$x, double flint\$y, int flint\$button) {\n\t\tMouseButtonEvent $1 = com.tggclient.client.compat.input.Events.mouse(flint\$x, flint\$y, flint\$button);\n\t\tboolean $2 = com.tggclient.client.compat.input.Events.doubleClick(flint\$x, flint\$y, flint\$button);
+s-in {platform/HostScreen.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean mouseReleased\(MouseButtonEvent (\w+)\) \{ => public boolean mouseReleased(double flint\$x, double flint\$y, int flint\$button) {\n\t\tMouseButtonEvent $1 = com.tggclient.client.compat.input.Events.mouse(flint\$x, flint\$y, flint\$button);
+s-in {platform/HostScreen.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean mouseDragged\(MouseButtonEvent (\w+), double (\w+), double (\w+)\) \{ => public boolean mouseDragged(double flint\$x, double flint\$y, int flint\$button, double $2, double $3) {\n\t\tMouseButtonEvent $1 = com.tggclient.client.compat.input.Events.mouse(flint\$x, flint\$y, flint\$button);
 s-in ui/widget/*.java public void onPress\(InputWithModifiers \w+\) \{ => public void onPress() {
 s-in ui/widget/*.java super\.onPress\(\w+\) => super.onPress()
 # …and their calls on the screens and widgets they extend, in 1.21.1's form.
@@ -26,9 +26,9 @@ s-in {ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,c
 
 # ---------- GUI drawing (compat/GraphicsBridge): the 2D pose, pipelines, colours, fonts, textures ----------
 s-in ** \b(graphics|g|guiGraphics|graphics\(\))\.pose\(\) => $1.pose2d()
-replace net.minecraft.client.renderer.RenderPipelines com.flintclient.client.compat.RenderPipelines
-replace net.minecraft.util.ARGB com.flintclient.client.compat.ARGB
-replace net.minecraft.network.chat.FontDescription com.flintclient.client.compat.FontDescription
+replace net.minecraft.client.renderer.RenderPipelines com.tggclient.client.compat.RenderPipelines
+replace net.minecraft.util.ARGB com.tggclient.client.compat.ARGB
+replace net.minecraft.network.chat.FontDescription com.tggclient.client.compat.FontDescription
 # 1.21.1's dynamic textures have no debug label.
 s-in ** new DynamicTexture\((?:\(\) -> (?:"[^"]*"|[^,"])+|\w+::toString), => new DynamicTexture(
 s-in {platform/Texture.java,control/platform/Mc263Overlay.java} super\((?:\(\) -> \w+|\w+::toString), (\w+)\); => super($1);
@@ -47,10 +47,10 @@ s-in ** (\w+)\.getCategory\(\)\.label\(\)\.getString\(\) => net.minecraft.client
 replace Minecraft.getInstance().hasShiftDown() net.minecraft.client.gui.screens.Screen.hasShiftDown()
 
 # ---------- render states: 1.21.1 draws entities straight from the game; TGGClient's hooks fill stand-ins (compat/state) ----------
-replace net.minecraft.client.renderer.entity.state. com.flintclient.client.compat.state.
-replace net.minecraft.client.renderer.state. com.flintclient.client.compat.state.
-replace net.minecraft.client.renderer.SubmitNodeCollector com.flintclient.client.compat.state.SubmitNodeCollector
-replace net.minecraft.client.renderer.item.ItemModelResolver com.flintclient.client.compat.state.ItemModelResolver
+replace net.minecraft.client.renderer.entity.state. com.tggclient.client.compat.state.
+replace net.minecraft.client.renderer.state. com.tggclient.client.compat.state.
+replace net.minecraft.client.renderer.SubmitNodeCollector com.tggclient.client.compat.state.SubmitNodeCollector
+replace net.minecraft.client.renderer.item.ItemModelResolver com.tggclient.client.compat.state.ItemModelResolver
 # 1.21.1's PlayerSkin names its texture and model directly.
 s-in ** \.body\(\)\.texturePath\(\) => .texture()
 s-in ** \bPlayerModelType\.(SLIM|WIDE) => net.minecraft.client.resources.PlayerSkin.Model.$1
@@ -73,7 +73,7 @@ s-in ** \.isSolidRender\(\) => .isSolidRender(net.minecraft.world.level.EmptyBlo
 s-in ** Direction\.getApproximateNearest\( => Direction.getNearest(
 s-in {control/platform/Mc263SoundFilters.java,control/platform/sound/SoundPhysics.java} mainCamera\(\)\.position\(\) => mainCamera().getPosition()
 replace SoundSource.UI SoundSource.MASTER
-replace Screenshot.takeScreenshot( com.flintclient.client.compat.McCompat.takeScreenshot(
+replace Screenshot.takeScreenshot( com.tggclient.client.compat.McCompat.takeScreenshot(
 # 1.21.1 keeps item cooldowns per item.
 s-in {control/platform/Mc263GameData.java,control/platform/Mc263LookMods.java,control/platform/Mc263Overlay.java} (cooldowns|getCooldowns\(\))\.(isOnCooldown|getCooldownPercent)\((\w+)(\)|, ) => $1.$2($3.getItem()$4
 s-in control/platform/Mc263GameData.java cooldowns\.getCooldownGroup\((\w+(?:\[\w+\])?)\) => net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey($1.getItem())
@@ -86,7 +86,7 @@ file control/model/ModuleDescriptor.java
 # (after the settings are built, so the page keeps every row the catalog names, shown off with the reason). Module
 # descriptions are built on TGGClient's settings thread while Minecraft is still starting (ControlState.readAhead), so what
 # this asks touches nothing of Minecraft's: McCompat would, and the two threads could wait on each other for good.
-s (\t\tthis\.status = Objects\.requireNonNull\(status\);\n) => \t\tString flint\$unavailable = com.flintclient.client.compat.ModuleAvailability.unavailable(id);\n\t\tif (flint\$unavailable != null) {\n\t\t\tstatus = Status.BLOCKED;\n\t\t\tstatusNote = flint\$unavailable;\n\t\t}\n$1
+s (\t\tthis\.status = Objects\.requireNonNull\(status\);\n) => \t\tString flint\$unavailable = com.tggclient.client.compat.ModuleAvailability.unavailable(id);\n\t\tif (flint\$unavailable != null) {\n\t\t\tstatus = Status.BLOCKED;\n\t\t\tstatusNote = flint\$unavailable;\n\t\t}\n$1
 
 # ---------- tooltip images: 1.21.1's take no font for their height and no size to draw in ----------
 s-in {control/platform/Mc263Food.java,control/platform/Mc263Containers.java} public int getHeight\(Font font\) => public int getHeight()
@@ -101,8 +101,8 @@ s import net\.minecraft\.world\.item\.component\.Consumable;\n =>
 s import net\.minecraft\.world\.item\.component\.TooltipDisplay;\n =>
 s* import net\.minecraft\.world\.item\.consume_effects\.\w+;\n =>
 s stack\.has\(DataComponents\.CONSUMABLE\) \? stack\.get\(DataComponents\.FOOD\) : null => stack.get(DataComponents.FOOD)
-s (?s)(private static boolean rotten\(ItemStack stack\) \{\n).*?\n\t\}\n => $1\t\treturn com.flintclient.client.compat.FoodEffects.harmful(stack);\n\t}\n
-s (?s)\t\tConsumable consumable = stack\.get\(DataComponents\.CONSUMABLE\);\n\t\tif \(consumable != null\) \{.*?\n\t\t\}\n(\t\treturn health;) => \t\thealth += com.flintclient.client.compat.FoodEffects.regeneration(stack);\n$1
+s (?s)(private static boolean rotten\(ItemStack stack\) \{\n).*?\n\t\}\n => $1\t\treturn com.tggclient.client.compat.FoodEffects.harmful(stack);\n\t}\n
+s (?s)\t\tConsumable consumable = stack\.get\(DataComponents\.CONSUMABLE\);\n\t\tif \(consumable != null\) \{.*?\n\t\t\}\n(\t\treturn health;) => \t\thealth += com.tggclient.client.compat.FoodEffects.regeneration(stack);\n$1
 s stack\.getOrDefault\(DataComponents\.TOOLTIP_DISPLAY, TooltipDisplay\.DEFAULT\)\.hideTooltip\(\) => stack.has(DataComponents.HIDE_TOOLTIP)
 # The food line in F3: 1.21.1's debug screen is a fixed list, so it is added to the game information (mixin.feature.DebugOverlayFoodMixin) whenever the setting isn't Never.
 s (?s)\tstatic final class Debug implements DebugScreenEntry \{.*\n\t\}\n\}\n?$ => \tstatic final class Debug {\n\t\tprivate static final DecimalFormat SATURATION = new DecimalFormat("#.##");\n\t\tprivate static final DecimalFormat EXHAUSTION = new DecimalFormat("0.00");\n\t\tprivate static final DecimalFormat EXHAUSTION_MAX = new DecimalFormat("#.##");\n\n\t\tstatic void sync(ModuleState state) {\n\t\t}\n\n\t\t/** The line for the F3 screen's game information, or null. */\n\t\tstatic @Nullable String line() {\n\t\t\tPlayer player = Minecraft.getInstance().player;\n\t\t\tif (player == null || !GUARD.on() || !Mods.on(MODULE) || Mods.state(MODULE).option(Saturation.DEBUG) == 0) {\n\t\t\t\treturn null;\n\t\t\t}\n\t\t\treturn "hunger: " + player.getFoodData().getFoodLevel() + ", sat: " + SATURATION.format(saturation(player)) + ", exh: "\n\t\t\t\t+ EXHAUSTION.format(exhaustion(player)) + "/" + EXHAUSTION_MAX.format(FoodRegen.MAX_EXHAUSTION);\n\t\t}\n\t}\n\n\t/** Saturation's line on the F3 screen, or null. */\n\tpublic static @Nullable String debugLine() {\n\t\treturn Debug.line();\n\t}\n}\n
@@ -127,12 +127,12 @@ file control/platform/BuiltInResources.java
 s (?s)\t\t@Override\n\t\tpublic <T> @Nullable T getMetadataSection\(MetadataSectionType<T> type\) \{.*?\n\t\t\}\n => \t\t@Override\n\t\t@SuppressWarnings("unchecked")\n\t\tpublic <T> @Nullable T getMetadataSection(net.minecraft.server.packs.metadata.MetadataSectionSerializer<T> type) {\n\t\t\tif (type != PackMetadataSection.TYPE) {\n\t\t\t\treturn null;\n\t\t\t}\n\t\t\treturn (T) new PackMetadataSection(Component.literal("TGGClient's built-in assets"), SharedConstants.getCurrentVersion().getPackVersion(PackType.CLIENT_RESOURCES), Optional.empty());\n\t\t}\n
 
 file control/platform/Mc263ChatScreen.java
-s search\.mouseClicked\(event, false\) => com.flintclient.client.compat.input.Events.mouseClicked(search, event, false)
-s box\.keyPressed\(event\) => com.flintclient.client.compat.input.Events.keyPressed(box, event)
-s search\.charTyped\(event\) => com.flintclient.client.compat.input.Events.charTyped(search, event)
+s search\.mouseClicked\(event, false\) => com.tggclient.client.compat.input.Events.mouseClicked(search, event, false)
+s box\.keyPressed\(event\) => com.tggclient.client.compat.input.Events.keyPressed(box, event)
+s search\.charTyped\(event\) => com.tggclient.client.compat.input.Events.charTyped(search, event)
 
 file control/platform/Mc263Inventory.java
-s search\.keyPressed\(event\) => com.flintclient.client.compat.input.Events.keyPressed(search, event)
+s search\.keyPressed\(event\) => com.tggclient.client.compat.input.Events.keyPressed(search, event)
 
 file control/platform/Mc263ControlPlatform.java
 s getNarrator\(\)\.saySystemNow\(text\) => getNarrator().sayNow(text)
@@ -145,8 +145,8 @@ s entity\.getYRot\(partialTick\) => net.minecraft.util.Mth.lerp(partialTick, ent
 
 file control/platform/Mc263BetterF3.java
 # Custom F3 on 1.21.1's fixed F3 screen: its open switch is the debug overlay's (compat/DebugEntries).
-s net\.minecraft\.client\.gui\.components\.debug\.DebugScreenEntries => com.flintclient.client.compat.DebugScreenEntries
-s (Minecraft\.getInstance\(\)|mc)\.debugEntries => com.flintclient.client.compat.DebugEntries.get()
+s net\.minecraft\.client\.gui\.components\.debug\.DebugScreenEntries => com.tggclient.client.compat.DebugScreenEntries
+s (Minecraft\.getInstance\(\)|mc)\.debugEntries => com.tggclient.client.compat.DebugEntries.get()
 s server\.getForceLoadedChunks\(\) => server.getForcedChunks()
 s level\.isInsideBuildHeight\(pos\.getY\(\)\) => !level.isOutsideBuildHeight(pos.getY())
 s registryAccess\(\)\.lookupOrThrow\(Registries\.BIOME\) => registryAccess().registryOrThrow(Registries.BIOME)
@@ -183,7 +183,7 @@ file mixin/MinecraftMixin.java
 # fraction itself: Minecraft's GUI projection and every scissor here multiply by getGuiScale(), so the whole GUI then sits at
 # the fraction (given the whole step above, it drew 1.2x too large at 2.5: hotbar off screen, crosshair off centre).
 s Window;setGuiScale\(I\)V => Window;setGuiScale(D)V
-s private int flint\$guiScaleChosen\(int guiScale\) \{\n\t\tFontPreload\.guiScaleChosen\(guiScale\); => private double flint\$guiScaleChosen(double guiScale) {\n\t\tFontPreload.guiScaleChosen((int) guiScale);\n\t\tif (com.flintclient.client.platform.GuiScaleState.fractional() > 0) {\n\t\t\treturn com.flintclient.client.platform.GuiScaleState.fractional();\n\t\t}
+s private int flint\$guiScaleChosen\(int guiScale\) \{\n\t\tFontPreload\.guiScaleChosen\(guiScale\); => private double flint\$guiScaleChosen(double guiScale) {\n\t\tFontPreload.guiScaleChosen((int) guiScale);\n\t\tif (com.tggclient.client.platform.GuiScaleState.fractional() > 0) {\n\t\t\treturn com.tggclient.client.platform.GuiScaleState.fractional();\n\t\t}
 
 file mixin/feature/ChatListenerBubblesMixin.java
 s sender\.id\(\) => sender.getId()
@@ -263,7 +263,7 @@ s Minecraft\.getInstance\(\)\.debugEntries\.isCurrentlyEnabled\(DebugScreenEntri
 s McCompat\.mainCamera\(\)\.position\(\) => McCompat.mainCamera().getPosition()
 
 file control/platform/Mc263Fog.java
-s import net\.minecraft\.client\.renderer\.fog\.FogData; => import com.flintclient.client.compat.FogData;
+s import net\.minecraft\.client\.renderer\.fog\.FogData; => import com.tggclient.client.compat.FogData;
 
 file control/platform/Mc263Items.java
 s mainCamera\(\)\.yaw\(\) => mainCamera().getYRot()
@@ -278,7 +278,7 @@ s Ljava/lang/String;III\)V" => Ljava/lang/String;III)I"
 
 file control/model/mods/ParityReasons.java
 # Settings 1.21.1 can't honour say why (McCompat.settingUnavailable).
-s (public static @Nullable String reason\(ModuleState module, SettingDescriptor<\?> setting\) \{\n) => $1\t\tString flint\$version = com.flintclient.client.compat.McCompat.settingUnavailable(setting);\n\t\tif (flint\$version != null) {\n\t\t\treturn flint\$version;\n\t\t}\n
+s (public static @Nullable String reason\(ModuleState module, SettingDescriptor<\?> setting\) \{\n) => $1\t\tString flint\$version = com.tggclient.client.compat.McCompat.settingUnavailable(setting);\n\t\tif (flint\$version != null) {\n\t\t\treturn flint\$version;\n\t\t}\n
 
 file control/platform/Mc263LookMods.java
 # 1.21.1's getTexture loads an unregistered id from a file (and logs it missing): asked with a fallback instead.
@@ -355,17 +355,17 @@ file control/rshift/Catalog.java
 # own modules too, which 26.x leaves out only when they wait on another company's permission. A HUD look row the catalog
 # names for such a module is off with the reason (the module has no panel look while it can't be on).
 s (\t\t\tModuleDescriptor module = ModuleRegistry\.get\(owner\);\n)(\t\t\tif \(!panelLook\(module\)\) \{) => $1\t\t\tif (!module.status().usable()) {\n\t\t\t\treturn new Row(label, kind, null, null, false, false, module.statusNote());\n\t\t\t}\n$2
-s (\t\t\t// A module TGGClient keeps switched off \(it needs another company's permission\) gets no card\.\n\t\t\tif \(!module\.status\(\)\.usable\(\))\) \{ => $1 && module.statusNote() != null && !module.statusNote().equals(com.flintclient.client.compat.McCompat.unavailable(module.id()))) {
+s (\t\t\t// A module TGGClient keeps switched off \(it needs another company's permission\) gets no card\.\n\t\t\tif \(!module\.status\(\)\.usable\(\))\) \{ => $1 && module.statusNote() != null && !module.statusNote().equals(com.tggclient.client.compat.McCompat.unavailable(module.id()))) {
 
 # ---------- single lines ----------
 file control/platform/Mc263Features.java
 # 1.21.1 has no fog data or input records: TGGClient's own carry the same values (compat/FogData, compat/Input).
-s net\.minecraft\.client\.renderer\.fog\.FogData => com.flintclient.client.compat.FogData
-s net\.minecraft\.world\.entity\.player\.Input; => com.flintclient.client.compat.Input;
+s net\.minecraft\.client\.renderer\.fog\.FogData => com.tggclient.client.compat.FogData
+s net\.minecraft\.world\.entity\.player\.Input; => com.tggclient.client.compat.Input;
 s McCompat\.hud\(\)\.clearTitles\(\) => McCompat.hud().clear()
 
 file control/platform/Mc263GameOptions.java
-s mc\.disconnectFromWorld\(ClientLevel\.DEFAULT_QUIT_MESSAGE\) => com.flintclient.client.compat.McCompat.leaveWorld(mc)
+s mc\.disconnectFromWorld\(ClientLevel\.DEFAULT_QUIT_MESSAGE\) => com.tggclient.client.compat.McCompat.leaveWorld(mc)
 
 file control/platform/Mc263Inventory.java
 s mc\.schedule\( => mc.execute(
@@ -408,13 +408,13 @@ s minecraft\.mouseHandler\.getScaledYPos\(window\) => minecraft.mouseHandler.ypo
 
 file ui/Backdrop.java
 # 1.21.1 has no TextureContents (compat/TextureContents decodes the image the same way).
-s net\.minecraft\.client\.renderer\.texture\.TextureContents => com.flintclient.client.compat.TextureContents
+s net\.minecraft\.client\.renderer\.texture\.TextureContents => com.tggclient.client.compat.TextureContents
 s SimpleTexture texture = new SimpleTexture\(ARTWORK\);\n\t\ttexture\.apply\(contents\); => net.minecraft.client.renderer.texture.DynamicTexture texture = contents.texture();
 
 file control/keys/KeyBindsSearchScreen.java
 # 1.21.1's list entries are told where they are as they draw.
 s (?s)public void renderContent\(GuiGraphics graphics, int mouseX, int mouseY, boolean hovered, float partialTick\) \{\n\t+int left = getX\(\);\n\t+int top = getY\(\);\n\t+int lineWidth = getWidth\(\);\n\t+int lineHeight = getHeight\(\); => public void render(GuiGraphics graphics, int index, int top, int left, int lineWidth, int lineHeight, int mouseX, int mouseY, boolean hovered, float partialTick) {
-s rebind\.mouseClicked\(event, doubleClick\) => com.flintclient.client.compat.input.Events.mouseClicked(rebind, event, doubleClick)
+s rebind\.mouseClicked\(event, doubleClick\) => com.tggclient.client.compat.input.Events.mouseClicked(rebind, event, doubleClick)
 
 file ui/screen/ChatSafetyScreens.java
 s new ChatScreen\("", false\) => new ChatScreen("")
@@ -452,7 +452,7 @@ s MobEffects\.MINING_FATIGUE => MobEffects.DIG_SLOWDOWN
 file control/platform/Mc263SwapEngine.java
 # 1.21.1's window handle is getWindow(); its pause menu leaves the world in two steps (McCompat.leaveWorld).
 s \.handle\(\) => .getWindow()
-s mc\.disconnectFromWorld\(ClientLevel\.DEFAULT_QUIT_MESSAGE\) => com.flintclient.client.compat.McCompat.leaveWorld(mc)
+s mc\.disconnectFromWorld\(ClientLevel\.DEFAULT_QUIT_MESSAGE\) => com.tggclient.client.compat.McCompat.leaveWorld(mc)
 # 1.21.1 has no AFK frame limit (1.21.2 added it): nothing to keep awake.
 s Minecraft\.getInstance\(\)\.getFramerateLimitTracker\(\)\.onInputReceived\(\); => // 1.21.1 has no AFK frame limit.
 
@@ -481,7 +481,7 @@ file cosmetics/platform/CosmeticsLayer.java
 # what it submits is drawn at once into the renderer's buffers. 1.21.1's player model has no posed root.
 s extends RenderLayer<AvatarRenderState, PlayerModel> \{ => extends RenderLayer<net.minecraft.client.player.AbstractClientPlayer, PlayerModel<net.minecraft.client.player.AbstractClientPlayer>> {
 s public CosmeticsLayer\(RenderLayerParent<AvatarRenderState, PlayerModel> parent\) => public CosmeticsLayer(RenderLayerParent<net.minecraft.client.player.AbstractClientPlayer, PlayerModel<net.minecraft.client.player.AbstractClientPlayer>> parent)
-s public void submit\(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, float yRot, float xRot\) \{\n => public void render(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, net.minecraft.client.player.AbstractClientPlayer player,\n\t\tfloat limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float headYaw, float headPitch) {\n\t\tif (com.flintclient.client.compat.state.RenderStates.peek(player) instanceof AvatarRenderState state) {\n\t\t\tdraw(poseStack, new SubmitNodeCollector(buffers), light, state);\n\t\t}\n\t}\n\n\t/** What {@code state} wears, on this layer's model as posed now (also the wardrobe's preview player: McCompat.previewAvatar). */\n\tpublic void draw(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state) {\n
+s public void submit\(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, float yRot, float xRot\) \{\n => public void render(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, net.minecraft.client.player.AbstractClientPlayer player,\n\t\tfloat limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float headYaw, float headPitch) {\n\t\tif (com.tggclient.client.compat.state.RenderStates.peek(player) instanceof AvatarRenderState state) {\n\t\t\tdraw(poseStack, new SubmitNodeCollector(buffers), light, state);\n\t\t}\n\t}\n\n\t/** What {@code state} wears, on this layer's model as posed now (also the wardrobe's preview player: McCompat.previewAvatar). */\n\tpublic void draw(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state) {\n
 s PlayerModel model = getParentModel\(\); => PlayerModel<?> model = getParentModel();
 s \t+model\.root\(\)\.translateAndRotate\(poseStack\);\n =>
 s static ModelPart part\(PlayerModel model, => static ModelPart part(PlayerModel<?> model,

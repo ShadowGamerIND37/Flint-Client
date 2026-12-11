@@ -51,15 +51,15 @@ npm run release          # NSIS installer in src-tauri\target.noindex\release\bu
 
 ## Notes
 
-- **Your builds and updates.** Official releases are signed with Flint's updater key. Builds you make yourself have no
+- **Your builds and updates.** Official releases are signed with TGG Client's updater key. Builds you make yourself have no
   updater key, so they produce no update archive, and the official channel's updates won't verify against a build that
   uses a different public key. To ship your own fork, generate your own key (`npx tauri signer generate`), put your
   public key and update address in `app/src-tauri/tauri.conf.json`, and set `TAURI_SIGNING_PRIVATE_KEY` and
   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` when building.
-- **Flint Assist** (AI suggestions) needs a gateway address. This source has none configured: set one in Settings or
+- **TGG Client Assist** (AI suggestions) needs a gateway address. This source has none configured: set one in Settings or
   with the `FLINT_AI_GATEWAY_URL` environment variable.
 - **Separate test data.** `FLINT_DATA_DIR=/absolute/path` runs the launcher with its own data folder, leaving your
-  normal Flint profiles and accounts alone.
-- **Minecraft versions.** Flint has native runtime builds for 26.3, 26.2, 26.1.x, 1.21.11, 1.21.10, 1.21.1 and 1.8.9
+  normal TGG Client profiles and accounts alone.
+- **Minecraft versions.** TGG Client has native runtime builds for 26.3, 26.2, 26.1.x, 1.21.11, 1.21.10, 1.21.1 and 1.8.9
   (`game-runtime/legacy189`). Minecraft 26.4 is listed in the launcher and currently uses the 26.3 compatibility jar; this
   is not a native 26.4-tested build. See `docs/MULTI_VERSION_PLAN.md` for how versions are added.

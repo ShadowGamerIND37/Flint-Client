@@ -79,13 +79,16 @@ test("the launcher, its Rust crate and the game runtime share one version", () =
   assert.equal(conf.version, "../package.json", "tauri.conf.json takes its version from package.json");
 });
 
-test("automatic launcher updates and updater artifacts stay disabled until the release signing path is ready", () => {
+test("updates are signed and come only over HTTPS", () => {
   const conf = JSON.parse(read("src-tauri/tauri.conf.json"));
-  assert.equal(conf.bundle?.createUpdaterArtifacts, false);
-  assert.equal(conf.plugins?.updater, undefined);
-  const capabilities = JSON.parse(read("src-tauri/capabilities/default.json"));
-  assert.ok(!capabilities.permissions.includes("updater:default"));
-  assert.ok(!capabilities.permissions.includes("process:allow-restart"));
+  const updater = conf.plugins?.updater;
+  assert.ok(conf.bundle?.createUpdaterArtifacts, "the bundle produces signed updater artifacts");
+  assert.ok(typeof updater?.pubkey === "string" && updater.pubkey.length > 40, "a public key is configured");
+  assert.ok(updater.endpoints.length > 0);
+  for (const endpoint of updater.endpoints) assert.match(endpoint, /^https:\/\/github\.com\/ShadowGamerIND37\/Flint-Client\/releases\/latest\/download\/latest\.json$/);
+  assert.equal(updater.dangerousInsecureTransportProtocol, undefined, "release builds never allow plain HTTP");
+  assert.equal(updater.requireSignedVersion, true, "an older signed build can't be replayed as a newer version");
+  assert.notEqual(updater.allowDowngrades, true, "no downgrades");
 });
 
 test("the update panel names a release by its title only: the first line of its notes, plain and short", () => {

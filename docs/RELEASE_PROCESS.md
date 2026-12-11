@@ -1,31 +1,39 @@
 # Release process
 
-How a TGGClient version goes from source to installed copies. The current public release workflow builds an unsigned
-Windows installer and runtime jars; automatic self-updates are paused and labeled Coming Soon. The stable release stays a
-draft until its assets are built and verified, then is published for manual installation.
+How a TGGClient version goes from source to installed copies. Nothing reaches players until the last step. Every
+step that can use the signing key runs only when the owner starts it (the only account with write access), only from
+`main` or a `v*` tag, and never from a pull request.
 
 ```
-source branch ──► CI: tests and build
-version tag ──► draft release + Windows installer + runtime jars ──► verify ──► publish for manual installation
-
-Future: signed updater assets and automatic update promotion, after the updater is re-enabled and its release path is verified.
+private repo (Flint-Client-Development)              public repo (Flint-Client)
+  push / pull request ──► CI: tests, lint, build, secrets scan   (nothing delivered)
+  tag v0.5.1 or "Release" (owner) ──► signed builds ──► DRAFT release v0.5.1 + latest.json
+                                                         owner tests the downloads, publishes the release
+  "Promote update" (owner) ──► verifies signatures ──► latest.json → updater-beta  ◄── installed copies check here
 ```
 
 ## One-time setup
 
 1. **Repositories.** See docs/GITHUB_REPOSITORIES.md (private `Flint-Client-Development`, public `Flint-Client`).
-2. **Updater signing key (future use only).** It is not required for current releases; see docs/UPDATE_SYSTEM.md → Signing key (inactive).
+2. **Back up the signing key** (docs/UPDATE_SYSTEM.md → Signing key). Do this before anything else.
 3. **Environment `release`** in the private repository: **done on 2026-10-17.** Its deployment branches and tags are
    limited to `main` and `v*`, so its secrets never reach other branches or pull requests. Required reviewers aren't
    available for private repositories on this account's plan. If the plan changes, add yourself under Settings →
    Environments → `release` → Required reviewers. Until then, the safeguard is that only you can start these workflows
    (keep the repository free of other collaborators with write access).
-4. **Updater secrets**: currently not required. The public Windows workflow deliberately does not read
-   `TAURI_SIGNING_PRIVATE_KEY` or `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`; self-updates are marked Coming Soon. Keep any
-   existing private key secure for future use, but do not add it to GitHub for this release.
-5. **Public repository settings**: the runtime-assets workflow uses public environment variables and the GitHub-provided
-   token to upload runtime files. Windows installer publishing uses the workflow token and does not require updater keys.
-6. **Online game services** (presence, Daily Rewards and short profile codes). The game runtime is built with Flint Backend's
+4. **Updater secrets for the public Windows release workflow** (Settings → Environments → `release` → Add secret):
+   - `TAURI_SIGNING_PRIVATE_KEY`: paste the contents of the private `.key` file created with `tauri signer generate`.
+   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: enter the password chosen when generating that key.
+   Enter both only into GitHub's secret fields. Keep an offline backup in a password manager; never put either value in
+   a chat, issue, repository file, or workflow log.
+   - `PUBLIC_RELEASE_TOKEN`: only if the separate private-repository release workflow is used, follow its setup and
+     permissions there; it is not required by the public Windows beta build workflow.
+5. **Public repository settings**: In `ShadowGamerIND37/Flint-Client`, add `TAURI_SIGNING_PRIVATE_KEY` and
+   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` as secrets under Settings → Environments → `release`. Version-tagged Windows
+   builds need these to make the signed in-place updater archive; without them the workflow stops rather than publishing
+   a no-platform manifest. Keep the secrets out of repository files and logs. The runtime-assets workflow uses public
+   environment variables and the GitHub-provided token to upload runtime files.
+6. **Online game services** (presence, Daily Rewards and short profile codes). The game runtime is built with the TGG Client backend's
    Supabase address and its **publishable (anon)** key, read from the build's environment by `game-runtime/flint-services.gradle`
    and written into each runtime jar as `assets/flintclient/flint-services.json`. These are public values limited by the
    database, never service-role secrets. Add them as **variables** in the `release` environment in both the private release
@@ -36,7 +44,7 @@ Future: signed updater assets and automatic update promotion, after the updater 
 
    For a local runtime build, set the same two in the shell before Gradle. Without them a local build remains possible,
    but presence, Daily Rewards and short profile codes are unavailable; published runtime assets are guarded against this.
-   The corresponding Flint Backend migrations must be applied before release.
+   The corresponding TGG Client backend migrations must be applied before release.
 
 Apple notarization (optional, later): with an Apple Developer account, add `APPLE_CERTIFICATE`,
 `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_API_ISSUER`, `APPLE_API_KEY` and the key file (see
@@ -45,37 +53,52 @@ Tauri's "macOS code signing" guide) to the `release` environment and to the macO
 
 ## Each release
 
-1. **Version.** Set the same version in `app/package.json` and `app/src-tauri/Cargo.toml`, update both lockfiles, and
-   keep the latest release-notes entry in `app/src/data/releaseNotes.json` in sync. The unit tests check version consistency.
-2. **Checks.** Push to the active source branch; CI must pass.
-3. **Build.** Create a version tag and draft release only after the feature work and checks are complete. The current
-   Windows workflow builds a normal NSIS installer and the runtime assets workflow attaches per-Minecraft jars plus a
-   SHA-256 manifest. It does not create updater archives or `latest.json`.
-4. **Verify.** Check the draft's installer, runtime jars and manifest; test the Windows installer on a real Windows PC.
-   Windows publisher signing is separate and not yet configured.
-5. **Publish.** Publish the draft only after required assets and smoke checks are verified. Players install the release
-   manually; automatic updates remain Coming Soon.
+1. **Version.** Set the same version in `app/package.json` and `app/src-tauri/Cargo.toml` (the game runtime and the
+   app's About read it from package.json), then run `npm install` in `app/` so `package-lock.json` follows. Use plain
+   versions newer than the last one (0.5.1, 0.6.0). A unit test fails if the two files differ.
+2. **Notes.** Add an entry at the top of `app/src/data/releaseNotes.json` (`version`, `date`, `title`, `summary`,
+   `points`). Its text becomes the update's notes in the Update panel.
+3. **Checks.** Push to the private repository; CI must be green.
+4. **Build.** Either push a tag (`git tag v0.5.1 && git push origin v0.5.1`), or Actions → Release → Run workflow
+   (version `0.5.1`, optional disk-image name, Windows off until verified). The workflow builds and signs, and creates a **draft** release `v0.5.1` on the public repository with:
+   - `TGGClient-v0.5.1.dmg` (or the name given), the macOS installer
+   - `TGGClient_0.5.1_aarch64.app.tar.gz` and `.sig`, the update archive and its signature
+   - `latest.json`, the manifest for this version (macOS only unless Windows was built)
+   - `SHA256SUMS-macos.txt`
+5. **Test the draft.** Download the DMG from the draft, install it on a test Mac, and check that it opens, signs in
+   and plays.
+6. **Publish** the draft on GitHub (edit the notes first). People can now download it; installed copies still see
+   nothing.
+7. **Promote.** Actions → Promote update → version `0.5.1` → Run workflow. The workflow:
+   - refuses drafts and versions that aren't newer;
+   - downloads every file `latest.json` lists, checks each against the configured public key and the signed version;
+   - uploads `latest.json` to the `updater-beta` release.
 
-The old signed-updater promotion process below is inactive until the updater is re-enabled.
+   Installed copies on the beta channel then offer the update at their next check (within 6 hours, or at next start).
 
-## Future: stopping a bad update (inactive)
+## Stopping a bad update
 
 Delete the `latest.json` asset from the `updater-beta` release. Installed copies then quietly find nothing, and those
 that already updated stay on that version (no downgrades). Fix the problem and release a newer version.
 
-## Local release build
+## Local release build (Mac)
 
 ```sh
 cd app
-npm run release
+export TAURI_SIGNING_PRIVATE_KEY="$HOME/tggclient-updater.key"
+export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="<the password saved when the TGG Client updater keypair was generated>"
+CI=true npm run release -- --bundles app,dmg
 ```
 
-Current builds do not produce updater archives. Output is under `app/src-tauri/target.noindex/release/bundle/`.
+`CI=true` skips the Finder window that the disk-image step otherwise opens to arrange the DMG. Without the key
+variables, the build still works but makes no update archive. Output: `app/src-tauri/target.noindex/release/bundle/`
+(`dmg/`, `macos/TGGClient.app`, `macos/TGGClient.app.tar.gz` and `.sig`).
 
 ## Windows
 
-The current workflow produces a normal unsigned NSIS installer only. Test it on a real PC before publishing. SmartScreen
-may warn until separate Windows publisher signing is set up. Automatic in-place updates are disabled.
+The release workflow can build Windows (`windows: true`), but leave it off until docs/WINDOWS_DEVELOPMENT.md's checklist
+passes on a real PC, including an update from one Windows build to a newer one. Only then may `latest.json` list
+`windows-x86_64`. The Windows installer is unsigned (SmartScreen warns) until publisher signing is set up.
 
 ### Windows publisher signing (Azure Artifact Signing)
 

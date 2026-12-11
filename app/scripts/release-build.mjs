@@ -11,7 +11,7 @@
 // Set APPLE_SIGNING_IDENTITY to sign with a stable identity instead of the ad-hoc "-" (see
 // docs/INSTALL_WORKFLOW.md); Tauri reads it directly.
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 
 const now = new Date();
@@ -33,7 +33,7 @@ console.log("Building the supported in-game runtimes before packaging.");
 
 const windows = process.platform === "win32";
 
-// Flint's in-game runtime (game-runtime/) is embedded in the app, so it is built first, once per Minecraft
+// TGG Client's in-game runtime (game-runtime/) is embedded in the app, so it is built first, once per Minecraft
 // line it supports (26.3 is the main build; src-tauri/build.rs's RUNTIME_LINES lists them all); the release
 // fails rather than ship an app that silently lacks one. (Windows runs the batch wrappers through its shell.)
 const version = JSON.parse(readFileSync("package.json", "utf8")).version;
@@ -50,7 +50,7 @@ for (const [line, minecraft] of [["26.3", "26.3"], ["26.2", "26.2"], ["26.1", "2
     process.exit(runtime.status ?? 1);
   }
   // The app embeds the jars of its own version (src-tauri/build.rs); without one the build would quietly ship
-  // without Flint's in-game menu on that line, so a missing jar stops the release.
+  // without TGG Client's in-game menu on that line, so a missing jar stops the release.
   const jar = main
     ? `../game-runtime/build/libs/flint-game-runtime-${version}.jar`
     : `../game-runtime/build/mc-${line}/libs/flint-game-runtime-${version}+${line}.jar`;
@@ -61,9 +61,11 @@ for (const [line, minecraft] of [["26.3", "26.3"], ["26.2", "26.2"], ["26.1", "2
 }
 console.log("All supported game runtimes built; starting the Tauri bundle build.");
 
-// Self-updates are deliberately disabled until their release pipeline is ready. The Tauri config disables updater
-// artifacts, so local and CI installers need no updater signing key.
-console.log("Automatic updates are Coming Soon; building a manual-install app without updater artifacts.");
+// Signed update archives (the files installed copies update from) need the updater signing key
+// (docs/UPDATE_SYSTEM.md). Without it, for example on a contributor's machine or in CI checks, the build
+// still makes a working app and installer, just no update archive.
+const signing = Boolean(process.env.TAURI_SIGNING_PRIVATE_KEY);
+if (!signing) console.log("No updater signing key (TAURI_SIGNING_PRIVATE_KEY): building without update archives.");
 
 // `npm run release -- --bundles app,dmg` picks the bundle types (default: the .app on macOS, the NSIS
 // installer on Windows).
@@ -71,12 +73,19 @@ const extra = process.argv.slice(2);
 const bundles = extra.includes("--bundles") ? [] : ["--bundles", windows ? "nsis" : "app"];
 // The build number goes into the macOS bundle version (Windows installers take the marketing version).
 const config = windows ? [] : ["--config", JSON.stringify({ bundle: { macOS: { bundleVersion: build } } })];
-// A staging test build (FLINT_CHANNEL=staging; src-tauri/src/channel.rs) installs beside the real Flint as "TGGClient
+// A staging test build (FLINT_CHANNEL=staging; src-tauri/src/channel.rs) installs beside the real TGG Client as "TGGClient
 // Staging", with its own data folder, sign-ins and update channel (one nothing is published to), and no .flintpack files.
 // build.rs refuses it without every staging address.
 if (process.env.FLINT_CHANNEL === "staging") {
-  console.log(`STAGING build: Flint's staging project and Store (${process.env.FLINT_STORE_URL ?? "no FLINT_STORE_URL"}), installed as "TGGClient Staging".`);
+  console.log(`STAGING build: TGG Client's staging project and Store (${process.env.FLINT_STORE_URL ?? "no FLINT_STORE_URL"}), installed as "TGGClient Staging".`);
   config.push("--config", "src-tauri/tauri.staging.conf.json");
+}
+if (!signing) {
+  // A file (relative, inside the ignored build folder) rather than inline JSON, which Windows' shell would mangle.
+  mkdirSync("src-tauri/target.noindex", { recursive: true });
+  const unsigned = "src-tauri/target.noindex/flint-unsigned-build.json";
+  writeFileSync(unsigned, JSON.stringify({ bundle: { createUpdaterArtifacts: false } }));
+  config.push("--config", unsigned);
 }
 const result = spawnSync(
   windows ? "npx.cmd" : "npx",

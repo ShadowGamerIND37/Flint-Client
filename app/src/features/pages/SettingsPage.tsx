@@ -14,6 +14,7 @@ import { AccentPicker, EFFECT_TEXT, FontPicker, ThemePicker } from "../../ui/App
 import { Modal, useToast } from "../../ui/overlays";
 import { Avatar } from "../onboarding/steps";
 import { PERFORMANCE_SET } from "../onboarding/plan";
+import { checkForUpdates, useUpdates } from "../../lib/updater";
 import { DOWNLOAD_LIMITS } from "../../lib/storage";
 import { CleanupButton, StorageOverviewCard } from "./StorageSettings";
 import { BackupsList, CopyDetailsButton, EnvironmentCard, ErrorHistory, ExportDiagnosticsButton, FolderButtons, useHasBackups } from "./TroubleshootingSettings";
@@ -763,12 +764,24 @@ function ResetControl() {
   );
 }
 
-/** About TGGClient's version. Self-updates are intentionally unavailable until the signed release pipeline is ready. */
+/** About TGGClient's control: the version, a manual "Check for updates" and what it found. */
 function AboutVersion({ version }: { version: string }) {
   const t = useT();
+  const update = useUpdates();
+  const status =
+    update.phase === "checking" ? t("settings.general.about.checking")
+    : update.phase === "current" ? `${t("settings.general.about.upToDate")} · ${new Date(update.checkedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
+    : update.phase === "available" ? t("settings.general.about.available", { version: update.version })
+    : update.phase === "downloading" ? t("settings.general.about.downloading", { version: update.version })
+    : update.phase === "ready" ? t("settings.general.about.restart")
+    : update.phase === "error" && update.during === "check" ? update.message
+    : null;
   return (
     <span className="about-version">
-      <Badge>{t("settings.general.about.updatesComingSoon")}</Badge>
+      {status && <span className={`faint ${update.phase === "error" ? "is-danger" : ""}`}>{status}</span>}
+      <Button size="sm" variant="ghost" disabled={update.phase === "checking" || update.phase === "downloading" || update.phase === "ready" || update.phase === "installing"} onClick={() => void checkForUpdates(true)}>
+        {t("settings.general.about.check")}
+      </Button>
       <Badge>v{version}</Badge>
     </span>
   );

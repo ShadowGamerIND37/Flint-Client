@@ -1455,9 +1455,15 @@
   "settings.audio.volume.value": "{percent}%",
   "settings.folder.open": "खोलें",
   "settings.folder.openFailed": "फ़ोल्डर नहीं खुल सका",
+  "settings.general.about.available": "TGGClient {version} उपलब्ध है",
+  "settings.general.about.check": "अपडेट जाँचें",
+  "settings.general.about.checking": "जाँच हो रही है…",
   "settings.general.about.desc": "वर्शन {version} · {platform} {arch}",
+  "settings.general.about.downloading": "TGGClient {version} डाउनलोड हो रहा है",
   "settings.general.about.keywords": "वर्शन बिल्ड अपडेट रिलीज़",
+  "settings.general.about.restart": "अपडेट पूरा करने के लिए TGGClient रीस्टार्ट करें",
   "settings.general.about.title": "TGGClient के बारे में",
+  "settings.general.about.upToDate": "आप अप टू डेट हैं",
   "settings.general.discord.desc": "Discord पर दिखाएँ कि आप TGGClient में हैं, और गेम शुरू होने पर आप क्या खेल रहे हैं।",
   "settings.general.discord.keywords": "discord रिच प्रेज़ेंस एक्टिविटी स्टेटस प्रोफ़ाइल",
   "settings.general.discord.noteConnected": "अभी Discord पर शेयर हो रहा है।",
@@ -2405,6 +2411,5 @@
   "workspace.added.loader": "Fabric Loader को {from} से {to} पर किया गया, जिसकी {names} को ज़रूरत है।",
   "workspace.added.installed": "इनकी ज़रूरत की चीज़ें भी जोड़ी गईं: {names}।",
   "workspace.row.custom": "आपकी फ़ाइल",
-  "workspace.row.customHint": "आपकी अपनी मॉड फ़ाइल, जिसे Modrinth नहीं पहचानता। TGGClient उसका नाम, वर्ज़न और ज़रूरतें jar से पढ़ता है।",
-  "settings.general.about.updatesComingSoon": "स्वचालित अपडेट जल्द आ रहे हैं"
+  "workspace.row.customHint": "आपकी अपनी मॉड फ़ाइल, जिसे Modrinth नहीं पहचानता। TGGClient उसका नाम, वर्ज़न और ज़रूरतें jar से पढ़ता है।"
 }

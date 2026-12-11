@@ -22,7 +22,7 @@ import java.util.function.Supplier;
 import javax.imageio.ImageIO;
 
 /**
- * Draws Flint's own Right Shift card pictures (white masks, 256 × 256, art inside the 28..228 box like the pack's other
+ * Draws TGGClient's own Right Shift card pictures (white masks, 256 × 256, art inside the 28..228 box like the pack's other
  * pictures) from vector shapes, so they are crisp and redrawn the same way every time. Some reuse a Font Awesome Free glyph
  * (OFL/CC BY 4.0, already shipped as {@code font/fa-solid-900.ttf}, see META-INF/licenses) as one part of the drawing.
  *

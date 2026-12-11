@@ -1,0 +1,41 @@
+package com.tggclient.client.ui.screen;
+
+import com.tggclient.client.platform.PauseHost;
+import com.tggclient.client.ui.MenuScale;
+import com.tggclient.client.ui.widget.MenuScaled;
+import com.tggclient.client.ui.widget.MenuToggle;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+/**
+ * What TGGClient adds to Minecraft's own pause menu when the player picked it over TGGClient's pause screen: the TGGClient | Vanilla switch
+ * at the top right (the main menu's switch, in menu units, so it looks the same), whose TGGClient half goes back to TGGClient's pause
+ * screen and remembers that. Other mods' pause buttons stay where they are on Minecraft's menu.
+ */
+public final class VanillaPauseExtras {
+	private VanillaPauseExtras() {
+	}
+
+	/** The switch for Minecraft's pause menu, placed at its top right. */
+	public static MenuScaled build(Screen screen) {
+		Minecraft minecraft = Minecraft.getInstance();
+		float px = MenuScale.pixels();
+		int width = Math.max(1, (int) (minecraft.getWindow().getWidth() / px));
+		int height = Math.max(1, (int) (minecraft.getWindow().getHeight() / px));
+		MenuToggle toggle = new MenuToggle(Component.literal("Pause screen: Vanilla"), Component.literal("TGGClient"), Component.literal("Vanilla"), true,
+			vanilla -> {
+				if (!vanilla) {
+					MenuToggle.slideTo(false);
+					PauseHost.remember(false);
+					minecraft.gui.setScreen((Screen) PauseHost.swap(PauseHost.vanillaScreen()));
+				}
+			});
+		toggle.tooltip(Component.literal("TGGClient Pause Screen"));
+		MenuScaled switcher = new MenuScaled(toggle, () -> true);
+		MenuGeometry.Box spot = MenuLayout.switchSpot(toggle, width, height);
+		switcher.place(width - spot.x() - spot.w(), spot.y(), spot.w(), spot.h());
+		toggle.drawScale(spot.scale());
+		return switcher;
+	}
+}

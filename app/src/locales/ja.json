@@ -1395,9 +1395,15 @@
   "settings.audio.volume.value": "{percent}%",
   "settings.folder.open": "開く",
   "settings.folder.openFailed": "フォルダーを開けませんでした",
+  "settings.general.about.available": "TGGClient {version}が利用可能です",
+  "settings.general.about.check": "アップデートを確認",
+  "settings.general.about.checking": "確認中…",
   "settings.general.about.desc": "バージョン {version} · {platform} {arch}",
+  "settings.general.about.downloading": "TGGClient {version}をダウンロード中",
   "settings.general.about.keywords": "version build update release バージョン ビルド アップデート 更新",
+  "settings.general.about.restart": "TGGClientを再起動してアップデートを完了",
   "settings.general.about.title": "TGGClientについて",
+  "settings.general.about.upToDate": "最新の状態です",
   "settings.general.discord.desc": "TGGClientにいることをDiscordに表示し、ゲーム開始後はプレイ中の内容も表示します。",
   "settings.general.discord.keywords": "discord rich presence activity status profile ステータス アクティビティ",
   "settings.general.discord.noteConnected": "Discordと共有中です。",
@@ -2309,6 +2315,5 @@
   "workspace.added.loader": "{names}に必要なため、Fabric Loaderを{from}から{to}に変更しました。",
   "workspace.added.installed": "必要なものも追加しました: {names}。",
   "workspace.row.custom": "あなたのファイル",
-  "workspace.row.customHint": "Modrinthに登録されていない、あなた自身のModファイルです。TGGClientはjarから名前、バージョン、必要なものを読み取ります。",
-  "settings.general.about.updatesComingSoon": "自動アップデートは近日公開"
+  "workspace.row.customHint": "Modrinthに登録されていない、あなた自身のModファイルです。TGGClientはjarから名前、バージョン、必要なものを読み取ります。"
 }

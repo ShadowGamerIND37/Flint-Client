@@ -1575,9 +1575,15 @@
   "settings.audio.volume.value": "{percent}%",
   "settings.folder.open": "Otwórz",
   "settings.folder.openFailed": "Nie udało się otworzyć folderu",
+  "settings.general.about.available": "Dostępny jest TGGClient {version}",
+  "settings.general.about.check": "Sprawdź aktualizacje",
+  "settings.general.about.checking": "Sprawdzanie…",
   "settings.general.about.desc": "Wersja {version} · {platform} {arch}",
+  "settings.general.about.downloading": "Pobieranie TGGClienta {version}",
   "settings.general.about.keywords": "wersja kompilacja aktualizacja wydanie",
+  "settings.general.about.restart": "Uruchom ponownie TGGClienta, aby dokończyć aktualizację",
   "settings.general.about.title": "O Flincie",
+  "settings.general.about.upToDate": "Masz najnowszą wersję",
   "settings.general.discord.desc": "Pokazuj na Discordzie, że korzystasz z TGGClienta, a po uruchomieniu gry także to, w co grasz.",
   "settings.general.discord.keywords": "status aktywność obecność profil",
   "settings.general.discord.noteConnected": "Teraz widoczne na Discordzie.",
@@ -2597,6 +2603,5 @@
   "workspace.added.loader": "Fabric Loader zmienił się z {from} na {to}, czego wymaga {names}.",
   "workspace.added.installed": "Dodano też to, czego potrzebują: {names}.",
   "workspace.row.custom": "Twój plik",
-  "workspace.row.customHint": "Twój własny plik moda, którego Modrinth nie zna. TGGClient odczytuje z pliku jar jego nazwę, wersję i wymagania.",
-  "settings.general.about.updatesComingSoon": "Automatyczne aktualizacje wkrótce"
+  "workspace.row.customHint": "Twój własny plik moda, którego Modrinth nie zna. TGGClient odczytuje z pliku jar jego nazwę, wersję i wymagania."
 }

@@ -1,8 +1,8 @@
 {
   "required": false,
   "minVersion": "0.8",
-  "package": "com.flintclient.client.thirdparty.mixin",
-  "plugin": "com.flintclient.client.thirdparty.ThirdPartyMixinPlugin",
+  "package": "com.tggclient.client.thirdparty.mixin",
+  "plugin": "com.tggclient.client.thirdparty.ThirdPartyMixinPlugin",
   "compatibilityLevel": "JAVA_25",
   "client": [
     "EssentialCosmeticsMixin"

@@ -1,4 +1,4 @@
-// Dev-only QA tour mod for Minecraft 1.8.9: runs a script of steps inside the game (screenshots, clicks on Flint's menu, FPS
+// Dev-only QA tour mod for Minecraft 1.8.9: runs a script of steps inside the game (screenshots, clicks on TGG Client's menu, FPS
 // samples). Never shipped. The jar lands at ../build/mc-1.8.9/libs/flint-qa-1.0.0+1.8.9.jar, beside the other lines' QA jars.
 plugins {
 	id "net.fabricmc.fabric-loom-remap" version "${loom_version}"
@@ -27,7 +27,7 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings ploceus.featherMappings(project.feather_build)
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	// The QA hooks the tour calls (com.flintclient.legacy.ui.QaHooks and QaBehave189, com.flintclient.legacy.pov.PovQa189) are
+	// The QA hooks the tour calls (com.tggclient.legacy.ui.QaHooks and QaBehave189, com.tggclient.legacy.pov.PovQa189) are
 	// part of this jar, not the shipped runtime: they compile against the 1.8.9 runtime's classes, so build that first
 	// (./gradlew -p legacy189 build). Same package names, so they load beside the runtime as before.
 	compileOnly files(runtimeClasses)

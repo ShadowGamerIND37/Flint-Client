@@ -167,7 +167,7 @@ jobs:
           retention-days: 3
           if-no-files-found: ignore
 
-      - name: Disabled updater release path does not require private signing secrets
+      - name: Update manifest never lists an unsigned or plain-HTTP build
         working-directory: app
         run: |
           echo "sig" > /tmp/test.sig
@@ -182,20 +182,16 @@ jobs:
           workflow = Path("../.github/workflows/windows-beta.yml").read_text()
           required = (
               "environment: release",
-              "Attach the Windows installer to the draft release",
-              "*-setup.exe",
+              "secrets.TAURI_SIGNING_PRIVATE_KEY",
+              "secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
+              "*.nsis.zip",
+              "updater-manifest.mjs",
+              "windows-x86_64=",
           )
           for item in required:
               if item not in workflow:
-                  raise SystemExit(f"Windows installer workflow is missing {item!r}")
-          forbidden = (
-              "TAURI_SIGNING_PRIVATE_KEY",
-              "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
-              "*.nsis.zip",
-              "updater-manifest.mjs",
-          )
-          for item in forbidden:
-              if item in workflow:
-                  raise SystemExit(f"Disabled updater workflow must not require or publish {item!r}")
-          print("Windows release builds only a manual-install installer; updater secrets are not required.")
+                  raise SystemExit(f"Windows updater workflow is missing {item!r}")
+          if "updater-no-update-manifest.mjs" in workflow:
+              raise SystemExit("Windows release must not publish a no-platform manifest")
+          print("Windows releases require and publish a signed NSIS updater package.")
           PY

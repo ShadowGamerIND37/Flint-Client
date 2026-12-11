@@ -1,18 +1,18 @@
 # The unit tests (src/test/java) as Minecraft 1.19.2 runs them, on top of 1.21.1's: shared-sources.rules' renames, then these
-# (same forms; paths relative to src/test/java's com/flintclient/client).
+# (same forms; paths relative to src/test/java's com/tggclient/client).
 
 # Java 17: no List.getFirst/getLast/removeLast (Java 21).
 s-in {control/feature/FeatureLogicTest.java,control/platform/HookGuardTest.java,control/store/FpsPersistenceTest.java,graphics/PreparationsTest.java,module/servers/PingRoundTest.java} \.getFirst\(\) => .get(0)
 file control/rshift/CatalogTest.java
-s catalog\.mods\(\)\.getLast\(\) => com.flintclient.client.compat.J17.getLast(catalog.mods())
+s catalog\.mods\(\)\.getLast\(\) => com.tggclient.client.compat.J17.getLast(catalog.mods())
 file graphics/PreparationsTest.java
-s workers\.queued\.removeLast\(\); => com.flintclient.client.compat.J17.removeLast(workers.queued);
+s workers\.queued\.removeLast\(\); => com.tggclient.client.compat.J17.removeLast(workers.queued);
 
 # 1.19.2 names a sound's file itself (1.19.3 added the sound lister): sounds/<path>.ogg.
 file control/platform/UiSoundsTest.java
 s Sound\.SOUND_LISTER\.idToFile\((UiSounds\.\w+)\) => new net.minecraft.resources.ResourceLocation($1.getNamespace(), "sounds/" + $1.getPath() + ".ogg")
 
-# 1.19.2's tick durations know no tick rate (1.20.3 added it, and the format Flint's HUD uses): the HUD's durations are checked
+# 1.19.2's tick durations know no tick rate (1.20.3 added it, and the format TGG Client's HUD uses): the HUD's durations are checked
 # against 1.20.3's format, kept here.
 file control/hud/render/HudFormatTest.java
 s StringUtil\.formatTickDuration\(ticks, tickrate\) => flint\$formatTickDuration(ticks, tickrate)

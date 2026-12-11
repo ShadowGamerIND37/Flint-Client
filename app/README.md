@@ -1,4 +1,4 @@
-# Flint desktop application
+# TGG Client desktop application
 
 This is the primary TGGClient product: a Tauri 2 native desktop application with a React and TypeScript interface.
 
@@ -21,5 +21,5 @@ npm run tauri build -- --debug
 ```
 
 Game downloads, installation and launching, profiles, Modrinth content
-management, skins and settings are implemented by native Rust services. Flint
+management, skins and settings are implemented by native Rust services. TGG Client
 does not update itself yet. See `../docs/STATUS.md` for the verified current state.

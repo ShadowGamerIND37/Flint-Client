@@ -4,7 +4,7 @@ plugins {
 	id "net.fabricmc.fabric-loom" version "${loom_version}"
 }
 
-// The runtime is versioned with the Flint app, so the in-game menu shows the installed Flint version.
+// The runtime is versioned with the TGG Client app, so the in-game menu shows the installed TGG Client version.
 // Read through `providers` so the configuration cache tracks the file and a version bump is never missed.
 def appPackage = new JsonSlurper().parseText(
 	providers.fileContents(layout.projectDirectory.file("../app/package.json")).asText.get())
@@ -82,7 +82,7 @@ tasks.named("test") {
 def generatedResources = layout.buildDirectory.dir("generated/flint-resources")
 
 // The launcher's release notes, bundled for the in-game "What's new" card (one source for both).
-def generateFlintResources = tasks.register("generateFlintResources") {
+def generateTGGResources = tasks.register("generateTGGResources") {
 	def notes = file("../app/src/data/releaseNotes.json")
 	inputs.file(notes)
 	def coverDir = file("../app/src/assets/news")
@@ -110,13 +110,13 @@ def generateFlintResources = tasks.register("generateFlintResources") {
 
 sourceSets.client.resources.srcDir(generatedResources)
 
-// Flint's online services (short profile codes), from FLINT_SUPABASE_URL / FLINT_SUPABASE_ANON_KEY at build time.
+// TGG Client's online services (short profile codes), from FLINT_SUPABASE_URL / FLINT_SUPABASE_ANON_KEY at build time.
 apply from: "flint-services.gradle"
 
 processResources {
 	def modVersion = project.version
-	// The newest line also takes later Minecraft releases (a 26.4 the launcher hands it before Flint has a 26.4 build): on a
-	// version it wasn't built for, FlintPreLaunch makes its mixins fail soft. Older lines stay on the release they target.
+	// The newest line also takes later Minecraft releases (a 26.4 the launcher hands it before TGG Client has a 26.4 build): on a
+	// version it wasn't built for, TGGPreLaunch makes its mixins fail soft. Older lines stay on the release they target.
 	def minecraftRange = mainLine ? ">=" + mcLine : "~" + mcLine
 	inputs.property "version", modVersion
 	inputs.property "minecraftRange", minecraftRange
@@ -136,13 +136,13 @@ if (!mainLine) {
 }
 
 processClientResources {
-	dependsOn generateFlintResources
+	dependsOn generateTGGResources
 }
 
 // Source jars include the client resources, generated ones included.
 tasks.configureEach { task ->
 	if (task.name.toLowerCase().contains("sourcesjar")) {
-		task.dependsOn generateFlintResources
+		task.dependsOn generateTGGResources
 	}
 }
 

@@ -5,7 +5,7 @@
 // usage: node qa/run_qa_windows.mjs SCRIPT RUN [--game NAME] [--reuse] [--size WxH] [--gui N] [--timeout S] [--front] [--mods DIR]
 //        [--no-runtime] [--mc VERSION]
 //
-// - Game folders and results live in %USERPROFILE%\FlintQA (games\<game>, runs\<run>), never in the owner's profiles.
+// - Game folders and results live in %USERPROFILE%\TGGQA (games\<game>, runs\<run>), never in the owner's profiles.
 // - Mods: exactly Flint's runtime jar (game-runtime/build/libs, the app's version) and the QA tour jar (qa/build/libs); with
 //   --mods, every jar in DIR too (the performance set the app installs, say); with --no-runtime, no Flint runtime (a baseline).
 // - --mc VERSION (default 26.3): the Minecraft the launcher has installed (versions\VERSION and fabric-loader-0.19.5-VERSION),
@@ -13,10 +13,10 @@
 //   qa/build/mc-<line>/libs/flint-qa-1.0.0+<line>.jar (./gradlew build -Pminecraft_version=VERSION, and -p qa likewise).
 //   Every 26.1 release uses the 26.1 line; 1.21.x and 1.19.x releases each have their own (1.19.2, 1.19: ./gradlew -p legacy
 //   build). The Java is the version's own (26.x: Java 25, 1.21.x: 21, 1.19.x: 17). A version whose client jar the launcher
-//   hasn't downloaded runs from %USERPROFILE%\FlintQA\mc-cache instead, filled on first use with files checked against
+//   hasn't downloaded runs from %USERPROFILE%\TGGQA\mc-cache instead, filled on first use with files checked against
 //   Mojang's and Fabric's sha1s (qa/mc_cache.mjs); the launcher's own folder is only ever read.
-// - Offline QA identity ("FlintQA", access token 0): never a real account.
-// - Only one game runs at a time on this machine: as run_qa_189.mjs, the runner creates %USERPROFILE%\FlintQA\game.lock
+// - Offline QA identity ("TGGQA", access token 0): never a real account.
+// - Only one game runs at a time on this machine: as run_qa_189.mjs, the runner creates %USERPROFILE%\TGGQA\game.lock
 //   exclusively before launching and deletes it when the game exits (a lock under 15 minutes old: wait; older: stale).
 // - The game window is kept behind the owner's windows (qa/tools/background.ps1) unless --front: it never takes the
 //   mouse or the keyboard. It isn't minimised, because Minecraft can't draw (or screenshot) a minimised window.
@@ -38,7 +38,7 @@ const REPO = path.resolve(HERE, "..", "..");
 const APP_DATA = ["TGGClient", "Flint Client", "com.flintclient.desktop"].map((name) => path.join(process.env.APPDATA, name)).find((dir) => fs.existsSync(dir))
 	?? path.join(process.env.APPDATA, "TGGClient");
 const GAME_ROOT = path.join(APP_DATA, "minecraft");
-const QA_ROOT = path.join(os.homedir(), "FlintQA");
+const QA_ROOT = path.join(os.homedir(), "TGGQA");
 const CACHE_ROOT = path.join(QA_ROOT, "mc-cache");
 const LOCK = path.join(QA_ROOT, "game.lock");
 const LOCK_STALE_MS = 15 * 60 * 1000;
@@ -194,7 +194,7 @@ function argv(game, out, script, args, files) {
 		// FLINTQA_CP: extra jars on the class path (the launcher-provisioned Recap encoder, say), ";"-separated.
 		"-cp", [...files.jars, ...(process.env.FLINTQA_CP ? process.env.FLINTQA_CP.split(";").filter(Boolean) : [])].join(";")];
 	// FLINTQA_USER / FLINTQA_UUID: another offline identity (two QA clients on one server need two names).
-	const game_ = ["--username", process.env.FLINTQA_USER || "FlintQA", "--version", FABRIC, "--gameDir", game, "--assetsDir", files.assetsDir,
+	const game_ = ["--username", process.env.FLINTQA_USER || "TGGQA", "--version", FABRIC, "--gameDir", game, "--assetsDir", files.assetsDir,
 		"--assetIndex", vanilla.assetIndex.id, "--uuid", process.env.FLINTQA_UUID || "f1e7a000-0000-4000-8000-00000000f1a7", "--accessToken", "0", "--clientId", "0",
 		"--xuid", "0", "--versionType", "release"];
 	if (args.size) {

@@ -1,5 +1,5 @@
-Gson (https://github.com/google/gson), Copyright 2008 Google LLC. Flint's Minecraft 1.8.9 runtime contains Gson 2.14.0,
-compiled from its published sources with its package renamed to com.flintclient.shaded.gson (Minecraft 1.8.9 ships an
+Gson (https://github.com/google/gson), Copyright 2008 Google LLC. TGG Client's Minecraft 1.8.9 runtime contains Gson 2.14.0,
+compiled from its published sources with its package renamed to com.tggclient.shaded.gson (Minecraft 1.8.9 ships an
 older Gson under the original package); no other changes.
 
 Apache License
