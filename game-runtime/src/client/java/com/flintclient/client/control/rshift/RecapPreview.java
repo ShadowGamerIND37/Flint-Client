@@ -46,21 +46,23 @@ final class RecapPreview extends Node {
 			recording = why == null;
 			ClipService engine = Recaps.engine();
 			ClipStatus status = engine != null ? engine.status() : ClipStatus.OFF;
-			int length = module.integer(Recap.LENGTH);
+			int length = Recap.lengthSeconds(module);
 			buffered = recording ? Math.min(1, status.bufferedMs() / (length * 1000F)) : 0;
 			String key = KeyNames.display(module.text(Recap.SAVE_KEY));
-			state.set(recording ? "Recording · " + key + " keeps the last " + length + " s" : why);
-			detail.set(recording ? (status.encoderName().isEmpty() ? "" : status.encoderName() + " · ") + status.width() + "×" + status.height() + " · "
-				+ status.fps() + " FPS" : "Clips you saved are in the library: the Recap button at the top right");
+			state.set(recording ? "Recording · " + key + " saves a checkpoint (up to " + (length / 3600) + " h)" : why);
+			detail.set(recording ? (!status.message().isEmpty() ? status.message() : (status.encoderName().isEmpty() ? "" : status.encoderName() + " · ")
+				+ status.width() + "×" + status.height() + " · " + status.fps() + " FPS")
+				: "Clips you saved are in the library: the Recap button at the top right");
 		}
 		if (module.revision() != revision) {
 			revision = module.revision();
 			ClipSettings s = Recap.settings(module);
 			int h = s.resolution().height == 0 ? 1080 : s.resolution().height;
 			int w = Math.round(h * 16 / 9F / 2) * 2;
-			estimate.set("About " + Recaps.size(Recap.estimateBytes(module, w, h)) + " a clip");
-			estimateNote.set(s.lengthSeconds() + " s · " + (s.resolution() == ClipSettings.Resolution.NATIVE ? "Native" : h + "p") + " · " + s.fps()
-				+ " FPS" + (s.audio() ? " · sound" : ""));
+			long estimateBytes = Recap.estimateBytes(module, w, h);
+			estimate.set("About " + Recaps.size(estimateBytes) + " per full session");
+			estimateNote.set((s.lengthSeconds() / 3600) + " hours · " + (s.resolution() == ClipSettings.Resolution.NATIVE ? "Native" : h + "p") + " · " + s.fps()
+				+ " FPS" + (s.audio() ? " · sound" : "") + (estimateBytes > 8L * 1024 * 1024 * 1024 * 1024 ? " · exceeds 8 TB cap" : ""));
 		}
 	}
 

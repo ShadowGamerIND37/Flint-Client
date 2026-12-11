@@ -5,7 +5,6 @@ import com.flintclient.client.control.feature.clips.Clips;
 import com.flintclient.client.control.model.BoolSetting;
 import com.flintclient.client.control.model.Category;
 import com.flintclient.client.control.model.IconId;
-import com.flintclient.client.control.model.IntSetting;
 import com.flintclient.client.control.model.KeySetting;
 import com.flintclient.client.control.model.ModuleDescriptor;
 import com.flintclient.client.control.model.ModuleState;
@@ -15,8 +14,8 @@ import com.flintclient.client.control.model.TextSetting;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Recap (the clips engine's {@code flint_clips}): TGGClient's instant replay. While it is on, the last moments of play are kept (video
- * and the game's sound); the Save clip key (F8) keeps them as a clip in Recap's library, which the Right Shift menu opens (its
+ * Recap (the clips engine's {@code flint_clips}): TGGClient's session recorder. While it is on, the selected session window is kept (video
+ * and the game's sound); the Save session key (F8) saves a checkpoint, and leaving a world saves the session to Recap's library, which the Right Shift menu opens (its
  * top-right button). A clip plays in TGGClient's own player; Export writes it to the export folder ({@link #EXPORT_PATH}, empty:
  * Recap's own folder). The capture itself is the clips engine's ({@code control.feature.clips.ClipService}); this is what the
  * player chooses, handed to the engine by {@link #settings}.
@@ -28,10 +27,27 @@ public final class ClipMods {
 	public static final class Recap {
 		public static final String ID = Clips.MOD_ID;
 
-		public static final KeySetting SAVE_KEY = new KeySetting("saveClipKey", "Save clip", "Keeps the last moments as a clip",
+		public static final KeySetting SAVE_KEY = new KeySetting("saveClipKey", "Save session", "Saves the current session (up to the selected duration) as a clip",
 			"key.keyboard.f8");
-		public static final IntSetting LENGTH = new IntSetting("clipSeconds", "Clip length", "How far back a saved clip reaches", 30,
-			ClipSettings.MIN_LENGTH, ClipSettings.MAX_LENGTH, 5, " s");
+		public static final OptionSetting LENGTH = new OptionSetting("sessionLength", "Session length",
+			"Save is automatic when you leave the world; F8 saves a checkpoint early. Older footage rolls off at the time or 8 TB storage limit.", 0,
+			"40h", "40 hours", "100h", "100 hours", "150h", "150 hours");
+		private static final int[] SESSION_LENGTH_SECONDS = {40 * 60 * 60, 100 * 60 * 60, 150 * 60 * 60};
+
+		/** Selected maximum session duration in seconds. */
+		public static int lengthSeconds(ModuleState module) {
+			return lengthSecondsForOption(module.option(LENGTH));
+		}
+
+		/** Pure conversion from the setting's option index (also used by tests and the UI). */
+		public static int lengthSecondsForOption(int option) {
+			return SESSION_LENGTH_SECONDS[index(option, SESSION_LENGTH_SECONDS.length)];
+		}
+
+		/** Selected duration in a compact UI label. */
+		public static String lengthLabel(ModuleState module) {
+			return (lengthSeconds(module) / 3600) + " hours";
+		}
 
 		/** The video's height (its width follows the window's shape): the usual sizes, or the window's own (Native, up to 4K). */
 		public static final OptionSetting RESOLUTION = new OptionSetting("resolution", "Resolution",
@@ -70,7 +86,7 @@ public final class ClipMods {
 		public static final TextSetting EXPORT_PATH = new TextSetting("exportPath", "Export folder",
 			"Paste a folder; it saves by itself. The arrow goes back to Recap's own folder", "", 400);
 
-		public static final ModuleDescriptor DESCRIPTOR = ModuleDescriptor.builder(ID, "Recap", "Save the last moments of play, with sound")
+		public static final ModuleDescriptor DESCRIPTOR = ModuleDescriptor.builder(ID, "Recap", "Record each session; save it on leaving the world, or with F8")
 			.keywords("clip", "clips", "replay", "instant replay", "medal", "record", "recording", "video", "highlight", "shadowplay", "pov")
 			.icon(IconId.GAUGE).category(Category.UTILITY)
 			.section("Saving", SAVE_KEY, LENGTH, SAVED_NOTICE)
@@ -86,7 +102,7 @@ public final class ClipMods {
 
 		/** The engine's settings for {@code module} (the card's switch is {@code enabled}). */
 		public static ClipSettings settings(ModuleState module) {
-			return new ClipSettings(module.enabled(), module.integer(LENGTH), RESOLUTIONS[index(module.option(RESOLUTION), RESOLUTIONS.length)],
+			return new ClipSettings(module.enabled(), lengthSeconds(module), RESOLUTIONS[index(module.option(RESOLUTION), RESOLUTIONS.length)],
 				FPS_VALUES[index(module.option(FPS), FPS_VALUES.length)], QUALITIES[index(module.option(QUALITY), QUALITIES.length)],
 				ENCODERS[index(module.option(ENCODER), ENCODERS.length)], module.bool(GAME_AUDIO), module.integer(AUDIO_VOLUME),
 				module.text(EXPORT_PATH)).normalized();

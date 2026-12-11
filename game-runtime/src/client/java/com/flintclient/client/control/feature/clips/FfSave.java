@@ -46,6 +46,18 @@ final class FfSave {
 		}
 		Path part = out.resolveSibling(out.getFileName() + ".part");
 		Path ts = out.resolveSibling(out.getFileName() + ".ts.part");
+		long inputBytes = 0;
+		for (SegmentRing.Segment segment : picked) {
+			long size = Files.size(segmentDir.resolve(segment.file()));
+			inputBytes = inputBytes > Long.MAX_VALUE - size ? Long.MAX_VALUE : inputBytes + size;
+		}
+		// Joining stages both a temporary TS and the finished MP4. Refuse before writing when the drive cannot hold both,
+		// rather than filling the player's disk or leaving a partial session export behind.
+		long free = Files.getFileStore(out.toAbsolutePath().getParent()).getUsableSpace();
+		long required = inputBytes > (Long.MAX_VALUE - 1024L * 1024 * 1024) / 2 ? Long.MAX_VALUE : inputBytes * 2 + 11L * 1024 * 1024 * 1024;
+		if (free < required) {
+			throw new IOException("Not enough free space to save this session safely. Free space or choose a shorter session/quality.");
+		}
 		try (OutputStream o = Files.newOutputStream(ts)) {
 			for (SegmentRing.Segment s : picked) {
 				Files.copy(segmentDir.resolve(s.file()), o);

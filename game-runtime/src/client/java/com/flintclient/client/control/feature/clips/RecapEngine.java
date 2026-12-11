@@ -18,7 +18,7 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Recap, TGGClient's instant replay: the shared engine behind {@link ClipService} (every Minecraft line), fed by the line's frame
+ * Recap, TGGClient's session recorder: the shared engine behind {@link ClipService} (every Minecraft line), fed by the line's frame
  * grabber through {@link FrameIntake}. The render thread only does {@link #due}/{@link #submit}/{@link #frame} (no I/O, no
  * locks it can wait on); starting the encoder, saving, the library and export run on Recap's worker; encoding on the encoder
  * thread (FFmpeg in-process, hardware encoder first); the game's sound on the audio thread (Windows process loopback).
@@ -142,7 +142,7 @@ public final class RecapEngine implements ClipService, FrameIntake {
 		return resolution + "@" + fps;
 	}
 
-	/** QA: clip length (10–120 s). */
+	/** QA: session retention length in seconds (10 seconds–150 hours). */
 	public static String qaLength(Integer seconds) {
 		ClipService s = Clips.service();
 		if (s == null) {
@@ -152,7 +152,7 @@ public final class RecapEngine implements ClipService, FrameIntake {
 		return "length " + s.settings().lengthSeconds();
 	}
 
-	/** QA: saves the last N seconds as the key does; the result is logged ("Recap: saved ..." or the failure). */
+	/** QA: saves up to N seconds from the current session; the result is logged ("Recap: saved ..." or the failure). */
 	public static String qaSave(Integer seconds) {
 		ClipService s = Clips.service();
 		if (s == null) {
@@ -169,6 +169,7 @@ public final class RecapEngine implements ClipService, FrameIntake {
 
 	/** Once per client tick (render or game thread): whether a world is open. Starts or stops the buffer accordingly. */
 	public void tick(boolean worldOpen) {
+		boolean wasInWorld = inWorld;
 		inWorld = worldOpen;
 		FfLive l = live;
 		boolean want = settings.enabled() && worldOpen && unsupported == null;
@@ -181,6 +182,17 @@ public final class RecapEngine implements ClipService, FrameIntake {
 			watchLoad(l);
 			watchShare(l);
 		} else if (l != null && (!want || !l.running())) {
+			if (!worldOpen && wasInWorld && settings.enabled() && l.running() && l.ring.held() >= 1) {
+				// The user chose full-session capture: finalize the current world's recording as it closes, so it is ready
+				// in the library for playback/export afterward. F8 remains an early-save/checkpoint during play.
+				saveLast(settings.lengthSeconds()).whenComplete((clip, error) -> {
+					if (error != null) {
+						com.flintclient.client.FlintLog.LOGGER.warn("Recap: couldn't finalize the session recording", error);
+					} else {
+						com.flintclient.client.FlintLog.LOGGER.info("Recap: session saved as {} ({} bytes)", clip.id(), clip.sizeBytes());
+					}
+				});
+			}
 			if (l.running()) {
 				stopLive("no world or Recap off");
 			} else {
@@ -385,7 +397,7 @@ public final class RecapEngine implements ClipService, FrameIntake {
 
 	/**
 	 * Deletes a stopped buffer's folder once no save is using it (Recap turned off, or the world changed, right after an F8: the
-	 * save still finishes from its segments). Waits up to two minutes on its own thread; the buffer is deleted then regardless.
+	 * save still finishes from its segments). Waits until every pending save has released its segments; it never deletes inputs underneath a long session save.
 	 */
 	private static void deleteWhenFree(FfLive l) {
 		Runnable delete = () -> {
@@ -400,8 +412,7 @@ public final class RecapEngine implements ClipService, FrameIntake {
 			return;
 		}
 		Thread t = new Thread(() -> {
-			long until = System.nanoTime() + 120_000_000_000L;
-			while ((l.holds.get() > 0 || l.ring.pinned()) && System.nanoTime() < until) {
+			while (l.holds.get() > 0 || l.ring.pinned()) {
 				try {
 					Thread.sleep(250);
 				} catch (InterruptedException e) {
@@ -540,8 +551,9 @@ public final class RecapEngine implements ClipService, FrameIntake {
 		ClipStatus s = status;
 		FfLive l = live;
 		if (l != null && s.state() == ClipStatus.State.RECORDING || l != null && s.state() == ClipStatus.State.SAVING) {
+			String message = l.storageLimited() ? "Storage limit reached; oldest footage is rolling off." : s.message();
 			return new ClipStatus(saving ? ClipStatus.State.SAVING : ClipStatus.State.RECORDING, s.encoderName(), l.width, l.height, l.fps,
-				Math.round(Math.min(l.ring.held(), settings.lengthSeconds()) * 1000), l.dropped, s.message());
+				Math.round(Math.min(l.ring.held(), settings.lengthSeconds()) * 1000), l.dropped, message);
 		}
 		return s;
 	}

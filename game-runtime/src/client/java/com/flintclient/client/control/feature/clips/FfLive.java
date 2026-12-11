@@ -25,6 +25,10 @@ final class FfLive implements AutoCloseable {
 	static final int QUEUE = 3;
 	static final int RATE = 48_000;
 	private static final long AUDIO_LATENCY_NANOS = 200_000_000L;
+	/** Hard ceiling for this live buffer (decimal 8 TB), regardless of quality or resolution. */
+	static final long MAX_BUFFER_BYTES = 8_000_000_000_000L;
+	/** Leave at least 10 GiB free on the recording volume for Minecraft and the operating system. */
+	private static final long MIN_FREE_BYTES = 10L * 1024 * 1024 * 1024;
 
 	record VFrame(ByteBuffer rgba, int width, int height, boolean bottomUp, long nanos, Runnable release) {
 	}
@@ -49,6 +53,10 @@ final class FfLive implements AutoCloseable {
 	private volatile boolean running = true;
 	private volatile @Nullable String error;
 	private volatile long keepSeconds;
+	private long indexedBytes;
+	private long csvOffset;
+	private volatile boolean storageLimited;
+	private String csvRemainder = "";
 	private volatile float volume = 1;
 	volatile long framesEncoded;
 	volatile long dropped;
@@ -316,16 +324,79 @@ final class FfLive implements AutoCloseable {
 		try {
 			Path csv = dir.resolve("segments.csv");
 			if (Files.isRegularFile(csv)) {
-				ring.addFromCsv(Files.readString(csv, StandardCharsets.UTF_8));
-			}
-			if (holds.get() > 0) {
-				return;
+				int added = readNewSegments(csv);
+				for (SegmentRing.Segment fresh : ring.tail(added)) {
+					indexedBytes = Math.addExact(indexedBytes, Files.size(dir.resolve(fresh.file())));
+				}
 			}
 			for (SegmentRing.Segment old : ring.prune(keepSeconds + 3)) {
-				Files.deleteIfExists(dir.resolve(old.file()));
+				deleteSegment(old);
+			}
+			long usable = Files.getFileStore(dir).getUsableSpace();
+			long budget = Math.min(MAX_BUFFER_BYTES, Math.max(0, indexedBytes + usable - MIN_FREE_BYTES));
+			if (indexedBytes > budget) {
+				storageLimited = true;
+				for (SegmentRing.Segment old : ring.pruneToBytes(budget, this::fileSize)) {
+					deleteSegment(old);
+				}
 			}
 		} catch (IOException | RuntimeException e) {
 			com.flintclient.client.FlintLog.LOGGER.debug("Recap: segment list", e);
+		}
+	}
+
+	/** Reads only newly appended ffmpeg segment-list bytes; rereading the whole CSV every 400 ms would grow quadratically over long sessions. */
+	private int readNewSegments(Path csv) throws IOException {
+		long size = Files.size(csv);
+		if (size < csvOffset) {
+			csvOffset = 0;
+			csvRemainder = "";
+		}
+		if (size == csvOffset) {
+			return 0;
+		}
+		StringBuilder delta = new StringBuilder();
+		try (java.nio.channels.FileChannel channel = java.nio.channels.FileChannel.open(csv, java.nio.file.StandardOpenOption.READ)) {
+			channel.position(csvOffset);
+			java.nio.ByteBuffer bytes = java.nio.ByteBuffer.allocate(64 * 1024);
+			while (channel.position() < size) {
+				bytes.clear();
+				bytes.limit((int) Math.min(bytes.capacity(), size - channel.position()));
+				int n = channel.read(bytes);
+				if (n <= 0) {
+					break;
+				}
+				csvOffset += n;
+				delta.append(new String(bytes.array(), 0, n, StandardCharsets.UTF_8));
+			}
+		}
+		String all = csvRemainder + delta;
+		int lastNewline = all.lastIndexOf('\n');
+		if (lastNewline < 0) {
+			csvRemainder = all;
+			return 0;
+		}
+		String complete = all.substring(0, lastNewline + 1);
+		csvRemainder = all.substring(lastNewline + 1);
+		return ring.addFromCsv(complete);
+	}
+
+	boolean storageLimited() {
+		return storageLimited;
+	}
+
+	private long fileSize(SegmentRing.Segment segment) {
+		try {
+			return Files.size(dir.resolve(segment.file()));
+		} catch (IOException ignored) {
+			return 0;
+		}
+	}
+
+	private void deleteSegment(SegmentRing.Segment segment) throws IOException {
+		long size = fileSize(segment);
+		if (Files.deleteIfExists(dir.resolve(segment.file()))) {
+			indexedBytes = Math.max(0, indexedBytes - size);
 		}
 	}
 

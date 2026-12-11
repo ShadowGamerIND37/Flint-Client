@@ -113,8 +113,8 @@ class RecapLibraryTest {
 
 	@Test
 	void settingsClampAndPersist(@TempDir Path dir) {
-		ClipSettings s = new ClipSettings(true, 500, null, 75, null, null, true, 140, null).normalized();
-		assertEquals(120, s.lengthSeconds());
+		ClipSettings s = new ClipSettings(true, 600_000, null, 75, null, null, true, 140, null).normalized();
+		assertEquals(ClipSettings.MAX_LENGTH, s.lengthSeconds());
 		assertEquals(120, s.fps());
 		assertEquals(100, s.audioVolume());
 		assertEquals("", s.exportPath());

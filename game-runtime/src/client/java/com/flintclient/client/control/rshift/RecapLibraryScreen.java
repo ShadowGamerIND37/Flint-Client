@@ -142,10 +142,10 @@ public final class RecapLibraryScreen extends WindowScreen {
 		private void refreshStatus() {
 			String why = Recaps.recordingNote();
 			String key = KeyNames.display(Recaps.settings().text(Recap.SAVE_KEY));
-			int seconds = Recaps.settings().integer(Recap.LENGTH);
+			int seconds = Recap.lengthSeconds(Recaps.settings());
 			recordingDot = why == null;
-			status.set(why == null ? "Recording · " + key + " keeps the last " + seconds + " s" : why);
-			emptyNote.set(why == null ? "Press " + key + " in game to keep the last " + seconds + " seconds." : "Clips you save with "
+			status.set(why == null ? "Recording · " + key + " saves checkpoints up to " + (seconds / 3600) + " hours" : why);
+			emptyNote.set(why == null ? "The session saves here when you leave the world. Press " + key + " to save a checkpoint early (up to " + (seconds / 3600) + " hours)." : "Clips you save with "
 				+ key + " show here. " + why + ".");
 		}
 

@@ -29,7 +29,7 @@ public interface ClipService {
 	/** What the buffer is doing now. */
 	ClipStatus status();
 
-	/** Saves the last {@code seconds} (clamped to what is buffered and to 10–120) as a new clip: the save key calls this. */
+	/** Saves up to {@code seconds} from the current session (clamped to what is buffered and to the configured 40/100/150-hour ceiling) as a new clip: the save key calls this. */
 	CompletableFuture<ClipInfo> saveLast(int seconds);
 
 	/** {@link #saveLast} with the length from settings. */

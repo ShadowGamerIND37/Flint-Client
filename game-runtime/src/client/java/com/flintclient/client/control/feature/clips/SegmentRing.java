@@ -83,6 +83,30 @@ public final class SegmentRing {
 		return old;
 	}
 
+	/** Returns the newest {@code count} indexed segments. Used by the encoder to account newly finished files without rescanning a long session. */
+	public synchronized List<Segment> tail(int count) {
+		int from = Math.max(0, segments.size() - Math.max(0, count));
+		return new ArrayList<>(segments.subList(from, segments.size()));
+	}
+
+	/**
+	 * Removes oldest unpinned segments until their measured total is at most {@code maxBytes}; the caller deletes the returned files.
+	 * Stops at the first pinned segment so a save never loses its inputs.
+	 */
+	public synchronized List<Segment> pruneToBytes(long maxBytes, java.util.function.ToLongFunction<Segment> size) {
+		List<Segment> removed = new ArrayList<>();
+		long total = 0;
+		for (Segment segment : segments) {
+			total = Math.addExact(total, Math.max(0, size.applyAsLong(segment)));
+		}
+		while (total > maxBytes && !segments.isEmpty() && !pins.containsKey(segments.get(0).file)) {
+			Segment first = segments.remove(0);
+			removed.add(first);
+			total -= Math.max(0, size.applyAsLong(first));
+		}
+		return removed;
+	}
+
 	/**
 	 * The segments a clip of {@code [from, to]} (video seconds) needs: every segment overlapping it, in order. The clip starts at
 	 * the first one's keyframe, so it can be up to one segment longer than asked, never shorter (while the buffer holds it).

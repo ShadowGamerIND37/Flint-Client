@@ -5,7 +5,7 @@ package com.flintclient.client.control.feature.clips;
  * from disk or typed by the player is always safe to hand to {@link ClipService#apply}).
  *
  * @param enabled        whether the replay buffer runs at all (the card's toggle)
- * @param lengthSeconds  how much the save key keeps: 10–120 s (default 30)
+ * @param lengthSeconds  maximum recording session: 40, 100 or 150 hours (default 40 h)
  * @param resolution     capture size; {@link Resolution#NATIVE} = the window's size, capped at 2160p
  * @param fps            video frames per second: 30, 60, 120 (default 60); the game's own frame rate is never touched
  * @param quality        bitrate preset
@@ -18,10 +18,10 @@ public record ClipSettings(boolean enabled, int lengthSeconds, Resolution resolu
 		boolean audio, int audioVolume, String exportPath) {
 
 	public static final int MIN_LENGTH = 10;
-	public static final int MAX_LENGTH = 120;
+	public static final int MAX_LENGTH = 150 * 60 * 60;
 
 	public static ClipSettings defaults() {
-		return new ClipSettings(true, 30, Resolution.P1080, 60, Quality.HIGH, EncoderChoice.AUTO, true, 100, "");
+		return new ClipSettings(true, 40 * 60 * 60, Resolution.P1080, 60, Quality.HIGH, EncoderChoice.AUTO, true, 100, "");
 	}
 
 	public ClipSettings normalized() {

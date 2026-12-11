@@ -197,7 +197,7 @@ public final class Recaps {
 	}
 
 	/**
-	 * The Save clip key: keeps the last moments (the card's length) as a clip, off the game's thread, and says so through
+	 * The Save session key: saves a checkpoint from the current world's recording, up to the selected 40/100/150-hour limit, off the game's thread, and says so through
 	 * {@code notice} when the card's notice is on and Streamer Mode is off: Recap's card ({@code render.NoticeCard.Recap}) saying
 	 * "Saving clip…" at once, then in its place "Clip saved" (its length and size) or "Clip not saved" and why. {@code notice} may
 	 * be called off the game's thread. Game thread.
@@ -214,7 +214,7 @@ public final class Recaps {
 			}
 			return;
 		}
-		int seconds = module.integer(Recap.LENGTH);
+		int seconds = Recap.lengthSeconds(module);
 		if (tell) {
 			notice.accept(saving(seconds));
 		}
@@ -232,9 +232,10 @@ public final class Recaps {
 		}
 	}
 
-	/** Recap's card while the last {@code seconds} are written. */
+	/** Recap's card while the current session is written (up to the selected limit). */
 	public static NoticeCard.Recap saving(int seconds) {
-		return new NoticeCard.Recap(NoticeCard.Phase.SAVING, "Saving clip…", "The last " + time(seconds * 1000L));
+		String duration = seconds >= 3600 ? (seconds / 3600) + " hours maximum" : "up to " + time(seconds * 1000L);
+		return new NoticeCard.Recap(NoticeCard.Phase.SAVING, "Saving session…", duration);
 	}
 
 	/** Recap's card for a kept clip: "Clip saved" over "0:30 · 14.2 MB". */
@@ -306,10 +307,18 @@ public final class Recaps {
 
 	// ---------- words ----------
 
-	/** {@code 0:07}, {@code 1:30}, {@code 12:05}: minutes and seconds. */
+	/** {@code 0:07}, {@code 12:05}, {@code 40:00:00}: minutes and seconds, or hours when a session is longer than an hour. */
 	public static String time(long millis) {
 		long s = Math.max(0, millis) / 1000;
-		return s / 60 + ":" + (s % 60 < 10 ? "0" : "") + s % 60;
+		long seconds = s % 60;
+		long minutes = s / 60 % 60;
+		long hours = s / 3600;
+		return hours > 0 ? hours + ":" + twoDigits(minutes) + ":" + twoDigits(seconds)
+			: s / 60 + ":" + twoDigits(seconds);
+	}
+
+	private static String twoDigits(long value) {
+		return (value < 10 ? "0" : "") + value;
 	}
 
 	/** {@code 820 KB}, {@code 14.2 MB}, {@code 1.3 GB}. */

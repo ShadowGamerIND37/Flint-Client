@@ -9,7 +9,7 @@ package com.flintclient.client.control.feature.clips;
  * @param width          capture width (0 when not running)
  * @param height         capture height
  * @param fps            video fps
- * @param bufferedMs     how much is in the buffer now (grows to the clip length)
+ * @param bufferedMs     how much is in the session buffer now (grows to the selected duration)
  * @param droppedFrames  capture frames dropped since start (the game's own frames are never dropped)
  * @param message        a short sentence for the player when something needs their attention, else empty
  */
