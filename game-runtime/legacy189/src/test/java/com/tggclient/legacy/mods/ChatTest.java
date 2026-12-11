@@ -48,7 +48,7 @@ class ChatTest {
 	@Test
 	void mentionsAreWholeWords() {
 		assertTrue(Chat.mentionsMe("hey TGGQA, gg", "TGGQA"));
-		assertTrue(Chat.mentionsMe("flintqa", "TGGQA"));
+		assertTrue(Chat.mentionsMe("tggqa", "TGGQA"));
 		assertFalse(Chat.mentionsMe("TGGQA2 joined", "TGGQA"));
 		assertFalse(Chat.mentionsMe("xTGGQA", "TGGQA"));
 		assertFalse(Chat.mentionsMe("anything", ""));

@@ -1,15 +1,14 @@
 [
   {
-    "version": "1.0.14",
+    "version": "1.0.15",
     "date": "2026-12-07",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.14",
-    "title": "Full-session Recap and richer POV replays",
-    "summary": "Record a Minecraft session for up to 40, 100 or 150 hours, then save it to Recap for playback and export. Updated in-game mods add captured inventory to POV replays and improve waypoint beam visibility.",
+    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.15",
+    "title": "Official version artwork across the launcher",
+    "summary": "The launcher now uses each Minecraft version's official artwork in version and profile side panels, with the separate thumbnail images removed. Runtime compatibility overlays and the lowercase mention test are also refreshed for the TGGClient rebrand.",
     "points": [
-      "Recap offers 40-, 100- and 150-hour session limits, saves a session when you leave a world, and lets F8 save a checkpoint early.",
-      "The live recording buffer has an 8 TB cap and keeps 10 GB free on its drive; when a limit is reached, the oldest footage rolls off. Recap estimates session size and checks free space before building a large clip.",
-      "POV replays include the recording player's captured main inventory in a read-only overlay, in addition to equipment and hotbar.",
-      "Waypoint beams render above terrain so they remain visible through blocks."
+      "Removed the separate wallpaper thumbnail images and use the official version wallpaper consistently in version and profile panels.",
+      "Kept the existing portrait profile-card artwork and full Home wallpapers unchanged.",
+      "Fixed the legacy Minecraft overlay rules and 1.8.9 runtime test affected by the TGGClient rebrand."
     ]
   },
   {
