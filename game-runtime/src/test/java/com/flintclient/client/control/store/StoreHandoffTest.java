@@ -26,7 +26,20 @@ class StoreHandoffTest {
 		Path temp = dir.resolve(".flint-store.json.tmp");
 		Files.writeString(temp, json, StandardCharsets.UTF_8);
 		Files.setLastModifiedTime(temp, FileTime.fromMillis(millis));
-		Files.move(temp, dir.resolve(StoreHandoff.FILE), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+		Path target = dir.resolve(StoreHandoff.FILE);
+		// On Windows, the background watcher can briefly hold the old file open while this atomic replacement is attempted.
+		// Keep the real atomic-write behavior, but retry transient sharing violations instead of flaking the runtime build.
+		for (int attempt = 0; ; attempt++) {
+			try {
+				Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+				return;
+			} catch (java.nio.file.AccessDeniedException locked) {
+				if (attempt >= 49) {
+					throw locked;
+				}
+				Thread.sleep(10);
+			}
+		}
 	}
 
 	@Test
