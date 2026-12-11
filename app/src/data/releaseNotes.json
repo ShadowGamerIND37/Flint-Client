@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.0.14",
+    "date": "2026-12-07",
+    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.14",
+    "title": "Full-session Recap and richer POV replays",
+    "summary": "Record a Minecraft session for up to 40, 100 or 150 hours, then save it to Recap for playback and export. Updated in-game mods add captured inventory to POV replays and improve waypoint beam visibility.",
+    "points": [
+      "Recap offers 40-, 100- and 150-hour session limits, saves a session when you leave a world, and lets F8 save a checkpoint early.",
+      "The live recording buffer has an 8 TB cap and keeps 10 GB free on its drive; when a limit is reached, the oldest footage rolls off. Recap estimates session size and checks free space before building a large clip.",
+      "POV replays include the recording player's captured main inventory in a read-only overlay, in addition to equipment and hotbar.",
+      "Waypoint beams render above terrain so they remain visible through blocks."
+    ]
+  },
+  {
     "version": "1.0.13",
     "date": "2026-12-07",
     "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.13",
