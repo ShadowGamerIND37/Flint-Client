@@ -9,19 +9,20 @@
       "Recap offers 40-, 100- and 150-hour session limits, saves a session when you leave a world, and lets F8 save a checkpoint early.",
       "The live recording buffer has an 8 TB cap and keeps 10 GB free on its drive; when a limit is reached, the oldest footage rolls off. Recap estimates session size and checks free space before building a large clip.",
       "POV replays include the recording player's captured main inventory in a read-only overlay, in addition to equipment and hotbar.",
-      "Waypoint beams render above terrain so they remain visible through blocks."
+      "Waypoint beams render above terrain so they remain visible through blocks.",
+      "Automatic launcher updates are coming soon; install new TGGClient releases manually from GitHub for now."
     ]
   },
   {
     "version": "1.0.13",
     "date": "2026-12-07",
     "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.13",
-    "title": "Fix launcher self-updates",
-    "summary": "Windows releases now publish the signed update package the launcher needs to check, download and install updates automatically.",
+    "title": "Launcher update groundwork",
+    "summary": "The signed updater is prepared for future use, but automatic checks and installs are not active yet. Install new TGGClient versions manually from GitHub Releases.",
     "points": [
-      "Settings → General → About can find the newest signed TGGClient build instead of seeing an empty Windows update channel.",
-      "A discovered update downloads automatically and installs safely when Minecraft is closed; the in-place update remains signature-verified.",
-      "Versioned Windows releases now stop instead of publishing an empty update manifest if the signing key or signed package is missing."
+      "The launcher’s About page now clearly marks automatic updates as coming soon.",
+      "Windows release builds provide a manual installer without requiring updater signing credentials.",
+      "Signed background updates will return only after the release pipeline and updater assets are verified."
     ]
   },
   {

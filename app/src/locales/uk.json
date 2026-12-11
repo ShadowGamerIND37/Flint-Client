@@ -1575,15 +1575,9 @@
   "settings.audio.volume.value": "{percent}%",
   "settings.folder.open": "Відкрити",
   "settings.folder.openFailed": "Не вдалося відкрити папку",
-  "settings.general.about.available": "Доступний TGGClient {version}",
-  "settings.general.about.check": "Перевірити оновлення",
-  "settings.general.about.checking": "Перевірка…",
   "settings.general.about.desc": "Версія {version} · {platform} {arch}",
-  "settings.general.about.downloading": "Завантаження TGGClient {version}",
   "settings.general.about.keywords": "версія збірка оновлення випуск version build update release",
-  "settings.general.about.restart": "Перезапустіть TGGClient, щоб завершити оновлення",
   "settings.general.about.title": "Про TGGClient",
-  "settings.general.about.upToDate": "У вас остання версія",
   "settings.general.discord.desc": "Показувати в Discord, що ви у TGGClient, а після запуску гри — у що ви граєте.",
   "settings.general.discord.keywords": "discord rich presence активність статус профіль activity status profile",
   "settings.general.discord.noteConnected": "Зараз поділено з Discord.",
@@ -2603,5 +2597,6 @@
   "workspace.added.loader": "Fabric Loader оновлено з {from} до {to} — це потрібно для {names}.",
   "workspace.added.installed": "Також додано те, що їм потрібно: {names}.",
   "workspace.row.custom": "Ваш файл",
-  "workspace.row.customHint": "Ваш власний файл мода, якого немає на Modrinth. TGGClient читає його назву, версію та залежності з jar."
+  "workspace.row.customHint": "Ваш власний файл мода, якого немає на Modrinth. TGGClient читає його назву, версію та залежності з jar.",
+  "settings.general.about.updatesComingSoon": "Автоматичні оновлення незабаром"
 }

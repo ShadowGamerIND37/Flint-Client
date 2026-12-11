@@ -105,9 +105,6 @@ pub fn run() {
     };
     builder
         .plugin(tauri_plugin_opener::init())
-        // Signed self-updates from TGGClient's release channel (verified against the public key in tauri.conf.json).
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
         .register_uri_scheme_protocol(startup::SCHEME, |ctx, request| {
             let dev_url = ctx.app_handle().config().build.dev_url.as_ref().map(|u| u.to_string()).unwrap_or_default();

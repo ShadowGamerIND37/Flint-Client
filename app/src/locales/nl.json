@@ -1455,15 +1455,9 @@
   "settings.audio.volume.value": "{percent}%",
   "settings.folder.open": "Openen",
   "settings.folder.openFailed": "Kon de map niet openen",
-  "settings.general.about.available": "TGGClient {version} is beschikbaar",
-  "settings.general.about.check": "Controleren op updates",
-  "settings.general.about.checking": "Controleren…",
   "settings.general.about.desc": "Versie {version} · {platform} {arch}",
-  "settings.general.about.downloading": "TGGClient {version} downloaden",
   "settings.general.about.keywords": "versie build update release",
-  "settings.general.about.restart": "Herstart TGGClient om het updaten af te ronden",
   "settings.general.about.title": "Over TGGClient",
-  "settings.general.about.upToDate": "Je bent up-to-date",
   "settings.general.discord.desc": "Toon op Discord dat je in TGGClient zit en, zodra een spel start, wat je speelt.",
   "settings.general.discord.keywords": "discord rich presence activiteit status profiel",
   "settings.general.discord.noteConnected": "Nu gedeeld met Discord.",
@@ -2411,5 +2405,6 @@
   "workspace.added.loader": "Fabric Loader is van {from} naar {to} gegaan, wat {names} nodig heeft.",
   "workspace.added.installed": "Ook toegevoegd wat ze nodig hebben: {names}.",
   "workspace.row.custom": "Jouw bestand",
-  "workspace.row.customHint": "Een eigen modbestand dat Modrinth niet kent. TGGClient leest de naam, versie en wat het nodig heeft uit de jar."
+  "workspace.row.customHint": "Een eigen modbestand dat Modrinth niet kent. TGGClient leest de naam, versie en wat het nodig heeft uit de jar.",
+  "settings.general.about.updatesComingSoon": "Automatische updates komen binnenkort"
 }

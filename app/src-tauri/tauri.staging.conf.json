@@ -24,12 +24,5 @@
     "shortDescription": "TGGClient staging test build.",
     "fileAssociations": null,
     "createUpdaterArtifacts": false
-  },
-  "plugins": {
-    "updater": {
-      "endpoints": [
-        "https://github.com/ShadowGamerIND37/Flint-Client/releases/latest/download/latest.json"
-      ]
-    }
   }
 }

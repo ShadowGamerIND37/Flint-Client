@@ -21,9 +21,7 @@ import { Home } from "../home/Home";
 import { ProfileIcon } from "../profiles/ProfileIcon";
 import { usePinToggle } from "../profiles/usePinToggle";
 import { WindowChrome } from "./WindowChrome";
-import { UpdateButton } from "./UpdateButton";
 import { StatusChip } from "./StatusChip";
-import { startUpdateChecks } from "../../lib/updater";
 import { usePackOpenRequests } from "../../lib/flintpack";
 import { outcome } from "../import/model";
 import { importOnScreen } from "../import/useImportFlow";
@@ -119,9 +117,6 @@ export function Shell() {
     if (page === "import" && !showImport) navigate("play");
   });
 
-  // Quiet update checks: a few seconds after start-up, then every few hours (never blocks the launcher).
-  useEffect(() => startUpdateChecks(), []);
-
   // A double-clicked .flintpack opens its import preview on Profiles.
   usePackOpenRequests(() => navigate("profiles"));
 
@@ -197,7 +192,6 @@ export function Shell() {
             <div className="topbar-fill" data-tauri-drag-region />
             <JobsTray navigate={navigate} />
             <StatusChip onManageAccounts={() => navigate("settings", "accounts")} />
-            <UpdateButton />
             <AccountMenu onManage={() => navigate("settings", "accounts")} />
             <WindowChrome />
           </header>

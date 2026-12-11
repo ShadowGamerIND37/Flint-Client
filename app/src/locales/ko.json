@@ -1395,15 +1395,9 @@
   "settings.audio.volume.value": "{percent}%",
   "settings.folder.open": "열기",
   "settings.folder.openFailed": "폴더를 열 수 없어요",
-  "settings.general.about.available": "TGGClient {version}을(를) 사용할 수 있어요",
-  "settings.general.about.check": "업데이트 확인",
-  "settings.general.about.checking": "확인 중…",
   "settings.general.about.desc": "버전 {version} · {platform} {arch}",
-  "settings.general.about.downloading": "TGGClient {version} 다운로드 중",
   "settings.general.about.keywords": "버전 빌드 업데이트 릴리스",
-  "settings.general.about.restart": "TGGClient를 다시 시작해서 업데이트 마무리",
   "settings.general.about.title": "TGGClient 정보",
-  "settings.general.about.upToDate": "최신 버전이에요",
   "settings.general.discord.desc": "TGGClient를 쓰고 있다는 것과, 게임을 시작하면 플레이 중인 게임을 Discord에 표시해요.",
   "settings.general.discord.keywords": "discord 리치 프레즌스 활동 상태 프로필",
   "settings.general.discord.noteConnected": "지금 Discord에 공유 중이에요.",
@@ -2315,5 +2309,6 @@
   "workspace.added.loader": "{names}에 필요해서 Fabric Loader를 {from}에서 {to}(으)로 바꿨어요.",
   "workspace.added.installed": "필요한 것도 함께 추가했어요: {names}.",
   "workspace.row.custom": "내 파일",
-  "workspace.row.customHint": "Modrinth에 없는 내 모드 파일이에요. TGGClient가 jar에서 이름, 버전, 필요한 것을 읽어요."
+  "workspace.row.customHint": "Modrinth에 없는 내 모드 파일이에요. TGGClient가 jar에서 이름, 버전, 필요한 것을 읽어요.",
+  "settings.general.about.updatesComingSoon": "자동 업데이트가 곧 제공됩니다"
 }

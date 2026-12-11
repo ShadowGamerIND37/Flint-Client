@@ -11,7 +11,7 @@
 // Set APPLE_SIGNING_IDENTITY to sign with a stable identity instead of the ad-hoc "-" (see
 // docs/INSTALL_WORKFLOW.md); Tauri reads it directly.
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 
 const now = new Date();
@@ -61,11 +61,9 @@ for (const [line, minecraft] of [["26.3", "26.3"], ["26.2", "26.2"], ["26.1", "2
 }
 console.log("All supported game runtimes built; starting the Tauri bundle build.");
 
-// Signed update archives (the files installed copies update from) need the updater signing key
-// (docs/UPDATE_SYSTEM.md). Without it, for example on a contributor's machine or in CI checks, the build
-// still makes a working app and installer, just no update archive.
-const signing = Boolean(process.env.TAURI_SIGNING_PRIVATE_KEY);
-if (!signing) console.log("No updater signing key (TAURI_SIGNING_PRIVATE_KEY): building without update archives.");
+// Self-updates are deliberately disabled until their release pipeline is ready. The Tauri config disables updater
+// artifacts, so local and CI installers need no updater signing key.
+console.log("Automatic updates are Coming Soon; building a manual-install app without updater artifacts.");
 
 // `npm run release -- --bundles app,dmg` picks the bundle types (default: the .app on macOS, the NSIS
 // installer on Windows).
@@ -79,13 +77,6 @@ const config = windows ? [] : ["--config", JSON.stringify({ bundle: { macOS: { b
 if (process.env.FLINT_CHANNEL === "staging") {
   console.log(`STAGING build: Flint's staging project and Store (${process.env.FLINT_STORE_URL ?? "no FLINT_STORE_URL"}), installed as "TGGClient Staging".`);
   config.push("--config", "src-tauri/tauri.staging.conf.json");
-}
-if (!signing) {
-  // A file (relative, inside the ignored build folder) rather than inline JSON, which Windows' shell would mangle.
-  mkdirSync("src-tauri/target.noindex", { recursive: true });
-  const unsigned = "src-tauri/target.noindex/flint-unsigned-build.json";
-  writeFileSync(unsigned, JSON.stringify({ bundle: { createUpdaterArtifacts: false } }));
-  config.push("--config", unsigned);
 }
 const result = spawnSync(
   windows ? "npx.cmd" : "npx",

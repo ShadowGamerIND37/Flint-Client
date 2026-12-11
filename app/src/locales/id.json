@@ -1395,15 +1395,9 @@
   "settings.audio.volume.value": "{percent}%",
   "settings.folder.open": "Buka",
   "settings.folder.openFailed": "Tidak bisa membuka folder",
-  "settings.general.about.available": "TGGClient {version} tersedia",
-  "settings.general.about.check": "Cek pembaruan",
-  "settings.general.about.checking": "Memeriksa…",
   "settings.general.about.desc": "Versi {version} · {platform} {arch}",
-  "settings.general.about.downloading": "Mengunduh TGGClient {version}",
   "settings.general.about.keywords": "versi build pembaruan update rilis release",
-  "settings.general.about.restart": "Mulai ulang TGGClient untuk menyelesaikan pembaruan",
   "settings.general.about.title": "Tentang TGGClient",
-  "settings.general.about.upToDate": "Kamu sudah di versi terbaru",
   "settings.general.discord.desc": "Tampilkan di Discord bahwa kamu ada di TGGClient, dan apa yang kamu mainkan setelah game dimulai.",
   "settings.general.discord.keywords": "discord rich presence aktivitas status profil",
   "settings.general.discord.noteConnected": "Sedang dibagikan ke Discord.",
@@ -2315,5 +2309,6 @@
   "workspace.added.loader": "Fabric Loader diubah dari {from} ke {to}, yang dibutuhkan {names}.",
   "workspace.added.installed": "Juga menambahkan yang dibutuhkan: {names}.",
   "workspace.row.custom": "File milikmu",
-  "workspace.row.customHint": "File mod milikmu sendiri yang tidak dikenal Modrinth. TGGClient membaca nama, versi, dan kebutuhannya dari jar."
+  "workspace.row.customHint": "File mod milikmu sendiri yang tidak dikenal Modrinth. TGGClient membaca nama, versi, dan kebutuhannya dari jar.",
+  "settings.general.about.updatesComingSoon": "Pembaruan otomatis segera hadir"
 }

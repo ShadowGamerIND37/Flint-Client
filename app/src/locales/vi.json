@@ -1395,15 +1395,9 @@
   "settings.audio.volume.value": "{percent}%",
   "settings.folder.open": "Mở",
   "settings.folder.openFailed": "Không mở được thư mục",
-  "settings.general.about.available": "TGGClient {version} đã có",
-  "settings.general.about.check": "Kiểm tra cập nhật",
-  "settings.general.about.checking": "Đang kiểm tra…",
   "settings.general.about.desc": "Phiên bản {version} · {platform} {arch}",
-  "settings.general.about.downloading": "Đang tải TGGClient {version}",
   "settings.general.about.keywords": "phiên bản version build cập nhật update bản phát hành release",
-  "settings.general.about.restart": "Khởi động lại TGGClient để hoàn tất cập nhật",
   "settings.general.about.title": "Giới thiệu TGGClient",
-  "settings.general.about.upToDate": "Bạn đang dùng bản mới nhất",
   "settings.general.discord.desc": "Hiện trên Discord rằng bạn đang dùng TGGClient, và bạn đang chơi gì khi game bắt đầu.",
   "settings.general.discord.keywords": "discord rich presence hoạt động activity trạng thái status hồ sơ profile",
   "settings.general.discord.noteConnected": "Đang chia sẻ với Discord.",
@@ -2315,5 +2309,6 @@
   "workspace.added.loader": "Fabric Loader đã chuyển từ {from} sang {to}, phiên bản mà {names} cần.",
   "workspace.added.installed": "Đã thêm cả những gì chúng cần: {names}.",
   "workspace.row.custom": "Tệp của bạn",
-  "workspace.row.customHint": "Tệp mod của riêng bạn mà Modrinth không biết. TGGClient đọc tên, phiên bản và những gì nó cần từ tệp jar."
+  "workspace.row.customHint": "Tệp mod của riêng bạn mà Modrinth không biết. TGGClient đọc tên, phiên bản và những gì nó cần từ tệp jar.",
+  "settings.general.about.updatesComingSoon": "Cập nhật tự động sẽ sớm ra mắt"
 }

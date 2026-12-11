@@ -98,18 +98,6 @@
         "type": "downloadBootstrapper"
       }
     },
-    "createUpdaterArtifacts": true
-  },
-  "plugins": {
-    "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEVFNDQxMzZERUZFMjFDNDUKUldSRkhPTHZiUk5FN2thL2hpb2tUdlNRbWllZUxwV0lJdWxIRFpMdUtKbEErQTFOT0pCOFVoMk8K",
-      "endpoints": [
-        "https://github.com/ShadowGamerIND37/Flint-Client/releases/latest/download/latest.json"
-      ],
-      "requireSignedVersion": true,
-      "windows": {
-        "installMode": "passive"
-      }
-    }
+    "createUpdaterArtifacts": false
   }
 }
