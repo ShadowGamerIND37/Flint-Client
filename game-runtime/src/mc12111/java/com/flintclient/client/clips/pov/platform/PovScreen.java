@@ -2,9 +2,13 @@ package com.flintclient.client.clips.pov.platform;
 
 import com.flintclient.client.clips.pov.PovTimeline;
 import com.flintclient.client.clips.pov.PovViewer;
+import com.flintclient.client.platform.Frame;
+import com.flintclient.client.platform.ItemPainter;
+import com.flintclient.client.render.Canvas;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -24,6 +28,7 @@ final class PovScreen extends Screen {
 	private static final int ORANGE = 0xFFFF8A1F;
 	private final Mc263PovViewer.Session session;
 	private boolean dragging;
+	private boolean inventoryOpen;
 	private final List<int[]> chips = new ArrayList<>();
 	private final List<String> chipKeys = new ArrayList<>();
 
@@ -60,6 +65,9 @@ final class PovScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
 		if (Mc263PovViewer.hideControls()) {
+			if (inventoryOpen) {
+				drawInventory(g);
+			}
 			return;
 		}
 		if (session.error != null || session.timeline == null) {
@@ -148,6 +156,9 @@ final class PovScreen extends Screen {
 				break;
 			}
 		}
+		if (inventoryOpen) {
+			drawInventory(g);
+		}
 	}
 
 	private static String clock(double seconds) {
@@ -228,6 +239,66 @@ final class PovScreen extends Screen {
 		session.startExport(out, w, h, 60);
 	}
 
+	/** The recording player's captured inventory at the current replay tick; this is read-only and never opens a live container. */
+	private void drawInventory(GuiGraphics g) {
+		PovTimeline timeline = session.timeline;
+		if (timeline == null || timeline.ticks() == 0) {
+			return;
+		}
+		PovTimeline.Actor actor = timeline.actor(session.watching);
+		int tick = timeline.tickAt(Math.max(0, session.time() * 1000.0));
+		int slot = 20;
+		int gridW = slot * 9;
+		int left = (width - gridW) / 2;
+		int top = (height - slot * 4) / 2;
+		int equipmentLeft = left - slot - 8;
+		g.fill(equipmentLeft - 6, top - 21, left + gridW + 8, top + slot * 4 + 28, 0xE0101010);
+		g.fill(equipmentLeft - 6, top - 21, left + gridW + 8, top - 20, ORANGE);
+		String caption = actor != null && actor.local ? "Inventory · read only" : "Inventory unavailable for this POV";
+		g.text(font, Component.literal(caption), equipmentLeft - 2, top - 16, TEXT);
+		for (int i = 0; i < 36; i++) {
+			int x = left + (i % 9) * slot;
+			int y = top + (i / 9) * slot;
+			g.fill(x, y, x + 18, y + 18, 0x443F4650);
+			g.fill(x, y, x + 18, y + 1, 0x668A929E);
+		}
+		for (int i = 0; i < 5; i++) {
+			int x = equipmentLeft;
+			int y = top + i * slot;
+			g.fill(x, y, x + 18, y + 18, 0x443F4650);
+			g.fill(x, y, x + 18, y + 1, 0x668A929E);
+		}
+		if (actor == null || !actor.local || session.registries == null) {
+			return;
+		}
+		int[] equipment = {PovTimeline.HEAD, PovTimeline.CHEST, PovTimeline.LEGS, PovTimeline.FEET, PovTimeline.OFFHAND};
+		Canvas c = Canvas.begin(Frame.of(g));
+		try {
+			for (int i = 0; i < 36; i++) {
+				String encoded = i < PovTimeline.INVENTORY_SIZE ? actor.item(tick, PovTimeline.INVENTORY + i)
+					: actor.item(tick, PovTimeline.HOTBAR + i - PovTimeline.INVENTORY_SIZE);
+				int x = left + (i % 9) * slot;
+				int y = top + (i / 9) * slot;
+				drawRecordedItem(c, encoded, x, y);
+			}
+			for (int i = 0; i < equipment.length; i++) {
+				drawRecordedItem(c, actor.item(tick, equipment[i]), equipmentLeft, top + i * slot);
+			}
+		} finally {
+			c.end();
+		}
+	}
+
+	private void drawRecordedItem(Canvas c, String encoded, int x, int y) {
+		if (encoded == null || encoded.isEmpty()) {
+			return;
+		}
+		var stack = Mc263Pov.decodeItem(session.registries, encoded);
+		if (!stack.isEmpty()) {
+			ItemPainter.item(c.frame(), stack, c.px(x + 1), c.px(y + 1), c.px(16), null, true);
+		}
+	}
+
 	private void seekTo(double mx) {
 		double f = (mx - seekLeft()) / Math.max(1.0, seekRight() - seekLeft());
 		session.seek(Math.max(0, Math.min(1, f)) * session.duration());
@@ -237,10 +308,18 @@ final class PovScreen extends Screen {
 	public boolean keyPressed(KeyEvent event) {
 		int key = event.key();
 		if (key == InputConstants.KEY_ESCAPE) {
-			Mc263PovViewer.close();
+			if (inventoryOpen) {
+				inventoryOpen = false;
+			} else {
+				Mc263PovViewer.close();
+			}
 			return true;
 		}
 		if (session.timeline == null) {
+			return true;
+		}
+		if (Minecraft.getInstance().options.keyInventory.matches(event)) {
+			inventoryOpen = !inventoryOpen;
 			return true;
 		}
 		if (session.sink != null) {

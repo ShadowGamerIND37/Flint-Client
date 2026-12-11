@@ -36,15 +36,17 @@ public final class PovTimeline {
 	/** Another player's view lead when the clip doesn't say (Minecraft's 3-tick easing and the update interval, no ping). */
 	public static final int DEFAULT_LEAD_MS = 125;
 	/**
-	 * Recorded slots: 0-5 the equipment (main hand, off hand, feet, legs, chest, head); for the recording player also 6-14 the
-	 * hotbar and 15 its HUD state ({@link #hud}). Stored as equipment entries, so the file format is unchanged: older clips
-	 * simply have none of the extra slots, and an older TGGClient ignores them.
+	 * Recorded slots: 0-5 equipment; 6-14 hotbar; 15 the HUD state ({@link #hud}); 16-42 the recording player's 27 main-
+	 * inventory slots. These remain equipment-change entries in the sidecar, so existing clips and older clients keep their
+	 * original slot meanings. Other players' private inventory contents are never recorded.
 	 */
-	public static final int SLOTS = 16;
-	/** The first hotbar slot (hotbar slot i is HOTBAR + i). */
 	public static final int HOTBAR = 6;
 	/** The recording player's food, saturation, XP level, XP progress and selected hotbar slot ({@link #hud}). */
 	public static final int HUD = 15;
+	/** The first of the recording player's 27 main-inventory slots (inventory slot i is INVENTORY + i). */
+	public static final int INVENTORY = HUD + 1;
+	public static final int INVENTORY_SIZE = 27;
+	public static final int SLOTS = INVENTORY + INVENTORY_SIZE;
 
 	/** The HUD slot's value: "food,saturation,level,progress,selected". */
 	public static String hud(int food, float saturation, int level, float progress, int selected) {

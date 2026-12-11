@@ -185,9 +185,9 @@ public final class Mc263Pov {
 		int id;
 		final ItemStack[] stacks = new ItemStack[6];
 		final String[] items = new String[PovTimeline.SLOTS];
-		/** The recording player's hotbar as last encoded, and its HUD state. */
-		final ItemStack[] hotbar = new ItemStack[9];
-		final int[] hotbarCount = new int[9];
+		/** The recording player's inventory as last encoded (hotbar plus the 27 main slots). */
+		final ItemStack[] inventory = new ItemStack[9 + PovTimeline.INVENTORY_SIZE];
+		final int[] inventoryCount = new int[9 + PovTimeline.INVENTORY_SIZE];
 		int food = -1;
 		float saturation = -1;
 		int level = -1;
@@ -392,12 +392,17 @@ public final class Mc263Pov {
 		if (local && e instanceof net.minecraft.world.entity.player.Player pl) {
 			// The recording player's own HUD: hotbar (encoded on change) and food / saturation / XP / selected slot.
 			var inv = pl.getInventory();
-			for (int i = 0; i < 9; i++) {
+			for (int i = 0; i < track.inventory.length; i++) {
+				// Minecraft inventory indices 0-8 are the hotbar; 9-35 are the 27 main-inventory slots.
 				ItemStack st = inv.getItem(i);
-				if (st != track.hotbar[i] || st.getCount() != track.hotbarCount[i]) {
-					track.hotbar[i] = st;
-					track.hotbarCount[i] = st.getCount();
-					track.items[PovTimeline.HOTBAR + i] = encodeItem(level.registryAccess(), st);
+				if (st != track.inventory[i] || st.getCount() != track.inventoryCount[i]) {
+					track.inventory[i] = st;
+					track.inventoryCount[i] = st.getCount();
+					int slot = i < 9 ? PovTimeline.HOTBAR + i : PovTimeline.INVENTORY + i - 9;
+					String encoded = encodeItem(level.registryAccess(), st);
+					if (!encoded.equals(track.items[slot])) {
+						track.items[slot] = encoded;
+					}
 				}
 			}
 			var fd = pl.getFoodData();

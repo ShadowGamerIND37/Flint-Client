@@ -409,8 +409,13 @@ public final class Mc263World {
 			if (beam) {
 				double cx = wp.x() + 0.5;
 				double cz = wp.z() + 0.5;
-				Gizmos.cuboid(new AABB(cx - core, bottom, cz - core, cx + core, top, cz + core), GizmoStyle.fill(0xC0000000 | rgb));
-				Gizmos.cuboid(new AABB(cx - core * 2.5, bottom, cz - core * 2.5, cx + core * 2.5, top, cz + core * 2.5), GizmoStyle.fill(0x38000000 | rgb));
+				// A depth-tested column is fully hidden as soon as terrain crosses its very tall AABB; explicitly submit both
+				// layers on top so a waypoint's enabled beam stays findable through terrain, as a beacon beam does.
+				var coreBeam = Gizmos.cuboid(new AABB(cx - core, bottom, cz - core, cx + core, top, cz + core), GizmoStyle.fill(0xC0000000 | rgb));
+				coreBeam.setAlwaysOnTop();
+				var glowBeam = Gizmos.cuboid(new AABB(cx - core * 2.5, bottom, cz - core * 2.5, cx + core * 2.5, top, cz + core * 2.5),
+					GizmoStyle.fill(0x38000000 | rgb));
+				glowBeam.setAlwaysOnTop();
 			}
 			if (block) {
 				GizmoStyle look = thickness > 0 && outlineAlpha > 0 ? GizmoStyle.strokeAndFill(outlineAlpha << 24 | rgb, thickness, fillAlpha << 24 | rgb)

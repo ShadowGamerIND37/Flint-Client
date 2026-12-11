@@ -270,6 +270,29 @@ class PovTimelineTest {
 	}
 
 	@Test
+	void recordingPlayerInventoryIsTimelineDataAndSurvivesAFileRoundTrip() throws IOException {
+		PovRing ring = new PovRing(20);
+		int actor = ring.id("p:me", "Me", "minecraft:player", 1, 2, true);
+		for (int t = 0; t < 3; t++) {
+			ring.beginTick(t * 50L);
+			String[] slots = new String[PovTimeline.SLOTS];
+			slots[PovTimeline.HOTBAR + 2] = t < 2 ? "minecraft:bread" : "minecraft:golden_apple";
+			slots[PovTimeline.INVENTORY + 8] = t < 1 ? "" : "minecraft:diamond";
+			ring.add(actor, t, 64, 0, 0, 0, 0, 0, 1.62F, 0, 0, PovTimeline.ON_GROUND, slots, null);
+		}
+		PovTimeline timeline = ring.cut(0, 100, "minecraft:overworld");
+		PovTimeline.Actor me = timeline.local();
+		assertEquals("minecraft:bread", me.item(1, PovTimeline.HOTBAR + 2));
+		assertEquals("minecraft:golden_apple", me.item(2, PovTimeline.HOTBAR + 2));
+		assertEquals("", me.item(0, PovTimeline.INVENTORY + 8));
+		assertEquals("minecraft:diamond", me.item(1, PovTimeline.INVENTORY + 8));
+		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+		timeline.write(bytes);
+		PovTimeline restored = PovTimeline.read(new ByteArrayInputStream(bytes.toByteArray()));
+		assertEquals("minecraft:diamond", restored.local().item(2, PovTimeline.INVENTORY + 8));
+	}
+
+	@Test
 	void ownHudStateRidesInTheExtraSlots() {
 		PovRing ring = new PovRing(40);
 		int me = ring.id("p:me", "Me", "minecraft:player", 1, 2, true);
