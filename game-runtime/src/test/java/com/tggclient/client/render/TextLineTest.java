@@ -88,7 +88,7 @@ class TextLineTest {
 
 		CountingFont glyphs = new CountingFont();
 		TextEngine engine = TextEngine.of(new Font(glyphs));
-		TextLine line = new TextLine(TGGFonts.LABEL, "TGGClient");
+		TextLine line = new TextLine(TGGFonts.LABEL, "TGGCo");
 		line.prepare(2.25F, engine);
 		assertEquals(25, line.widthPx(), "5 glyphs of 5 pixels: the fake font's advance at one pixel per unit");
 		line.prepare(2, engine);
