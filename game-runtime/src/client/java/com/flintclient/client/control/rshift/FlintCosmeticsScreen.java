@@ -131,6 +131,24 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 		onEscape();
 	}
 
+	/** Flint's free local packs are shown alongside the account's owned cosmetics without becoming Store inventory. */
+	private static @Nullable Cosmetics withFree(@Nullable Cosmetics source) {
+		List<Item> local = com.flintclient.client.control.feature.FreeCosmetics.items();
+		if (local.isEmpty()) {
+			return source;
+		}
+		List<Item> merged = new ArrayList<>(local);
+		if (source != null) {
+			for (Item item : source.items()) {
+				if (merged.stream().noneMatch(existing -> existing.id().equals(item.id()))) {
+					merged.add(item);
+				}
+			}
+			return new Cosmetics(source.storeUrl(), merged, source.equipped(), source.stale(), source.problem(), source.version(), source.shop(), source.emotes());
+		}
+		return new Cosmetics("", merged, Map.of(), false, null, -1);
+	}
+
 	/** The front of a cape (the part a player sees from behind): 10 × 16 of its 64 × 32 layout, at the texture's own scale. */
 	static int[] capeFront(CapePng.Image image, int[] size) {
 		int unitX = Math.max(1, image.width() / 64);
@@ -166,7 +184,7 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 		final FriendsClient client = FriendsClient.get(FlintFriendsScreen::playing);
 		private final @Nullable SocialLink link = SocialLink.get();
 		private final Label title = new Label(Type.HEADER_TITLE, "COSMETICS");
-		private final Lines note = new Lines(Type.ROW_NOTE, "Click one to wear it. Other TGGClient players see it on you in game.");
+		private final Lines note = new Lines(Type.ROW_NOTE, "Store cosmetics sync with your account. Flint free cosmetics stay on this client and work offline.");
 		private final Label stale = new Label(Type.CAPTION, "OFFLINE · THE STORE'S LAST LIST");
 		/** The cape mods loaded in this game: while there are any, they can hide a TGGClient cape here. */
 		private final List<String> capeMods = CapeMods.inThisGame();
@@ -234,7 +252,7 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 			search.onEscape(FlintCosmeticsScreen.this::onEscape);
 			search.setVisible(false);
 			// The list as it was last read this session shows at once (its tiles too); it is read again now.
-			shown = shelf.list(client.playing());
+			shown = withFree(shelf.list(client.playing()));
 			shelf.opened();
 			rebuild();
 			load();
@@ -298,7 +316,7 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 		private void took(Cosmetics got) {
 			Cosmetics now = shown;
 			if (now == null || got.version() < 0 || now.version() < 0 || got.version() >= now.version()) {
-				shown = got;
+				shown = withFree(got);
 			}
 		}
 
@@ -323,6 +341,20 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 
 		/** A click on a tile: shown at once (ticked, and a cape on you), then asked of the Store; the latest pick wins. */
 		private void wear(String slot, @Nullable String id) {
+			if (id != null && com.flintclient.client.control.feature.FreeCosmetics.contains(id)) {
+				if (com.flintclient.client.control.feature.FreeCosmetics.equip(slot, id)) {
+					invalidate();
+				}
+				return;
+			}
+			if (id == null && com.flintclient.client.control.feature.FreeCosmetics.equipped(slot) != null) {
+				com.flintclient.client.control.feature.FreeCosmetics.equip(slot, null);
+				invalidate();
+				return;
+			}
+			if (id != null) {
+				com.flintclient.client.control.feature.FreeCosmetics.equip(slot, null);
+			}
 			String who = client.playing();
 			Cosmetics now = shown;
 			if (link == null || who == null || now == null || now.stale()) {
@@ -784,7 +816,7 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 				this.item = item;
 				this.lower = item == null ? "" : item.name().toLowerCase(Locale.ROOT);
 				this.key = item == null ? "" : CosmeticShelf.key(item);
-				this.hint = new Label(Type.CAPTION, item == null ? "Take off" : "Wear");
+				this.hint = new Label(Type.CAPTION, item == null ? "Take off" : com.flintclient.client.control.feature.FreeCosmetics.contains(item.id()) ? "Wear locally" : "Wear");
 				this.label = new Lines(Type.ROW_NOTE, item == null ? "None" : item.name());
 				setAction(() -> wear(slot, item == null ? null : item.id()));
 				String gift = item != null && item.gift() ? item.giftFrom() != null ? ", a gift from " + item.giftFrom() : ", a gift" : "";
@@ -796,6 +828,10 @@ public final class FlintCosmeticsScreen extends WindowScreen {
 
 			private boolean worn() {
 				Cosmetics now = shown;
+				String local = com.flintclient.client.control.feature.FreeCosmetics.equipped(slot);
+				if (local != null) {
+					return item != null && local.equals(item.id());
+				}
 				String putting = wearing.get(slot);
 				String id = item == null ? null : item.id();
 				if (putting != null) {

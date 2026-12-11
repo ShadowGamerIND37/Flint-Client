@@ -12,7 +12,7 @@ public final class FlintFeatures {
 	 * Right Shift button, the player, POV/Inspect and export. Off in 1.0.5 (owner, 11-26); 1.0.6 turns it back on here and in
 	 * the launcher. While off, a saved layout's Recap settings are kept as they are in the file (not read, not removed).
 	 */
-	public static final boolean RECAP = false;
+	public static final boolean RECAP = true;
 
 	private FlintFeatures() {
 	}

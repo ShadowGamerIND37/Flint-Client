@@ -81,6 +81,8 @@ public final class ScreenshotsScreen extends FlintPageScreen {
 	private void initGrid() {
 		MenuButton folder = addRenderableWidget(new MenuButton(Component.translatable("flintclient.screenshots.folder"), Icon.FOLDER, MenuButton.Style.NEUTRAL, this::openFolder));
 		folder.setRectangle(84, BAR_H, MARGIN, height - 14 - BAR_H);
+		MenuButton refresh = addRenderableWidget(new MenuButton(Component.translatable("flintclient.screenshots.refresh"), null, MenuButton.Style.NEUTRAL, this::refresh));
+		refresh.setRectangle(64, BAR_H, MARGIN + 88, height - 14 - BAR_H);
 		if (shots == null || shots.isEmpty()) {
 			status.set(shots == null ? Component.translatable("flintclient.screenshots.loading").getString() : "");
 			return;
@@ -132,6 +134,17 @@ public final class ScreenshotsScreen extends FlintPageScreen {
 		float scale = com.flintclient.client.ui.MenuScale.pixels();
 		keepOnly(viewing, viewing + 1, Math.round((width - 2 * MARGIN) * scale), Math.round((areaBottom - contentTop) * scale), false, Math.round(TILE_RADIUS * scale));
 		info.set(shot.name() + "  ·  " + DATE.format(Instant.ofEpochMilli(shot.modified()).atZone(ZoneId.systemDefault())));
+	}
+
+	/** Re-reads the screenshots folder, cancelling stale thumbnails from the previous listing. */
+	private void refresh() {
+		generation++;
+		thumbnails.clear(this::free);
+		shots = null;
+		page = 0;
+		pages = 1;
+		viewing = -1;
+		rebuildWidgets();
 	}
 
 	private void turn(int delta) {

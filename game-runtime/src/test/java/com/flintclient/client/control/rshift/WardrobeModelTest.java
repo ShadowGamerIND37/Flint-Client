@@ -15,7 +15,9 @@ import com.flintclient.client.module.social.SocialLink.Cosmetics;
 import com.flintclient.client.module.social.SocialLink.Item;
 import java.util.List;
 import java.util.Map;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class WardrobeModelTest {
 	private static Item item(int n, String kind, String name, boolean owned, long price, long addedAt) {
@@ -74,9 +76,9 @@ class WardrobeModelTest {
 		assertNull(CosmeticKinds.slotOf("jetpack"));
 		assertEquals(Category.MORE, CosmeticKinds.categoryOf("jetpack"));
 		assertEquals(Category.BODYWEAR, CosmeticKinds.categoryOf("bodywear"));
-		assertNull(CosmeticKinds.slotOf("bodywear"), "coming: nothing of it is worn yet");
+		assertEquals("body", CosmeticKinds.slotOf("bodywear"), "Flint's independent local bodywear slot");
 		assertEquals("Hats", Category.HEADWEAR.title);
-		assertTrue(Category.EMOTES.main() && !Category.BODYWEAR.main() && !Category.OUTFITS.main());
+		assertTrue(Category.EMOTES.main() && Category.BODYWEAR.main() && !Category.OUTFITS.main());
 		assertEquals(Category.HEADWEAR, CosmeticKinds.categoryOf("head"));
 		assertNull(CosmeticKinds.normalize("Boots"));
 		assertNull(CosmeticKinds.normalize("x".repeat(33)));
@@ -128,6 +130,18 @@ class WardrobeModelTest {
 		assertFalse(o.save(me, "one more", Map.of(), 4));
 		o.remove(me, o.of(me).get(0));
 		assertEquals(Outfits.MAX - 1, o.of(me).size());
+	}
+
+	@Test
+	void localFreePackIdsSurviveOutfitPersistence(@TempDir Path root) {
+		String player = "0123456789abcdef0123456789abcdef";
+		String local = "dev-starter_aurora_wings";
+		Path file = root.resolve("outfits.json");
+		Outfits saved = new Outfits(file);
+		assertTrue(saved.save(player, "Flint Free", Map.of("back", local, "body", "dev-starter_traveller_bodywear"), 10));
+		Outfits reopened = new Outfits(file);
+		assertEquals(local, reopened.of(player).get(0).slots().get("back"));
+		assertEquals("dev-starter_traveller_bodywear", reopened.of(player).get(0).slots().get("body"));
 	}
 
 	/** The window block for a pxW × pxH game window, as WindowScreen lays it out for the Cosmetics window (1500 × 840 at most). */
@@ -213,7 +227,7 @@ class WardrobeModelTest {
 	@Test
 	void theSidebarHasTheStoresEightKindsAndOwnedCosmeticsCountsEverythingOwned() {
 		assertEquals(List.of(Category.CAPES, Category.WINGS, Category.HEADWEAR, Category.AURAS, Category.PETS, Category.SHIELDS, Category.GLOVES,
-			Category.EMOTES), WardrobeModel.KINDS, "no Bodywear anywhere");
+			Category.EMOTES, Category.BODYWEAR), WardrobeModel.KINDS, "Bodywear is now an independent local category");
 		assertEquals(3, WardrobeModel.ownedTotal(c), "two capes and the wings; a kind Flint doesn't know isn't counted");
 		assertEquals(0, WardrobeModel.ownedTotal(null));
 	}

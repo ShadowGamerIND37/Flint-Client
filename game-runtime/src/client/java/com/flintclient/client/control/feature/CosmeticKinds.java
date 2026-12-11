@@ -22,9 +22,8 @@ public final class CosmeticKinds {
 	}
 
 	/**
-	 * The wardrobe's categories. The Store's eight kinds come first, in the sidebar's order (Capes, Wings, Hats, Auras, Pets,
-	 * Shields, Gloves, Emotes: {@link #main}); "Other" (kinds a newer Store has) holds Store items too but has no place in the
-	 * sidebar; Bodywear is coming (listed, "Coming soon"); Outfits, Skin Changer and Badges are the game's own pages, under the main ones.
+	 * The wardrobe's categories. Flint supports the Store's eight kinds plus locally loaded Bodywear; "Other" holds kinds a newer
+	 * Store has that Flint doesn't draw. Outfits, Skin Changer and Badges are the game's own pages, under the cosmetic kinds.
 	 */
 	public enum Category {
 		CAPES("Capes", "Cape"),
@@ -37,7 +36,7 @@ public final class CosmeticKinds {
 		GLOVES("Gloves", "Gloves"),
 		/** Played from the emote wheel (8 places), not worn in a slot. */
 		EMOTES("Emotes", "Emote"),
-		/** Not in the Store yet: the sidebar lists it after the main kinds with "Coming soon". */
+		/** Flint's free local collection supports bodywear models even when the remote Store has no bodywear listing. */
 		BODYWEAR("Bodywear", "Bodywear"),
 		/** Kinds a newer Store has that this game doesn't know yet: kept, never shown. */
 		MORE("Other", "Item"),
@@ -47,7 +46,7 @@ public final class CosmeticKinds {
 
 		/** The Store's kinds, the sidebar's main group. */
 		public boolean main() {
-			return ordinal() <= EMOTES.ordinal();
+			return ordinal() <= BODYWEAR.ordinal();
 		}
 
 		public final String title;
@@ -74,11 +73,11 @@ public final class CosmeticKinds {
 		new Kind("shield", "shield", Category.SHIELDS),
 		new Kind("gloves", "hands", Category.GLOVES),
 		new Kind("emote", null, Category.EMOTES),
-		// Coming: no slot in the Store yet, so nothing of it is worn.
-		new Kind("bodywear", null, Category.BODYWEAR));
+		// The Store may omit this kind; Flint's local collection uses its independent body slot.
+		new Kind("bodywear", "body", Category.BODYWEAR));
 
 	/** The slots the Store knows (one item worn in each), in the loadout's order. */
-	public static final List<String> SLOTS = List.of("cape", "back", "head", "aura", "pet", "shield", "hands");
+	public static final List<String> SLOTS = List.of("cape", "back", "head", "aura", "pet", "shield", "hands", "body");
 
 	/** The emote wheel's places. */
 	public static final int EMOTE_SLOTS = 8;

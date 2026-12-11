@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * blurred as the menu blurs it and dimmed, with a faint rise of the theme's accent from the bottom; in the middle TGGClient's mark and FLINT
  * CLIENT over Back to Game, TGGClient Settings (the Right Shift menu), STORE (the accent), Options and Save and Quit to Title
  * (Disconnect on a server); at the top right the player and Mod Menu, Library, Social, Server List, Partnered Servers and the switch;
- * at the bottom right Advancements, Statistics, Open to LAN (single player, as Minecraft offers it) and Minecraft Folder.
+ * at the bottom right Advancements, Statistics, Open to LAN (single player, as Minecraft offers it), Screenshots and Minecraft Folder.
  *
  * <p>Minecraft's own buttons are pressed on Minecraft's own pause menu, laid out out of sight ({@code PauseHost}): Back to
  * Game, Options, Advancements, Statistics, Open to LAN and Save and Quit behave exactly as Minecraft's (their confirmations, other
@@ -293,7 +293,14 @@ public final class FlintPauseScreen extends KitScreen {
 			if (usable(PauseHost.LAN)) {
 				chips.add(add(new SmallChip(vanillaWords(PauseHost.LAN, "Open to LAN"), () -> vanillaPress(PauseHost.LAN))));
 			}
-			chips.add(add(new SmallChip("Screenshots", () -> MenuHost.openFolder("screenshots"))));
+			chips.add(add(new SmallChip("Screenshots", () -> {
+				Object gallery = MenuHost.screenshotsScreen(FlintPauseScreen.this);
+				if (gallery != null) {
+					open(gallery);
+				} else {
+					MenuHost.openFolder("screenshots");
+				}
+			})));
 			chips.add(add(new SmallChip("Game Folder", MenuHost::openGameFolder)));
 
 			// Other mods' pause buttons (Flashback, Replay Mod, ...): their real widgets from Minecraft's pause menu laid out out of

@@ -35,9 +35,12 @@ final class Mc263WardrobeRenderer implements CosmeticPreview.Renderer {
 			items.clear();
 			none.clear();
 		}
+		m = com.flintclient.client.control.feature.FreeCosmetics.model(item.id());
 		CosmeticKind kind = CosmeticKind.of(com.flintclient.client.control.feature.CosmeticKinds.normalize(item.kind()));
 		JsonObject model = item.model();
-		m = kind == null || model == null ? null : ModelItem.model(item.id(), kind, model, s.endpoint());
+		if (m == null) {
+			m = kind == null || model == null ? null : ModelItem.model(item.id(), kind, model, s.endpoint());
+		}
 		if (m == null && kind != null && model != null) {
 			// As the Flint app sends items: no addresses; the files come through it.
 			m = ModelItem.linked(item.id(), kind, model);

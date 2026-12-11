@@ -2,6 +2,7 @@ package com.flintclient.client.platform;
 
 import com.flintclient.client.control.model.HudThemeId;
 import com.flintclient.client.control.store.ControlSettings;
+import com.flintclient.client.module.servers.ServerShortcuts;
 import com.flintclient.client.ui.kit.Node;
 import com.flintclient.legacy.Flint;
 import com.flintclient.legacy.shared.KeyNames189;
@@ -24,6 +25,10 @@ import org.lwjgl.input.Mouse;
  * settings). Platform class (see {@link Clock}). Render thread.
  */
 public final class MenuHost {
+	/** A pinned server as the shared menu needs it; Minecraft-facing pin storage stays behind this platform boundary. */
+	public record PinnedServer(String name, String address) {
+	}
+
 	/** Changes whenever the open key is rebound, so the menu remakes its name only then. */
 	private static Object bindingToken = new Object();
 	private static int boundCode = Integer.MIN_VALUE;
@@ -320,6 +325,11 @@ public final class MenuHost {
 		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
 		String code = mc == null || mc.options == null ? null : mc.options.language;
 		return code == null ? null : code.toLowerCase(java.util.Locale.ROOT);
+	}
+
+	/** The pins shown by the shared Right Shift Quick Play page. */
+	public static List<PinnedServer> quickPlayPins() {
+		return ServerShortcuts.pins().stream().map(pin -> new PinnedServer(pin.name(), pin.address())).toList();
 	}
 
 	/** 1.8.9 has no online restrictions of Minecraft's own to report. */

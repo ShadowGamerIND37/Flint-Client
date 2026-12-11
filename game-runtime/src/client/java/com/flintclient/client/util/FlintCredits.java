@@ -58,6 +58,7 @@ public final class FlintCredits {
 			new Entry("Custom Fog", "MIT License", "Setadokalo", "MIT-CustomFog.txt"),
 			new Entry("Dropped Item Tweaks", "LGPL-3.0", "Microcontrollers", "LGPL-3.0-DroppedItemTweaks.txt"),
 			new Entry("Falling Leaves", "MIT License", "RandomMcSomethin", "MIT-FallingLeaves.txt"),
+			new Entry("Flint Free Cosmetics", "CC0 1.0", "TGGClient contributors", "CC0-1.0-Flint-Free-Cosmetics.txt"),
 			new Entry("Loot Beams Refork", "CC0 1.0", "Clefal", "CC0-1.0-LootBeamsRefork.txt"),
 			new Entry("Model Gap Fix", "GPL-3.0", "MehVahdJukaar", "GPL-3.0-ModelGapFix.txt"),
 			new Entry("Natural Motion Blur 1.4.5", "LGPL-3.0", "Pasi, IMS212, Romain H and What42Pizza", "LGPL-3.0-NaturalMotionBlur.txt"),

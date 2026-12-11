@@ -134,11 +134,11 @@ final class WardrobeModel {
 	}
 
 	/**
-	 * The Store kinds the wardrobe shows, in the sidebar's order (and the Owned view's chips): Capes, Wings, Hats, Auras, Pets,
-	 * Shields, Gloves, Emotes. Bodywear isn't one (the Store has none to sell).
+	 * The Store kinds and Flint's locally supported Bodywear, in the sidebar's order (and the Owned view's chips). Bodywear can
+	 * come from the local free collection even when the remote Store doesn't list it.
 	 */
 	static final List<Category> KINDS = List.of(Category.CAPES, Category.WINGS, Category.HEADWEAR, Category.AURAS, Category.PETS,
-		Category.SHIELDS, Category.GLOVES, Category.EMOTES);
+		Category.SHIELDS, Category.GLOVES, Category.EMOTES, Category.BODYWEAR);
 
 	/** Everything the account owns of {@link #KINDS} ("Owned cosmetics"' count). */
 	static int ownedTotal(@Nullable Cosmetics c) {

@@ -41,7 +41,7 @@ test("a release this build doesn't know comes from the feed, newest first, and o
 });
 
 test("news starts at ${NEWS_SINCE}: older releases never show, from this build or the feed", () => {
-  const shown = versions(newsReleases(notes, [feedRelease("1.0.2"), feedRelease("0.9.9"), feedRelease("9.0.2")], 9));
+  const shown = versions(newsReleases(notes, [feedRelease("1.0.2"), feedRelease("0.9.9"), feedRelease("9.0.2")], 10));
   assert.ok(shown.every(atLeastSince), shown.join(", "));
   assert.ok(shown.includes("9.0.2") && shown.includes(NEWS_SINCE));
   assert.ok(!shown.includes("1.0.2") && !shown.includes("1.0.1"));
