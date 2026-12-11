@@ -84,7 +84,7 @@ include control/fx/TargetPair.java
 replace com.google.gson. com.tggclient.shaded.gson.
 
 # Instant Swap's engine on 1.8.9 is its own (legacy/swap/SwapEngine189: LWJGL 2's window, 1.8.9's world and server joins).
-s-in module/social/InstantSwap.java "com\.flintclient\.client\.control\.platform\.Mc263SwapEngine" => "com.tggclient.legacy.swap.SwapEngine189"
+s-in module/social/InstantSwap.java "com\.tggclient\.client\.control\.platform\.Mc263SwapEngine" => "com.tggclient.legacy.swap.SwapEngine189"
 # The 3D cosmetics' shared model (Bedrock geometry and animation, Molang, the loading service, emote poses, thumbnails): pure.
 # 1.8.9 draws them itself (legacy/cosmetics).
 include cosmetics/**
@@ -135,7 +135,7 @@ s-in module/screenshots/Thumbnails.java import it\.unimi\.dsi\.fastutil\.ints\.I
 s-in {ui/screen/TGGTitleScreen.java,ui/screen/TGGPageScreen.java,ui/screen/MenuSizesScreen.java} protected (final )?void init\(\) \{ => public $1void init() {
 # Utilities: 1.8.9 has no accessibility settings.
 file ui/screen/UtilitiesScreen.java
-s import com\.flintclient\.client\.mc\.AccessibilityOptionsScreen;\n =>
+s import com\.tggclient\.client\.mc\.AccessibilityOptionsScreen;\n =>
 s \t\t\tnew Row\("flintclient\.utilities\.accessibility"[^\n]*\n =>
 
 # Clip POV: the sidecar formats and recorder rings, identical on every line (1.8.9 has its own recorder and viewer).

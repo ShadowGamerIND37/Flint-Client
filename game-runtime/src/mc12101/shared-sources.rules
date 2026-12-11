@@ -9,12 +9,12 @@
 
 # ---------- input events: 1.21.9's records are TGGClient's own here (compat/input), and the overrides take 1.21.1's raw values ----------
 replace net.minecraft.client.input. com.tggclient.client.compat.input.
-s-in {platform/HostScreen.java,ui/kit/InlineConfirm.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean keyPressed\(((?:[\w.]+\.)?KeyEvent) (\w+)\) \{ => public boolean keyPressed(int flint\$key, int flint\$scancode, int flint\$modifiers) {\n\t\t$1 $2 = new $1(flint\$key, flint\$scancode, flint\$modifiers);
-s-in {platform/HostScreen.java,ui/screen/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/WorldMapScreen.java} public boolean keyReleased\(KeyEvent (\w+)\) \{ => public boolean keyReleased(int flint\$key, int flint\$scancode, int flint\$modifiers) {\n\t\tKeyEvent $1 = new KeyEvent(flint\$key, flint\$scancode, flint\$modifiers);
-s-in {platform/HostScreen.java,ui/screen/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean charTyped\(CharacterEvent (\w+)\) \{ => public boolean charTyped(char flint\$char, int flint\$modifiers) {\n\t\tCharacterEvent $1 = new CharacterEvent(flint\$char, flint\$modifiers);
-s-in {platform/HostScreen.java,ui/kit/InlineConfirm.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean mouseClicked\(MouseButtonEvent (\w+), boolean (\w+)\) \{ => public boolean mouseClicked(double flint\$x, double flint\$y, int flint\$button) {\n\t\tMouseButtonEvent $1 = com.tggclient.client.compat.input.Events.mouse(flint\$x, flint\$y, flint\$button);\n\t\tboolean $2 = com.tggclient.client.compat.input.Events.doubleClick(flint\$x, flint\$y, flint\$button);
-s-in {platform/HostScreen.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean mouseReleased\(MouseButtonEvent (\w+)\) \{ => public boolean mouseReleased(double flint\$x, double flint\$y, int flint\$button) {\n\t\tMouseButtonEvent $1 = com.tggclient.client.compat.input.Events.mouse(flint\$x, flint\$y, flint\$button);
-s-in {platform/HostScreen.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean mouseDragged\(MouseButtonEvent (\w+), double (\w+), double (\w+)\) \{ => public boolean mouseDragged(double flint\$x, double flint\$y, int flint\$button, double $2, double $3) {\n\t\tMouseButtonEvent $1 = com.tggclient.client.compat.input.Events.mouse(flint\$x, flint\$y, flint\$button);
+s-in {platform/HostScreen.java,ui/kit/InlineConfirm.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean keyPressed\(((?:[\w.]+\.)?KeyEvent) (\w+)\) \{ => public boolean keyPressed(int tgg\$key, int tgg\$scancode, int tgg\$modifiers) {\n\t\t$1 $2 = new $1(tgg\$key, tgg\$scancode, tgg\$modifiers);
+s-in {platform/HostScreen.java,ui/screen/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/WorldMapScreen.java} public boolean keyReleased\(KeyEvent (\w+)\) \{ => public boolean keyReleased(int tgg\$key, int tgg\$scancode, int tgg\$modifiers) {\n\t\tKeyEvent $1 = new KeyEvent(tgg\$key, tgg\$scancode, tgg\$modifiers);
+s-in {platform/HostScreen.java,ui/screen/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean charTyped\(CharacterEvent (\w+)\) \{ => public boolean charTyped(char tgg\$char, int tgg\$modifiers) {\n\t\tCharacterEvent $1 = new CharacterEvent(tgg\$char, tgg\$modifiers);
+s-in {platform/HostScreen.java,ui/kit/InlineConfirm.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean mouseClicked\(MouseButtonEvent (\w+), boolean (\w+)\) \{ => public boolean mouseClicked(double tgg\$x, double tgg\$y, int tgg\$button) {\n\t\tMouseButtonEvent $1 = com.tggclient.client.compat.input.Events.mouse(tgg\$x, tgg\$y, tgg\$button);\n\t\tboolean $2 = com.tggclient.client.compat.input.Events.doubleClick(tgg\$x, tgg\$y, tgg\$button);
+s-in {platform/HostScreen.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean mouseReleased\(MouseButtonEvent (\w+)\) \{ => public boolean mouseReleased(double tgg\$x, double tgg\$y, int tgg\$button) {\n\t\tMouseButtonEvent $1 = com.tggclient.client.compat.input.Events.mouse(tgg\$x, tgg\$y, tgg\$button);
+s-in {platform/HostScreen.java,ui/screen/*.java,ui/widget/*.java,control/keys/KeyBindsSearchScreen.java,control/platform/TierSearchScreen.java,control/platform/WorldMapScreen.java} public boolean mouseDragged\(MouseButtonEvent (\w+), double (\w+), double (\w+)\) \{ => public boolean mouseDragged(double tgg\$x, double tgg\$y, int tgg\$button, double $2, double $3) {\n\t\tMouseButtonEvent $1 = com.tggclient.client.compat.input.Events.mouse(tgg\$x, tgg\$y, tgg\$button);
 s-in ui/widget/*.java public void onPress\(InputWithModifiers \w+\) \{ => public void onPress() {
 s-in ui/widget/*.java super\.onPress\(\w+\) => super.onPress()
 # …and their calls on the screens and widgets they extend, in 1.21.1's form.
@@ -86,7 +86,7 @@ file control/model/ModuleDescriptor.java
 # (after the settings are built, so the page keeps every row the catalog names, shown off with the reason). Module
 # descriptions are built on TGGClient's settings thread while Minecraft is still starting (ControlState.readAhead), so what
 # this asks touches nothing of Minecraft's: McCompat would, and the two threads could wait on each other for good.
-s (\t\tthis\.status = Objects\.requireNonNull\(status\);\n) => \t\tString flint\$unavailable = com.tggclient.client.compat.ModuleAvailability.unavailable(id);\n\t\tif (flint\$unavailable != null) {\n\t\t\tstatus = Status.BLOCKED;\n\t\t\tstatusNote = flint\$unavailable;\n\t\t}\n$1
+s (\t\tthis\.status = Objects\.requireNonNull\(status\);\n) => \t\tString tgg\$unavailable = com.tggclient.client.compat.ModuleAvailability.unavailable(id);\n\t\tif (tgg\$unavailable != null) {\n\t\t\tstatus = Status.BLOCKED;\n\t\t\tstatusNote = tgg\$unavailable;\n\t\t}\n$1
 
 # ---------- tooltip images: 1.21.1's take no font for their height and no size to draw in ----------
 s-in {control/platform/Mc263Food.java,control/platform/Mc263Containers.java} public int getHeight\(Font font\) => public int getHeight()
@@ -94,7 +94,7 @@ s-in {control/platform/Mc263Food.java,control/platform/Mc263Containers.java} pub
 
 # ---------- Saturation (AppleSkin): 1.21.1 keeps food on the FOOD component alone, and its F3 screen is fixed ----------
 file control/platform/Mc263Food.java
-s import com\.flintclient\.client\.mixin\.feature\.DebugScreenEntriesInvoker;\n =>
+s import com\.tggclient\.client\.mixin\.feature\.DebugScreenEntriesInvoker;\n =>
 s import net\.minecraft\.client\.gui\.components\.debug\.\w+;\n =>
 s* import net\.minecraft\.client\.gui\.components\.debug\.\w+;\n =>
 s import net\.minecraft\.world\.item\.component\.Consumable;\n =>
@@ -111,7 +111,7 @@ s (?s)\tstatic final class Debug implements DebugScreenEntry \{.*\n\t\}\n\}\n?$ 
 s-in {control/platform/Mc263HintToast.java,control/platform/Mc263NoticeToast.java} toasts\.ToastManager; => toasts.ToastComponent;
 s-in {control/platform/Mc263HintToast.java,control/platform/Mc263NoticeToast.java} @Override\n\tpublic Visibility getWantedVisibility\(\) => public Visibility getWantedVisibility()
 s-in {control/platform/Mc263HintToast.java,control/platform/Mc263NoticeToast.java} @Override\n\tpublic void update\(ToastManager manager, long visibleMillis\) => public void update(ToastComponent manager, long visibleMillis)
-s-in {control/platform/Mc263HintToast.java,control/platform/Mc263NoticeToast.java} public void render\(GuiGraphics graphics, Font font, long visibleMillis\) \{ => public Visibility render(GuiGraphics graphics, ToastComponent manager, long visibleMillis) {\n\t\tupdate(manager, visibleMillis);\n\t\tflint\$render(graphics, manager.getMinecraft().font, visibleMillis);\n\t\treturn getWantedVisibility();\n\t}\n\n\tprivate void flint\$render(GuiGraphics graphics, Font font, long visibleMillis) {
+s-in {control/platform/Mc263HintToast.java,control/platform/Mc263NoticeToast.java} public void render\(GuiGraphics graphics, Font font, long visibleMillis\) \{ => public Visibility render(GuiGraphics graphics, ToastComponent manager, long visibleMillis) {\n\t\tupdate(manager, visibleMillis);\n\t\ttgg\$render(graphics, manager.getMinecraft().font, visibleMillis);\n\t\treturn getWantedVisibility();\n\t}\n\n\tprivate void tgg\$render(GuiGraphics graphics, Font font, long visibleMillis) {
 
 # ---------- items: components 1.21.2 to 1.21.5 added ----------
 s-in ** stack\.get\(net\.minecraft\.core\.component\.DataComponents\.EQUIPPABLE\) != null => (stack.getItem() instanceof net.minecraft.world.item.Equipable)
@@ -161,7 +161,7 @@ s super\(id::toString, image\); => super(image);
 file control/platform/Mc263Skins.java
 s pose\.transformNormal\(FACE_NORMALS\[f\], => pose.transformNormal(new Vector3f(FACE_NORMALS[f]),
 # 1.21.1's models don't hand out their root: the head's parts are set before the model is made.
-s head = new SkullModel\(SkullModel\.createHumanoidHeadLayer\(\)\.bakeRoot\(\)\);\n(\t+)set\(head\.root\(\)\.getChild\("head"\)\.getChild\("hat"\), mesh\.skullHat\(\)\); => net.minecraft.client.model.geom.ModelPart flint\$root = SkullModel.createHumanoidHeadLayer().bakeRoot();\n$1set(flint\$root.getChild("head").getChild("hat"), mesh.skullHat());\n$1head = new SkullModel(flint\$root);
+s head = new SkullModel\(SkullModel\.createHumanoidHeadLayer\(\)\.bakeRoot\(\)\);\n(\t+)set\(head\.root\(\)\.getChild\("head"\)\.getChild\("hat"\), mesh\.skullHat\(\)\); => net.minecraft.client.model.geom.ModelPart tgg\$root = SkullModel.createHumanoidHeadLayer().bakeRoot();\n$1set(tgg\$root.getChild("head").getChild("hat"), mesh.skullHat());\n$1head = new SkullModel(tgg\$root);
 
 file control/platform/TierSearchScreen.java
 # 1.21.1 looks a profile up by name through the skull cache, and a skin through the skin manager.
@@ -183,7 +183,7 @@ file mixin/MinecraftMixin.java
 # fraction itself: Minecraft's GUI projection and every scissor here multiply by getGuiScale(), so the whole GUI then sits at
 # the fraction (given the whole step above, it drew 1.2x too large at 2.5: hotbar off screen, crosshair off centre).
 s Window;setGuiScale\(I\)V => Window;setGuiScale(D)V
-s private int flint\$guiScaleChosen\(int guiScale\) \{\n\t\tFontPreload\.guiScaleChosen\(guiScale\); => private double flint\$guiScaleChosen(double guiScale) {\n\t\tFontPreload.guiScaleChosen((int) guiScale);\n\t\tif (com.tggclient.client.platform.GuiScaleState.fractional() > 0) {\n\t\t\treturn com.tggclient.client.platform.GuiScaleState.fractional();\n\t\t}
+s private int tgg\$guiScaleChosen\(int guiScale\) \{\n\t\tFontPreload\.guiScaleChosen\(guiScale\); => private double tgg\$guiScaleChosen(double guiScale) {\n\t\tFontPreload.guiScaleChosen((int) guiScale);\n\t\tif (com.tggclient.client.platform.GuiScaleState.fractional() > 0) {\n\t\t\treturn com.tggclient.client.platform.GuiScaleState.fractional();\n\t\t}
 
 file mixin/feature/ChatListenerBubblesMixin.java
 s sender\.id\(\) => sender.getId()
@@ -192,7 +192,7 @@ file mixin/feature/EntitySoundMixin.java
 s sound\.location\(\) => sound.getLocation()
 # 1.21.1's level plays a sound "except for" a player, not any entity.
 s Level;playSound\(Lnet/minecraft/world/entity/Entity; => Level;playSound(Lnet/minecraft/world/entity/player/Player;
-s flint\$eyeHeight\(@Nullable Entity except, => flint\$eyeHeight(net.minecraft.world.entity.player.@Nullable Player except,
+s tgg\$eyeHeight\(@Nullable Entity except, => tgg\$eyeHeight(net.minecraft.world.entity.player.@Nullable Player except,
 
 file mixin/ncr/NcrServerDataMixin.java
 s tag\.getBooleanOr\("preventsChatReports", false\) => tag.getBoolean("preventsChatReports")
@@ -223,10 +223,10 @@ s head\[0\] = style\.getFont\(\) instanceof FontDescription\.PlayerSprite; => he
 s (?s)\t/\*\* The head glyph's width: Minecraft's 8 plus.*?\n\t\}\n\n =>
 s AvatarRenderer\.isPlayerUpsideDown\(player\) => net.minecraft.client.renderer.entity.LivingEntityRenderer.isEntityUpsideDown(player)
 s if \(owner\.showHat\(\)\) \{ => {
-s (\tprivate static boolean offsetEnabled\(\) \{) => \t/** Heads are on and the server allows them (1.21.1 draws them before the line, compat.ChatHeadLines). */\n\tpublic static boolean flint\$active() {\n\t\treturn on() && !serverDisabled;\n\t}\n\n\t/** A head's width with its padding and 3D hat. */\n\tpublic static int flint\$headWidth() {\n\t\treturn headWidth(Mods.state(CHAT));\n\t}\n\n$1
+s (\tprivate static boolean offsetEnabled\(\) \{) => \t/** Heads are on and the server allows them (1.21.1 draws them before the line, compat.ChatHeadLines). */\n\tpublic static boolean tgg\$active() {\n\t\treturn on() && !serverDisabled;\n\t}\n\n\t/** A head's width with its padding and 3D hat. */\n\tpublic static int tgg\$headWidth() {\n\t\treturn headWidth(Mods.state(CHAT));\n\t}\n\n$1
 
 file control/platform/Mc263Chat.java
-s (\tprivate static Kind kind\(GuiMessage message\) \{) => \t/** Who sent {@code message}, as TGGClient found it (1.21.1's chat heads draw that player's head before the line), or null. */\n\tpublic static @Nullable UUID flint\$sender(GuiMessage message) {\n\t\treturn kind(message).sender;\n\t}\n\n$1
+s (\tprivate static Kind kind\(GuiMessage message\) \{) => \t/** Who sent {@code message}, as TGGClient found it (1.21.1's chat heads draw that player's head before the line), or null. */\n\tpublic static @Nullable UUID tgg\$sender(GuiMessage message) {\n\t\treturn kind(message).sender;\n\t}\n\n$1
 
 # ---------- the combat and visual mods (Falling Leaves, Wavy Capes, Crosshair, Hitbox, Fog, Zoom) on 1.21.1 ----------
 file control/platform/FallingLeafParticle.java
@@ -278,7 +278,7 @@ s Ljava/lang/String;III\)V" => Ljava/lang/String;III)I"
 
 file control/model/mods/ParityReasons.java
 # Settings 1.21.1 can't honour say why (McCompat.settingUnavailable).
-s (public static @Nullable String reason\(ModuleState module, SettingDescriptor<\?> setting\) \{\n) => $1\t\tString flint\$version = com.tggclient.client.compat.McCompat.settingUnavailable(setting);\n\t\tif (flint\$version != null) {\n\t\t\treturn flint\$version;\n\t\t}\n
+s (public static @Nullable String reason\(ModuleState module, SettingDescriptor<\?> setting\) \{\n) => $1\t\tString tgg\$version = com.tggclient.client.compat.McCompat.settingUnavailable(setting);\n\t\tif (tgg\$version != null) {\n\t\t\treturn tgg\$version;\n\t\t}\n
 
 file control/platform/Mc263LookMods.java
 # 1.21.1's getTexture loads an unregistered id from a file (and logs it missing): asked with a fallback instead.
@@ -293,8 +293,8 @@ s import net\.minecraft\.world\.item\.ItemUseAnimation; => import net.minecraft.
 s ItemUseAnimation => UseAnim
 # Held items (a map in the hand, a hanging lantern, the off hand hidden while drawing a bow) are drawn from 1.21.2's
 # held-item render states: 1.21.1 has none, so that part is left out and its rows say why (McCompat.settingUnavailable).
-s import com\.flintclient\.client\.compat\.state\.ArmedEntityRenderState;\n =>
-s import com\.flintclient\.client\.compat\.state\.MapRenderState;\n =>
+s import com\.tggclient\.client\.compat\.state\.ArmedEntityRenderState;\n =>
+s import com\.tggclient\.client\.compat\.state\.MapRenderState;\n =>
 s (?s)\t// ---------- held items ----------\n.*?(\t// ---------- helpers \(Not Enough Animations' maths\) ----------) => \t// ---------- held items: not on 1.21.1 (see shared-sources.rules) ----------\n\n$1
 
 file control/platform/Mc263LootBeams.java
@@ -307,7 +307,7 @@ s graphics\.setTooltipForNextFrame\(mc\.font, lines, stack\.getTooltipImage\(\),
 
 file mixin/feature/LivingEntityMixin.java
 # 1.21.1's tickHeadTurn takes the walk's turn too and answers the body's running turn: skipped, that turn comes back unchanged.
-s private void flint\$ladderBody\(float yBodyRot, CallbackInfo callback\) \{\n(\t+)if \((.*?)\) \{\n\t+callback\.cancel\(\); => private void flint\$ladderBody(float yBodyRot, float turn, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Float> callback) {\n$1if ($2) {\n$1\tcallback.setReturnValue(turn);
+s private void tgg\$ladderBody\(float yBodyRot, CallbackInfo callback\) \{\n(\t+)if \((.*?)\) \{\n\t+callback\.cancel\(\); => private void tgg\$ladderBody(float yBodyRot, float turn, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Float> callback) {\n$1if ($2) {\n$1\tcallback.setReturnValue(turn);
 
 file control/platform/Mc263HudExtras.java
 # Player Model: the corners are already mapped through the GUI pose (26.x's pictures ignore it), and 1.21.1 draws the entity
@@ -492,9 +492,9 @@ s public static void apply\(PlayerModel model, => public static void apply(Playe
 
 file cosmetics/platform/EmoteWheelScreen.java
 # 1.21.1's screens take raw mouse and key values.
-s public boolean mouseClicked\(MouseButtonEvent event, boolean doubleClick\) \{\n(\t+)choose\(slotAt\(event\.x\(\), event\.y\(\)\)\); => public boolean mouseClicked(double flint\$x, double flint\$y, int flint\$button) {\n$1choose(slotAt(flint\$x, flint\$y));
-s public boolean keyReleased\(KeyEvent event\) \{\n(\t+)if \(key\.matches\(event\)\) \{ => public boolean keyReleased(int flint\$key, int flint\$scancode, int flint\$modifiers) {\n$1if (key.matches(flint\$key, flint\$scancode)) {
-s return super\.keyReleased\(event\); => return super.keyReleased(flint\$key, flint\$scancode, flint\$modifiers);
+s public boolean mouseClicked\(MouseButtonEvent event, boolean doubleClick\) \{\n(\t+)choose\(slotAt\(event\.x\(\), event\.y\(\)\)\); => public boolean mouseClicked(double tgg\$x, double tgg\$y, int tgg\$button) {\n$1choose(slotAt(tgg\$x, tgg\$y));
+s public boolean keyReleased\(KeyEvent event\) \{\n(\t+)if \(key\.matches\(event\)\) \{ => public boolean keyReleased(int tgg\$key, int tgg\$scancode, int tgg\$modifiers) {\n$1if (key.matches(tgg\$key, tgg\$scancode)) {
+s return super\.keyReleased\(event\); => return super.keyReleased(tgg\$key, tgg\$scancode, tgg\$modifiers);
 
 
 skip mixin/fx/PanelBlurMixin.java
@@ -533,4 +533,4 @@ skip mixin/fx/SuperSampleViewportMixin.java
 
 # Damage Tint: 1.21.1 has no mace smash damage type (1.21.2 added it); a melee hit from someone holding a mace is the mace kind.
 file control/platform/DamageKinds.java
-s source\.is\(DamageTypes\.MACE_SMASH\) => (source.getDirectEntity() instanceof LivingEntity flint\$attacker && flint\$attacker.getMainHandItem().is(net.minecraft.world.item.Items.MACE))
+s source\.is\(DamageTypes\.MACE_SMASH\) => (source.getDirectEntity() instanceof LivingEntity tgg\$attacker && tgg\$attacker.getMainHandItem().is(net.minecraft.world.item.Items.MACE))

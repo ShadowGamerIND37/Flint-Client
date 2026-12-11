@@ -33,7 +33,7 @@ file control/platform/Mc263Features.java
 s -> Mc263World\.tick\(\); => -> com.tggclient.client.compat.gizmos.Gizmos.tickCollection(Mc263World::tick);
 
 # GPU samplers: 1.21.10 keeps filtering and edge mode on the texture itself.
-s-in {platform/Texture,control/platform/Mc263Overlay,control/platform/Mc263LookMods}.java this\.sampler = com\.flintclient\.client\.compat\.McCompat\.linear(Clamp|Repeat)Sampler\(\); => com.tggclient.client.compat.McCompat.linear$1(this);
+s-in {platform/Texture,control/platform/Mc263Overlay,control/platform/Mc263LookMods}.java this\.sampler = com\.tggclient\.client\.compat\.McCompat\.linear(Clamp|Repeat)Sampler\(\); => com.tggclient.client.compat.McCompat.linear$1(this);
 s-in control/fx/ColorGrade.java pass\.bindTexture\("InSampler", (\w+), RenderSystem\.getSamplerCache\(\)\.getClampToEdge\(FilterMode\.NEAREST\)\); => com.tggclient.client.compat.McCompat.bindNearestClamped(pass, "InSampler", $1);
 # Motion Blur binds every sampler through one helper: 1.21.10 sets the filter on the texture and binds it.
 s-in control/fx/MotionBlur.java pass\.bindTexture\(name, view, RenderSystem\.getSamplerCache\(\)\.getClampToEdge\(filter\)\); => view.texture().setTextureFilter(filter, false);\n\t\tview.texture().setAddressMode(com.mojang.blaze3d.textures.AddressMode.CLAMP_TO_EDGE);\n\t\tpass.bindSampler(name, view);
@@ -100,7 +100,7 @@ file mixin/feature/FogRendererMixin.java
 s Camera camera, int renderDistance, DeltaTracker delta => Camera camera, int renderDistance, boolean thick, DeltaTracker delta
 
 file mixin/feature/AbstractContainerScreenMixin.java
-s flint\$slots\(GuiGraphics graphics, int mouseX, int mouseY, => flint\$slots(GuiGraphics graphics,
+s tgg\$slots\(GuiGraphics graphics, int mouseX, int mouseY, => tgg\$slots(GuiGraphics graphics,
 
 file mixin/feature/CameraMixin.java
 # 1.21.10's camera keeps its level as a BlockGetter (enough to clip against).

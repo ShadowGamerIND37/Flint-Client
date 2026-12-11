@@ -15,11 +15,11 @@ s Sound\.SOUND_LISTER\.idToFile\((UiSounds\.\w+)\) => new net.minecraft.resource
 # 1.19.2's tick durations know no tick rate (1.20.3 added it, and the format TGG Client's HUD uses): the HUD's durations are checked
 # against 1.20.3's format, kept here.
 file control/hud/render/HudFormatTest.java
-s StringUtil\.formatTickDuration\(ticks, tickrate\) => flint\$formatTickDuration(ticks, tickrate)
+s StringUtil\.formatTickDuration\(ticks, tickrate\) => tgg\$formatTickDuration(ticks, tickrate)
 s import net\.minecraft\.util\.StringUtil;\n =>
-s (?s)\n\}\n?$ => \n\n\t/** 1.20.3's StringUtil.formatTickDuration (minutes and seconds, hours once there are any). */\n\tprivate static String flint\$formatTickDuration(int ticks, float tickrate) {\n\t\tint seconds = net.minecraft.util.Mth.floor(ticks / tickrate);\n\t\tint minutes = seconds / 60;\n\t\tseconds %= 60;\n\t\tint hours = minutes / 60;\n\t\tminutes %= 60;\n\t\treturn hours > 0 ? String.format(java.util.Locale.ROOT, "%02d:%02d:%02d", hours, minutes, seconds)\n\t\t\t: String.format(java.util.Locale.ROOT, "%02d:%02d", minutes, seconds);\n\t}\n}\n
+s (?s)\n\}\n?$ => \n\n\t/** 1.20.3's StringUtil.formatTickDuration (minutes and seconds, hours once there are any). */\n\tprivate static String tgg\$formatTickDuration(int ticks, float tickrate) {\n\t\tint seconds = net.minecraft.util.Mth.floor(ticks / tickrate);\n\t\tint minutes = seconds / 60;\n\t\tseconds %= 60;\n\t\tint hours = minutes / 60;\n\t\tminutes %= 60;\n\t\treturn hours > 0 ? String.format(java.util.Locale.ROOT, "%02d:%02d:%02d", hours, minutes, seconds)\n\t\t\t: String.format(java.util.Locale.ROOT, "%02d:%02d", minutes, seconds);\n\t}\n}\n
 
 # 1.19.x has no mace (1.21 added it): Armor's mace slot is greyed out with that reason, the rest as on every line with an offhand.
 file control/model/ArmorSettingsTest.java
 s Armor\.SHIELD, Armor\.TRIDENT, Armor\.MACE, Armor\.OFFHAND_DURABILITY\} => Armor.SHIELD, Armor.TRIDENT, Armor.OFFHAND_DURABILITY}
-s (\t\tString missing = com\.flintclient\.client\.compat\.McCompat\.OFFHAND \? null : "Not in Minecraft 1\.8\.9";\n) => $1\t\torg.junit.jupiter.api.Assertions.assertNotNull(ModuleSettings.inactiveReason(armor, Armor.MACE), "1.19.x has no mace");\n
+s (\t\tString missing = com\.tggclient\.client\.compat\.McCompat\.OFFHAND \? null : "Not in Minecraft 1\.8\.9";\n) => $1\t\torg.junit.jupiter.api.Assertions.assertNotNull(ModuleSettings.inactiveReason(armor, Armor.MACE), "1.19.x has no mace");\n
