@@ -52,7 +52,7 @@ s Gizmos\.rect\( => com.tggclient.client.compat.McCompat.rectBothSides(
 
 file control/platform/Mc263Waypoints.java
 # 1.21.11's camera state has no projection or view matrices: the world's own, kept as it was drawn (McCompat.worldProjection).
-s (?s)CameraRenderState camera = com\.flintclient\.client\.compat\.McCompat\.cameraState\(\);.*?return camera\.pos; => return com.tggclient.client.compat.McCompat.worldProjection(out);
+s (?s)CameraRenderState camera = com\.tggclient\.client\.compat\.McCompat\.cameraState\(\);.*?return camera\.pos; => return com.tggclient.client.compat.McCompat.worldProjection(out);
 
 file control/platform/Mc263LookMods.java
 s ItemFeatureRenderer\.ENCHANTED_GLINT_ => net.minecraft.client.renderer.entity.ItemRenderer.ENCHANTED_GLINT_
@@ -62,7 +62,7 @@ s net/minecraft/client/multiplayer/chat/GuiMessageTag => net/minecraft/client/Gu
 
 file mixin/feature/SkullBlockRendererMixin.java
 # 1.21.11's submitSkull also takes the skull's facing and rotation.
-s private static void flint\$voxelHead\(float animation, => private static void flint\$voxelHead(net.minecraft.core.Direction direction, float yaw, float animation,
+s private static void tgg\$voxelHead\(float animation, => private static void tgg\$voxelHead(net.minecraft.core.Direction direction, float yaw, float animation,
 s SkullBlockRenderer\.submitSkull\(animation, => SkullBlockRenderer.submitSkull(direction, yaw, animation,
 
 file mixin/feature/EntityRendererMixin.java
