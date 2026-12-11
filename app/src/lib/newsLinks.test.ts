@@ -35,13 +35,13 @@ test("a release this build doesn't know comes from the feed, newest first, and o
   const shown = newsReleases(notes, [feedRelease("9.0.2"), feedRelease("0.9.1", { title: "Changed" })]);
   assert.deepEqual(versions(shown), ["9.0.2", ...ownNews()].slice(0, 3));
   assert.equal(releasePage(shown[0]), "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v9.0.2", "a feed URL cannot redirect a release row away from its fixed GitHub repo");
-  assert.equal(newsReleases(notes, [feedRelease(NEWS_SINCE, { title: "Changed" })], 9).find((n) => n.version === NEWS_SINCE)?.title, notes.find((n) => n.version === NEWS_SINCE)?.title, "this build's own notes win for a version both have");
+	assert.equal(newsReleases(notes, [feedRelease(NEWS_SINCE, { title: "Changed" })], 20).find((n) => n.version === NEWS_SINCE)?.title, notes.find((n) => n.version === NEWS_SINCE)?.title, "this build's own notes win for a version both have");
   assert.deepEqual(versions(newsReleases(notes, [feedRelease("9.0.9"), feedRelease("9.0.10")])).slice(0, 2), ["9.0.10", "9.0.9"], "by number, not text");
   assert.equal(releasePage(newsReleases(notes, [feedRelease("9.0.2", { page_url: null })])[0]), "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v9.0.2", "the fixed tag URL needs no feed-supplied page_url");
 });
 
 test("news starts at ${NEWS_SINCE}: older releases never show, from this build or the feed", () => {
-  const shown = versions(newsReleases(notes, [feedRelease("1.0.2"), feedRelease("0.9.9"), feedRelease("9.0.2")], 10));
+  const shown = versions(newsReleases(notes, [feedRelease("1.0.2"), feedRelease("0.9.9"), feedRelease("9.0.2")], 20));
   assert.ok(shown.every(atLeastSince), shown.join(", "));
   assert.ok(shown.includes("9.0.2") && shown.includes(NEWS_SINCE));
   assert.ok(!shown.includes("1.0.2") && !shown.includes("1.0.1"));

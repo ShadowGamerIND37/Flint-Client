@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.0.12",
+    "date": "2026-12-07",
+    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.12",
+    "title": "Waypoints you can move and share",
+    "summary": "A more reliable waypoint menu, brighter new waypoint beams and portable waypoint lists for moving places between worlds.",
+    "points": [
+      "The waypoint-management shortcut now opens the Waypoints page even when the Waypoints feature is switched off.",
+      "New waypoints show their beam by default; existing per-waypoint beam choices remain editable.",
+      "Copy a portable JSON waypoint list to the clipboard and import it into another world. Exact duplicates are skipped and imports are size-limited."
+    ]
+  },
+  {
     "version": "1.0.11",
     "date": "2026-12-07",
     "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.11",

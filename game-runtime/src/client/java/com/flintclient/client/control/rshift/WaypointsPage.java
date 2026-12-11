@@ -5,8 +5,10 @@ import static com.flintclient.client.control.rshift.MenuStyle.r;
 import com.flintclient.client.control.feature.Features;
 import com.flintclient.client.control.feature.Waypoint;
 import com.flintclient.client.control.feature.WaypointStore;
+import com.flintclient.client.control.feature.WaypointTransfer;
 import com.flintclient.client.control.rshift.MenuStyle.Label;
 import com.flintclient.client.control.rshift.MenuStyle.Type;
+import com.flintclient.client.platform.Services;
 import com.flintclient.client.platform.World;
 import com.flintclient.client.render.Canvas;
 import com.flintclient.client.render.FontFace;
@@ -40,6 +42,8 @@ final class WaypointsPage extends Node {
 
 	private final Host window;
 	private final PageControls.TextButton add;
+	private final PageControls.TextButton copy;
+	private final PageControls.TextButton paste;
 	private final PageControls.TextButton settings;
 	private final Label title = new Label(Type.SENTENCE, "");
 	private final Label empty = new Label(Type.EMPTY, "");
@@ -53,10 +57,16 @@ final class WaypointsPage extends Node {
 	private int confirm = -1;
 	private int open = -1;
 	private long confirmSince;
+	private String transferMessage = "";
+	private long transferMessageUntil;
 
 	WaypointsPage(Host window) {
 		this.window = window;
 		add = add(new PageControls.TextButton("Add here", Glyph.PLUS, PageControls.Look.ACCENT, this::addHere));
+		copy = add(new PageControls.TextButton("Copy", Glyph.COPY, PageControls.Look.PLAIN, this::copyWaypoints));
+		paste = add(new PageControls.TextButton("Import", Glyph.DOWNLOAD, PageControls.Look.PLAIN, this::importWaypoints));
+		copy.tooltip("Copy this world's waypoint list as portable JSON");
+		paste.tooltip("Import portable JSON from the clipboard; exact duplicates are skipped");
 		settings = add(new PageControls.TextButton("Waypoint settings", Glyph.GEAR, PageControls.Look.PLAIN,
 			() -> window.openModule(com.flintclient.client.control.model.mods.UtilityMods.Waypoints.ID)));
 		scroll = add(new ScrollView(rows));
@@ -74,6 +84,40 @@ final class WaypointsPage extends Node {
 			rebuild();
 			scroll.model().scrollTo(Float.MAX_VALUE, false);
 		}
+	}
+
+	private void copyWaypoints() {
+		try {
+			Services.setClipboard(WaypointTransfer.encode(store().all()));
+			sayTransfer("Copied " + store().all().size() + " waypoints as JSON. Paste it into another world's Waypoints tab to import.");
+		} catch (RuntimeException | LinkageError error) {
+			sayTransfer("Couldn't copy the waypoint export: " + safeMessage(error));
+		}
+	}
+
+	private void importWaypoints() {
+		try {
+			List<Waypoint> parsed = WaypointTransfer.decode(Services.clipboard());
+			WaypointStore.ImportResult result = store().importAll(parsed);
+			rebuild();
+			if (result.added() > 0) {
+				scroll.model().scrollTo(Float.MAX_VALUE, false);
+			}
+			sayTransfer("Imported " + result.added() + "; skipped " + result.skipped() + " duplicate or over-limit waypoints.");
+		} catch (RuntimeException | LinkageError error) {
+			sayTransfer("Import failed: " + safeMessage(error));
+		}
+	}
+
+	private void sayTransfer(String message) {
+		transferMessage = message;
+		transferMessageUntil = System.currentTimeMillis() + 7000;
+		invalidate();
+	}
+
+	private static String safeMessage(Throwable error) {
+		String message = error.getMessage();
+		return message == null || message.isBlank() ? "try again" : message.strip();
 	}
 
 	/** Esc: nothing of its own to close (the window goes back to MODS). */
@@ -134,10 +178,14 @@ final class WaypointsPage extends Node {
 		float at = x + w - r(PAD);
 		at -= settings.prefWidth();
 		settings.setBounds(at, py, settings.prefWidth(), bar);
-		at -= r(12) + add.prefWidth();
+		at -= r(10) + add.prefWidth();
 		add.setBounds(at, py, add.prefWidth(), bar);
-		float searchW = Math.min(r(420), Math.max(r(200), (at - px) * 0.45F));
-		search.setBounds(at - r(12) - searchW, py, searchW, bar);
+		at -= r(8) + paste.prefWidth();
+		paste.setBounds(at, py, paste.prefWidth(), bar);
+		at -= r(8) + copy.prefWidth();
+		copy.setBounds(at, py, copy.prefWidth(), bar);
+		float searchW = Math.min(r(320), Math.max(r(150), (at - px) * 0.38F));
+		search.setBounds(at - r(10) - searchW, py, searchW, bar);
 		FontFace face = Type.SEARCH.face();
 		if (face != searchFace) {
 			searchFace = face;
@@ -147,8 +195,16 @@ final class WaypointsPage extends Node {
 		boolean world = World.dimension() != null;
 		if (world) {
 			add.setEnabled(true);
+			if (store().all().isEmpty()) {
+				copy.setDisabled("Add a waypoint before exporting");
+			} else {
+				copy.setEnabled(true);
+			}
+			paste.setEnabled(true);
 		} else {
 			add.setDisabled("Join a world to add waypoints");
+			copy.setDisabled("Join a world to export waypoints");
+			paste.setDisabled("Join a world to import waypoints");
 		}
 		scroll.flatBar(MenuStyle.SCROLL_THUMB, r(30), r(120));
 		// The rows end at the padding; the scroll bar sits in it.
@@ -164,7 +220,8 @@ final class WaypointsPage extends Node {
 			confirm = -1;
 		}
 		String dimension = World.dimension();
-		title.set(dimension == null ? "Waypoints are kept per world" : "Waypoints in this world · you're in " + nice(dimension));
+		title.set(System.currentTimeMillis() < transferMessageUntil ? transferMessage
+			: dimension == null ? "Waypoints are kept per world" : "Waypoints in this world · you're in " + nice(dimension));
 		float px = x + r(PAD);
 		float cy = y + r(TOP) + r(HEADER) / 2;
 		Glyph.INFO.draw(c, px + r(15), cy, r(30), MenuStyle.NEUTRAL);

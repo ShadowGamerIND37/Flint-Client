@@ -39,9 +39,9 @@ public record Waypoint(String name, int x, int y, int z, String dimension, int r
 		this(name, x, y, z, dimension, rgb, visible, group, showText, showDistance, beam, highlight, NORMAL, "");
 	}
 
-	/** A waypoint with the usual extras (wWaypoints' Block + Label): no group, its label and distance, its block, no beam. */
+	/** A newly made waypoint: label, distance, block highlight and beam, with no set until one is active. */
 	public Waypoint(String name, int x, int y, int z, String dimension, int rgb, boolean visible) {
-		this(name, x, y, z, dimension, rgb, visible, "", true, true, false, true);
+		this(name, x, y, z, dimension, rgb, visible, "", true, true, true, true);
 	}
 
 	static String cleanGroup(String group) {

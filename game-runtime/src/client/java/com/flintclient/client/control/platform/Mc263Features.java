@@ -371,44 +371,58 @@ public final class Mc263Features {
 	private static void tickWaypoints() {
 		Minecraft mc = mc();
 		LocalPlayer player = mc.player;
-		if (player == null || !Mods.on(WAYPOINTS)) {
+		if (player == null) {
 			createKeyWas = false;
 			toggleKeyWas = false;
 			menuKeyWas = false;
+			nextSetKeyWas = false;
 			return;
 		}
 		ModuleState state = Mods.state(WAYPOINTS);
+		boolean enabled = Mods.on(WAYPOINTS);
 		boolean play = gameplay();
-		boolean create = play && keyHeld(state.text(UtilityMods.Waypoints.CREATE_KEY));
-		if (create && !createKeyWas) {
-			toggleWaypoint(mc, player);
-		}
-		createKeyWas = create;
-		boolean menu = play && keyHeld(state.text(UtilityMods.Waypoints.MENU_KEY));
+
+		// The menu is a management surface for the module, so its shortcut must remain reachable when the feature itself is
+		// switched off. The old early return made the default grave-key shortcut silently do nothing until Waypoints was on.
+		boolean menuHeld = keyHeld(state.text(UtilityMods.Waypoints.MENU_KEY));
+		boolean menu = play && menuHeld;
 		if (menu && !menuKeyWas) {
 			com.flintclient.client.control.rshift.ModMenuScreen.showWaypoints();
 			com.flintclient.client.control.ControlCenter.openWindow(null);
 		}
-		menuKeyWas = menu;
-		boolean toggle = play && keyHeld(state.text(UtilityMods.Waypoints.TOGGLE_KEY));
-		if (toggle && !toggleKeyWas) {
+		menuKeyWas = menuHeld;
+
+		// Keep tracking the physical edge even while disabled or a screen is open, so enabling the module or closing a screen
+		// while a key is held never causes a surprise create/hide/set action.
+		boolean createHeld = keyHeld(state.text(UtilityMods.Waypoints.CREATE_KEY));
+		boolean create = play && createHeld;
+		if (enabled && create && !createKeyWas) {
+			toggleWaypoint(mc, player);
+		}
+		createKeyWas = createHeld;
+		boolean toggleHeld = keyHeld(state.text(UtilityMods.Waypoints.TOGGLE_KEY));
+		boolean toggle = play && toggleHeld;
+		if (enabled && toggle && !toggleKeyWas) {
 			int near = state.integer(UtilityMods.Waypoints.HIDE_WITHIN);
 			hideStep = hideStep == 0 && near > 0 ? 1 : hideStep == 2 ? 0 : 2;
 			actionbar(Component.literal(hideStep == 0 ? "Showing waypoints" : hideStep == 1 ? "Showing waypoints within " + near + " blocks"
 				: "Hiding waypoints"));
 		}
-		toggleKeyWas = toggle;
-		boolean nextSet = play && keyHeld(state.text(UtilityMods.Waypoints.NEXT_SET_KEY));
+		toggleKeyWas = toggleHeld;
+		boolean nextSetHeld = keyHeld(state.text(UtilityMods.Waypoints.NEXT_SET_KEY));
+		boolean nextSet = play && nextSetHeld;
 		String dimension = dimension();
-		if (nextSet && !nextSetKeyWas && dimension != null) {
+		if (enabled && nextSet && !nextSetKeyWas && dimension != null) {
 			var store = Features.waypoints();
 			java.util.List<String> sets = store.sets(dimension);
 			String next = sets.get(Math.floorMod(sets.indexOf(store.activeSet(dimension)) + 1, sets.size()));
 			store.setActiveSet(dimension, next);
 			actionbar(Component.literal("Waypoint set: " + (next.isEmpty() ? "Default" : next)));
 		}
-		nextSetKeyWas = nextSet;
-		deathsReached(player, state, dimension);
+		nextSetKeyWas = nextSetHeld;
+		if (enabled) {
+			deathsReached(player, state, dimension);
+		}
 	}
 
 	/**

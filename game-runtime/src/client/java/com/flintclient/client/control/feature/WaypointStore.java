@@ -12,10 +12,12 @@ import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -219,6 +221,32 @@ public final class WaypointStore {
 		waypoints.add(waypoint);
 		save();
 		return waypoints.size() - 1;
+	}
+
+	/** A batch transfer's outcome. Exact duplicates and entries past the store limit are skipped. */
+	public record ImportResult(int added, int skipped) {
+	}
+
+	/** Adds portable waypoint entries in one save, keeping existing entries and skipping exact duplicates. */
+	public ImportResult importAll(List<Waypoint> incoming) {
+		if (file == null) {
+			return new ImportResult(0, incoming.size());
+		}
+		Set<Waypoint> seen = new HashSet<>(waypoints);
+		int added = 0;
+		int skipped = 0;
+		for (Waypoint waypoint : incoming) {
+			if (waypoints.size() >= MAX || !seen.add(waypoint)) {
+				skipped++;
+				continue;
+			}
+			waypoints.add(waypoint);
+			added++;
+		}
+		if (added > 0) {
+			save();
+		}
+		return new ImportResult(added, skipped);
 	}
 
 	public void set(int index, Waypoint waypoint) {

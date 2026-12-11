@@ -144,6 +144,14 @@ Fonts are generated from the launcher's fonts by `tools/make_fonts.py`; licences
 atomically only on close, Save or a layout action, keep unknown keys, copy a damaged file aside instead of replacing
 it, and are never written when they come from a newer Flint. Key bindings live in Minecraft's `options.txt`.
 
+Waypoints live separately under `config/flintclient/waypoints/`, one hashed JSON file per world or server. The Waypoints page
+can copy a versioned portable JSON list to the clipboard and import it into another world; imports cap at 500 entries, keep
+all waypoint display options and groups, and skip exact duplicates. The world identity and active set are never exported.
+
+Recap is TGGClient's instant replay: its rolling video/audio buffer writes clips to the local library, the in-game player supports
+seeking and audio, and saved POV sidecars can be inspected from the POV menu where the Minecraft line supports reconstruction.
+This is distinct from ReplayMod's full-world replay editor.
+
 **Per frame:** the HUD path allocates nothing of Flint's own (cached text and digit glyphs, revision-cached
 styles); vanilla's own draw records are the only per-frame objects. `ui/FlintFrame` gives the shape atlas and
 animation clock exactly one owner per frame, whether the HUD, a Flint screen or both draw.

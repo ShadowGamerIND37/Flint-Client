@@ -17,6 +17,16 @@ class WaypointExtrasTest {
 	}
 
 	@Test
+	void newWaypointsHaveVisibleDefaultsAndCanDisableTheirBeam() {
+		Waypoint fresh = new Waypoint("Home", 1, 64, 2, "minecraft:overworld", 0xFF8139, true);
+		assertTrue(fresh.showText() && fresh.showDistance() && fresh.beam() && fresh.highlight());
+		Waypoint edited = fresh.withShows(true, true, false, true);
+		assertFalse(edited.beam());
+		assertFalse(WaypointStore.read(WaypointStore.write(edited)).beam());
+		assertTrue(com.flintclient.client.control.model.mods.UtilityMods.Waypoints.SHOW_BEAM.defaultValue());
+	}
+
+	@Test
 	void olderFilesGetTheUsualExtras() {
 		Waypoint old = WaypointStore.read(JsonParser.parseString("{\"name\":\"Old\",\"x\":1,\"y\":2,\"z\":3}"));
 		assertEquals("", old.group());

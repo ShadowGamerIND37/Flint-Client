@@ -369,7 +369,7 @@ public final class UtilityMods {
 		public static final FloatSetting OUTLINE_THICKNESS = new FloatSetting("outlineThickness", "Outline thickness", null, 2, 0, 10, 0.5F, "");
 		// Beam (TGGClient's)
 		public static final BoolSetting SHOW_BEAM = new BoolSetting("showBeam", "Show beams", "A beam of light from the ground to the sky, "
-			+ "for waypoints whose beam is on", false);
+			+ "for waypoints whose beam is on", true);
 		public static final FloatSetting BEAM_SCALE = new FloatSetting("beamScale", "Beam scale", "How wide the beam is", 1, 0.25F, 4, 0.05F, "×");
 		// Sets and sharing (TGGClient's)
 		public static final BoolSetting ALL_SETS = new BoolSetting("allSets", "Show all sets",
