@@ -23,8 +23,9 @@ class RecapStorageTest {
 		SegmentRing ring = ring(5);
 		List<SegmentRing.Segment> removed = ring.pruneToBytes(20, ignored -> 10);
 		assertEquals(3, removed.size());
-		assertEquals("seg000002.ts", ring.tail(1).get(0).file());
-		assertEquals(3, ring.size());
+		assertEquals("seg000002.ts", removed.get(2).file(), "the oldest three entries were evicted");
+		assertEquals("seg000004.ts", ring.tail(1).get(0).file());
+		assertEquals(2, ring.size());
 	}
 
 	@Test
