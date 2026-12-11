@@ -52,7 +52,7 @@ public final class RecapEngine implements ClipService, FrameIntake {
 	private volatile @Nullable AudioCapture audio;
 	private volatile boolean starting;
 	private volatile boolean inWorld;
-	private volatile boolean saving;
+	private final java.util.concurrent.atomic.AtomicInteger savesInProgress = new java.util.concurrent.atomic.AtomicInteger();
 	private volatile @Nullable String unsupported;
 	private volatile @Nullable String failed;
 	private volatile int failures;
@@ -550,13 +550,13 @@ public final class RecapEngine implements ClipService, FrameIntake {
 	public ClipStatus status() {
 		ClipStatus s = status;
 		FfLive l = live;
-		if (l == null && saving) {
+		if (l == null && savesInProgress.get() > 0) {
 			return new ClipStatus(ClipStatus.State.SAVING, s.encoderName(), s.width(), s.height(), s.fps(), s.bufferedMs(), s.droppedFrames(),
 				"Finalizing the session recording.");
 		}
 		if (l != null && s.state() == ClipStatus.State.RECORDING || l != null && s.state() == ClipStatus.State.SAVING) {
 			String message = l.storageLimited() ? "Storage limit reached; oldest footage is rolling off." : s.message();
-			return new ClipStatus(saving ? ClipStatus.State.SAVING : ClipStatus.State.RECORDING, s.encoderName(), l.width, l.height, l.fps,
+			return new ClipStatus(savesInProgress.get() > 0 ? ClipStatus.State.SAVING : ClipStatus.State.RECORDING, s.encoderName(), l.width, l.height, l.fps,
 				Math.round(Math.min(l.ring.held(), settings.lengthSeconds()) * 1000), l.dropped, message);
 		}
 		return s;
@@ -579,7 +579,7 @@ public final class RecapEngine implements ClipService, FrameIntake {
 		int thumbH = l.thumbHeight();
 		int len = Math.max(ClipSettings.MIN_LENGTH, Math.min(ClipSettings.MAX_LENGTH, seconds));
 		l.holds.incrementAndGet();
-		saving = true;
+		savesInProgress.incrementAndGet();
 		return CompletableFuture.supplyAsync(() -> {
 			try {
 				return save(l, pressed, pressedEpoch, len, thumbPx, thumbW, thumbH);
@@ -587,7 +587,7 @@ public final class RecapEngine implements ClipService, FrameIntake {
 				throw new java.util.concurrent.CompletionException(e);
 			} finally {
 				l.holds.decrementAndGet();
-				saving = false;
+				savesInProgress.decrementAndGet();
 			}
 		}, saver).whenComplete((clip, error) -> {
 			if (error != null) {
