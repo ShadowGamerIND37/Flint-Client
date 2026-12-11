@@ -1,17 +1,10 @@
-# TGGClient beta: Windows build. Runs only when started by hand (Actions -> "TGGClient Windows beta build" -> Run workflow).
-# It builds the in-game runtime jars and Windows installer on a real Windows runner and keeps them as artifacts.
-# When manually dispatched on a version tag, it also attaches the installer to that GitHub release. No Windows
-# certificate is configured yet, so Windows SmartScreen may warn.
+# TGGClient Windows release build. Branch builds stay unsigned for CI; version-tag builds require the updater signing
+# secrets and publish a signed NSIS update archive plus the installer and manifest to that tag's GitHub release.
+# Windows SmartScreen may still warn until a separate publisher certificate is configured.
 name: TGGClient Windows beta build
 
 on:
   workflow_dispatch:
-    inputs:
-      manifest_only_release:
-        description: Existing release tag to add a valid no-update manifest to (for example v1.0.10).
-        required: false
-        type: string
-        default: ""
   # Also build this Arena work branch on push, so it remains testable when manual dispatch is unavailable.
   push:
     branches:
@@ -22,8 +15,8 @@ permissions:
 
 jobs:
   windows:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.manifest_only_release == '' }}
     runs-on: windows-latest
+    environment: release
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -102,12 +95,26 @@ jobs:
           }
           Get-Content "$env:RUNNER_TEMP\launcher-rust-test.log" -Tail 20
 
-      - name: Release build (runtime jar + NSIS installer)
+      - name: Require updater signing key for versioned releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY) -or [string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD)) {
+            throw "Versioned releases need TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD in the release environment. No unsigned/no-platform updater release will be produced."
+          }
+
+      - name: Release build (runtime jar + signed NSIS updater archive)
         working-directory: app
         env:
           # Used only to sign this launcher build's game launches. build.rs checks that its public half matches
           # the verifier embedded in the runtime; it never logs or writes the secret to the build log.
           FLINT_ATTEST_SK: ${{ secrets.FLINT_ATTEST_SK }}
+          # Used only for Tauri's signed updater archive; never logged or written into the app as a secret.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         shell: pwsh
         run: |
           $releaseStdout = "$env:RUNNER_TEMP\tggclient-release.stdout.log"
@@ -161,12 +168,14 @@ jobs:
           retention-days: 3
           if-no-files-found: ignore
 
-      - name: Keep the installer
+      - name: Keep Windows release artifacts
         uses: actions/upload-artifact@v4
         with:
           name: tggclient-windows-beta
           path: |
             app/src-tauri/target.noindex/release/bundle/nsis/*.exe
+            app/src-tauri/target.noindex/release/bundle/nsis/*.nsis.zip
+            app/src-tauri/target.noindex/release/bundle/nsis/*.nsis.zip.sig
           retention-days: 14
 
       - name: Keep the game runtime mods
@@ -178,59 +187,45 @@ jobs:
             game-runtime/build/mc-*/libs/flint-game-runtime-*.jar
           retention-days: 14
 
-      - name: Attach Windows installer to the versioned GitHub release
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_name }}
-        shell: pwsh
-        run: |
-          $installer = Get-ChildItem "app/src-tauri/target.noindex/release/bundle/nsis/*.exe" | Select-Object -First 1
-          if ($null -eq $installer) { throw "The Windows installer was not built." }
-          gh release upload "$env:RELEASE_TAG" $installer.FullName --clobber --repo "$env:GITHUB_REPOSITORY"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Attach a valid updater manifest (no signed platform yet)
+      - name: Prepare signed updater manifest
         if: startsWith(github.ref, 'refs/tags/v')
         working-directory: app
         env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: pwsh
+        run: |
+          $version = node -p 'require("./package.json").version'
+          if ($env:RELEASE_TAG -ne "v$version") { throw "Tag $env:RELEASE_TAG does not match launcher version $version." }
+          $bundleDir = "src-tauri/target.noindex/release/bundle/nsis"
+          $installer = Get-ChildItem "$bundleDir/*-setup.exe" | Select-Object -First 1
+          $archive = Get-ChildItem "$bundleDir/*.nsis.zip" | Select-Object -First 1
+          if ($null -eq $installer) { throw "The Windows installer was not built." }
+          if ($null -eq $archive) { throw "The signed NSIS updater archive was not built. Refusing to publish an update manifest without it." }
+          $signature = "$($archive.FullName).sig"
+          if (!(Test-Path -LiteralPath $signature)) { throw "The signed updater archive's .sig file is missing." }
+          $releaseEntry = Get-Content "src/data/releaseNotes.json" -Raw | ConvertFrom-Json | Where-Object { $_.version -eq $version } | Select-Object -First 1
+          if ($null -eq $releaseEntry) { throw "Release notes for $version are missing." }
+          $noteLines = @($releaseEntry.title, $releaseEntry.summary) + @($releaseEntry.points | ForEach-Object { "• $_" })
+          $notesPath = "$env:RUNNER_TEMP\release-notes.txt"
+          [System.IO.File]::WriteAllText($notesPath, ($noteLines -join "`n`n"), [System.Text.UTF8Encoding]::new($false))
+          $manifest = "$env:RUNNER_TEMP\latest.json"
+          $assetUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:RELEASE_TAG/$($archive.Name)"
+          node scripts/updater-manifest.mjs --version $version --notes-file $notesPath --out $manifest --platform "windows-x86_64=$assetUrl,$signature"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Attach installer, signed updater archive, signature and manifest to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
         shell: pwsh
         run: |
+          $bundleDir = "app/src-tauri/target.noindex/release/bundle/nsis"
+          $installer = Get-ChildItem "$bundleDir/*-setup.exe" | Select-Object -First 1
+          $archive = Get-ChildItem "$bundleDir/*.nsis.zip" | Select-Object -First 1
+          if ($null -eq $installer -or $null -eq $archive) { throw "The installer or signed updater archive is missing." }
+          $signature = "$($archive.FullName).sig"
           $manifest = "$env:RUNNER_TEMP\latest.json"
-          node scripts/updater-no-update-manifest.mjs $manifest
+          foreach ($file in @($signature, $manifest)) { if (!(Test-Path -LiteralPath $file)) { throw "Required updater asset is missing: $file" } }
+          gh release upload "$env:RELEASE_TAG" $installer.FullName $archive.FullName $signature $manifest --clobber --repo "$env:GITHUB_REPOSITORY"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          gh release upload "$env:RELEASE_TAG" $manifest --clobber --repo "$env:GITHUB_REPOSITORY"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-  manifest-only:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.manifest_only_release != '' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Check the release tag matches this source version
-        env:
-          RELEASE_TAG: ${{ inputs.manifest_only_release }}
-        run: |
-          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Release tag must look like v1.0.10."
-            exit 1
-          fi
-          VERSION="${RELEASE_TAG#v}"
-          PACKAGE_VERSION="$(node -p 'require("./app/package.json").version')"
-          if [[ "$VERSION" != "$PACKAGE_VERSION" ]]; then
-            echo "::error::Release tag $RELEASE_TAG does not match package version $PACKAGE_VERSION."
-            exit 1
-          fi
-
-      - name: Generate the no-platform manifest
-        run: node app/scripts/updater-no-update-manifest.mjs "$RUNNER_TEMP/latest.json"
-
-      - name: Attach the manifest to the existing release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.manifest_only_release }}
-        run: gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/latest.json" --clobber --repo "$GITHUB_REPOSITORY"

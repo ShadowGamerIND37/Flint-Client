@@ -1,6 +1,6 @@
 # TGGClient checks: tests, type and lint checks, a build check and a secrets scan on every push and pull
 # request. Uses no repository secrets and publishes nothing: builds made here are unsigned and never reach players.
-# (Signed releases: release.yml. Making a release available to installed copies: promote-update.yml.)
+# (Signed Windows update artifacts: windows-beta.yml on a version tag; runtime assets: runtime-release-assets.yml.)
 name: CI
 
 on:
@@ -177,3 +177,21 @@ jobs:
           if node scripts/updater-manifest.mjs --version 9.9.9 --out /tmp/m.json --platform "windows-x86_64=https://example.invalid/a.exe,/tmp/missing.sig"; then
             echo "::error::missing signature accepted"; exit 1
           fi
+          python - <<'PY'
+          from pathlib import Path
+          workflow = Path("../.github/workflows/windows-beta.yml").read_text()
+          required = (
+              "environment: release",
+              "secrets.TAURI_SIGNING_PRIVATE_KEY",
+              "secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
+              "*.nsis.zip",
+              "updater-manifest.mjs",
+              "windows-x86_64=",
+          )
+          for item in required:
+              if item not in workflow:
+                  raise SystemExit(f"Windows updater workflow is missing {item!r}")
+          if "updater-no-update-manifest.mjs" in workflow:
+              raise SystemExit("Windows release must not publish a no-platform manifest")
+          print("Windows releases require and publish a signed NSIS updater package.")
+          PY

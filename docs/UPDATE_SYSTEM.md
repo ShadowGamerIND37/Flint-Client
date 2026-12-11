@@ -30,11 +30,12 @@ is installed. This document describes how it works, what was tested, and its lim
 | Failed check (manual) | nothing | the error |
 | Failed download or install | **Update failed** (red) with Retry | nothing |
 
-**Publishing prerequisite:** auto-update is intentionally signed-only. The updater reads `latest.json` from the latest
-GitHub release. A platform is offered only when that release includes a signed update archive and matching signature.
-The current Windows release contains a valid manifest but no platform entries, so it reports no update instead of a
-missing-manifest error; it cannot offer in-place updates until a signed Windows update artifact is published. Do not
-weaken signature verification to work around missing release assets.
+**Why v1.0.11 could not update:** release v1.0.12's `latest.json` has an empty `platforms` object. The check therefore
+has no Windows package to offer, and automatic download/install can never start. This is a release-pipeline issue, not a
+button or polling issue. The Windows workflow now requires the updater signing secrets on version tags, produces the
+signed NSIS updater archive, and refuses to publish a no-platform manifest. If either secret is absent, the tagged build
+fails before publishing updater assets; configure the secrets in the public repository's `release` environment first.
+Do not weaken signature verification to work around missing release assets.
 
 ### Safety properties
 
@@ -64,7 +65,7 @@ weaken signature verification to work around missing release assets.
 | `app/src-tauri/capabilities/default.json` | `updater:default`, `process:allow-restart` |
 | `app/scripts/updater-manifest.mjs` | Writes `latest.json` from the signed build outputs |
 | `app/scripts/release-build.mjs` | Release build; produces signed update archives when the key is present |
-| `.github/workflows/release.yml`, `promote-update.yml` | Signed release drafts; promotion to the update channel |
+| `.github/workflows/windows-beta.yml` | Builds Windows release artifacts; version tags require the updater key and publish a signed NSIS archive and non-empty manifest |
 
 ## The update manifest (`latest.json`)
 
@@ -93,8 +94,10 @@ installer `…_x64-setup.exe`, not verified yet).
 - **Back it up off this Mac now** (for example in a password manager: the key file's contents and the password, as two
   separate items). If the key is lost, installed copies can never be updated again: they would need a manual reinstall
   of a build with a new public key.
-- For GitHub releases the same two values are stored as the environment secrets `TAURI_SIGNING_PRIVATE_KEY` (the file's
-  contents) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (docs/RELEASE_PROCESS.md).
+- For Windows releases from this repository, store these values only as `TAURI_SIGNING_PRIVATE_KEY` and
+  `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets in GitHub → `ShadowGamerIND37/Flint-Client` → Settings → Environments →
+  `release`. The workflow reads them only for a version-tagged build. Never put either value in source, a release asset,
+  a workflow log, or chat.
 - The key must never be committed, pasted into an issue or log, or placed in the app, the installer or the public
   repository.
 

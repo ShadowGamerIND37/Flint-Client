@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.0.13",
+    "date": "2026-12-07",
+    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.13",
+    "title": "Fix launcher self-updates",
+    "summary": "Windows releases now publish the signed update package the launcher needs to check, download and install updates automatically.",
+    "points": [
+      "Settings → General → About can find the newest signed TGGClient build instead of seeing an empty Windows update channel.",
+      "A discovered update downloads automatically and installs safely when Minecraft is closed; the in-place update remains signature-verified.",
+      "Versioned Windows releases now stop instead of publishing an empty update manifest if the signing key or signed package is missing."
+    ]
+  },
+  {
     "version": "1.0.12",
     "date": "2026-12-07",
     "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.12",

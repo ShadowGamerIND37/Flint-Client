@@ -30,9 +30,11 @@ private repo (Flint-Client-Development)              public repo (Flint-Client)
    - `PUBLIC_RELEASE_TOKEN`: a fine-grained personal access token (GitHub → Settings → Developer settings → Fine-grained
      tokens). Repository access: only `IconicDemon/Flint-Client`. Permissions: Contents read and write. Expiry of 90
      days or less; renew it before it lapses.
-5. **Public repository settings**: Settings → Actions → General → "Require approval for all outside collaborators" for
-   fork pull requests. The public repository has no secrets; its runtime-assets workflow uses only public environment
-   variables and the GitHub-provided token for uploading runtime files to a release.
+5. **Public repository settings**: In `ShadowGamerIND37/Flint-Client`, add `TAURI_SIGNING_PRIVATE_KEY` and
+   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` as secrets under Settings → Environments → `release`. Version-tagged Windows
+   builds need these to make the signed in-place updater archive; without them the workflow stops rather than publishing
+   a no-platform manifest. Keep the secrets out of repository files and logs. The runtime-assets workflow uses public
+   environment variables and the GitHub-provided token to upload runtime files.
 6. **Online game services** (presence, Daily Rewards and short profile codes). The game runtime is built with Flint Backend's
    Supabase address and its **publishable (anon)** key, read from the build's environment by `game-runtime/flint-services.gradle`
    and written into each runtime jar as `assets/flintclient/flint-services.json`. These are public values limited by the
