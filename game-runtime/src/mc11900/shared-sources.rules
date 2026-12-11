@@ -107,7 +107,7 @@ skip mixin/ncr/NcrToastManagerMixin.java
 
 # ---------- the chat screen ----------
 file mixin/feature/ChatScreenMixin.java
-s /\*\* A message TGG Client answers itself is used up: true, so the screen closes as after any sent message\. \*/ => /** A message TGG Client answers itself is used up (the screen closes after it, as after any sent message). */
+s /\*\* A message TGGClient answers itself is used up: true, so the screen closes as after any sent message\. \*/ => /** A message TGGClient answers itself is used up (the screen closes after it, as after any sent message). */
 s private void tgg\$submit\(String message, boolean addToHistory, CallbackInfoReturnable<Boolean> callback\) \{\n\t\tif \(Mc263ChatScreen\.submit\(message, addToHistory\)\) \{\n\t\t\tcallback\.setReturnValue\(true\); => private void tgg\$submit(String message, boolean addToHistory, CallbackInfo callback) {\n\t\tif (Mc263ChatScreen.submit(message, addToHistory)) {\n\t\t\tcallback.cancel();
 # 1.19.0 draws a chat preview in place of the command suggestions (1.19.1 draws the suggestions over it).
 s /\*\* \.\.\.or under the suggestions over a chat preview \(1\.19\.2's preview of a signed message, when the server asks for one\)\. \*/ => /** ...or under the chat preview 1.19.0 draws in their place (its preview of a signed message, when the server asks for one). */
