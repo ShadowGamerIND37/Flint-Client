@@ -1307,7 +1307,7 @@ mod tests {
     #[test]
     fn only_a_real_flintpack_argument_is_opened() {
         let dir = TestDir::new();
-        let pack = dir.0.join("Shared.TGGPack");
+        let pack = dir.0.join(format!("Shared.{}", EXTENSION.to_ascii_uppercase()));
         std::fs::write(&pack, b"zip").unwrap();
         let exe = "flint-app.exe".to_owned();
         assert_eq!(pack_in_args([exe.clone(), "--minimized".into(), pack.display().to_string()]), Some(pack.display().to_string()));
