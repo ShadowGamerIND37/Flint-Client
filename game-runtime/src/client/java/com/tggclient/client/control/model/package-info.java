@@ -1,0 +1,6 @@
+/**
+ * The Control Center's model: HUD module descriptors and typed settings, layouts, presets, the library's
+ * search and filters, and the open/close and toggle-key state machines. Nothing here imports
+ * Minecraft, so it can move to a version-independent module and is covered by plain unit tests.
+ */
+package com.tggclient.client.control.model;

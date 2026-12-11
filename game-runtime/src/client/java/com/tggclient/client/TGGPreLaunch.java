@@ -1,0 +1,91 @@
+package com.tggclient.client;
+
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
+import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
+import org.spongepowered.asm.mixin.Mixins;
+import org.spongepowered.asm.mixin.extensibility.IMixinConfig;
+import org.spongepowered.asm.mixin.extensibility.IMixinErrorHandler;
+import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+
+/**
+ * Before the game starts: on a Minecraft version this jar wasn't built for (a newer one the launcher gave TGGClient's newest
+ * runtime, say 26.4 with the 26.3 jar), a TGGClient mixin that no longer fits Minecraft is skipped with a warning instead of
+ * stopping the game. Each feature's own guard then turns off only what can't run, so the menu and everything that still
+ * fits keep working. An injection that finds nothing to inject into is skipped quietly in every run ({@code defaultRequire}
+ * 0 in TGGClient's mixin configs): the build-time mixin checkers verify every target on every version TGGClient ships.
+ */
+public final class TGGPreLaunch implements PreLaunchEntrypoint {
+	@Override
+	public void onPreLaunch() {
+		// Work out the launch attestation now (off any hot path) so its verdict is logged early and ready for init.
+		try {
+			com.tggclient.client.integrity.Integrity.evaluate();
+		} catch (RuntimeException | LinkageError e) {
+			TGGClient.LOGGER.warn("TGGClient: couldn't run the launch check ahead of start-up", e);
+		}
+		// The Control Center's settings are read on a worker while Minecraft starts, ready for TGGClient's init.
+		try {
+			com.tggclient.client.control.ControlState.readAhead(FabricLoader.getInstance().getConfigDir());
+		} catch (RuntimeException | LinkageError e) {
+			TGGClient.LOGGER.warn("TGGClient: couldn't start reading the settings ahead; they're read at start-up instead", e);
+		}
+		// Essential's classes, when its loader put them on the class path before this step (else TGGClient adds it at start-up).
+		com.tggclient.client.thirdparty.EssentialMixins.register(false);
+		if (!untested()) {
+			return;
+		}
+		String builtFor = FabricLoader.getInstance().getModContainer(TGGClient.MOD_ID).map(TGGPreLaunch::builtFor).orElse("");
+		String running = running();
+		TGGClient.LOGGER.warn("TGGClient: built for Minecraft {}, running on {}; anything that no longer fits is switched off instead of "
+			+ "stopping the game", builtFor, running);
+		Mixins.registerErrorHandlerClass(SoftMixins.class.getName());
+	}
+
+	/** Whether this run is on a Minecraft version the jar wasn't built for. Read by the mixin plugin too, possibly first. */
+	public static boolean untested() {
+		return Untested.VALUE;
+	}
+
+	private static String running() {
+		return FabricLoader.getInstance().getModContainer("minecraft").map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("");
+	}
+
+	private static final class Untested {
+		static final boolean VALUE = compute();
+
+		private static boolean compute() {
+			String builtFor = FabricLoader.getInstance().getModContainer(TGGClient.MOD_ID).map(TGGPreLaunch::builtFor).orElse("");
+			String running = running();
+			return !builtFor.isEmpty() && !running.isEmpty() && !running.equals(builtFor) && !running.startsWith(builtFor + ".");
+		}
+	}
+
+	private static String builtFor(ModContainer flint) {
+		var value = flint.getMetadata().getCustomValue("flintclient:builtFor");
+		return value == null ? "" : value.getAsString();
+	}
+
+	/** TGGClient's mixins only: a failure becomes a warning (the mixin is skipped). Anything else keeps Mixin's own action. */
+	public static final class SoftMixins implements IMixinErrorHandler {
+		@Override
+		public ErrorAction onPrepareError(IMixinConfig config, Throwable error, IMixinInfo mixin, ErrorAction action) {
+			return flint(config) ? warn(mixin, error) : action;
+		}
+
+		@Override
+		public ErrorAction onApplyError(String target, Throwable error, IMixinInfo mixin, ErrorAction action) {
+			return mixin != null && flint(mixin.getConfig()) ? warn(mixin, error) : action;
+		}
+
+		private static boolean flint(IMixinConfig config) {
+			return config != null && config.getName().startsWith(TGGClient.MOD_ID + ".");
+		}
+
+		private static ErrorAction warn(IMixinInfo mixin, Throwable error) {
+			TGGClient.LOGGER.warn("TGGClient: {} doesn't fit this Minecraft and is skipped ({})", mixin == null ? "a mixin" : mixin.getName(),
+				error.toString());
+			return ErrorAction.WARN;
+		}
+	}
+}

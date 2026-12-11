@@ -1,6 +1,6 @@
 #version 150
 
-// Flint Color Saturation on Minecraft 1.21.1 and 1.19 (their post chains): the finished world image with brightness,
+// TGG Client Color Saturation on Minecraft 1.21.1 and 1.19 (their post chains): the finished world image with brightness,
 // contrast, saturation and hue changed, or turned grey; the same grading as the newer versions' pass. The GUI is drawn
 // afterwards, so menus and HUD text keep their colours.
 

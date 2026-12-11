@@ -1,5 +1,5 @@
 # Minecraft 1.8.9: the shared unit tests of the platform-free sources (shared-sources.rules), run by legacy189's test task on
-# Java 21 against 1.8.9's libraries and Flint's relocated Gson.
+# Java 21 against 1.8.9's libraries and TGG Client's relocated Gson.
 include control/model/**
 include control/store/**
 include control/hud/*.java

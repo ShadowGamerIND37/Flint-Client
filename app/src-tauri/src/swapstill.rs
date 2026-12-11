@@ -281,7 +281,7 @@ mod native {
         unsafe {
             SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
             let (x, y) = pid.and_then(|p| client_origin(p)).unwrap_or(fallback);
-            let class: Vec<u16> = "FlintSwapStill\0".encode_utf16().collect();
+            let class: Vec<u16> = "TGGSwapStill\0".encode_utf16().collect();
             let title: Vec<u16> = "Minecraft\0".encode_utf16().collect();
             let wc = WNDCLASSW { lpfnWndProc: Some(proc), lpszClassName: class.as_ptr(), ..std::mem::zeroed() };
             RegisterClassW(&wc);

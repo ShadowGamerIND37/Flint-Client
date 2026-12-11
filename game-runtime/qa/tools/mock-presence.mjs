@@ -1,6 +1,6 @@
-// Dev-only: a stand-in for Flint presence (Backend migration 20261031005000_flint_presence) on this computer, for checking Flint
-// marks over other players in a real game without Flint's servers or any account. It answers flint_presence_lookup exactly as
-// the services do ({"<uuid>": "<mark>"} for the players asked about that are "on Flint"; Backend presence_tag) and logs every
+// Dev-only: a stand-in for TGG Client presence (Backend migration 20261031005000_flint_presence) on this computer, for checking TGG Client
+// marks over other players in a real game without TGG Client's servers or any account. It answers flint_presence_lookup exactly as
+// the services do ({"<uuid>": "<mark>"} for the players asked about that are "on TGG Client"; Backend presence_tag) and logs every
 // request's UUIDs, so a tour shows who the game asks about. Every sign-in is refused as "rate_limited" (the game backs off and
 // never contacts Mojang), every other function answers {"ok": true}.
 //
@@ -9,7 +9,7 @@
 // - Listens on 127.0.0.1 only. The game reaches it only from a QA-only build made with
 //   FLINT_SUPABASE_URL=http://127.0.0.1:8788 FLINT_SUPABASE_ANON_KEY=flint-qa-stub (flint-services.gradle allows loopback
 //   http); never ship such a build. Services on loopback are asked about offline-mode UUIDs too (PresenceTargets).
-// - --tags: who is "on Flint", with their marks (default, content_creator, staff, developer, co_owner, owner).
+// - --tags: who is "on TGG Client", with their marks (default, content_creator, staff, developer, co_owner, owner).
 // - --log: one JSON line per request ({at, fn, uuids, answered}) appended to FILE as well as printed.
 // - --busy-after: from the Nth lookup on, answer as the services' rate limit does (400 rate_limited).
 import fs from "node:fs";
@@ -76,4 +76,4 @@ const server = http.createServer((req, res) => {
 		res.end(text);
 	});
 });
-server.listen(port, "127.0.0.1", () => console.log(`mock presence on http://127.0.0.1:${port} (${tags.size} players on Flint)`));
+server.listen(port, "127.0.0.1", () => console.log(`mock presence on http://127.0.0.1:${port} (${tags.size} players on TGG Client)`));

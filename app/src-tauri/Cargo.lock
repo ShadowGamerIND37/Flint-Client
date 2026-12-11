@@ -1160,7 +1160,7 @@ dependencies = [
 
 [[package]]
 name = "flint-app"
-version = "1.0.11"
+version = "1.0.14"
 dependencies = [
  "base64 0.22.1",
  "brotli",

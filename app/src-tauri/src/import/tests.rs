@@ -71,7 +71,7 @@ fn env(dir: &Path) -> Env {
     }
 }
 
-/// A test computer: launchers' folders and Flint's data, all in one temporary folder.
+/// A test computer: launchers' folders and TGG Client's data, all in one temporary folder.
 pub struct World {
     _dir: TestDir,
     pub root: PathBuf,
@@ -240,14 +240,14 @@ fn staging_left(world: &World) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// Everything on the test computer outside Flint's data and the temporary folder: the launchers' side.
+/// Everything on the test computer outside TGG Client's data and the temporary folder: the launchers' side.
 fn launchers_side(world: &World) -> Vec<(String, String)> {
     tree(&world.root).into_iter().filter(|(rel, _)| !rel.starts_with("flint") && !rel.starts_with("tmp")).collect()
 }
 
-/// For adapter tests: finds `adapter`'s launcher on the test computer, previews and imports every profile Flint can
+/// For adapter tests: finds `adapter`'s launcher on the test computer, previews and imports every profile TGG Client can
 /// take, and checks what every import must hold: the launcher's files are byte for byte unchanged, no database copy is
-/// left behind, nothing that looks like a sign-in reached Flint's data, nothing is half done, and every imported profile
+/// left behind, nothing that looks like a sign-in reached TGG Client's data, nothing is half done, and every imported profile
 /// now shows as imported.
 pub fn import_everything(world: &World, adapter: &dyn Adapter, worlds: bool) -> (Listed, ImportResult) {
     let before = launchers_side(world);
@@ -346,7 +346,7 @@ fn listings_show_support_counts_and_newest_played_first() {
     assert_eq!(names, ["Forge pack", "Snapshot", "Fabric PvP", "Broken", "Legacy", "No version"], "newest played first, then by name");
     let by = |name: &str| listed.listing.profiles.iter().find(|p| p.name == name).unwrap();
     let pvp = by("Fabric PvP");
-    assert_eq!((pvp.support, pvp.mods, pvp.worlds), (ImportSupport::Full, 3, 2), "every jar, enabled or not (the Forge one too), but not Flint's runtime; two worlds");
+    assert_eq!((pvp.support, pvp.mods, pvp.worlds), (ImportSupport::Full, 3, 2), "every jar, enabled or not (the Forge one too), but not TGG Client's runtime; two worlds");
     assert_eq!(by("Forge pack").support, ImportSupport::Settings);
     assert!(by("Forge pack").support_note.as_deref().unwrap().contains("Forge"));
     assert_eq!(by("Snapshot").support, ImportSupport::Unsupported);
@@ -517,7 +517,7 @@ fn a_fabric_profile_comes_over_whole_and_secrets_never_do() {
         assert!(!scan::sensitive(rel.rsplit('/').next().unwrap()) || rel.starts_with("resourcepacks/Folder Pack/"), "{rel} must not be copied");
     }
     assert_eq!(std::fs::read(dir.join("saves/Survival/region/r.0.0.mca")).unwrap(), vec![1u8; 70_000]);
-    // Nothing anywhere in Flint's data holds a sign-in from the source.
+    // Nothing anywhere in TGG Client's data holds a sign-in from the source.
     for (rel, kind) in tree(&world.state.paths.root) {
         if kind != "dir" {
             let text = String::from_utf8_lossy(&std::fs::read(scan::join(&world.state.paths.root, &rel)).unwrap()).to_string();
@@ -555,7 +555,7 @@ fn several_profiles_import_together_with_unique_names_and_are_known_by_key_after
     game_folder(&root.join("a"));
     write(&root, "b/options.txt", b"version:4671\n");
     std::fs::create_dir_all(root.join("c")).unwrap();
-    // Flint already has a "PvP".
+    // TGG Client already has a "PvP".
     crate::data::save_profiles(&world.state, &ProfilesFile { selected: None, profiles: vec![Profile { id: "aaaaaaaaaaaa".into(), name: "PvP".into(), game_version: "26.3".into(), loader: "fabric".into(), ..Default::default() }] }).unwrap();
     let listed = world.list(&[&PRISMISH], &PRISMISH);
     let keys: Vec<String> = listed.listing.profiles.iter().map(|p| p.key.clone()).collect();
@@ -879,7 +879,7 @@ fn a_chosen_plain_folder_is_imported_only_with_a_version_flint_can_tell() {
     let profile = crate::data::find_profile(&world.state, result.profiles[0].profile_id.as_ref().unwrap()).unwrap();
     assert_eq!((profile.game_version.as_str(), profile.loader.as_str()), ("26.3", "fabric"));
     assert_eq!(profile.origin.unwrap().launcher, "folder");
-    // A version Flint can't tell (none, or one it doesn't know): unsupported, with a note.
+    // A version TGG Client can't tell (none, or one it doesn't know): unsupported, with a note.
     for options in [&b"fov:0.5\n"[..], b"version:1343\n", b"version:99999\n"] {
         write(&folder.join(".minecraft"), "options.txt", options);
         let listed = list(&adapters::all(), LauncherId::Folder, Some(&folder), &world.env, &world.existing()).unwrap();
@@ -891,7 +891,7 @@ fn a_chosen_plain_folder_is_imported_only_with_a_version_flint_can_tell() {
     std::fs::create_dir_all(&empty).unwrap();
     let nothing = list(&adapters::all(), LauncherId::Folder, Some(&empty), &world.env, &world.existing());
     assert_eq!(nothing.err().as_deref(), Some("TGGClient couldn't find a Minecraft profile in that folder."), "a plain sentence the page shows");
-    // Flint's own folder is never a source.
+    // TGG Client's own folder is never a source.
     assert!(checked_folder(&world.env, Some(&world.state.paths.root.display().to_string())).is_err());
     assert!(checked_folder(&world.env, Some(&world.state.paths.root.join("profiles").display().to_string())).is_err() || !world.state.paths.root.join("profiles").exists());
     assert!(checked_folder(&world.env, Some(&folder.display().to_string())).is_ok());
@@ -941,7 +941,7 @@ fn iso_times_are_read_exactly() {
     assert_eq!(adapters::epoch_seconds(1_714_566_896), Some(1_714_566_896));
 }
 
-/// Lists (never copies) the launchers installed on this computer and prints what Flint would see: per launcher, its
+/// Lists (never copies) the launchers installed on this computer and prints what TGG Client would see: per launcher, its
 /// profiles' versions, loaders, mod and world counts, and a preview's parts. Run by hand:
 /// `cargo test --no-default-features --lib -- --ignored import_real_scan --nocapture`. Prints no paths or accounts.
 #[test]
@@ -1046,14 +1046,14 @@ fn profiles_import_in_the_order_they_were_asked_for() {
 #[test]
 fn flint_own_profiles_are_never_imported_back() {
     let world = World::new();
-    // Another launcher pointed at one of Flint's profile folders.
+    // Another launcher pointed at one of TGG Client's profile folders.
     std::fs::create_dir_all(world.state.paths.root.join("profiles/Mine-26.3/saves/World")).unwrap();
     write(&world.state.paths.root, "profiles/Mine-26.3/saves/World/level.dat", b"level");
     world.profiles(&PRISMISH, serde_json::json!([{ "id": "x", "name": "Mine", "version": "26.3", "loader": "vanilla", "dir": "../../flint/profiles/Mine-26.3" }]));
     let listed = world.list(&[&PRISMISH], &PRISMISH);
     assert_eq!(listed.listing.profiles[0].support, ImportSupport::Unsupported);
     assert_eq!(listed.listing.profiles[0].support_note.as_deref(), Some("Its game folder is one of TGGClient's own profiles."));
-    // Flint's folder and anything in it can't be chosen; a folder that merely holds it can (only its own entries are read).
+    // TGG Client's folder and anything in it can't be chosen; a folder that merely holds it can (only its own entries are read).
     assert!(checked_folder(&world.env, Some(&world.state.paths.root.join("profiles").display().to_string())).is_err());
     assert!(checked_folder(&world.env, Some(&world.root.display().to_string())).is_ok());
 }

@@ -12,7 +12,7 @@ fn main() {
     // Set by scripts/release-build.mjs; plain `cargo build` and dev builds have no build number.
     println!("cargo:rerun-if-env-changed=FLINT_BUILD");
     println!("cargo:rerun-if-env-changed=FLINT_COMMIT");
-    // Which services a build talks to (src/channel.rs): production, or Flint's staging project and staging Store.
+    // Which services a build talks to (src/channel.rs): production, or TGG Client's staging project and staging Store.
     println!("cargo:rerun-if-env-changed=FLINT_CHANNEL");
     println!("cargo:rerun-if-env-changed=FLINT_STORE_URL");
     println!("cargo:rerun-if-env-changed=FLINT_ATTEST_SK");
@@ -31,20 +31,20 @@ const ATTEST_PAD: [u8; 32] = [
 ];
 
 /// The development signing key, for local builds that don't set `FLINT_ATTEST_SK`. Machine-specific, absent on CI/elsewhere.
-const DEV_ATTEST_KEY_FILE: &str = r"C:\Users\dchau\FlintQA\.integrity-keys\attest-dev-sk.pkcs8.b64";
+const DEV_ATTEST_KEY_FILE: &str = r"C:\Users\dchau\TGGQA\.integrity-keys\attest-dev-sk.pkcs8.b64";
 
 /// Bakes the launcher's launch-signing key into the binary (obfuscated) so a shipped launcher signs genuine launches with
 /// no environment set on the player's PC. The key comes from `FLINT_ATTEST_SK` (base64 PKCS#8 DER) in the build environment
 /// — a release build sets it to the production key; a local build falls back to the development key file when present. The
 /// private key never reaches the repo: only its XOR-obfuscated bytes land in `OUT_DIR`, and the public half is already in
 /// the game runtime. With no key at all the baked slice is empty and the launcher signs nothing, so with enforcement on
-/// such an unofficial build runs with Flint's features off (intended — only real Flint builds carry the key).
+/// such an unofficial build runs with TGG Client's features off (intended — only real TGG Client builds carry the key).
 ///
-/// Release safety (a mismatch would turn Flint off for every real player, with nothing visibly wrong in the launcher):
+/// Release safety (a mismatch would turn TGG Client off for every real player, with nothing visibly wrong in the launcher):
 /// - the baked key's public half must equal the public key the game runtime verifies with (`PUBLIC_KEY_B64` in
 ///   Integrity.java, read from this repo) — otherwise the build stops here;
 /// - a release-profile build (`cargo build --release`, `tauri build`) with no key at all stops too, unless
-///   `FLINT_ATTEST_ALLOW_UNSIGNED=1` says that is intended (an unofficial build that will run with Flint off).
+///   `FLINT_ATTEST_ALLOW_UNSIGNED=1` says that is intended (an unofficial build that will run with TGG Client off).
 fn embed_attest_key() {
     use base64::Engine;
     println!("cargo:rerun-if-changed={DEV_ATTEST_KEY_FILE}");
@@ -68,8 +68,8 @@ fn embed_attest_key() {
                 panic!(
                     "release build without a launch-signing key: set FLINT_ATTEST_SK (base64 PKCS#8 DER of the key whose public \
                      half is PUBLIC_KEY_B64 in game-runtime/.../integrity/Integrity.java). Without it every launch from this \
-                     launcher is unsigned and the game turns Flint's features off for every player. (Set \
-                     FLINT_ATTEST_ALLOW_UNSIGNED=1 only for an unofficial build that should run with Flint off.)"
+                     launcher is unsigned and the game turns TGG Client's features off for every player. (Set \
+                     FLINT_ATTEST_ALLOW_UNSIGNED=1 only for an unofficial build that should run with TGG Client off.)"
                 );
             }
             println!("cargo:warning=no launch-signing key (FLINT_ATTEST_SK unset and no dev key file); this build signs no launches, so with enforcement on TGGClient's in-game features are off");
@@ -81,7 +81,7 @@ fn embed_attest_key() {
 }
 
 /// The game runtime's copy of the launch key's public half (shared by every line, 1.8.9 included).
-const RUNTIME_INTEGRITY_JAVA: &str = "../../game-runtime/src/client/java/com/flintclient/client/integrity/Integrity.java";
+const RUNTIME_INTEGRITY_JAVA: &str = "../../game-runtime/src/client/java/com/tggclient/client/integrity/Integrity.java";
 
 /// Stops the build unless the key being baked is the one the game runtime verifies with. Never prints key material.
 fn check_attest_key_matches_runtime(private_der: &[u8], source: &str) {
@@ -104,7 +104,7 @@ fn check_attest_key_matches_runtime(private_der: &[u8], source: &str) {
     if baked_public.as_bytes() != runtime_der.as_slice() {
         panic!(
             "the launch-signing key from {source} does NOT match the game runtime's public key (PUBLIC_KEY_B64 in {}). \
-             A launcher built like this would sign launches the game rejects, turning Flint off for every player. Use the \
+             A launcher built like this would sign launches the game rejects, turning TGG Client off for every player. Use the \
              matching key, or rotate both halves together.",
             java_path.display()
         );
@@ -119,7 +119,7 @@ fn runtime_public_key_b64(java: &str) -> Option<String> {
     (!joined.is_empty()).then_some(joined)
 }
 
-/// Flint's production Supabase project and Store, and its staging project: a build never mixes them up.
+/// TGG Client's production Supabase project and Store, and its staging project: a build never mixes them up.
 const PRODUCTION_SUPABASE_REF: &str = "vkqzlqjbpvxrskwpvijt";
 const STAGING_SUPABASE_REF: &str = "mxgeolovubvnjjhwihsi";
 const PRODUCTION_STORE_HOST: &str = "tgglauncher.netlify.app";
@@ -155,7 +155,7 @@ fn check_channel() {
         }
         "" | "production" => {
             if release && supabase.contains(STAGING_SUPABASE_REF) {
-                panic!("A release build was given Flint's staging project: set FLINT_CHANNEL=staging for a staging build.");
+                panic!("A release build was given TGG Client's staging project: set FLINT_CHANNEL=staging for a staging build.");
             }
         }
         other => panic!("Unknown FLINT_CHANNEL {other:?}: use staging, or leave it unset for production."),
@@ -245,10 +245,10 @@ fn file_ranges(line: &str, jar: &[u8]) -> Vec<(usize, usize)> {
         .collect()
 }
 
-/// Embeds Flint's in-game runtime jars (built by `game-runtime/`, versioned with the app), one per Minecraft line, packed
+/// Embeds TGG Client's in-game runtime jars (built by `game-runtime/`, versioned with the app), one per Minecraft line, packed
 /// into one brotli stream (`flint-runtimes.br`) with the list of what is in it (`flint-runtimes.rs`: each line's jar size
 /// and SHA-256, in stream order). The stream is unpacked again here and checked against that list before the app is
-/// built. Without a jar the app still builds; profiles on that line then simply don't get Flint's in-game menu.
+/// built. Without a jar the app still builds; profiles on that line then simply don't get TGG Client's in-game menu.
 fn embed_game_runtime() {
     use sha2::Digest;
     use std::io::Read;
@@ -282,7 +282,7 @@ fn embed_game_runtime() {
             } else {
                 format!("./gradlew build -Pminecraft_version={minecraft}")
             };
-            println!("cargo:warning=game-runtime jar for Minecraft {line} not found at {}; building without Flint's in-game menu on {line} (run {build} in game-runtime/)", jar.display());
+            println!("cargo:warning=game-runtime jar for Minecraft {line} not found at {}; building without TGG Client's in-game menu on {line} (run {build} in game-runtime/)", jar.display());
             Vec::new()
         });
         let bytes = stored_jar(line, &bytes);

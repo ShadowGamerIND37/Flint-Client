@@ -28,7 +28,7 @@ import java.util.stream.Stream;
  * replace OLD NEW           literal replacement in every file (a moved class's package, say)
  * s-in GLOB REGEX =&gt; REPL  regex replace in the files the glob matches; must match somewhere
  * file PATH                 the rules after it, up to the next "file", apply to this file only (relative to
- *                           src/client/java, or to com/flintclient/client)
+ *                           src/client/java, or to com/tggclient/client)
  * s REGEX =&gt; REPLACEMENT    regex replace in that file ($1 groups allowed); must match at least once
  * s* REGEX =&gt; REPLACEMENT   the same, matching any number of times (zero included)
  * skip PATH                 leave the file out (the overlay has a file of its own, or the line doesn't need it)
@@ -37,7 +37,7 @@ import java.util.stream.Stream;
  *                           For the tests, shared-tests.rules has its own includes (those in shared-sources.rules name
  *                           source files)
  * adapt GLOB                an include whose files are NOT platform-free: compiled for the line only through its rules and
- *                           overlay (1.8.9: Flint's main menu, its 26.x GUI types mapped onto stand-ins). PlatformFreeSourcesTest
+ *                           overlay (1.8.9: TGGClient's main menu, its 26.x GUI types mapped onto stand-ins). PlatformFreeSourcesTest
  *                           checks the includes only, so a Minecraft call in an adapted file is the line's build's business
  * </pre>
  *
@@ -324,9 +324,9 @@ public final class SharedSources {
 		return replacement.replace("\\n", "\n").replace("\\t", "\t");
 	}
 
-	/** A path in the rules: relative to src/client/java, or to its com/flintclient/client package when it doesn't start with com/. */
+	/** A path in the rules: relative to src/client/java, or to its com/tggclient/client package when it doesn't start with com/. */
 	private static String path(String p) {
-		return p.startsWith("com/") ? p : "com/flintclient/client/" + p;
+		return p.startsWith("com/") ? p : "com/tggclient/client/" + p;
 	}
 
 	private static String rel(Path root, Path file) {

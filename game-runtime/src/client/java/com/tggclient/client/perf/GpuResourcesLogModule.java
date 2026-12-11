@@ -1,0 +1,37 @@
+package com.tggclient.client.perf;
+
+import com.tggclient.client.TGGClient;
+import com.tggclient.client.graphics.GpuResourceTracker;
+
+/**
+ * Developer GPU texture log ({@code dev.gpuResources}): TGGClient's live textures by kind, with their bytes, at
+ * each world join and leave. It only reads; nothing in the game changes.
+ */
+final class GpuResourcesLogModule implements PerfModule {
+	static final String ID = "dev.gpuResources";
+
+	@Override
+	public String id() {
+		return ID;
+	}
+
+	/** Follows the developer flag alone, like the frame-time log. */
+	@Override
+	public boolean defaultEnabled(PerfConfig config, Compat compat) {
+		return config.gpuResources();
+	}
+
+	@Override
+	public void start() {
+	}
+
+	@Override
+	public void onWorldJoined() {
+		TGGClient.LOGGER.info("TGGClient GPU textures after joining a world: {}", GpuResourceTracker.get().describe());
+	}
+
+	@Override
+	public void onWorldLeft() {
+		TGGClient.LOGGER.info("TGGClient GPU textures after leaving a world: {}", GpuResourceTracker.get().describe());
+	}
+}

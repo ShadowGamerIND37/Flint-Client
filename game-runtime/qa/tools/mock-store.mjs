@@ -1,4 +1,4 @@
-// Dev-only: a stand-in for the Flint Store's public cosmetics lookup, on this computer, for checking Store capes in a real game
+// Dev-only: a stand-in for the TGG Client Store's public cosmetics lookup, on this computer, for checking Store capes in a real game
 // without the Store, its database or any account. It answers exactly as the Store does (Store src/lib/server/api.ts
 // publicCosmetics: {"players": {"<uuid>": {"cape": {cosmetic_id, kind, asset: {id, version, path, sha256, width, height, url,
 // animation}}}}}, Cache-Control: public, max-age=60) and serves the cape texture itself.
@@ -40,7 +40,7 @@
 //   (a slow download), so a game that shows nothing while it loads would show it.
 // - --preview SCALE (with --animated): the Store's card preview (animation.preview, Store src/lib/cape-animation.ts CapePreview):
 //   the same frames at SCALE (4, 8 or 16, below the animation's), its own strips; other players' capes play it in game.
-// - --cdn: every file also has a cdn_url (Flint's CDN in production, assets.flintclient.com), here this server's /cdn/ copy of
+// - --cdn: every file also has a cdn_url (TGG Client's CDN in production, assets.flintclient.com), here this server's /cdn/ copy of
 //   it; --cdn-fail answers 404 there, so the game falls back to the url.
 // - --asset-cache DIR (with --handoff): the handoff names DIR as the launcher's shared cache of verified files (assetCacheDir).
 // - --models DIR: 3D cosmetics too (the cosmetics contract, website's answer: asset.model). Every subfolder of DIR with an

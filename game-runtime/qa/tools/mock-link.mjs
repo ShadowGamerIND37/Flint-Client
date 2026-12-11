@@ -1,4 +1,4 @@
-// Dev-only: a stand-in for the Flint app's game link (app/src-tauri/src/gamelink.rs) on this computer, for checking Flint's main
+// Dev-only: a stand-in for the TGG Client app's game link (app/src-tauri/src/gamelink.rs) on this computer, for checking TGG Client's main
 // menu features in a real game without the launcher, a Store session or an account: Discover (partners, partnerArt, partnerJoin),
 // the showcase (showcase, showcaseArt), the "Join our Discord" card and Friends settings (community, rewardArt, discordLink,
 // friends, friendsAction). Every answer has exactly the shape the launcher's Rust code sends (its game views: partners/game.rs,
@@ -10,10 +10,10 @@
 //
 // - Listens on 127.0.0.1 only and prints the two variables a game needs (FLINT_LAUNCHER_LINK, FLINT_LAUNCHER_LINK_SECRET); the
 //   QA runner passes its environment to the game, so: set both, then `node qa/run_qa_windows.mjs ...`.
-// - --joined: the player's Discord account is linked and in Flint's server (the card's calm state, Friends' Linked row).
+// - --joined: the player's Discord account is linked and in TGG Client's server (the card's calm state, Friends' Linked row).
 // - --no-showcase / --no-partners / --no-community: that feature answers nothing (an empty feed): its parts mustn't show.
 // - --old-friends: Friends' "me" without lastSeen and gifts (a Friends service before they existed): those two settings hide.
-// - --join ADDRESS: what partnerJoin answers (default 127.0.0.1:25599, ~/FlintQA/server's test server).
+// - --join ADDRESS: what partnerJoin answers (default 127.0.0.1:25599, ~/TGGQA/server's test server).
 // - --wardrobe: the Store has items of every kind for the player (cosmetics, equip, emotes, cosmeticArt: store/game.rs's shape plus
 //   cosmetics v2's kinds, shop, emote wheel and prices) and the skin changer answers (skinsList, skinAdd, skinArt, skinApply,
 //   skinRemove: skin_library.rs's shape). Skins are made here: a username of Notch, jeb_, Dinnerbone, Alex or Steve resolves, any
@@ -33,7 +33,7 @@
 //   Badges (gamelink's badges and badgeSet, the website's /me badges): with --wardrobe the player owns ["default","staff"] and
 //   wears "staff"; badgeSet takes one of them (refusals worded as the launcher words invalid_tag and not_owned). Without a
 //   wardrobe flag, badges answers {badges: null, badge: null} (a Store without badges: the game's own marks).
-// - --real-catalog DIR: the production Store's catalog instead (DIR from FlintQA scripts/r8-game-cos/fetch-catalog.mjs: its
+// - --real-catalog DIR: the production Store's catalog instead (DIR from TGGQA scripts/r8-game-cos/fetch-catalog.mjs: its
 //   catalog.json and files/<sha256>, read-only public copies), in exactly the shape the launcher hands a game (store/game.rs
 //   GameItem/GameShopItem: animation manifests as anim::manifest writes them, models without addresses; cosmeticArt the item's
 //   texture, modelFile its files). Owned and worn: --real-own "Name,Name" (default: the pet and Crimson Bloom), the first cape
@@ -272,7 +272,7 @@ function slide(id, title, top, bottom, hue, night) {
 }
 const SLIDES = flag("--no-showcase") ? [] : [
 	slide("season-4", "Emberfall Season 4 is live", "SEASON 4", "EMBERFALL", 22, false),
-	slide("skyreach-x-flint", "Skyreach Isles x Flint", "SKYREACH", "FREE FLINT CAPE", 200, true),
+	slide("skyreach-x-flint", "Skyreach Isles x TGG Client", "SKYREACH", "FREE FLINT CAPE", 200, true),
 	slide("build-battle", "Build Battle weekend", "BUILD BATTLE", "THIS WEEKEND", 280, true),
 ];
 SLIDES[1] && (SLIDES[1].link = null);
@@ -295,13 +295,13 @@ const CAPE_ID = "b2d1c0de-4c0d-4e5a-9b1e-00000000d15c";
 const CAPE = memberCape();
 const community = () => flag("--no-community") ? { state: "off", enabled: false, discordEnabled: false, canLink: false, invite: "https://discord.gg/flintclient", discord: null, standing: null, rewards: [] } : {
 	state: "ok", enabled: true, discordEnabled: true, canLink: true, invite: "https://discord.gg/flintclient",
-	discord: joined ? { username: "flintqa", displayName: "Flint QA", member: true, booster: false, guild: "verified", linkedAt: "2026-11-01T12:00:00Z" } : null,
+	discord: joined ? { username: "flintqa", displayName: "TGG Client QA", member: true, booster: false, guild: "verified", linkedAt: "2026-11-01T12:00:00Z" } : null,
 	standing: { linked: joined, member: joined, booster: false, pending: false, state: joined ? "verified" : "disconnected" },
-	rewards: [{ id: CAPE_ID, kind: "cape", name: "Discord Member Cape", requirement: "discord_member", label: "Member of the Flint Discord server",
+	rewards: [{ id: CAPE_ID, kind: "cape", name: "Discord Member Cape", requirement: "discord_member", label: "Member of the TGG Client Discord server",
 		permanence: "conditional", status: joined ? "eligible" : "locked", animated: false, art: 1 }],
 };
-const me = (uuid) => flag("--old-friends") ? { uuid, name: "FlintQA", status: "online", allowRequests: true }
-	: { uuid, name: "FlintQA", status: "online", allowRequests: true, lastSeen: settings.lastSeen, gifts: settings.gifts };
+const me = (uuid) => flag("--old-friends") ? { uuid, name: "TGGQA", status: "online", allowRequests: true }
+	: { uuid, name: "TGGQA", status: "online", allowRequests: true, lastSeen: settings.lastSeen, gifts: settings.gifts };
 const settings = { lastSeen: "friends", gifts: "everyone" };
 // Each friend's chat: two messages to start, then what the game sends (friendsAction send) and the friend's answers.
 const chats = new Map();
@@ -444,8 +444,8 @@ const SHOP = flag("--wardrobe-empty") ? [] : [
 	[100, "cape", "Aurora Cape", 160, 500, null, 499, "USD", null, 16], [101, "cape", "Copper Cape", 30, 350, null, null, null, null, 4], [110, "wings", "Phoenix Wings", 10, 1200, null, 1299, "USD"],
 	[120, "headwear", "Wizard Hat", 270, 600, null, 599, "USD"], [140, "pet", "Baby Dragon", 0, null, null, 999, "USD"], [150, "aura", "Snow Globe", 200, 800],
 	[180, "emote", "Backflip", 50, 400, null, 299, "USD"],
-	// The Flint Discord rewards, as the app sends them: earned, not sold (no price), with how they unlock.
-	[190, "cape", "Flint Bound", 230, null, "discord_member"], [191, "cape", "Overcharged", 320, null, "discord_booster"],
+	// The TGG Client Discord rewards, as the app sends them: earned, not sold (no price), with how they unlock.
+	[190, "cape", "TGG Client Bound", 230, null, "discord_member"], [191, "cape", "Overcharged", 320, null, "discord_booster"],
 ].map(([n, kind, name, hue, price, unlock, minor, currency, animated, scale]) => ({ n, kind, name, hue, price, unlock, minor, currency, animated, scale }));
 // --many: 200 more for sale, two in three capes at every source size (64x32 … 2048x1024), the rest of every other kind.
 const MANY_KINDS = ["wings", "headwear", "pet", "aura", "shield", "gloves", "emote", "bodywear"];
@@ -463,7 +463,7 @@ let invVersion = 40;
 const SLOT_OF = { cape: "cape", wings: "back", headwear: "head", bodywear: "body", aura: "aura", pet: "pet", shield: "shield", gloves: "hands" };
 function cosmetics() {
 	return {
-		storeUrl: "https://tgglauncher.netlify.app", name: "FlintQA", stale: false, problem: null, fetchedAt: Date.now(), version: invVersion,
+		storeUrl: "https://tgglauncher.netlify.app", name: "TGGQA", stale: false, problem: null, fetchedAt: Date.now(), version: invVersion,
 		items: ITEMS.map((i) => ({ id: ITEM(i.n), slug: i.name.toLowerCase().replace(/ /g, "-"), kind: i.kind, slot: SLOT_OF[i.kind] ?? null, name: i.name,
 			gift: i.n === 3, giftFrom: i.n === 3 ? "Alex" : null, test: false, art: i.art ? 1 : null, addedAt: i.addedAt,
 			...(i.animated && ANIMATED[i.animated] ? { animation: ANIMATED[i.animated].animation } : {}) })),
@@ -473,7 +473,7 @@ function cosmetics() {
 		equipped: { ...worn }, emotes: [...wheel],
 	};
 }
-// ---------- the in-game Flint Store (1.0.5 ops): wallet, storeCatalog, storeHome, creators, creator, storeArt, storeBuy, giftLink ----------
+// ---------- the in-game TGG Client Store (1.0.5 ops): wallet, storeCatalog, storeHome, creators, creator, storeArt, storeBuy, giftLink ----------
 let merits = flag("--store-poor") ? 300 : 1200;
 const COLLECTIONS = [
 	{ slug: "ember", title: "Ember Collection", match: (i) => i.name.startsWith("Ember") || i.name === "Copper Cape" },
@@ -712,7 +712,7 @@ function realItem(i, owned) {
 }
 function realAnswer(request) {
 	switch (request.op) {
-		case "cosmetics": return { storeUrl: "https://tgglauncher.netlify.app", name: "FlintQA", stale: false, problem: null, fetchedAt: Date.now(), version: 1,
+		case "cosmetics": return { storeUrl: "https://tgglauncher.netlify.app", name: "TGGQA", stale: false, problem: null, fetchedAt: Date.now(), version: 1,
 			items: REAL.filter((i) => realOwn.has(i.name)).map((i) => realItem(i, true)),
 			shop: REAL.filter((i) => !realOwn.has(i.name)).map((i) => realItem(i, false)), equipped: { ...realWorn }, emotes: [null, null, null, null, null, null, null, null] };
 		case "storeCatalog": return { items: REAL.map((i) => realItem(i, realOwn.has(i.name))), collections: [] };
@@ -749,7 +749,7 @@ async function answer(request) {
 			case "cosmetics": return cosmetics();
 			case "badges": return { badges: ownedBadges, badge };
 			case "badgeSet": {
-				if (!BADGE_TAGS.includes(request.tag)) return { error: "That isn't a Flint badge." };
+				if (!BADGE_TAGS.includes(request.tag)) return { error: "That isn't a TGG Client badge." };
 				if (!ownedBadges.includes(request.tag)) return { error: "This account doesn't have that badge." };
 				badge = request.tag;
 				return { badges: ownedBadges, badge };
@@ -759,7 +759,7 @@ async function answer(request) {
 				if (!Object.values(SLOT_OF).includes(slot)) return { error: "bad request" };
 				if (request.id) {
 					const item = ITEMS.find((i) => ITEM(i.n) === request.id);
-					if (!item) return { error: "This account doesn't own that item (any more). The Flint Store decides what you own." };
+					if (!item) return { error: "This account doesn't own that item (any more). The TGG Client Store decides what you own." };
 					if (SLOT_OF[item.kind] !== slot) return { error: "That item can't be worn there." };
 					worn[slot] = request.id;
 				} else delete worn[slot];
@@ -829,7 +829,7 @@ async function answer(request) {
 			return s ? { type: "png", data: b64(s.png) } : { error: "not found" };
 		}
 		case "community": return community();
-		case "rewardArt": return request.id === CAPE_ID ? { png: b64(CAPE) } : { error: "This reward isn't in the Flint Store's community rewards." };
+		case "rewardArt": return request.id === CAPE_ID ? { png: b64(CAPE) } : { error: "This reward isn't in the TGG Client Store's community rewards." };
 		case "discordLink": return { state: "off" };
 		case "friends": {
 			const uuid = String(request.playing ?? "");
@@ -861,7 +861,7 @@ async function answer(request) {
 			}
 			return {};
 		}
-		case "cosmetics": return { error: "Sign in to the Flint Store in the Flint app (its Store page) to wear your cosmetics here." };
+		case "cosmetics": return { error: "Sign in to the TGG Client Store in the TGG Client app (its Store page) to wear your cosmetics here." };
 		case "badges": return { badges: null, badge: null };
 		case "media": return { error: "busy" };
 		case "theme": {

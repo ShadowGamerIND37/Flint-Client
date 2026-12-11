@@ -434,7 +434,7 @@ fn discord_watch(app: AppHandle, secs: u64, with_game: bool, keep: bool) {
 }
 
 /// `FLINT_SELFTEST=gamelink:<dir>:<seconds>` (QA data only): the game link with test identities, for a game the QA runner
-/// starts. TGGClient's accounts become the QA identity the runner plays as (FlintQA); the link's address and a secret for one
+/// starts. TGGClient's accounts become the QA identity the runner plays as (TGGQA); the link's address and a secret for one
 /// game go to `<dir>/link.env` (QA tooling only: a real launch hands them to the game's environment and nowhere else).
 /// When `<dir>/add-second` appears, a second test identity is added (as a finished sign-in would). Every `accounts-changed`
 /// event and every change of the active account is printed.
@@ -446,7 +446,7 @@ fn game_link(app: AppHandle, dir: String, seconds: u64) {
             app.exit(1);
             return;
         }
-        let first = auth::StoredAccount { uuid: "f1e7a00000004000800000000000f1a7".into(), username: "FlintQA".into(), qa: true, ..Default::default() };
+        let first = auth::StoredAccount { uuid: "f1e7a00000004000800000000000f1a7".into(), username: "TGGQA".into(), qa: true, ..Default::default() };
         let file = auth::AccountsFile { active: Some(first.uuid.clone()), accounts: vec![first] };
         crate::core::write_json(&state.paths.accounts(), &file).unwrap();
         app.listen_any("accounts-changed", |event| println!("[selftest] event accounts-changed {}", event.payload()));
@@ -469,9 +469,9 @@ fn game_link(app: AppHandle, dir: String, seconds: u64) {
             if !added && dir.join("add-second").exists() {
                 added = true;
                 let mut file = auth::load_accounts(&state);
-                file.accounts.push(auth::StoredAccount { uuid: "f1e7a00000004000800000000002f1a7".into(), username: "FlintQA2".into(), qa: true, ..Default::default() });
+                file.accounts.push(auth::StoredAccount { uuid: "f1e7a00000004000800000000002f1a7".into(), username: "TGGQA2".into(), qa: true, ..Default::default() });
                 crate::core::write_json(&state.paths.accounts(), &file).unwrap();
-                println!("[selftest] added FlintQA2");
+                println!("[selftest] added TGGQA2");
             }
             let now = auth::load_accounts(&state).active;
             if now != active {

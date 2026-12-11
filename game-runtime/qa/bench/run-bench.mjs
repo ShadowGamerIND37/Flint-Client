@@ -1,6 +1,6 @@
 // Dev only: runs the benchmark matrix with the QA runners (run_qa_windows.mjs, run_qa_189.mjs), one game at a time, each in a
-// fresh game folder under %USERPROFILE%\FlintQA (never the owner's profiles), and writes one JSON line per run to
-// %USERPROFILE%\FlintQA\bench\results\<tag>.jsonl plus the machine's details to <tag>-machine.json.
+// fresh game folder under %USERPROFILE%\TGGQA (never the owner's profiles), and writes one JSON line per run to
+// %USERPROFILE%\TGGQA\bench\results\<tag>.jsonl plus the machine's details to <tag>-machine.json.
 //
 // usage: node game-runtime/qa/bench/run-bench.mjs --tag NAME [--scenario main|packs|shaders|long] [--versions 26.3,1.8.9]
 //        [--configs vanilla,flint] [--reps 2] [--no-wait]
@@ -8,7 +8,7 @@
 // Configurations (the same heap, window size and world for both):
 // - vanilla: Minecraft + Fabric Loader + the QA tour mod only, on the Java the version asks for (Java 8 for 1.8.9), with
 //   Java's default collector settings: what a plain launcher runs.
-// - flint: Flint's runtime jar and Flint's performance set for that version (fetch-assets.mjs; none on 1.8.9, where Flint
+// - flint: TGG Client's runtime jar and TGG Client's performance set for that version (fetch-assets.mjs; none on 1.8.9, where TGG Client
 //   offers no Modrinth mods), on Java 25 as the app runs every line (runtime.rs JAVA_FOR_LINE), with the collector
 //   settings Automatic Optimization passes (perfcore.rs: G1 set + compact object headers).
 // - shaders (scenario shaders): flint plus Iris and the shader pack.
@@ -24,7 +24,7 @@ import { BENCH, packName } from "./names.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const QA = path.resolve(HERE, "..");
-const QA_ROOT = path.join(os.homedir(), "FlintQA");
+const QA_ROOT = path.join(os.homedir(), "TGGQA");
 const FLINT_JVM = "-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M -XX:+UseCompactObjectHeaders";
 const SIZE = "1600x900";
 
@@ -102,7 +102,7 @@ function prepareGame(game, version, config) {
 	for (const name of [entry.normalPack, entry.demandingPack, ...EXTRA_PACKS].filter(Boolean)) {
 		fs.copyFileSync(path.join(BENCH, version, "resourcepacks", name), path.join(packs, packName(name)));
 	}
-	// Dynamic FPS (in Flint's performance set) holds a window the mouse is over but that isn't focused at 60 FPS, an unfocused
+	// Dynamic FPS (in TGG Client's performance set) holds a window the mouse is over but that isn't focused at 60 FPS, an unfocused
 	// one at 1 and one with no input for 5 minutes at 10. A tour has no input and Windows may not give its window focus, while
 	// a player is focused and pressing keys: these states are switched off so the runs measure what a player sees. Merged over
 	// the mod's defaults (it saves only what differs). No idle condition: timeout 0 already switches idling off, and the

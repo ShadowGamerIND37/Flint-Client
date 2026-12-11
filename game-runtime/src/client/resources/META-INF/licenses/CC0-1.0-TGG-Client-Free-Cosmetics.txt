@@ -1,0 +1,7 @@
+TGG Client original free cosmetic starter assets
+
+The seven original starter cosmetics in assets/flintclient/free-cosmetics/ are dedicated to the public domain under the Creative Commons CC0 1.0 Universal public-domain dedication. You may copy, modify, redistribute and use these assets, including commercially, without asking permission.
+
+CC0 1.0 legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+This notice applies only to the seven original starter asset packs shipped with TGG Client. It does not apply to Lunar Client material, Minecraft assets, other third-party content, or user-installed packs.

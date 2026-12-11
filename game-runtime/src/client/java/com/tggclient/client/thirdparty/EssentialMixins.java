@@ -1,0 +1,52 @@
+package com.tggclient.client.thirdparty;
+
+import com.tggclient.client.TGGClient;
+import net.fabricmc.loader.api.FabricLoader;
+import org.spongepowered.asm.mixin.Mixins;
+
+/**
+ * TGGClient's mixin config for Essential's own classes ({@code flintclient.essential.mixins.json}), added only once Essential's jar is
+ * on the class path. Essential's mods-folder jar ({@code essential-container}) holds a loader that puts the real Essential jar on
+ * the class path from its own pre-launch step and adds its mixin configs then; a config listed in TGGClient's {@code fabric.mod.json}
+ * is read before that, finds none of Essential's classes and skips its mixins. So this one is added from TGGClient's pre-launch step
+ * when Essential's classes are already there (Essential's step ran first), else from TGGClient's start-up, which comes after every
+ * pre-launch step. Without Essential nothing is added; if the config can't be added, the TGGClient cape still wins in the skin itself
+ * ({@code mixin/feature/PlayerSkinTGGFirstMixin}).
+ */
+public final class EssentialMixins {
+	public static final String CONFIG = "flintclient.essential.mixins.json";
+	/** A class of Essential's that the config's mixin targets. */
+	private static final String PROBE = "gg/essential/cosmetics/PlayerWearableManager.class";
+	private static boolean added;
+
+	private EssentialMixins() {
+	}
+
+	/** {@code late}: TGGClient's start-up (every pre-launch step done); otherwise TGGClient's pre-launch step. */
+	public static void register(boolean late) {
+		if (added) {
+			return;
+		}
+		try {
+			FabricLoader loader = FabricLoader.getInstance();
+			if (!loader.isModLoaded("essential-container") && !loader.isModLoaded("essential")) {
+				return;
+			}
+			boolean there = EssentialMixins.class.getClassLoader().getResource(PROBE) != null;
+			if (!there && !late) {
+				return;
+			}
+			if (!there) {
+				TGGClient.LOGGER.info("TGGClient: Essential is installed but its classes aren't loaded; its outfits stay as they are");
+				added = true;
+				return;
+			}
+			Mixins.addConfiguration(CONFIG);
+			added = true;
+			TGGClient.LOGGER.info("TGGClient: Essential found ({}); TGGClient's items come first on its outfits", late ? "start-up" : "pre-launch");
+		} catch (RuntimeException | LinkageError e) {
+			added = true;
+			TGGClient.LOGGER.warn("TGGClient: couldn't add the Essential mixins; the TGGClient cape still wins in the skin", e);
+		}
+	}
+}

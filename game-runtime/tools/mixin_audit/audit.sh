@@ -1,6 +1,6 @@
 #!/bin/bash
 # Dev-only: checks every built line's runtime jar for mixin hooks whose target doesn't exist in that line's Minecraft (a method,
-# an @At member, an accessor). Flint's mixin configs have "defaultRequire": 0, so such a hook is skipped without a word at run
+# an @At member, an accessor). TGG Client's mixin configs have "defaultRequire": 0, so such a hook is skipped without a word at run
 # time (round 12: the watermark's screen hook on 1.21.11/1.21.10, missing from a rename list). Build the lines first; run from
 # game-runtime: bash tools/mixin_audit/audit.sh. Prints one MISS line per problem; exits 1 when there is any.
 cd "$(dirname "$0")/../.." || exit 3

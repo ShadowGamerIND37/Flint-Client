@@ -1,5 +1,5 @@
 # The unit tests (src/test/java) as Minecraft 1.21.11 runs them: shared-sources.rules' renames, then these (same forms;
-# paths relative to src/test/java's com/flintclient/client).
+# paths relative to src/test/java's com/tggclient/client).
 
 file control/platform/UiSoundsTest.java
 # 1.21.11's sound classes reach the registries as they load, so the test bootstraps Minecraft first (26.x doesn't need it).

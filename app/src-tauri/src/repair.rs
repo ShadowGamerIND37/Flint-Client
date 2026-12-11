@@ -259,7 +259,7 @@ pub enum Action {
     Install { id: String, needed_by: String },
     Memory { from: u64, to: u64, reason: String },
     /// Settings has a custom Java the game can't run on: TGGClient's own (Mojang's Java for this version) instead.
-    UseFlintJava { path: String },
+    UseTGGJava { path: String },
     /// Re-check and put back the game's files (Minecraft, libraries, Java), hashing every one.
     CheckFiles,
 }
@@ -483,7 +483,7 @@ pub fn plan(input: &Input) -> (Vec<Action>, Vec<String>) {
     for clue in &input.clues {
         match clue {
             Clue::JavaTooOld => match &input.custom_java {
-                Some(path) => actions.push(Action::UseFlintJava { path: path.clone() }),
+                Some(path) => actions.push(Action::UseTGGJava { path: path.clone() }),
                 None => actions.push(Action::CheckFiles),
             },
             Clue::OutOfMemory => {
@@ -556,7 +556,7 @@ fn describe_left(action: &Action) -> String {
         Action::UseVersion { name, reason, .. } => format!("{name} {reason}."),
         Action::Install { id, needed_by } => format!("{needed_by} needs {id}, which isn't in this profile."),
         Action::Memory { reason, .. } => format!("{reason}."),
-        Action::UseFlintJava { .. } => "The custom Java in Settings can't run this version.".into(),
+        Action::UseTGGJava { .. } => "The custom Java in Settings can't run this version.".into(),
         Action::CheckFiles => "Some of the game's files may be damaged.".into(),
     }
 }
@@ -627,7 +627,7 @@ async fn repair(app: &AppHandle, id: &str) -> CmdResult<Value> {
                     Err(e) => remaining.push(e),
                 }
             }
-            Action::UseFlintJava { path } => {
+            Action::UseTGGJava { path } => {
                 let _guard = state.file_lock.lock().await;
                 let mut settings = load_settings(&state);
                 settings["javaPath"] = json!("");
@@ -789,7 +789,7 @@ mod tests {
     use super::*;
 
     /// The owner's case: a 1.21.11 profile on Fabric Loader 0.19.2, word for word as Fabric 0.19.2 logged it in TGGClient's QA
-    /// run (FlintQA/repair-105, 2026-11-14).
+    /// run (TGGQA/repair-105, 2026-11-14).
     const OWNER_LOG: &str = "[13:44:02] [main/INFO]: Immediate reason: [HARD_DEP_NO_CANDIDATE flintclient 1.0.4 {depends fabricloader @ [>=0.19.5]}, ROOT_FORCELOAD_SINGLE flintclient 1.0.4]
 [13:44:02] [main/INFO]: Reason: [HARD_DEP flintclient 1.0.4 {depends fabricloader @ [>=0.19.5]}]
 [13:44:02] [main/INFO]: Fix: add [], remove [], replace [[flintclient 1.0.4] -> add:flintclient 1 ([(-∞,∞)])]
@@ -1024,7 +1024,7 @@ Suspected Mods:
         assert_eq!(plan(&p).0, [Action::Memory { from: 8192, to: 4096, reason: "Java couldn't reserve that much memory".into() }]);
         p.clues = read_clues("java.lang.UnsupportedClassVersionError: net/minecraft/client/main/Main has been compiled by a more recent version of the Java Runtime");
         p.custom_java = Some("C:/java8/bin/javaw.exe".into());
-        assert_eq!(plan(&p).0, [Action::UseFlintJava { path: "C:/java8/bin/javaw.exe".into() }]);
+        assert_eq!(plan(&p).0, [Action::UseTGGJava { path: "C:/java8/bin/javaw.exe".into() }]);
         p.custom_java = None;
         assert_eq!(plan(&p).0, [Action::CheckFiles]);
         p.clues = read_clues("java.util.zip.ZipException: invalid LOC header (bad signature)\nError: Could not find or load main class net.fabricmc.loader.impl.launch.knot.KnotClient");

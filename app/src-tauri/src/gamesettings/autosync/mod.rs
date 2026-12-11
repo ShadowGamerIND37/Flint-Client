@@ -45,7 +45,7 @@ pub(crate) mod switches;
 mod tests;
 
 use super::apply::{self, Content, FileWrite, Hooks, TxnError};
-use super::flintfiles::{self, FlintDocs, JsonFile, JsonFileOrMissing, Schema};
+use super::flintfiles::{self, TGGDocs, JsonFile, JsonFileOrMissing, Schema};
 use super::legacy189;
 use super::options_txt::OptionsDoc;
 use super::plan::{self, OptionsFile, ProfileDocs};
@@ -772,7 +772,7 @@ fn apply_options(view: &View, options: &OptionsFile, entries: &[(&String, &Entry
             game_version: origin.versions[0].0.into(),
             support: support_for(origin),
             options: OptionsFile::Ok(doc),
-            flint: FlintDocs::default(),
+            flint: TGGDocs::default(),
             runtime: true,
         };
         let target = ProfileDocs {
@@ -781,7 +781,7 @@ fn apply_options(view: &View, options: &OptionsFile, entries: &[(&String, &Entry
             game_version: view.game_version.clone(),
             support: view.support.clone(),
             options: current.clone(),
-            flint: FlintDocs::default(),
+            flint: TGGDocs::default(),
             runtime: view.runtime,
         };
         let planned = plan::plan_target(&source, &target, None, &ALL_MINECRAFT, &HashSet::new());
@@ -1025,7 +1025,7 @@ fn apply_flint(view: &View, entries: &[(&String, &Entry)], work: &mut Work) {
         return;
     }
     let (target, seen) = flintfiles::load(&view.dir);
-    let mut source = FlintDocs::default();
+    let mut source = TGGDocs::default();
     let mut categories = Vec::new();
     let mut cc_schema: Option<i64> = match &target.control_center.0 {
         JsonFile::Ok { root, .. } => match flintfiles::schema_of(root) {

@@ -1,0 +1,28 @@
+package com.tggclient.client.thirdparty.mixin;
+
+import com.tggclient.client.cosmetics.platform.TGGFirst;
+import com.llamalad7.mixinextras.sugar.Local;
+import java.util.Map;
+import net.minecraft.client.player.AbstractClientPlayer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+
+/**
+ * Essential, when installed: TGGClient's items come first. Once a tick per player, Essential's {@code PlayerWearableManager}
+ * ({@code updateCosmetics(AbstractClientPlayer)}, in every Essential 1.5.x build for Fabric) reads the player's slot-to-item map
+ * into a local and works out from it what it shows: its cape (in the skin), the cape's glowing layer and its 3D models. That map
+ * comes here first and loses the slots where TGGClient shows an item on that player ({@link TGGFirst#essentialCosmetics}), so
+ * Essential draws nothing of its own there; everything else, and every player without a TGGClient item, is as Essential has it.
+ * Nothing here links against Essential (the map's keys are read by their text); a later Essential without this method or local
+ * skips it, and the TGGClient cape still wins in the skin itself ({@code mixin/feature/PlayerSkinTGGFirstMixin}).
+ */
+@Pseudo
+@Mixin(targets = "gg.essential.cosmetics.PlayerWearableManager", remap = false)
+abstract class EssentialCosmeticsMixin {
+	@ModifyVariable(method = "updateCosmetics", at = @At("STORE"), ordinal = 0, require = 0, remap = false)
+	private Map<Object, Object> tgg$flintSlotsFirst(Map<Object, Object> cosmetics, @Local(argsOnly = true) AbstractClientPlayer player) {
+		return TGGFirst.essentialCosmetics(player, cosmetics);
+	}
+}

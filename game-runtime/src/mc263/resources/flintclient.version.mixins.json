@@ -1,8 +1,8 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.flintclient.client.mixin",
-  "plugin": "com.flintclient.client.FlintMixinPlugin",
+  "package": "com.tggclient.client.mixin",
+  "plugin": "com.tggclient.client.TGGMixinPlugin",
   "compatibilityLevel": "JAVA_25",
   "client": [
     "feature.ArmorHurtGlintMixin",

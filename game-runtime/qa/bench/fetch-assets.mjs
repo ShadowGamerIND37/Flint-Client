@@ -1,5 +1,5 @@
-// Dev only: fetches what the benchmark runs need into %USERPROFILE%\FlintQA\bench (never the owner's profiles):
-// - per Minecraft version, Flint's performance set exactly as the app installs it (content.rs PERFORMANCE_SET, picked
+// Dev only: fetches what the benchmark runs need into %USERPROFILE%\TGGQA\bench (never the owner's profiles):
+// - per Minecraft version, TGG Client's performance set exactly as the app installs it (content.rs PERFORMANCE_SET, picked
 //   like modrinth.rs pick_version: the newest release, else beta, else alpha, plus required dependencies), and the same
 //   set with Iris for the shader runs;
 // - resource packs (a 32x pack and a demanding 128x pack) and a shader pack, per version where their authors list one.
@@ -11,7 +11,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const ROOT = path.join(os.homedir(), "FlintQA", "bench");
+const ROOT = path.join(os.homedir(), "TGGQA", "bench");
 const API = "https://api.modrinth.com/v2";
 const UA = "flintclient/benchmark (dev tooling)";
 const MODERN = ["26.3", "26.2", "26.1.2", "26.1.1", "26.1", "1.21.11", "1.21.10", "1.21.1"];

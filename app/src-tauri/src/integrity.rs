@@ -235,7 +235,7 @@ mod tests {
     // The public key embedded in TGGClient's game runtime, read from Integrity.java itself (never a copy that could drift), to
     // prove the launcher signs what the game verifies.
     const INTEGRITY_JAVA: &str =
-        include_str!("../../../game-runtime/src/client/java/com/flintclient/client/integrity/Integrity.java");
+        include_str!("../../../game-runtime/src/client/java/com/tggclient/client/integrity/Integrity.java");
 
     fn runtime_public_key_b64() -> String {
         let start = INTEGRITY_JAVA.find("PUBLIC_KEY_B64 =").expect("PUBLIC_KEY_B64 in Integrity.java");

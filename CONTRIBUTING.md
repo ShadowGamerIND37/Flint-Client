@@ -6,7 +6,7 @@ fixes for those bugs, and small, focused improvements.
 ## Before you start
 
 - For anything bigger than a small fix, open an issue first so we can agree on the approach.
-- Build and run Flint as described in [BUILDING.md](BUILDING.md).
+- Build and run TGG Client as described in [BUILDING.md](BUILDING.md).
 
 ## Pull requests
 
@@ -26,7 +26,7 @@ fixes for those bugs, and small, focused improvements.
   includes code taken from other Minecraft clients and Mojang assets.
 - **No secrets.** Never commit tokens, keys, `.env` files, logs or personal data (usernames, UUIDs, home paths).
   Tests use invented identifiers.
-- **Fair play.** Flint must not give players an unfair advantage on servers: no automation, no hidden information
+- **Fair play.** TGG Client must not give players an unfair advantage on servers: no automation, no hidden information
   overlays, no packet tricks.
 - **Licence.** By submitting a contribution you agree that it is licensed under the
   [GNU General Public License v3.0 only](LICENSE).
@@ -34,7 +34,7 @@ fixes for those bugs, and small, focused improvements.
 ## Reporting bugs
 
 Open an issue with:
-- your operating system and Flint version (Settings → About Flint);
+- your operating system and TGG Client version (Settings → About TGG Client);
 - what you did, what happened, and what you expected;
 - logs if relevant, with your username and any tokens removed.
 

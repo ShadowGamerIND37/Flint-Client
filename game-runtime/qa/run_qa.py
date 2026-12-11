@@ -3,11 +3,11 @@
 
 Dev-only: runs one scripted QA tour of Flint inside a real Minecraft 26.3, in an isolated game folder.
 
-- Game folders and results live in ~/FlintQA (games/<game>, runs/<run>), never in the owner's profiles or saves, and
+- Game folders and results live in ~/TGGQA (games/<game>, runs/<run>), never in the owner's profiles or saves, and
   not in /tmp (a restart clears it).
 - Minecraft's libraries, assets, natives and Java come from the Flint launcher's own data folder, read only; Minecraft
   writes only inside the game folder.
-- The identity is the QA one from artifacts/perf-core/launch-template.json ("FlintQA", access token "0"): offline, never
+- The identity is the QA one from artifacts/perf-core/launch-template.json ("TGGQA", access token "0"): offline, never
   a real account. Without --demo it is not a demo user, so Singleplayer is the real button.
 - Mods: Flint's runtime jar (game-runtime/build/libs) and the QA tour jar (qa/build/libs); --mods adds every jar of a
   folder (a performance set, say).
@@ -30,7 +30,7 @@ REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 TEMPLATE = os.path.join(REPO, "artifacts", "perf-core", "launch-template.json")
 # TGGClient's data folder first; the older names remain as QA fallbacks for existing test machines.
 APP_DATA = next((d for d in (os.path.expanduser("~/Library/Application Support/" + n) for n in ("TGGClient", "Flint Client", "com.flintclient.desktop")) if os.path.isdir(d)), os.path.expanduser("~/Library/Application Support/TGGClient"))
-QA_ROOT = os.path.expanduser("~/FlintQA")
+QA_ROOT = os.path.expanduser("~/TGGQA")
 RUNTIME_JAR = os.path.join(REPO, "game-runtime", "build", "libs", "flint-game-runtime-%s.jar" % json.load(open(os.path.join(REPO, "app", "package.json")))["version"])
 QA_JAR = os.path.join(HERE, "build", "libs", "flint-qa-1.0.0.jar")
 KEYPOST = os.path.join(HERE, "tools", "keypost")

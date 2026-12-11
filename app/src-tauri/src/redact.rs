@@ -1,5 +1,5 @@
-//! Takes out of text what could sign in as the player or tell who they are, before Flint shows a log or the player saves
-//! or copies diagnostics: sign-in tokens (Microsoft, Xbox, Minecraft, the Flint Store's), JWTs, session ids,
+//! Takes out of text what could sign in as the player or tell who they are, before TGG Client shows a log or the player saves
+//! or copies diagnostics: sign-in tokens (Microsoft, Xbox, Minecraft, the TGG Client Store's), JWTs, session ids,
 //! `Authorization` and `Cookie` headers, secrets in URLs and JSON, e-mail addresses, IP addresses (but this computer's
 //! own), the signed-in players' UUIDs, and the user's home folder and name (shown as `~`). What remains is what support
 //! needs: versions, errors, stack traces, mod names, the Minecraft username.
@@ -513,7 +513,7 @@ mod tests {
         check("authorization: XBL3.0 x=1234567890;eyJlbmMiOi.abc.def", &["1234567890", "eyJlbmMiOi"], &["authorization:"]);
         check("Cookie: session=abc123; csrftoken=zzz", &["abc123", "zzz"], &["Cookie: [hidden]"]);
         check("Set-Cookie: __Secure-session=s3cr3t; Path=/; HttpOnly", &["s3cr3t"], &["Set-Cookie:"]);
-        check("[Flint] retrying with bearer abcdef123456 after 401", &["abcdef123456"], &["bearer [hidden token] after 401"]);
+        check("[TGG Client] retrying with bearer abcdef123456 after 401", &["abcdef123456"], &["bearer [hidden token] after 401"]);
         // Another account whose name starts the same is a home folder of its own, not this one's with "han" after it.
         check(r"C:\Users\jordanmills\Desktop is someone else's", &["jordanmills"], &[r"~\Desktop is someone else's"]);
     }
@@ -600,7 +600,7 @@ mod tests {
             "[17:55:12] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.json could not be read.",
             "Caused by: org.spongepowered.asm.mixin.transformer.throwables.MixinTransformerError: An unexpected critical error was encountered",
             "\tat net.fabricmc.loader.impl.launch.knot.KnotClassDelegate.tryLoadClass(KnotClassDelegate.java:340)",
-            "[Flint] Minecraft 26.3 prepared in 1.2 s; Java start-up cache: used",
+            "[TGG Client] Minecraft 26.3 prepared in 1.2 s; Java start-up cache: used",
             "Description: Initializing game",
             "Memory: 312 MB / 1024 MB up to 4096 MB",
         ];

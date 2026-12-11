@@ -35,7 +35,7 @@ pub const PERFORMANCE_SET: [(&str, &str); 6] = [
     ("dynamic-fps", "Throttles the game while it's in the background"),
 ];
 /// TGGClient's performance set for Minecraft 1.8.9, which runs Fabric from Ornithe: Ornithe builds only (`modrinth::loaders_on`;
-/// Sodium and the rest have none), from Modrinth's CDN like the other lines' (FlintQA release-105/perf-189.md has the research,
+/// Sodium and the rest have none), from Modrinth's CDN like the other lines' (TGGQA release-105/perf-189.md has the research,
 /// licences and measurements):
 /// - Ksyxis: no spawn-area preload, so a world opens sooner (MIT);
 /// - Dynamic FPS (its 1.8.9 port, the same mod and settings file as the other lines'): throttles a game in the background (MIT).

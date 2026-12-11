@@ -1,0 +1,19 @@
+package com.tggclient.client.mixin.feature;
+
+import com.tggclient.client.control.platform.Mc263Features;
+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Reach Display: the distance of each attack you make, measured as you swing (nothing about the attack changes). */
+@Mixin(MultiPlayerGameMode.class)
+abstract class MultiPlayerGameModeMixin {
+	@Inject(method = "attack", at = @At("HEAD"))
+	private void tgg$attack(Player player, Entity entity, CallbackInfo callback) {
+		Mc263Features.attack(player, entity);
+	}
+}

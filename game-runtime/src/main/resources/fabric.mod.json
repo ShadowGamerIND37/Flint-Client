@@ -12,13 +12,13 @@
   "environment": "client",
   "entrypoints": {
     "preLaunch": [
-      "com.flintclient.client.FlintPreLaunch"
+      "com.tggclient.client.TGGPreLaunch"
     ],
     "client": [
-      "com.flintclient.client.FlintClient"
+      "com.tggclient.client.TGGClient"
     ],
     "voicechat": [
-      "com.flintclient.client.control.platform.sound.VoiceChatPlugin"
+      "com.tggclient.client.control.platform.sound.VoiceChatPlugin"
     ]
   },
   "mixins": [

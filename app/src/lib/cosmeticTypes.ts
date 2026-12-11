@@ -1,6 +1,6 @@
 /**
  * TGGClient's cosmetic kinds, the slot each is worn in, and the wardrobe category it is shown under: the one place in the
- * interface that names them. The Store owns the names (cosmetics v2, FlintQA/release-104/cosmetics-contract-website.md,
+ * interface that names them. The Store owns the names (cosmetics v2, TGGQA/release-104/cosmetics-contract-website.md,
  * its "Update 2": 8 kinds); a rename there is a one-line change here (and in src-tauri/src/store/kinds.rs,
  * Rust's copy of the same table).
  *

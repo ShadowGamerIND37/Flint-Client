@@ -12,7 +12,7 @@ use crate::jobs::{download_verified, Expected, Fetch};
 use std::path::{Path, PathBuf};
 use tauri::AppHandle;
 
-/// Whether this release ships Recap (the game runtime's `FlintFeatures.RECAP`, the same switch). When enabled, supported
+/// Whether this release ships Recap (the game runtime's `TGGFeatures.RECAP`, the same switch). When enabled, supported
 /// Windows/Linux x86-64 Fabric launches fetch the pinned encoder jars on first Play; unsupported platforms still launch without it.
 pub const ENABLED: bool = true;
 

@@ -71,7 +71,7 @@ def mojangJava21 = {
 	def home = System.getProperty("user.home")
 	// TGGClient's data folder first; the older names remain as fallbacks for existing developer machines.
 	def bases = [System.getenv("APPDATA"), "${home}/Library/Application Support", "${home}/.local/share"].findAll { it != null }
-	def roots = bases.collectMany { base -> ["TGGClient", "Flint Client", "com.flintclient.desktop"].collect { "${base}/${it}" } } + ["${home}/FlintQA/mc-cache"]
+	def roots = bases.collectMany { base -> ["TGGClient", "Flint Client", "com.flintclient.desktop"].collect { "${base}/${it}" } } + ["${home}/TGGQA/mc-cache"]
 	for (def root : roots.findAll { it != null }) {
 		def dir = new File(root, "runtimes/java-runtime-delta")
 		for (def platform : (dir.listFiles() ?: []).findAll { it.isDirectory() }) {
@@ -131,13 +131,13 @@ def adaptSharedTests = tasks.register("adaptSharedTests") {
 		SharedSources.adaptTests(sharedTests, overlayRules, overlayTestRules, adaptedTests.get().asFile)
 	}
 }
-// Gson as the shared sources know it (26.3's version), under com.flintclient.shaded.gson: Minecraft 1.8.9 ships Gson 2.2.4
+// Gson as the shared sources know it (26.3's version), under com.tggclient.shaded.gson: Minecraft 1.8.9 ships Gson 2.2.4
 // under com.google.gson, which this jar's own 1.8.9 code keeps using.
 def relocateGson = tasks.register("relocateGson", Sync) {
 	from(zipTree(configurations.gsonSources.singleFile)) {
 		include "com/google/gson/**/*.java"
-		eachFile { it.path = it.path.replace("com/google/gson/", "com/flintclient/shaded/gson/") }
-		filter { it.replace("com.google.gson", "com.flintclient.shaded.gson") }
+		eachFile { it.path = it.path.replace("com/google/gson/", "com/tggclient/shaded/gson/") }
+		filter { it.replace("com.google.gson", "com.tggclient.shaded.gson") }
 	}
 	includeEmptyDirs = false
 	into(relocatedGson)
@@ -161,7 +161,7 @@ apply from: "../flint-services.gradle"
 def generatedResources = layout.buildDirectory.dir("generated/flint-resources")
 
 // The launcher's release notes, bundled for the main menu's "What's new" card and page (as in the 26.x and 1.21.x builds).
-def generateFlintResources = tasks.register("generateFlintResources") {
+def generateTGGResources = tasks.register("generateTGGResources") {
 	def notes = file("../../app/src/data/releaseNotes.json")
 	inputs.file(notes)
 	def coverDir = file("../../app/src/assets/news")
@@ -186,7 +186,7 @@ def generateFlintResources = tasks.register("generateFlintResources") {
 	}
 }
 
-sourceSets.main.resources.srcDir(generateFlintResources)
+sourceSets.main.resources.srcDir(generateTGGResources)
 
 processResources {
 	def modVersion = project.version

@@ -1,19 +1,19 @@
 #!/usr/bin/env node
-// Live end-to-end check of Flint AI against a deployed STAGING gateway. Nothing is installed.
+// Live end-to-end check of TGG Client AI against a deployed STAGING gateway. Nothing is installed.
 //
 // One request:
 //   FLINT_AI_GATEWAY_URL=https://<staging>.workers.dev FLINT_AI_ACCESS_KEY=<staging key> \
 //     node scripts/live-assist.mjs 26.3 "Best FPS and PvP mods for Minecraft 26.3 Fabric."
 // The evaluation set (src/lib/assistEvalSet.ts), with a precision table and every wrong pick:
 //   FLINT_AI_GATEWAY_URL=… FLINT_AI_ACCESS_KEY=… node scripts/live-assist.mjs --eval 1.21.11 [--smart] [--only fps,shaders] [--record answers.json]
-//   (--smart also runs Flint's smart search for each request; --smart-only runs only that, with no gateway and no model calls;
+//   (--smart also runs TGG Client's smart search for each request; --smart-only runs only that, with no gateway and no model calls;
 //    --replay answers.json re-runs answers saved by --record through the current planner and resolver, also without model calls.)
 //
 // 1. Asks the gateway's /v1/intents (staging-direct: the access key stands in for a Mojang session),
 //    as a random test player (x-flint-test-player) for every request, so no real player's quota is used.
 // 2. Plans Modrinth requests with the app's own planner (src/lib/assistPlan.ts); a forgotten-project
 //    lookup searches Modrinth for each described feature, as the app does.
-// 3. Runs Flint's real Rust resolver (debug build, FLINT_SELFTEST=resolve) in a temporary data folder
+// 3. Runs TGG Client's real Rust resolver (debug build, FLINT_SELFTEST=resolve) in a temporary data folder
 //    (under FLINT_LIVE_TMP when set).
 // 4. Re-checks every chosen download on Modrinth: it must list this Minecraft version and loader.
 // The access key is read from the environment and never printed. One model call per request (two
@@ -33,7 +33,7 @@ const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : u
 const evalMode = flag("--eval");
 // --replay <file>: answers recorded by an earlier --record run instead of the gateway (no model calls).
 const replay = evalMode && option("--replay") ? Object.fromEntries(JSON.parse(readFileSync(option("--replay"), "utf8")).cases.map((c) => [c.id, c])) : null;
-// --smart-only: Flint's smart search alone (no gateway, no model calls).
+// --smart-only: TGG Client's smart search alone (no gateway, no model calls).
 const smartOnly = evalMode && (flag("--smart-only") || !!replay);
 const positional = args.filter((a, i) => !a.startsWith("--") && !["--only", "--record", "--replay"].includes(args[i - 1]));
 const version = positional[0] ?? (evalMode ? "1.21.11" : undefined);
@@ -77,7 +77,7 @@ async function search(kind, query) {
   return (body.hits ?? []).map((h) => ({ projectId: h.project_id, slug: h.slug, title: h.title, description: h.description, categories: h.categories }));
 }
 
-/** Flint's real resolver on these requests (debug build, isolated data folder). */
+/** TGG Client's real resolver on these requests (debug build, isolated data folder). */
 function resolve(requests) {
   const dir = mkdtempSync(join(process.env.FLINT_LIVE_TMP ?? tmpdir(), "flint-live-"));
   try {
@@ -142,7 +142,7 @@ if (!evalMode) {
   const answer = await askGateway(prompt);
   console.log(`\n=== ${prompt}\ngateway: HTTP ${answer.status} in ${answer.seconds}s${answer.raw?.model ? ` · ${answer.raw.model}` : ""}`);
   if (!answer.intents) {
-    console.log(`no usable AI answer (${JSON.stringify(answer.raw)}); Flint would use its smart search instead`);
+    console.log(`no usable AI answer (${JSON.stringify(answer.raw)}); TGG Client would use its smart search instead`);
     process.exit(1);
   }
   printGoals(answer.intents);
@@ -165,7 +165,7 @@ if (!evalMode) {
       if (mode === "ai") {
         const answer = replay ? { status: replay[c.id]?.status ?? 0, seconds: "0", raw: replay[c.id]?.answer ?? null, intents: replay[c.id]?.status === 200 ? parseIntents(replay[c.id].answer) : null } : await askGateway(c.prompt);
         recorded.push({ id: c.id, prompt: c.prompt, status: answer.status, answer: answer.raw });
-        console.log(`\n=== [${c.id} · Flint AI] ${c.prompt}\ngateway: HTTP ${answer.status} in ${answer.seconds}s${answer.raw?.model ? ` · ${answer.raw.model}` : ""}`);
+        console.log(`\n=== [${c.id} · TGG Client AI] ${c.prompt}\ngateway: HTTP ${answer.status} in ${answer.seconds}s${answer.raw?.model ? ` · ${answer.raw.model}` : ""}`);
         if (!answer.intents) {
           console.log(`  no usable AI answer (${JSON.stringify(answer.raw)?.slice(0, 200)}): the app would fall back to its smart search`);
           rows.push({ case: c.id, mode, goals: "-", picks: 0, relevant: 0, precision: "-", unmatched: 0, note: `HTTP ${answer.status}` });
@@ -208,7 +208,7 @@ if (!evalMode) {
     const r = rows.filter((x) => x.mode === mode);
     const picks = r.reduce((n, x) => n + x.picks, 0);
     const ok = r.reduce((n, x) => n + x.relevant, 0);
-    console.log(`${mode === "ai" ? "Flint AI" : "Smart search"}: ${ok}/${picks} picks relevant (${picks ? Math.round((100 * ok) / picks) : 0}%)`);
+    console.log(`${mode === "ai" ? "TGG Client AI" : "Smart search"}: ${ok}/${picks} picks relevant (${picks ? Math.round((100 * ok) / picks) : 0}%)`);
   }
   console.log(wrong.length ? "\nWrong recommendations:" : "\nNo wrong recommendations.");
   for (const w of wrong) console.log(`  ✗ [${w.case} · ${w.mode}] ${w.pick}: ${w.why}${w.reason ? ` — ${w.reason}` : ""}`);

@@ -3,15 +3,15 @@
 //! Most of a Minecraft start is Java loading, checking and linking tens of thousands of classes, one at a time, on the
 //! game's main thread. Java 25 can keep the classes one launch loaded, already parsed, verified and linked, with the
 //! profiles of their hot methods, in a cache file that later launches map instead of redoing that work. On Minecraft
-//! 26.3 with Flint that brought the title screen about 1.5-2 s sooner (QA, 6-core PC, warm launches).
+//! 26.3 with TGG Client that brought the title screen about 1.5-2 s sooner (QA, 6-core PC, warm launches).
 //!
-//! How Flint uses it, per (Java build, JVM flags, class path) — so one cache serves every profile of a Minecraft version:
+//! How TGG Client uses it, per (Java build, JVM flags, class path) — so one cache serves every profile of a Minecraft version:
 //! - A launch without a cache records which classes the game loads (`-XX:AOTMode=record`); Java writes that record when
 //!   the game exits.
-//! - Once the game has exited cleanly, Flint builds the cache from the record in the background, at low priority
+//! - Once the game has exited cleanly, TGG Client builds the cache from the record in the background, at low priority
 //!   (`-XX:AOTMode=create`), never while that version is starting.
 //! - Later launches use it (`-XX:AOTCache`). Java itself checks that the cache matches the launch (same Java build, flags,
-//!   class path, unchanged jars) and quietly ignores one that doesn't, so a stale cache can't stop the game; Flint's own key
+//!   class path, unchanged jars) and quietly ignores one that doesn't, so a stale cache can't stop the game; TGG Client's own key
 //!   covers the same things, so a changed launch simply records and builds a new cache. The newest few caches are kept.
 //!
 //! Java's cache code reads every class path jar's manifest and is extremely slow on Mojang's signed client jar, whose
@@ -20,7 +20,7 @@
 //! and assets byte for byte. Only Fabric profiles do, where Fabric's class loader already loads the game without
 //! checking that signature; vanilla profiles keep Mojang's jar.
 //!
-//! Every Flint line runs on Java 25: 26.x asks for it, and Flint runs 1.21.x and 1.8.9 on it too (`runtime::JAVA_FOR_LINE`),
+//! Every TGG Client line runs on Java 25: 26.x asks for it, and TGG Client runs 1.21.x and 1.8.9 on it too (`runtime::JAVA_FOR_LINE`),
 //! so every line gets the cache. (Java 21's own dynamic class data sharing archives were tried on 1.21.11 first: starts
 //! were about 1.2 s sooner, but the launch that records one reached the title screen after 54 s instead of ~10 s, and
 //! after 3 minutes with Mojang's signed jar; Java 25 records with no visible slowdown.)
@@ -38,15 +38,15 @@ use std::sync::{LazyLock, Mutex};
 const MIN_JAVA: u32 = 25;
 /// Caches kept: one per Minecraft version (and Java) the player started recently. Each is 100-200 MB.
 const KEEP: usize = 3;
-/// Recordings of one key that ended without a cache (the game crashed or was stopped, or the build failed) before Flint
+/// Recordings of one key that ended without a cache (the game crashed or was stopped, or the build failed) before TGG Client
 /// stops recording it, so a launch that never ends cleanly doesn't pay for recording every time.
 const MAX_ATTEMPTS: u32 = 3;
-/// A recording nothing built (Flint closed with the game) waits this long for a launch of its version to build it.
+/// A recording nothing built (TGG Client closed with the game) waits this long for a launch of its version to build it.
 const STALE_RECORDING: std::time::Duration = std::time::Duration::from_secs(14 * 24 * 3600);
-/// Changes when the way Flint launches with the cache changes, so older caches are rebuilt rather than trusted.
+/// Changes when the way TGG Client launches with the cache changes, so older caches are rebuilt rather than trusted.
 const FORMAT: &str = "flint-java-start-cache 1";
 
-/// Keys being recorded or built by this Flint, so two games of one version don't write the same record and a game never
+/// Keys being recorded or built by this TGG Client, so two games of one version don't write the same record and a game never
 /// starts on a cache that is still being written.
 static BUSY: LazyLock<Mutex<HashSet<String>>> = LazyLock::new(Default::default);
 
@@ -59,7 +59,7 @@ pub enum Mode {
     Record { config: PathBuf },
     /// Start from the cache.
     Use { cache: PathBuf },
-    /// A recording the launch that made it never built (Flint was closed with the game, or while it built) is being built in
+    /// A recording the launch that made it never built (TGG Client was closed with the game, or while it built) is being built in
     /// the background now; this launch goes without the cache, the next one uses it.
     Building,
 }
@@ -134,7 +134,7 @@ fn parse_java_major(release: &str) -> Option<u32> {
     }
 }
 
-/// Whether a JVM option already asks for class data sharing of its own; Flint then leaves the cache to the player.
+/// Whether a JVM option already asks for class data sharing of its own; TGG Client then leaves the cache to the player.
 fn touches_class_sharing(arg: &str) -> bool {
     let lower = arg.to_ascii_lowercase();
     ["-xx:aot", "-xx:+aot", "-xx:-aot", "-xx:sharedarchivefile", "-xx:archiveclassesatexit", "-xx:+autocreatesharedarchive", "-xx:sharedclasslistfile", "-xshare", "-xx:dumploadedclasslist"]
@@ -383,7 +383,7 @@ fn remember_java(dir: &Path, key: &str, java: &Path) {
     let _ = std::fs::write(dir.join(format!("{key}.java")), java.display().to_string());
 }
 
-/// Removes every file of a key whose Java no longer exists where it was: a Java Flint replaced, or Flint's whole data folder
+/// Removes every file of a key whose Java no longer exists where it was: a Java TGG Client replaced, or TGG Client's whole data folder
 /// moved (every path in the launch then changed, so those caches could never be used again; the launch after the move
 /// records anew under a new key).
 fn sweep_orphans(dir: &Path) {
@@ -571,7 +571,7 @@ mod tests {
         assert!(Plan::off().jvm_args().is_empty());
     }
 
-    /// The launcher closed with the game (or the "close Flint when the game starts" setting): the recording stayed, unbuilt.
+    /// The launcher closed with the game (or the "close TGG Client when the game starts" setting): the recording stayed, unbuilt.
     /// The next launch builds it in the background and goes without; nothing records over it meanwhile.
     #[tokio::test]
     async fn a_recording_nothing_built_is_built_by_the_next_launch() {

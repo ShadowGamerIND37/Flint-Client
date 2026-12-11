@@ -1,8 +1,8 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.flintclient.legacy.mixin",
-  "plugin": "com.flintclient.legacy.FlintLegacyMixinPlugin",
+  "package": "com.tggclient.legacy.mixin",
+  "plugin": "com.tggclient.legacy.TGGLegacyMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "ChatGuiAccessor",

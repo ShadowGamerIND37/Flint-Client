@@ -21,19 +21,19 @@ private repo (Flint-Client-Development)              public repo (Flint-Client)
    available for private repositories on this account's plan. If the plan changes, add yourself under Settings →
    Environments → `release` → Required reviewers. Until then, the safeguard is that only you can start these workflows
    (keep the repository free of other collaborators with write access).
-4. **Environment secrets** (Settings → Environments → `release` → Add secret). Type each value into GitHub's own form,
-   never into a chat, issue or file:
-   - `TAURI_SIGNING_PRIVATE_KEY`: the full contents of `~/.flint-signing/flint-updater.key`. On the Mac, copy it with
-     `pbcopy < ~/.flint-signing/flint-updater.key` and paste it into the secret field.
-   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: the password, from Keychain Access, item "Flint Client updater signing key
-     password".
-   - `PUBLIC_RELEASE_TOKEN`: a fine-grained personal access token (GitHub → Settings → Developer settings → Fine-grained
-     tokens). Repository access: only `IconicDemon/Flint-Client`. Permissions: Contents read and write. Expiry of 90
-     days or less; renew it before it lapses.
-5. **Public repository settings**: Settings → Actions → General → "Require approval for all outside collaborators" for
-   fork pull requests. The public repository has no secrets; its runtime-assets workflow uses only public environment
-   variables and the GitHub-provided token for uploading runtime files to a release.
-6. **Online game services** (presence, Daily Rewards and short profile codes). The game runtime is built with Flint Backend's
+4. **Updater secrets for the public Windows release workflow** (Settings → Environments → `release` → Add secret):
+   - `TAURI_SIGNING_PRIVATE_KEY`: paste the contents of the private `.key` file created with `tauri signer generate`.
+   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: enter the password chosen when generating that key.
+   Enter both only into GitHub's secret fields. Keep an offline backup in a password manager; never put either value in
+   a chat, issue, repository file, or workflow log.
+   - `PUBLIC_RELEASE_TOKEN`: only if the separate private-repository release workflow is used, follow its setup and
+     permissions there; it is not required by the public Windows beta build workflow.
+5. **Public repository settings**: In `ShadowGamerIND37/Flint-Client`, add `TAURI_SIGNING_PRIVATE_KEY` and
+   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` as secrets under Settings → Environments → `release`. Version-tagged Windows
+   builds need these to make the signed in-place updater archive; without them the workflow stops rather than publishing
+   a no-platform manifest. Keep the secrets out of repository files and logs. The runtime-assets workflow uses public
+   environment variables and the GitHub-provided token to upload runtime files.
+6. **Online game services** (presence, Daily Rewards and short profile codes). The game runtime is built with the TGG Client backend's
    Supabase address and its **publishable (anon)** key, read from the build's environment by `game-runtime/flint-services.gradle`
    and written into each runtime jar as `assets/flintclient/flint-services.json`. These are public values limited by the
    database, never service-role secrets. Add them as **variables** in the `release` environment in both the private release
@@ -44,7 +44,7 @@ private repo (Flint-Client-Development)              public repo (Flint-Client)
 
    For a local runtime build, set the same two in the shell before Gradle. Without them a local build remains possible,
    but presence, Daily Rewards and short profile codes are unavailable; published runtime assets are guarded against this.
-   The corresponding Flint Backend migrations must be applied before release.
+   The corresponding TGG Client backend migrations must be applied before release.
 
 Apple notarization (optional, later): with an Apple Developer account, add `APPLE_CERTIFICATE`,
 `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_API_ISSUER`, `APPLE_API_KEY` and the key file (see
@@ -61,8 +61,8 @@ Tauri's "macOS code signing" guide) to the `release` environment and to the macO
 3. **Checks.** Push to the private repository; CI must be green.
 4. **Build.** Either push a tag (`git tag v0.5.1 && git push origin v0.5.1`), or Actions → Release → Run workflow
    (version `0.5.1`, optional disk-image name, Windows off until verified). The workflow builds and signs, and creates a **draft** release `v0.5.1` on the public repository with:
-   - `flintclient-v0.5.1.dmg` (or the name given), the macOS installer
-   - `Flint_Client_0.5.1_aarch64.app.tar.gz` and `.sig`, the update archive and its signature
+   - `TGGClient-v0.5.1.dmg` (or the name given), the macOS installer
+   - `TGGClient_0.5.1_aarch64.app.tar.gz` and `.sig`, the update archive and its signature
    - `latest.json`, the manifest for this version (macOS only unless Windows was built)
    - `SHA256SUMS-macos.txt`
 5. **Test the draft.** Download the DMG from the draft, install it on a test Mac, and check that it opens, signs in
@@ -71,7 +71,7 @@ Tauri's "macOS code signing" guide) to the `release` environment and to the macO
    nothing.
 7. **Promote.** Actions → Promote update → version `0.5.1` → Run workflow. The workflow:
    - refuses drafts and versions that aren't newer;
-   - downloads every file `latest.json` lists, checks each against Flint's public key and the signed version;
+   - downloads every file `latest.json` lists, checks each against the configured public key and the signed version;
    - uploads `latest.json` to the `updater-beta` release.
 
    Installed copies on the beta channel then offer the update at their next check (within 6 hours, or at next start).
@@ -85,8 +85,8 @@ that already updated stay on that version (no downgrades). Fix the problem and r
 
 ```sh
 cd app
-export TAURI_SIGNING_PRIVATE_KEY="$HOME/.flint-signing/flint-updater.key"
-export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$(security find-generic-password -s 'Flint Client updater signing key password' -a flint-updater -w)"
+export TAURI_SIGNING_PRIVATE_KEY="$HOME/tggclient-updater.key"
+export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="<the password saved when the TGG Client updater keypair was generated>"
 CI=true npm run release -- --bundles app,dmg
 ```
 

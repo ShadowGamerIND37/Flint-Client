@@ -4,7 +4,7 @@ import java.util.zip.*;
 import org.objectweb.asm.*;
 
 /**
- * R12 mixin audit (dev-only): for one Flint runtime jar and the Minecraft jar(s) it runs on (in the names the jar uses), lists
+ * R12 mixin audit (dev-only): for one TGGClient runtime jar and the Minecraft jar(s) it runs on (in the names the jar uses), lists
  * every injector / accessor whose target method, field or @At member doesn't exist in Minecraft: a hook that can't apply.
  * usage: java -cp asm.jar MixinAudit.java MOD_JAR MC_JAR [MC_JAR...]
  * Output: one line per problem "MISS <mixin>#<handler> <kind> <what> require=<n>", then a summary.
@@ -177,7 +177,7 @@ public class MixinAudit {
 		}
 		System.out.println("SUMMARY checked=" + checked + " problems=" + problems + " allowed=" + allowed);
 		if (problems > 0) {
-			System.out.println("A Flint mixin hook targets something this Minecraft doesn't have, so it would be skipped without a word (defaultRequire 0). Fix its name (shared-sources rules / the line's overlay), or, when the line genuinely lacks it, add it to tools/mixin_audit/allowlist.txt with the reason.");
+			System.out.println("A TGGClient mixin hook targets something this Minecraft doesn't have, so it would be skipped without a word (defaultRequire 0). Fix its name (shared-sources rules / the line's overlay), or, when the line genuinely lacks it, add it to tools/mixin_audit/allowlist.txt with the reason.");
 			System.exit(1);
 		}
 	}

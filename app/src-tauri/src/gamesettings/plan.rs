@@ -14,7 +14,7 @@
 //!   at the next start. A copied preset other than "custom" says which options Minecraft sets from it, and
 //!   isn't copied when the person left one of those out (Minecraft would reset it at every start).
 
-use super::flintfiles::{self, FlintDocs};
+use super::flintfiles::{self, TGGDocs};
 use super::options_txt::{Codec, OptionsDoc, Val};
 use super::registry::{self, check_key, Bind, Category, KeyCheck, Repr, Setting, SyncCategory, KEY_PREFIX, UNBOUND};
 use super::tables::{FamilyData, FAMILIES};
@@ -105,7 +105,7 @@ pub struct ProfileDocs {
     pub game_version: String,
     pub support: VersionSupport,
     pub options: OptionsFile,
-    pub flint: FlintDocs,
+    pub flint: TGGDocs,
     /// TGGClient's in-game menu is installed for this profile, so TGGClient's key lines are used there.
     pub runtime: bool,
 }
@@ -577,7 +577,7 @@ mod tests {
             game_version: version.into(),
             support: support(version),
             options: OptionsFile::Ok(OptionsDoc::parse(options.as_bytes()).unwrap()),
-            flint: FlintDocs::default(),
+            flint: TGGDocs::default(),
             runtime: false,
         }
     }

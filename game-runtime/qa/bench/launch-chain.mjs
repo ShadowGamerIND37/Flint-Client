@@ -5,9 +5,9 @@
 //
 // usage: node game-runtime/qa/bench/launch-chain.mjs --exe <flint-app.exe> --data <dir> --tag <name>
 //        [--versions 26.3,26.2,26.1.2,1.21.11,1.21.10,1.21.1,1.8.9] [--warm 2] [--kinds first,cold,warm]
-// Per version: a first launch right after the install (it adds Flint's performance mods and records Java's start-up
-// cache, so it is reported apart as "first"), then a "cold" launch (the first with the start-up cache built; Flint has
-// launched that profile once this session) and `--warm` more in a row. Results go to FlintQA/bench/results/<tag>-launch.jsonl
+// Per version: a first launch right after the install (it adds TGG Client's performance mods and records Java's start-up
+// cache, so it is reported apart as "first"), then a "cold" launch (the first with the start-up cache built; TGG Client has
+// launched that profile once this session) and `--warm` more in a row. Results go to TGGQA/bench/results/<tag>-launch.jsonl
 // in the user folder.
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -32,7 +32,7 @@ const WARM = Number(opt("warm", "2"));
 const KINDS = opt("kinds", "first,cold,warm").split(",");
 const PORT = 9556;
 const OUT = path.join(BENCH, "results");
-const RUNS = path.join(os.homedir(), "FlintQA", "launch-runs", TAG);
+const RUNS = path.join(os.homedir(), "TGGQA", "launch-runs", TAG);
 fs.mkdirSync(RUNS, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const line = (v) => (v.startsWith("26.1") ? "26.1" : v);
@@ -118,7 +118,7 @@ function newStderr(from) {
 }
 
 /** A new profile's first start shows Minecraft's accessibility welcome before the title screen: answered here, as the
- *  QA runners do, so every launch goes straight to the title. Other options are left as Flint wrote them. */
+ *  QA runners do, so every launch goes straight to the title. Other options are left as TGG Client wrote them. */
 function skipFirstRunScreens(profile) {
 	const file = path.join(DATA, "profiles", profile.folder ?? profile.id, "options.txt");
 	const lines = fs.existsSync(file) ? fs.readFileSync(file, "utf8").split(/\r?\n/).filter(Boolean) : [];
@@ -127,7 +127,7 @@ function skipFirstRunScreens(profile) {
 	fs.writeFileSync(file, [...kept, ...Object.entries(set).map(([k, v]) => `${k}:${v}`)].join("\n") + "\n");
 }
 
-/** Ends a game this run started (its command line names this data folder) whose tour didn't finish. Flint writes the
+/** Ends a game this run started (its command line names this data folder) whose tour didn't finish. TGG Client writes the
  *  folder with either slash, so both sides are compared with backslashes. */
 function endStrayGames() {
 	spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-Command", `Get-CimInstance Win32_Process | Where-Object { ($_.Name -like 'java*') -and (($_.CommandLine -replace '/', '\\') -like '*${DATA.replaceAll("/", "\\")}*') } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }`], { stdio: "ignore" });
@@ -222,7 +222,7 @@ for (const version of VERSIONS) {
 		await invoke("profile_install", { id: profile.id, repair: false });
 		await waitState(profile.id, ["ready"], 1800);
 	}
-	// The QA tour mod goes in the profile's own mods folder (wherever this Flint keeps it).
+	// The QA tour mod goes in the profile's own mods folder (wherever this TGG Client keeps it).
 	const fresh = (await invoke("profiles_list")).profiles.find((p) => p.id === profile.id);
 	const mods = path.join(DATA, "profiles", fresh.folder ?? fresh.id, "mods");
 	fs.mkdirSync(mods, { recursive: true });

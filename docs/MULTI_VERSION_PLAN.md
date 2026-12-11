@@ -1,6 +1,6 @@
-# Multi-version plan for Flint's in-game runtime
+# Multi-version plan for TGG Client's in-game runtime
 
-Status: plan only (Graphics Core milestone, 2026-10-15). Only Minecraft 26.3 has a Flint runtime today. The
+Status: plan only (Graphics Core milestone, 2026-10-15). Only Minecraft 26.3 has a TGG Client runtime today. The
 launcher can install and launch every version below; the runtime is a separate, per-version question.
 Nothing here counts as verified for a version until that version's runtime has been built **and**
 launched.
@@ -39,7 +39,7 @@ These differences were checked against the 26.1–26.3 jars:
 - Java 21;
 - obfuscated jars, so Loom's remap plugin and `officialMojangMappings()` are required.
 
-**Unchanged across 26.x:** `DebugScreenOverlay.logFrameDuration` and the `FontManager` members Flint's font hook uses.
+**Unchanged across 26.x:** `DebugScreenOverlay.logFrameDuration` and the `FontManager` members TGG Client's font hook uses.
 
 ## Structure
 

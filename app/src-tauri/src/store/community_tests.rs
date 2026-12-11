@@ -23,7 +23,7 @@ async fn community_rig() -> (Rig, String, String) {
 /// Fictional Discord accounts (ids in no real range Discord has used for people).
 fn fan() -> FakeDiscord {
     FakeDiscord {
-        global_name: Some("FlintFan".into()),
+        global_name: Some("TGGFan".into()),
         avatar_url: Some("https://cdn.discordapp.com/avatars/1300000000000000101/0123abcd.png?size=128".into()),
         member: true,
         ..FakeDiscord::new("1300000000000000101", "flintfan")
@@ -295,7 +295,7 @@ async fn linking_through_discords_page_unlocks_the_member_cape_and_it_can_be_wor
 
     let c = connections(&rig.state, STEVE).await;
     let d = c.discord.as_ref().expect("linked");
-    assert_eq!((d.username.as_str(), d.display_name.as_deref(), d.guild.state.as_str(), d.guild.member), ("flintfan", Some("FlintFan"), "verified", Some(true)));
+    assert_eq!((d.username.as_str(), d.display_name.as_deref(), d.guild.state.as_str(), d.guild.member), ("flintfan", Some("TGGFan"), "verified", Some(true)));
     assert!(d.avatar_url.as_deref().is_some_and(|a| a.starts_with("https://cdn.discordapp.com/")));
     let json = serde_json::to_value(&c).unwrap();
     assert!(json["discord"].get("id").is_none() && json["discord"].get("user").is_none(), "the Discord id isn't handed over (only inside Discord's own avatar address): {json}");

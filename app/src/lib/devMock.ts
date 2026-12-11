@@ -780,7 +780,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
     case "auth_cancel":
       return;
     case "auth_qa_account": {
-      const qa = { uuid: "00000000000040008000000000f11a7e", username: "FlintQA", addedAt: Date.now() / 1000, qa: true };
+      const qa = { uuid: "00000000000040008000000000f11a7e", username: "TGGQA", addedAt: Date.now() / 1000, qa: true };
       db.accounts = [...db.accounts.filter((a) => a.uuid !== qa.uuid), qa];
       db.active = qa.uuid;
       save();

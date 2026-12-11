@@ -33,7 +33,7 @@ console.log("Building the supported in-game runtimes before packaging.");
 
 const windows = process.platform === "win32";
 
-// Flint's in-game runtime (game-runtime/) is embedded in the app, so it is built first, once per Minecraft
+// TGG Client's in-game runtime (game-runtime/) is embedded in the app, so it is built first, once per Minecraft
 // line it supports (26.3 is the main build; src-tauri/build.rs's RUNTIME_LINES lists them all); the release
 // fails rather than ship an app that silently lacks one. (Windows runs the batch wrappers through its shell.)
 const version = JSON.parse(readFileSync("package.json", "utf8")).version;
@@ -50,7 +50,7 @@ for (const [line, minecraft] of [["26.3", "26.3"], ["26.2", "26.2"], ["26.1", "2
     process.exit(runtime.status ?? 1);
   }
   // The app embeds the jars of its own version (src-tauri/build.rs); without one the build would quietly ship
-  // without Flint's in-game menu on that line, so a missing jar stops the release.
+  // without TGG Client's in-game menu on that line, so a missing jar stops the release.
   const jar = main
     ? `../game-runtime/build/libs/flint-game-runtime-${version}.jar`
     : `../game-runtime/build/mc-${line}/libs/flint-game-runtime-${version}+${line}.jar`;
@@ -73,11 +73,11 @@ const extra = process.argv.slice(2);
 const bundles = extra.includes("--bundles") ? [] : ["--bundles", windows ? "nsis" : "app"];
 // The build number goes into the macOS bundle version (Windows installers take the marketing version).
 const config = windows ? [] : ["--config", JSON.stringify({ bundle: { macOS: { bundleVersion: build } } })];
-// A staging test build (FLINT_CHANNEL=staging; src-tauri/src/channel.rs) installs beside the real Flint as "TGGClient
+// A staging test build (FLINT_CHANNEL=staging; src-tauri/src/channel.rs) installs beside the real TGG Client as "TGGClient
 // Staging", with its own data folder, sign-ins and update channel (one nothing is published to), and no .flintpack files.
 // build.rs refuses it without every staging address.
 if (process.env.FLINT_CHANNEL === "staging") {
-  console.log(`STAGING build: Flint's staging project and Store (${process.env.FLINT_STORE_URL ?? "no FLINT_STORE_URL"}), installed as "TGGClient Staging".`);
+  console.log(`STAGING build: TGG Client's staging project and Store (${process.env.FLINT_STORE_URL ?? "no FLINT_STORE_URL"}), installed as "TGGClient Staging".`);
   config.push("--config", "src-tauri/tauri.staging.conf.json");
 }
 if (!signing) {

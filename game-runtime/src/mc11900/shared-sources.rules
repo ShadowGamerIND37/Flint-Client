@@ -17,15 +17,15 @@ file control/platform/Mc263ChatHeads.java
 s line\.content\(\)\.accept\( => ((net.minecraft.util.FormattedCharSequence) line.getMessage()).accept(
 
 # ---------- chat types (1.19.1's ChatType.Bound: 1.19.0 hands the type and the sender's name over apart) ----------
-replace net.minecraft.network.chat.ChatType.Bound com.flintclient.client.compat.v1190.ChatBound
-replace ChatType.Bound com.flintclient.client.compat.v1190.ChatBound
+replace net.minecraft.network.chat.ChatType.Bound com.tggclient.client.compat.v1190.ChatBound
+replace ChatType.Bound com.tggclient.client.compat.v1190.ChatBound
 # 1.19.0 has one /msg type and one /teammsg type (1.19.1 split each into incoming and outgoing).
 file control/platform/Mc263Nametags.java
 s ChatType\.(TEAM_)?MSG_COMMAND_(?:INCOMING|OUTGOING)\b => ChatType.$1MSG_COMMAND
 
 # ---------- what 1.19.1 added to Minecraft's classes ----------
-# A player's face (1.19.1's PlayerFaceRenderer: Flint's, drawn the same way).
-replace net.minecraft.client.gui.components.PlayerFaceRenderer com.flintclient.client.compat.v1190.PlayerFaceRenderer
+# A player's face (1.19.1's PlayerFaceRenderer: TGG Client's, drawn the same way).
+replace net.minecraft.client.gui.components.PlayerFaceRenderer com.tggclient.client.compat.v1190.PlayerFaceRenderer
 # The user's profile id: 1.19.0's user keeps it as text, which its game profile reads (null when it isn't a UUID).
 replace .getProfileId() .getGameProfile().getId()
 # The narrator: 1.19.0's is the narrator chat listener, and its status says what it reads by priority.
@@ -33,7 +33,7 @@ replace .narrator().get().shouldNarrateSystem() .narrator().get().shouldNarrate(
 s-in {platform/HostScreen.java,control/platform/Mc263ControlPlatform.java} (?:minecraft|Minecraft\.getInstance\(\))\.getNarrator\(\) => net.minecraft.client.gui.chat.NarratorChatListener.INSTANCE
 # The skin a player head shows (1.19.1's SkinManager.getInsecureSkinLocation).
 file mixin/feature/SkullBlockRendererMixin.java
-s Minecraft\.getInstance\(\)\.getSkinManager\(\)\.getInsecureSkinLocation\(profile\) => com.flintclient.client.compat.v1190.HeadSkins.insecureSkinLocation(profile)
+s Minecraft\.getInstance\(\)\.getSkinManager\(\)\.getInsecureSkinLocation\(profile\) => com.tggclient.client.compat.v1190.HeadSkins.insecureSkinLocation(profile)
 # 1.19.0's fonts don't filter "fishy" glyphs (1.19.1 added that flag, and the font manager's second font with it).
 file mixin/FontManagerMixin.java
 s method = \{"createFont", "createFontFilterFishy"\} => method = "createFont"
@@ -49,9 +49,9 @@ s public static final String MINECRAFT = "1\.19\.2"; => public static final Stri
 # 1.19.0's player signs what it sends with chat and command (with no preview here; command(String) alone is a clicked command's).
 s player\.commandSigned\(command, null\) => player.command(command, null)
 s player\.chatSigned\(message, null\) => player.chat(message, null)
-# 1.19.0 has no message tags: Flint remembers which kept messages a player sent (compat.v1190.ChatSenders).
-s /\*\* Whether a chat message came from a player \(1\.19\.2 marks the client's and server's own as system\)\. \*/ => /** Whether a chat message came from a player (1.19.0 has no message tags: Flint remembers which a player sent). */
-s (?s)(public static boolean fromPlayer\(net\.minecraft\.client\.GuiMessage message\) \{\n).*?\n\t\} => $1\t\treturn com.flintclient.client.compat.v1190.ChatSenders.fromPlayer(message);\n\t}
+# 1.19.0 has no message tags: TGG Client remembers which kept messages a player sent (compat.v1190.ChatSenders).
+s /\*\* Whether a chat message came from a player \(1\.19\.2 marks the client's and server's own as system\)\. \*/ => /** Whether a chat message came from a player (1.19.0 has no message tags: TGG Client remembers which a player sent). */
+s (?s)(public static boolean fromPlayer\(net\.minecraft\.client\.GuiMessage message\) \{\n).*?\n\t\} => $1\t\treturn com.tggclient.client.compat.v1190.ChatSenders.fromPlayer(message);\n\t}
 # 1.19.0's player chat packet is the message itself (1.19.1 wrapped it in a PlayerChatMessage).
 s packet\.message\(\)\.unsignedContent\(\)\.orElse\(null\) => packet.unsignedContent().orElse(null)
 # 1.19.0's Realms client is made for the signed-in user without being handed the game.
@@ -107,7 +107,7 @@ skip mixin/ncr/NcrToastManagerMixin.java
 
 # ---------- the chat screen ----------
 file mixin/feature/ChatScreenMixin.java
-s /\*\* A message Flint answers itself is used up: true, so the screen closes as after any sent message\. \*/ => /** A message Flint answers itself is used up (the screen closes after it, as after any sent message). */
+s /\*\* A message TGG Client answers itself is used up: true, so the screen closes as after any sent message\. \*/ => /** A message TGG Client answers itself is used up (the screen closes after it, as after any sent message). */
 s private void flint\$submit\(String message, boolean addToHistory, CallbackInfoReturnable<Boolean> callback\) \{\n\t\tif \(Mc263ChatScreen\.submit\(message, addToHistory\)\) \{\n\t\t\tcallback\.setReturnValue\(true\); => private void flint\$submit(String message, boolean addToHistory, CallbackInfo callback) {\n\t\tif (Mc263ChatScreen.submit(message, addToHistory)) {\n\t\t\tcallback.cancel();
 # 1.19.0 draws a chat preview in place of the command suggestions (1.19.1 draws the suggestions over it).
 s /\*\* \.\.\.or under the suggestions over a chat preview \(1\.19\.2's preview of a signed message, when the server asks for one\)\. \*/ => /** ...or under the chat preview 1.19.0 draws in their place (its preview of a signed message, when the server asks for one). */

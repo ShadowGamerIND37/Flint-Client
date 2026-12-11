@@ -15,7 +15,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
-public static class FlintCapWin {
+public static class TGGCapWin {
 	[StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
 	[StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
 	[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] public struct MONITORINFOEX { public int cbSize; public RECT rcMonitor; public RECT rcWork; public uint dwFlags; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string szDevice; }
@@ -70,54 +70,54 @@ public static class FlintCapWin {
 
 if ($Action -eq "gpuprio") {
 	# PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION
-	$h = [FlintCapWin]::OpenProcess(0x0200 -bor 0x1000, $false, $ProcessId)
-	$set = [FlintCapWin]::D3DKMTSetProcessSchedulingPriorityClass($h, $Priority)
-	$now = -1; $get = [FlintCapWin]::D3DKMTGetProcessSchedulingPriorityClass($h, [ref]$now)
-	[void][FlintCapWin]::CloseHandle($h)
+	$h = [TGGCapWin]::OpenProcess(0x0200 -bor 0x1000, $false, $ProcessId)
+	$set = [TGGCapWin]::D3DKMTSetProcessSchedulingPriorityClass($h, $Priority)
+	$now = -1; $get = [TGGCapWin]::D3DKMTGetProcessSchedulingPriorityClass($h, [ref]$now)
+	[void][TGGCapWin]::CloseHandle($h)
 	Write-Output ('{"set":' + $set + ',"get":' + $get + ',"priority":' + $now + '}')
 	exit 0
 }
 # Physical pixels everywhere (PER_MONITOR_AWARE_V2).
-[void][FlintCapWin]::SetThreadDpiAwarenessContext([IntPtr](-4))
-$hwnd = [FlintCapWin]::Find([uint32]$ProcessId)
+[void][TGGCapWin]::SetThreadDpiAwarenessContext([IntPtr](-4))
+$hwnd = [TGGCapWin]::Find([uint32]$ProcessId)
 if ($hwnd -eq [IntPtr]::Zero) { Write-Output '{"error":"no window"}'; exit 1 }
 $TOPMOST = [IntPtr](-1); $NOTOPMOST = [IntPtr](-2)
 # SWP_NOSIZE 1, SWP_NOMOVE 2, SWP_NOACTIVATE 0x10, SWP_SHOWWINDOW 0x40
 switch ($Action) {
 	"place" {
-		$m = [FlintCapWin]::ByName($Display)
+		$m = [TGGCapWin]::ByName($Display)
 		if ($null -eq $m.szDevice) { Write-Output '{"error":"no such display"}'; exit 1 }
-		[void][FlintCapWin]::SetWindowPos($hwnd, $TOPMOST, $m.rcMonitor.Left + $Margin, $m.rcMonitor.Top + $Margin, 0, 0, 0x1 -bor 0x10 -bor 0x40)
+		[void][TGGCapWin]::SetWindowPos($hwnd, $TOPMOST, $m.rcMonitor.Left + $Margin, $m.rcMonitor.Top + $Margin, 0, 0, 0x1 -bor 0x10 -bor 0x40)
 	}
-	"top" { [void][FlintCapWin]::SetWindowPos($hwnd, $TOPMOST, 0, 0, 0, 0, 0x1 -bor 0x2 -bor 0x10 -bor 0x40) }
+	"top" { [void][TGGCapWin]::SetWindowPos($hwnd, $TOPMOST, 0, 0, 0, 0, 0x1 -bor 0x2 -bor 0x10 -bor 0x40) }
 	# placeback / back: as place / top, but behind every other window (never covers the owner's; window capture still sees it).
 	"placeback" {
-		$m = [FlintCapWin]::ByName($Display)
+		$m = [TGGCapWin]::ByName($Display)
 		if ($null -eq $m.szDevice) { Write-Output '{"error":"no such display"}'; exit 1 }
-		[void][FlintCapWin]::SetWindowPos($hwnd, $NOTOPMOST, 0, 0, 0, 0, 0x1 -bor 0x2 -bor 0x10)
-		[void][FlintCapWin]::SetWindowPos($hwnd, [IntPtr]1, $m.rcMonitor.Left + $Margin, $m.rcMonitor.Top + $Margin, 0, 0, 0x1 -bor 0x10)
+		[void][TGGCapWin]::SetWindowPos($hwnd, $NOTOPMOST, 0, 0, 0, 0, 0x1 -bor 0x2 -bor 0x10)
+		[void][TGGCapWin]::SetWindowPos($hwnd, [IntPtr]1, $m.rcMonitor.Left + $Margin, $m.rcMonitor.Top + $Margin, 0, 0, 0x1 -bor 0x10)
 	}
 	"back" {
-		[void][FlintCapWin]::SetWindowPos($hwnd, $NOTOPMOST, 0, 0, 0, 0, 0x1 -bor 0x2 -bor 0x10)
-		[void][FlintCapWin]::SetWindowPos($hwnd, [IntPtr]1, 0, 0, 0, 0, 0x1 -bor 0x2 -bor 0x10)
+		[void][TGGCapWin]::SetWindowPos($hwnd, $NOTOPMOST, 0, 0, 0, 0, 0x1 -bor 0x2 -bor 0x10)
+		[void][TGGCapWin]::SetWindowPos($hwnd, [IntPtr]1, 0, 0, 0, 0, 0x1 -bor 0x2 -bor 0x10)
 	}
-	"untop" { [void][FlintCapWin]::SetWindowPos($hwnd, $NOTOPMOST, 0, 0, 0, 0, 0x1 -bor 0x2 -bor 0x10) }
+	"untop" { [void][TGGCapWin]::SetWindowPos($hwnd, $NOTOPMOST, 0, 0, 0, 0, 0x1 -bor 0x2 -bor 0x10) }
 	"front" {
-		[FlintCapWin]::keybd_event(0x12, 0x38, 0, [UIntPtr]::Zero)
-		[FlintCapWin]::keybd_event(0x12, 0x38, 2, [UIntPtr]::Zero)
-		[void][FlintCapWin]::SetForegroundWindow($hwnd)
+		[TGGCapWin]::keybd_event(0x12, 0x38, 0, [UIntPtr]::Zero)
+		[TGGCapWin]::keybd_event(0x12, 0x38, 2, [UIntPtr]::Zero)
+		[void][TGGCapWin]::SetForegroundWindow($hwnd)
 	}
 }
 Start-Sleep -Milliseconds 150
-$c = New-Object FlintCapWin+RECT; [void][FlintCapWin]::GetClientRect($hwnd, [ref]$c)
-$w = New-Object FlintCapWin+RECT; [void][FlintCapWin]::GetWindowRect($hwnd, [ref]$w)
-$p = New-Object FlintCapWin+POINT; [void][FlintCapWin]::ClientToScreen($hwnd, [ref]$p)
-$mon = [FlintCapWin]::Info([FlintCapWin]::MonitorFromWindow($hwnd, 2))
+$c = New-Object TGGCapWin+RECT; [void][TGGCapWin]::GetClientRect($hwnd, [ref]$c)
+$w = New-Object TGGCapWin+RECT; [void][TGGCapWin]::GetWindowRect($hwnd, [ref]$w)
+$p = New-Object TGGCapWin+POINT; [void][TGGCapWin]::ClientToScreen($hwnd, [ref]$p)
+$mon = [TGGCapWin]::Info([TGGCapWin]::MonitorFromWindow($hwnd, 2))
 $o = [ordered]@{
 	hwnd = [int64]$hwnd; x = $p.X; y = $p.Y; width = $c.Right - $c.Left; height = $c.Bottom - $c.Top
 	windowRect = @($w.Left, $w.Top, $w.Right, $w.Bottom); monitor = $mon.szDevice
 	monitorRect = @($mon.rcMonitor.Left, $mon.rcMonitor.Top, $mon.rcMonitor.Right, $mon.rcMonitor.Bottom)
-	front = ([FlintCapWin]::GetForegroundWindow() -eq $hwnd); iconic = [FlintCapWin]::IsIconic($hwnd)
-	style = ('0x{0:X8}' -f [FlintCapWin]::GetWindowLong($hwnd, -16)); exStyle = ('0x{0:X8}' -f [FlintCapWin]::GetWindowLong($hwnd, -20))
+	front = ([TGGCapWin]::GetForegroundWindow() -eq $hwnd); iconic = [TGGCapWin]::IsIconic($hwnd)
+	style = ('0x{0:X8}' -f [TGGCapWin]::GetWindowLong($hwnd, -16)); exStyle = ('0x{0:X8}' -f [TGGCapWin]::GetWindowLong($hwnd, -20))
 }
 Write-Output ($o | ConvertTo-Json -Compress)

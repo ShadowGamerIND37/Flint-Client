@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 pub const USER_AGENT: &str = concat!(
-    "FlintClient/",
+    "TGGClient/",
     env!("CARGO_PKG_VERSION"),
     " (+https://github.com/flintclient; desktop launcher)"
 );
@@ -127,19 +127,19 @@ pub struct AppState {
     pub refresh_tokens: Mutex<HashMap<String, String>>,
     /// Accounts whose keychain read macOS refused this run; not retried automatically.
     pub keychain_blocked: Mutex<std::collections::HashSet<String>>,
-    /// Flint AI's gateway session and the account (uuid) it was made for.
+    /// TGG Client AI's gateway session and the account (uuid) it was made for.
     pub gateway_session: Mutex<Option<(String, CachedToken)>>,
     pub profile_states: Mutex<HashMap<String, Value>>,
     pub install_cancel: Mutex<HashMap<String, Arc<AtomicBool>>>,
     pub running: Mutex<HashMap<String, RunningGame>>,
     pub ai_cancel: Mutex<HashMap<String, tokio::sync::oneshot::Sender<()>>>,
     pub modrinth: crate::modrinth::Modrinth,
-    /// CurseForge through Flint's Store proxy (curseforge.rs).
+    /// CurseForge through TGG Client's Store proxy (curseforge.rs).
     pub curseforge: crate::curseforge::CurseForge,
     pub jobs: crate::jobs::Jobs,
-    /// The channel to the games Flint started (their account card).
+    /// The channel to the games TGG Client started (their account card).
     pub game_link: crate::gamelink::GameLink,
-    /// The Flint Store: its address and this run's Store sessions (store/mod.rs).
+    /// The TGG Client Store: its address and this run's Store sessions (store/mod.rs).
     pub store: crate::store::StoreState,
     /// Friends: its server, this run's session and the last state (social.rs).
     pub social: crate::social::Social,
@@ -201,7 +201,7 @@ pub fn write_atomic_with(path: &Path, bytes: &[u8], before_rename: impl FnOnce()
     let parent = path.parent().ok_or("Invalid file name")?;
     let existing = std::fs::symlink_metadata(path).ok();
     if existing.as_ref().is_some_and(|m| m.file_type().is_symlink()) {
-        return Err(format!("{name} is a link to another file, so Flint won't replace it."));
+        return Err(format!("{name} is a link to another file, so TGG Client won't replace it."));
     }
     std::fs::create_dir_all(parent).map_err(err("Could not create the folder"))?;
     let tmp = parent.join(format!(".{name}{TMP_SUFFIX}"));
@@ -242,7 +242,7 @@ pub struct ProcessScan {
 
 impl ProcessScan {
     /// macOS and Linux: `ps -axww -o pid=,command=`. Windows: the command lines of the Java processes (java.exe,
-    /// javaw.exe; a game is always one), read as `datadir.rs` reads them, so a game that outlived a Flint restart is seen.
+    /// javaw.exe; a game is always one), read as `datadir.rs` reads them, so a game that outlived a TGG Client restart is seen.
     pub fn take() -> Self {
         #[cfg(unix)]
         {
@@ -275,7 +275,7 @@ impl ProcessScan {
         Self { commands }
     }
 
-    /// Whether a Java process was started with `--gameDir <dir>`: a game that outlived a Flint restart, or
+    /// Whether a Java process was started with `--gameDir <dir>`: a game that outlived a TGG Client restart, or
     /// one another launcher started on this folder.
     fn runs_in(&self, dir: &Path) -> Result<bool, String> {
         let commands = self.commands.as_ref().map_err(String::clone)?;
@@ -288,7 +288,7 @@ impl ProcessScan {
 }
 
 /// The command lines ("pid command") of the Java processes running now. Only java.exe and javaw.exe are opened, with
-/// the least access that reads a command line; one Flint can't open (another user's) is left out.
+/// the least access that reads a command line; one TGG Client can't open (another user's) is left out.
 #[cfg(windows)]
 fn windows_java_command_lines() -> Result<Vec<String>, String> {
     use windows_sys::Wdk::System::Threading::{NtQueryInformationProcess, ProcessCommandLineInformation};
@@ -354,37 +354,37 @@ pub fn game_dir_in_command(command: &str, dir: &str) -> bool {
     })
 }
 
-/// Why a profile's files must not be written now: its game is running (or may be), or Flint is preparing
-/// it. None when it is safe. Anything Flint can't rule out counts as running.
+/// Why a profile's files must not be written now: its game is running (or may be), or TGG Client is preparing
+/// it. None when it is safe. Anything TGG Client can't rule out counts as running.
 pub fn profile_running(state: &AppState, id: &str, scan: &ProcessScan) -> Option<String> {
     if state.running.lock().unwrap().contains_key(id) {
         return Some("Minecraft is running in this profile. Close it first, or Minecraft would overwrite these settings.".into());
     }
     if state.install_cancel.lock().unwrap().contains_key(id) {
-        return Some("Flint is preparing this profile to play. Try again when it's done.".into());
+        return Some("TGG Client is preparing this profile to play. Try again when it's done.".into());
     }
     started_elsewhere(state, id, scan)
 }
 
-/// The operating-system half of `profile_running`, for a profile Flint already holds (`ProfileHold`).
+/// The operating-system half of `profile_running`, for a profile TGG Client already holds (`ProfileHold`).
 pub fn started_elsewhere(state: &AppState, id: &str, scan: &ProcessScan) -> Option<String> {
     match scan.runs_in(&state.paths.profile_dir(id)) {
         Ok(false) => None,
-        Ok(true) => Some("Minecraft is running in this profile (started before Flint opened, or by another launcher). Close it first, or Minecraft would overwrite these settings.".into()),
-        Err(e) => Some(format!("Flint couldn't check whether Minecraft is running in this profile ({e}), so it won't change its files.")),
+        Ok(true) => Some("Minecraft is running in this profile (started before TGG Client opened, or by another launcher). Close it first, or Minecraft would overwrite these settings.".into()),
+        Err(e) => Some(format!("TGG Client couldn't check whether Minecraft is running in this profile ({e}), so it won't change its files.")),
     }
 }
 
-/// Play's check: a game already runs in this profile's folder that this Flint session didn't start (one that outlived a
-/// Flint restart, or another launcher's), so a second one must not start there. Only a game seen counts: a process list
-/// Flint couldn't read never blocks Play. Games this session runs or prepares are Play's own checks (`begin_job`).
+/// Play's check: a game already runs in this profile's folder that this TGG Client session didn't start (one that outlived a
+/// TGG Client restart, or another launcher's), so a second one must not start there. Only a game seen counts: a process list
+/// TGG Client couldn't read never blocks Play. Games this session runs or prepares are Play's own checks (`begin_job`).
 pub fn game_running_outside(state: &AppState, id: &str, scan: &ProcessScan) -> Option<String> {
     if state.running.lock().unwrap().contains_key(id) || state.install_cancel.lock().unwrap().contains_key(id) {
         return None;
     }
     match scan.runs_in(&state.paths.profile_dir(id)) {
         Ok(true) => Some(
-            "Minecraft is already running in this profile (started before Flint was restarted, or by another launcher). Close that game first: two games in one profile folder overwrite each other's worlds and settings.".into(),
+            "Minecraft is already running in this profile (started before TGG Client was restarted, or by another launcher). Close that game first: two games in one profile folder overwrite each other's worlds and settings.".into(),
         ),
         _ => None,
     }
@@ -481,7 +481,7 @@ pub const DOWNLOAD_REDIRECT_HOSTS: &[&str] = &[
     "gitlab.com",
 ];
 
-/// The TLS of every connection Flint makes itself (both HTTP clients and the Friends socket): rustls with ring and the
+/// The TLS of every connection TGG Client makes itself (both HTTP clients and the Friends socket): rustls with ring and the
 /// webpki roots, TLS 1.2 and 1.3, HTTP/1.1. It is what reqwest 0.12's `rustls-tls` built for these clients before the
 /// app moved to the updater's reqwest 0.13, given to 0.13 whole (its own choice would be the system's verifier).
 pub fn tls_config() -> rustls::ClientConfig {

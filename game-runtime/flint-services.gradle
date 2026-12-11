@@ -1,5 +1,5 @@
-// Where Flint's online services are, written into the runtime jar as assets/flintclient/flint-services.json (read by
-// control/store/FlintServices). Applied by every game-runtime build (26.x here, 1.21.x in legacy/, 1.8.9 in legacy189/).
+// Where TGG Client's online services are, written into the runtime jar as assets/flintclient/flint-services.json (read by
+// control/store/TGGServices). Applied by every game-runtime build (26.x here, 1.21.x in legacy/, 1.8.9 in legacy189/).
 //
 // The address and the PUBLISHABLE key come from the build's environment, never from the repository:
 //   FLINT_SUPABASE_URL       https://<project ref>.supabase.co
@@ -13,7 +13,7 @@ def servicesUrl = providers.environmentVariable("FLINT_SUPABASE_URL").orElse("")
 def servicesKey = providers.environmentVariable("FLINT_SUPABASE_ANON_KEY").orElse("")
 def servicesResources = layout.buildDirectory.dir("generated/flint-services")
 
-def generateFlintServices = tasks.register("generateFlintServices") {
+def generateTGGServices = tasks.register("generateTGGServices") {
 	inputs.property("servicesUrl", servicesUrl)
 	inputs.property("servicesKey", servicesKey)
 	outputs.dir(servicesResources)
@@ -48,8 +48,8 @@ def generateFlintServices = tasks.register("generateFlintServices") {
 		def json = url.isEmpty() ? [configured: false]
 			: [configured: true, supabaseUrl: url.replaceAll('/+$', ''), supabaseAnonKey: key]
 		target.setText(JsonOutput.toJson(json), "UTF-8")
-		logger.lifecycle(url.isEmpty() ? "Flint services: not configured (profiles share as long codes)"
-			: "Flint services: ${url.replaceAll('/+$', '')}")
+		logger.lifecycle(url.isEmpty() ? "TGG Client services: not configured (profiles share as long codes)"
+			: "TGG Client services: ${url.replaceAll('/+$', '')}")
 	}
 }
 
@@ -58,11 +58,11 @@ def servicesSourceSet = sourceSets.findByName("client") ?: sourceSets.main
 servicesSourceSet.resources.srcDir(servicesResources)
 
 tasks.named(servicesSourceSet.processResourcesTaskName) {
-	dependsOn generateFlintServices
+	dependsOn generateTGGServices
 }
 
 tasks.configureEach { task ->
 	if (task.name.toLowerCase().contains("sourcesjar")) {
-		task.dependsOn generateFlintServices
+		task.dependsOn generateTGGServices
 	}
 }

@@ -32,8 +32,9 @@ logs/
 *.pem
 *.p12
 *.key
-# Updater signing material lives outside the repository (docs/UPDATE_SYSTEM.md)
+# Local updater signing backups; never stage or commit them
 .flint-signing/
+.tgg-signing/
 *.keystore
 
 # Packaged binaries
