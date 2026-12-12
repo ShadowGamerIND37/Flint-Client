@@ -282,7 +282,7 @@ impl World {
         self.link_enabled = true;
         self.rewards_enabled = true;
         self.discord_rewards_enabled = true;
-        self.invite_url = "https://discord.gg/flint".into();
+        self.invite_url = "https://discord.gg/tggclient".into();
         self.attempt_script = vec!["waiting".into(), "waiting".into(), "linked".into()];
     }
 
