@@ -180,10 +180,10 @@ export function installedGroups(items: InstalledItem[]): InstalledGroups {
   const src = (i: InstalledItem) => i.source as string;
   const byTitle = (a: InstalledItem, b: InstalledItem) => a.title.localeCompare(b.title);
   return {
-    performance: present.filter((i) => src(i) === "flint").sort(byTitle),
+    performance: present.filter((i) => src(i) === "tggclient").sort(byTitle),
     dependencies: present.filter((i) => src(i) === "dependency").sort(byTitle),
     optional: present.filter((i) => src(i) === "optional").sort(byTitle),
-    picks: present.filter((i) => !["flint", "dependency", "optional"].includes(src(i))).sort(byTitle),
+    picks: present.filter((i) => !["tggclient", "dependency", "optional"].includes(src(i))).sort(byTitle),
     total: present.length,
   };
 }

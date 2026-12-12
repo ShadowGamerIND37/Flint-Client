@@ -23,7 +23,7 @@ public final class MenuBlend {
 	static final float DRIFT = 0.035F;
 
 	/** Going to Vanilla: TGGClient's menu, drawn over Minecraft's title screen while it fades. */
-	private static @Nullable TGGTitleScreen leavingFlint;
+	private static @Nullable TGGTitleScreen leavingTGGClient;
 	/** Coming back to TGGClient: Minecraft's title screen, drawn under TGGClient's menu while it fades in. */
 	private static net.minecraft.client.gui.screen.@Nullable Screen leavingVanilla;
 	private static long start;
@@ -42,14 +42,14 @@ public final class MenuBlend {
 		com.tggclient.client.ui.widget.MenuToggle.slideTo(true);
 		TGGTitleScreen.remember(true);
 		if (!Motion.reduced()) {
-			leavingFlint = from;
+			leavingTGGClient = from;
 			start = now();
 		}
 		com.tggclient.client.mc.Minecraft.getInstance().gui.setScreen(new TitleScreen());
 	}
 
 	/** The switch on Minecraft's title screen picked TGGClient: TGGClient's menu is shown at once and fades in over it. */
-	public static void toFlint(net.minecraft.client.gui.screen.Screen from) {
+	public static void toTGGClient(net.minecraft.client.gui.screen.Screen from) {
 		finish();
 		com.tggclient.client.ui.widget.MenuToggle.slideTo(false);
 		TGGTitleScreen.remember(false);
@@ -66,11 +66,11 @@ public final class MenuBlend {
 	}
 
 	static boolean leaving(TGGTitleScreen screen) {
-		return leavingFlint == screen;
+		return leavingTGGClient == screen;
 	}
 
 	public static boolean coveringVanilla() {
-		return leavingFlint != null;
+		return leavingTGGClient != null;
 	}
 
 	private static float raw() {
@@ -82,11 +82,11 @@ public final class MenuBlend {
 	}
 
 	static void finish() {
-		TGGTitleScreen flint = leavingFlint;
-		leavingFlint = null;
+		TGGTitleScreen tggclient = leavingTGGClient;
+		leavingTGGClient = null;
 		leavingVanilla = null;
-		if (flint != null) {
-			flint.ghostDone();
+		if (tggclient != null) {
+			tggclient.ghostDone();
 		}
 	}
 
@@ -95,7 +95,7 @@ public final class MenuBlend {
 	 * screen's TGGClient parts ({@code extras}: the switch and the cards), which stay sharp on top. The pointer is in GUI units.
 	 */
 	public static void paintOverVanilla(GuiGraphicsExtractor graphics, List<MenuScaled> extras, int mouseX, int mouseY, float partialTick) {
-		TGGTitleScreen ghost = leavingFlint;
+		TGGTitleScreen ghost = leavingTGGClient;
 		if (drawingGhost) {
 			return;
 		}
@@ -148,11 +148,11 @@ public final class MenuBlend {
 		return true;
 	}
 
-	static float flintShown() {
+	static float tggclientShown() {
 		return leavingVanilla == null ? 1.0F : Motion.smooth(raw());
 	}
 
-	static float flintControlsShown() {
+	static float tggclientControlsShown() {
 		return leavingVanilla == null ? 1.0F : Motion.smooth(Math.max(0.0F, (raw() - (1.0F - CONTROLS)) / CONTROLS));
 	}
 }

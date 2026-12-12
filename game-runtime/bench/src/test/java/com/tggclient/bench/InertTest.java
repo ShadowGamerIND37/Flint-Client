@@ -5,11 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.junit.jupiter.api.Test;
 
-/** Without -Dflintbench.out (as in this test JVM) the probe must do nothing at all. */
+/** Without -Dtggclientbench.out (as in this test JVM) the probe must do nothing at all. */
 class InertTest {
 	@Test
 	void allocatesAndStartsNothingWhenTheOutputPathIsUnset() {
-		assertNull(System.getProperty("flintbench.out"));
+		assertNull(System.getProperty("tggclientbench.out"));
 		assertFalse(TGGBench.ENABLED);
 		assertNull(TGGBench.FRAMES);
 		assertNull(TGGBench.SAMPLES);
@@ -17,7 +17,7 @@ class InertTest {
 
 		new TGGBench().onInitializeClient();
 		boolean watchdogStarted = Thread.getAllStackTraces().keySet().stream()
-			.anyMatch(thread -> thread.getName().startsWith("flintbench"));
+			.anyMatch(thread -> thread.getName().startsWith("tggclientbench"));
 		assertFalse(watchdogStarted);
 	}
 }

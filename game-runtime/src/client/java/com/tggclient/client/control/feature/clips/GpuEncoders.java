@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
  * NVIDIA GPU, no NVML, no JNA, or a call failed); after a failure it stays unknown.
  */
 final class GpuEncoders {
-	/** Executable names (lower case) of apps that share the screen or stream. QA adds its own with -Dflint.recap.shareApps=a.exe,b.exe. */
+	/** Executable names (lower case) of apps that share the screen or stream. QA adds its own with -Dtggclient.recap.shareApps=a.exe,b.exe. */
 	static final Set<String> SHARE_APPS = Set.of("discord.exe", "discordptb.exe", "discordcanary.exe", "obs64.exe", "obs32.exe", "obs.exe",
 		"streamlabs obs.exe", "streamlabs desktop.exe", "medal.exe", "medalencoder.exe", "twitchstudio.exe", "xsplit.core.exe",
 		"prismlivestudio.exe", "teams.exe", "ms-teams.exe", "zoom.exe", "slack.exe",
@@ -100,7 +100,7 @@ final class GpuEncoders {
 	}
 
 	private static Set<String> extraApps() {
-		String p = System.getProperty("flint.recap.shareApps", "");
+		String p = System.getProperty("tggclient.recap.shareApps", "");
 		if (p.isBlank()) {
 			return Set.of();
 		}

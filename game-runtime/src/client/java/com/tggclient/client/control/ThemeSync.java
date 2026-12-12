@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * Minecraft's font ({@link UiFont}), whatever the app shows, for the vanilla feel the owner asked for.
  *
  * <ul>
- * <li>At start-up ({@link #init}) the theme the app wrote for this launch ({@code config/flint-performance.json},
+ * <li>At start-up ({@link #init}) the theme the app wrote for this launch ({@code config/tggclient-performance.json},
  * {@code ui.theme}) replaces the saved one, so the first frame is already in it.</li>
  * <li>While a TGGClient screen is open ({@link #tick}, each frame) the app is asked over the game link every
  * {@link #POLL_MILLIS} on a worker thread; a change made in the app is taken at the next frame. An app without the question
@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
 public final class ThemeSync {
 	/** How often the app is asked while a TGGClient screen is open. */
 	static final long POLL_MILLIS = 2000;
-	private static final String CONFIG_FILE = "flint-performance.json";
+	private static final String CONFIG_FILE = "tggclient-performance.json";
 	/** The font of every TGGClient screen, notice and HUD text in the game: Minecraft's own, never the app's choice. */
 	static final UiFont.Family IN_GAME_FONT = UiFont.Family.MINECRAFT;
 
@@ -186,7 +186,7 @@ public final class ThemeSync {
 	/** {@link Palette}'s accent for {@code look}: TGGClient's own orange for Ember, the app's colours for the others. */
 	static void useLook(MenuTheme.Look look) {
 		Palette.useLight(look.light());
-		if (look == MenuTheme.Look.FLINT) {
+		if (look == MenuTheme.Look.TGGCLIENT) {
 			Palette.useEmberAccent();
 		} else {
 			Palette.useAccent(look.accent, look.accentHover, look.accentPress, look.accentInk, look.accentText);

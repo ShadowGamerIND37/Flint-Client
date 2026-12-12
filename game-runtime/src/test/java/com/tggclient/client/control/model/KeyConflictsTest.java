@@ -19,7 +19,7 @@ class KeyConflictsTest {
 		zoom.setEnabled(true);
 		waypoints.setEnabled(true);
 		zoom.set(PlayerMods.Zoom.KEY, "key.keyboard.n");
-		List<String> uses = KeyConflicts.flintUses(layout, "key.keyboard.n", PlayerMods.Zoom.ID, PlayerMods.Zoom.KEY.id());
+		List<String> uses = KeyConflicts.tggclientUses(layout, "key.keyboard.n", PlayerMods.Zoom.ID, PlayerMods.Zoom.KEY.id());
 		assertEquals(List.of("Waypoints: Create waypoint"), uses, "the setting itself isn't counted");
 		assertEquals("Also used by Waypoints: Create waypoint", KeyConflicts.warning(uses));
 	}
@@ -28,8 +28,8 @@ class KeyConflictsTest {
 	void offModulesAndNoKeyAreNoConflict() {
 		Layout layout = new Layout("default", "Default");
 		layout.module(UtilityMods.Waypoints.ID).setEnabled(false);
-		assertTrue(KeyConflicts.flintUses(layout, "key.keyboard.n", PlayerMods.Zoom.ID, PlayerMods.Zoom.KEY.id()).isEmpty());
-		assertTrue(KeyConflicts.flintUses(layout, "", PlayerMods.Zoom.ID, PlayerMods.Zoom.KEY.id()).isEmpty());
+		assertTrue(KeyConflicts.tggclientUses(layout, "key.keyboard.n", PlayerMods.Zoom.ID, PlayerMods.Zoom.KEY.id()).isEmpty());
+		assertTrue(KeyConflicts.tggclientUses(layout, "", PlayerMods.Zoom.ID, PlayerMods.Zoom.KEY.id()).isEmpty());
 		assertNull(KeyConflicts.warning(List.of()));
 	}
 
@@ -43,8 +43,8 @@ class KeyConflictsTest {
 		zoom.set(PlayerMods.Zoom.KEY, "key.keyboard.f");
 		chat.set(UtilityMods.Chat.TAB_KEY, "key.keyboard.f");
 		assertEquals(List.of("Chat: Next tab key"),
-			KeyConflicts.flintUses(layout, "key.keyboard.f", UtilityMods.Chat.ID, UtilityMods.Chat.SEARCH_KEY.id()), "another chat key does");
-		assertEquals(List.of(), KeyConflicts.flintUses(layout, "key.keyboard.f", PlayerMods.Zoom.ID, PlayerMods.Zoom.KEY.id()),
+			KeyConflicts.tggclientUses(layout, "key.keyboard.f", UtilityMods.Chat.ID, UtilityMods.Chat.SEARCH_KEY.id()), "another chat key does");
+		assertEquals(List.of(), KeyConflicts.tggclientUses(layout, "key.keyboard.f", PlayerMods.Zoom.ID, PlayerMods.Zoom.KEY.id()),
 			"chat's keys don't act in play");
 	}
 

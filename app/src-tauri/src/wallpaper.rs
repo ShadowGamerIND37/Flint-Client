@@ -5,7 +5,7 @@
 //! Each launch draws the next picture from a shuffle bag kept in the data folder (`menu-wallpapers.json`): a random order of
 //! all of them, none shown twice until every one has been, and a new round never starts with the one just shown. Two games
 //! running at once each draw their own, so they differ. The picture is copied into the profile's game folder
-//! (`config/flint/menu-wallpaper.png`) during the launch's preparation, and its name goes in the runtime's config
+//! (`config/tggclient/menu-wallpaper.png`) during the launch's preparation, and its name goes in the runtime's config
 //! (`ui.wallpaper`), which tells the game this launch has one. The game decodes it while Minecraft loads, so its first menu
 //! frame already shows it. Nothing here ever stops a launch.
 
@@ -18,9 +18,9 @@ use std::sync::{Mutex, OnceLock};
 /// The bag's file in TGGClient's data folder.
 const STATE_FILE: &str = "menu-wallpapers.json";
 /// Where the picture goes in a profile's game folder (the game reads it from there).
-pub const GAME_FILE: &str = "config/flint/menu-wallpaper.png";
+pub const GAME_FILE: &str = "config/tggclient/menu-wallpaper.png";
 /// Where TGGClient 1.0.5's first builds put it (a 2560 × 1440 JPEG): removed, so no stale picture stays in the folder.
-const OLD_GAME_FILE: &str = "config/flint/menu-wallpaper.jpg";
+const OLD_GAME_FILE: &str = "config/tggclient/menu-wallpaper.jpg";
 /// The bundled pictures' extension.
 const EXT: &str = ".png";
 
@@ -105,7 +105,7 @@ pub fn prepare(data_root: &Path, game_dir: &Path) -> Option<String> {
         let mut bag: Bag = crate::core::read_json_opt(&path).unwrap_or_default();
         let name = bag.draw(&names, &mut rand::thread_rng())?;
         if let Err(e) = crate::core::write_json(&path, &bag) {
-            eprintln!("[flint] couldn't save the menu wallpaper order: {e}");
+            eprintln!("[tggclient] couldn't save the menu wallpaper order: {e}");
         }
         name
     };
@@ -120,7 +120,7 @@ pub fn prepare(data_root: &Path, game_dir: &Path) -> Option<String> {
     match copied {
         Ok(()) => Some(name),
         Err(e) => {
-            eprintln!("[flint] couldn't give the game its menu wallpaper: {e}");
+            eprintln!("[tggclient] couldn't give the game its menu wallpaper: {e}");
             None
         }
     }
@@ -192,11 +192,11 @@ mod tests {
 
     #[test]
     fn a_missing_or_broken_bag_starts_a_round() {
-        let dir = std::env::temp_dir().join(format!("flint-wallpaper-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tggclient-wallpaper-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let game = dir.join("game");
         // A stale picture from an earlier build is removed.
-        std::fs::create_dir_all(game.join("config/flint")).unwrap();
+        std::fs::create_dir_all(game.join("config/tggclient")).unwrap();
         std::fs::write(game.join(OLD_GAME_FILE), b"old").unwrap();
         // Missing.
         let first = prepare(&dir, &game).expect("the repository's pictures");

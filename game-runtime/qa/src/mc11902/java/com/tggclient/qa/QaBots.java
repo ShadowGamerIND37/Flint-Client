@@ -41,7 +41,7 @@ public final class QaBots {
 		GameProfile profile = new GameProfile(id, name);
 		ClientPacketListenerAccessor connection = (ClientPacketListenerAccessor) mc.getConnection();
 		if (!mode.equals("noinfo")) {
-			connection.flintqa$playerInfoMap().put(id, QaChat.playerInfo(mc, profile));
+			connection.tggclientqa$playerInfoMap().put(id, QaChat.playerInfo(mc, profile));
 		}
 		RemotePlayer bot = new RemotePlayer(level, profile, null);
 		int entityId = nextId++;
@@ -108,7 +108,7 @@ public final class QaBots {
 			ClientPacketListenerAccessor connection = (ClientPacketListenerAccessor) mc.getConnection();
 			for (Map.Entry<UUID, Integer> bot : BOTS.entrySet()) {
 				mc.level.removeEntity(bot.getValue(), Entity.RemovalReason.DISCARDED);
-				connection.flintqa$playerInfoMap().remove(bot.getKey());
+				connection.tggclientqa$playerInfoMap().remove(bot.getKey());
 				gone.add(bot.getKey().toString());
 			}
 		}
@@ -119,7 +119,7 @@ public final class QaBots {
 	/** TGGClient's "TGGClient icon on nametags" option, on or off, as the menu sets it. */
 	public static String badge(String on) throws ReflectiveOperationException {
 		Object settings = Class.forName("com.tggclient.client.control.ControlState").getMethod("settings").invoke(null);
-		Object option = Class.forName("com.tggclient.client.control.model.GameOptions").getField("FLINT_BADGE").get(null);
+		Object option = Class.forName("com.tggclient.client.control.model.GameOptions").getField("TGGCLIENT_BADGE").get(null);
 		Class<?> descriptor = Class.forName("com.tggclient.client.control.model.SettingDescriptor");
 		Object changed = settings.getClass().getMethod("setGame", descriptor, Object.class).invoke(settings, option, Boolean.valueOf(on.equals("on")));
 		return "TGGClient icon on nametags " + on + " (changed: " + changed + ")";

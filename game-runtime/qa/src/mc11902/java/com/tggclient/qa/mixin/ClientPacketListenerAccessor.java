@@ -14,5 +14,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(ClientPacketListener.class)
 public interface ClientPacketListenerAccessor {
 	@Accessor("playerInfoMap")
-	Map<UUID, PlayerInfo> flintqa$playerInfoMap();
+	Map<UUID, PlayerInfo> tggclientqa$playerInfoMap();
 }

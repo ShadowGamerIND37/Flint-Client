@@ -10,7 +10,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 pub const USER_AGENT: &str = concat!(
     "TGGClient/",
     env!("CARGO_PKG_VERSION"),
-    " (+https://github.com/flintclient; desktop launcher)"
+    " (+https://github.com/ShadowGamerIND37/TGGClient; desktop launcher)"
 );
 
 pub struct Paths {
@@ -181,11 +181,11 @@ pub fn write_json<T: Serialize>(path: &Path, value: &T) -> CmdResult<()> {
     std::fs::rename(&tmp, path).map_err(err("Could not save data"))
 }
 
-/// Suffix of the temporary file `write_atomic` writes beside its target (`.<name>.flint-tmp`).
-pub const TMP_SUFFIX: &str = ".flint-tmp";
+/// Suffix of the temporary file `write_atomic` writes beside its target (`.<name>.tggclient-tmp`).
+pub const TMP_SUFFIX: &str = ".tggclient-tmp";
 
 /// Writes `bytes` to `path` so the file is always either the old one or the complete new one, even after a
-/// crash or power cut: written beside it as `.<name>.flint-tmp`, flushed to disk, renamed over it, and the
+/// crash or power cut: written beside it as `.<name>.tggclient-tmp`, flushed to disk, renamed over it, and the
 /// folder flushed. The new file keeps the old one's permissions. A link is never replaced (that would quietly
 /// unlink a file shared with something else). The temporary file never outlives a failed write; one left by
 /// a crash is removed at the next start (`gamesettings::clean_interrupted_writes`).
@@ -546,7 +546,7 @@ impl AppState {
             paths: Paths::new(root),
             qa: false,
             force_onboarding: false,
-            keyring_service: "com.flintclient.desktop.unit-test".into(),
+            keyring_service: "com.tggclient.desktop.unit-test".into(),
             file_lock: tokio::sync::Mutex::new(()),
             sign_in_cancel: Mutex::new(None),
             minecraft_tokens: Mutex::new(HashMap::new()),
@@ -626,7 +626,7 @@ pub struct TestDir(pub PathBuf);
 #[cfg(test)]
 impl TestDir {
     pub fn new() -> Self {
-        let dir = std::env::temp_dir().join(format!("flint-test-{}", random_hex(8)));
+        let dir = std::env::temp_dir().join(format!("tggclient-test-{}", random_hex(8)));
         std::fs::create_dir_all(&dir).unwrap();
         Self(dir)
     }
@@ -722,7 +722,7 @@ mod tests {
         write_atomic(&path, b"version:5023\n").unwrap();
         write_atomic(&path, b"version:5023\nfov:0.5\n").unwrap();
         assert_eq!(std::fs::read(&path).unwrap(), b"version:5023\nfov:0.5\n");
-        assert!(!dir.0.join("nested/.options.txt.flint-tmp").exists());
+        assert!(!dir.0.join("nested/.options.txt.tggclient-tmp").exists());
     }
 
     #[test]
@@ -730,7 +730,7 @@ mod tests {
         let dir = TestDir::new();
         let path = dir.0.join("options.txt");
         std::fs::write(&path, b"original").unwrap();
-        let tmp = dir.0.join(".options.txt.flint-tmp");
+        let tmp = dir.0.join(".options.txt.tggclient-tmp");
         let result = write_atomic_with(&path, b"replacement", || {
             assert_eq!(std::fs::read(&tmp).unwrap(), b"replacement", "the new bytes are on disk beside the file");
             Err(std::io::Error::other("simulated power cut"))
@@ -757,13 +757,13 @@ mod tests {
         assert!(write_atomic(&link, b"new").unwrap_err().contains("link"));
         assert_eq!(std::fs::read(&shared).unwrap(), b"shared");
         assert!(std::fs::symlink_metadata(&link).unwrap().file_type().is_symlink());
-        assert!(!dir.0.join(".linked.txt.flint-tmp").exists());
+        assert!(!dir.0.join(".linked.txt.tggclient-tmp").exists());
     }
 
     #[test]
     fn a_java_process_counts_only_for_its_exact_game_folder() {
-        let dir = "/Users/x/Library/Application Support/com.flintclient.desktop/profiles/abc123";
-        let java = format!("4242 /Users/x/Library/Application Support/com.flintclient.desktop/runtimes/java-runtime-epsilon/bin/java -Xmx4G net.fabricmc.loader.impl.launch.knot.KnotClient --username Steve --gameDir {dir} --assetsDir /a");
+        let dir = "/Users/x/Library/Application Support/com.tggclient.desktop/profiles/abc123";
+        let java = format!("4242 /Users/x/Library/Application Support/com.tggclient.desktop/runtimes/java-runtime-epsilon/bin/java -Xmx4G net.fabricmc.loader.impl.launch.knot.KnotClient --username Steve --gameDir {dir} --assetsDir /a");
         assert!(game_dir_in_command(&java, dir));
         assert!(game_dir_in_command(&format!("1 /usr/bin/java --gameDir {dir}"), dir), "at the end of the line");
         assert!(game_dir_in_command(&format!("1 /usr/bin/java --gameDir {dir}/ --width 854"), dir), "with a trailing slash");

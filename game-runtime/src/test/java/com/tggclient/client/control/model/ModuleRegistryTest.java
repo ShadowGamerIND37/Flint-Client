@@ -49,7 +49,7 @@ class ModuleRegistryTest {
 			"ambient_sounds", "health_indicators", "model_gap_fix", "falling_leaves", "music_player", "streamer_mode", "visual_polish", "battery",
 			"custom_text", "chunk_counter", "entity_counter", "weather_display", "block_above", "hud_shape", "analog_clock", "ender_chest", "player_head", "lyrics"));
 		if (recap) {
-			appended.add("flint_clips");
+			appended.add("tggclient_clips");
 		}
 		assertEquals(appended, ids.subList(ids.size() - appended.size(), ids.size()), "new modules are only ever appended");
 		assertEquals(ModuleRegistry.core(), ModuleRegistry.all().subList(0, 8));

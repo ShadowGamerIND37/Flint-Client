@@ -65,7 +65,7 @@ test("a feed with one featured partner reads whole, in the backend's order", () 
   assert.ok(ember.description.includes("\n\n"), "paragraphs are kept");
   assert.equal(byName(f, "Skyhollow SMP").label, "Sponsored");
   assert.equal(inviteOf(byName(f, "Forgelight Collective")), "https://discord.gg/forgelight");
-  assert.equal(websiteOf(byName(f, "Cinderbloc Hosting")), "https://cinderbloc.example/flint");
+  assert.equal(websiteOf(byName(f, "Cinderbloc Hosting")), "https://cinderbloc.example/tggclient");
 });
 
 test("no partners: an empty directory and nothing featured", () => {
@@ -247,8 +247,8 @@ test("links: https, a public name, and the form each kind allows", () => {
   assert.equal(safeLink("https://emberfall.example/"), "https://emberfall.example/");
   assert.equal(safeLink("https://discord.gg/abc-123", "discord"), "https://discord.gg/abc-123");
   assert.equal(safeLink("https://discord.com/invite/abc123/", "discord"), "https://discord.com/invite/abc123/");
-  assert.equal(safeLink("https://www.youtube.com/@flint", "youtube"), "https://www.youtube.com/@flint");
-  assert.equal(safeLink("https://x.com/flint", "x"), "https://x.com/flint");
+  assert.equal(safeLink("https://www.youtube.com/@tggclient", "youtube"), "https://www.youtube.com/@tggclient");
+  assert.equal(safeLink("https://x.com/tggclient", "x"), "https://x.com/tggclient");
   for (const [link, kind] of [
     ["http://emberfall.example/", "url"],
     ["javascript:alert(1)", "url"],
@@ -262,8 +262,8 @@ test("links: https, a public name, and the form each kind allows", () => {
     ["https://discord.com/channels/1/2", "discord"],
     ["https://discord.gg/abc?event=1", "discord"],
     ["https://discordapp.evil.example/invite/abc", "discord"],
-    ["https://facebook.com/flint", "x"],
-    ["https://vimeo.com/flint", "youtube"],
+    ["https://facebook.com/tggclient", "x"],
+    ["https://vimeo.com/tggclient", "youtube"],
     [`https://emberfall.example/${"a".repeat(2050)}`, "url"],
     [42, "url"],
   ] as const) {

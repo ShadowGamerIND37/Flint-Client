@@ -715,7 +715,7 @@ pub async fn gift_link(state: &AppState, id: &str, to: Option<&str>) -> CmdResul
 
 /// An account the launcher names, in TGGClient's form.
 fn account(state: &AppState, uuid: Option<String>) -> CmdResult<Option<String>> {
-    uuid.map(|u| flint_account(state, &u).map(|(id, _)| id)).transpose()
+    uuid.map(|u| tggclient_account(state, &u).map(|(id, _)| id)).transpose()
 }
 
 /// The catalog with what `uuid` owns (none: nothing marked owned).
@@ -795,7 +795,7 @@ pub async fn store_buy(
     expected_price: Option<i64>,
     idempotency_key: Option<String>,
 ) -> CmdResult<Value> {
-    let Ok((uuid, _)) = flint_account(&state, &uuid) else {
+    let Ok((uuid, _)) = tggclient_account(&state, &uuid) else {
         return Ok(refused("signed_out", "That account isn't signed in to TGGClient any more."));
     };
     let mut bought = buy(&state, &uuid, &cosmetic_id, expected_price, idempotency_key.as_deref()).await;

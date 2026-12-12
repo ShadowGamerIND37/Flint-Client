@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const host = process.env.HOST || "0.0.0.0";
 const port = Number.parseInt(process.env.PORT || "4173", 10);
-const fallbackDownload = "https://github.com/ShadowGamerIND37/Flint-Client/releases/download/v1.0.10/TGGClient_1.0.10_x64-setup.exe";
+const fallbackDownload = "https://github.com/ShadowGamerIND37/TGGClient/releases/download/v1.0.16/TGGClient_1.0.16_x64-setup.exe";
 const mime = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -26,7 +26,7 @@ async function latestWindowsDownload() {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 4000);
   try {
-    const result = await fetch("https://api.github.com/repos/ShadowGamerIND37/Flint-Client/releases/latest", {
+    const result = await fetch("https://api.github.com/repos/ShadowGamerIND37/TGGClient/releases/latest", {
       headers: { Accept: "application/vnd.github+json", "User-Agent": "TGGClient-website-local" },
       signal: controller.signal,
     });

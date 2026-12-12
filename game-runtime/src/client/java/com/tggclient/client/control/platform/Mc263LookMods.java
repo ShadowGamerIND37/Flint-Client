@@ -38,7 +38,7 @@ public final class Mc263LookMods {
 	private static final int GLINT = Mods.index(Glint.ID);
 	private static final int MOBS = Mods.index(MobOverlay.ID);
 	private static final Identifier OUTLINE = Identifier.withDefaultNamespace("entity_outline");
-	private static final Identifier WHITE = Identifier.fromNamespaceAndPath("flintclient", "white");
+	private static final Identifier WHITE = Identifier.fromNamespaceAndPath("tgglauncher", "white");
 
 	private Mc263LookMods() {
 	}
@@ -266,7 +266,7 @@ public final class Mc263LookMods {
 			return id;
 		}
 		int radius = 1 + s.integer(MobOverlay.THICKNESS) / 25;
-		return radius == 2 ? id : Identifier.fromNamespaceAndPath("flintclient", "entity_outline_r" + radius);
+		return radius == 2 ? id : Identifier.fromNamespaceAndPath("tgglauncher", "entity_outline_r" + radius);
 	}
 
 	/** Mob Overlay's fill for {@code entity} as it is drawn ({@code 0xAARRGGBB}), or 0 for none. */

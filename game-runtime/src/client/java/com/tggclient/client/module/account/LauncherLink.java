@@ -33,8 +33,8 @@ import org.jspecify.annotations.Nullable;
  * <p>Platform-free (Gson and sockets): every Minecraft line compiles it, 1.8.9 included.
  */
 public final class LauncherLink {
-	public static final String ENV_ADDRESS = "FLINT_LAUNCHER_LINK";
-	public static final String ENV_SECRET = "FLINT_LAUNCHER_LINK_SECRET";
+	public static final String ENV_ADDRESS = "TGGCLIENT_LAUNCHER_LINK";
+	public static final String ENV_SECRET = "TGGCLIENT_LAUNCHER_LINK_SECRET";
 	static final int PROTOCOL = 1;
 	private static final int CONNECT_MILLIS = 1500;
 	private static final int QUICK_MILLIS = 6000;

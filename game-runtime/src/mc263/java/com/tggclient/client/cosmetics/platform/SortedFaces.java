@@ -35,7 +35,7 @@ final class SortedFaces {
 			.affectsCrumbling()
 			.setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
 			.createRenderSetup();
-		this.type = RenderTypeCosmeticsInvoker.tgg$create("flint_cosmetics_translucent", setup);
+		this.type = RenderTypeCosmeticsInvoker.tgg$create("tggclient_cosmetics_translucent", setup);
 	}
 
 	/** The queue of {@code texture}'s blended faces (made once per texture). */

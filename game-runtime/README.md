@@ -11,7 +11,7 @@ sources are shared (`src/client`); the few files that differ per version live in
 `src/mc262`, `src/mc261`, `src/mc12111` or `src/mc12110`, picked by `minecraft_version`: one
 `compat/McCompat` class for small API differences (and the names a shared mixin targets where a version moved
 them: `McCompat.HUD_CLASS` and the like), same-named copies where a hook or GPU pass differs, version-only
-mixins in `flintclient.version.mixins.json`, and TGG Client's post shaders. A file moved into the overlays exists
+mixins in `tgglauncher.version.mixins.json`, and TGG Client's post shaders. A file moved into the overlays exists
 in every one of them. Older versions (1.21.1 and before) use different screen and rendering APIs; the app
 doesn't install the runtime there, so they keep Minecraft's own title screen.
 
@@ -41,12 +41,12 @@ calls are drawn after its debug renderers), the chat mixins for 1.21.10's two-pa
 on the client level's day time. Its `compileOnly` adds jspecify, which 1.21.10's Minecraft doesn't bring.
 
 ```sh
-./gradlew build                              # 26.3: build/libs/flint-game-runtime-<app version>.jar, plus unit tests
-./gradlew build -Pminecraft_version=26.2     # 26.2: build/mc-26.2/libs/flint-game-runtime-<app version>+26.2.jar
-./gradlew build -Pminecraft_version=26.1.2   # 26.1.x: build/mc-26.1/libs/flint-game-runtime-<app version>+26.1.jar
-./gradlew -p legacy build -Pminecraft_version=1.21.11   # 1.21.11: build/mc-1.21.11/libs/flint-game-runtime-<app version>+1.21.11.jar
-./gradlew -p legacy build -Pminecraft_version=1.21.10   # 1.21.10: build/mc-1.21.10/libs/flint-game-runtime-<app version>+1.21.10.jar
-./gradlew -p legacy189 build                          # 1.8.9: build/mc-1.8.9/libs/flint-game-runtime-<app version>+1.8.9.jar
+./gradlew build                              # 26.3: build/libs/tgglauncher-game-runtime-<app version>.jar, plus unit tests
+./gradlew build -Pminecraft_version=26.2     # 26.2: build/mc-26.2/libs/tgglauncher-game-runtime-<app version>+26.2.jar
+./gradlew build -Pminecraft_version=26.1.2   # 26.1.x: build/mc-26.1/libs/tgglauncher-game-runtime-<app version>+26.1.jar
+./gradlew -p legacy build -Pminecraft_version=1.21.11   # 1.21.11: build/mc-1.21.11/libs/tgglauncher-game-runtime-<app version>+1.21.11.jar
+./gradlew -p legacy build -Pminecraft_version=1.21.10   # 1.21.10: build/mc-1.21.10/libs/tgglauncher-game-runtime-<app version>+1.21.10.jar
+./gradlew -p legacy189 build                          # 1.8.9: build/mc-1.8.9/libs/tgglauncher-game-runtime-<app version>+1.8.9.jar
 ```
 
 `npm run release` in `app/` builds every version's jar first and embeds them in the app
@@ -70,9 +70,9 @@ card pictures and the Font Awesome glyph font (OFL, licence bundled).
   scroll to resize, snapping with guides).
 - `hud/` and `mods/`: the HUD renderer (no per-frame allocation: a mod's text is remade only when what it shows
   changes) and 23 mods; `mixin/` hooks them into the game. Settings and HUD places live in
-  `config/flintclient/legacy189.json`.
-- QA: `node qa/run_qa_189.mjs <script> <run>` (the QA mod is `qa/legacy189`); `-Dflint.hudTiming=true` (through
-  `FLINTQA_JVM`) logs each HUD mod's draw time.
+  `config/tgglauncher/legacy189.json`.
+- QA: `node qa/run_qa_189.mjs <script> <run>` (the QA mod is `qa/legacy189`); `-Dtggclient.hudTiming=true` (through
+  `TGGCLIENTQA_JVM`) logs each HUD mod's draw time.
 
 ## How it works
 
@@ -96,7 +96,7 @@ card pictures and the Font Awesome glyph font (OFL, licence bundled).
 | --- | --- |
 | Singleplayer, Multiplayer, Options, Skin customization, Friends | Minecraft's own screens |
 | Screenshots | the profile's `screenshots` folder (`module/screenshots`) |
-| S1–S5 shortcuts | Minecraft's server list; assignments in `config/flintclient.json` (`module/servers`) |
+| S1–S5 shortcuts | Minecraft's server list; assignments in `config/tgglauncher.json` (`module/servers`) |
 | What's new | `app/src/data/releaseNotes.json`, bundled at build time (`module/news`) |
 | Version line | the mod's version (the app's version) and Minecraft's own version |
 | Cosmetics, Store, Messages | honest "not available yet" pages |
@@ -118,7 +118,7 @@ Fonts are generated from the launcher's fonts by `tools/make_fonts.py`; licences
 | Modules, settings, layouts, presets, search, open/close state (no Minecraft imports) | `control/model/` |
 | HUD placement, snapping, undo, CPS counter (no Minecraft imports) | `control/hud/` |
 | HUD renderer, the 8 module views, styles, previews | `control/hud/render/` |
-| Right Shift menu: the HUD page (`HudPageScreen`, what Right Shift opens in a world) and the window (`ModMenuScreen`: Mod Menu, the settings tabs, Mod Profiles, Module Presets, Theme), built from the reference catalog `assets/flintclient/rshift/catalog.json` (`Catalog`); the HUD page's quick tiles (MC Settings, Cosmetics, Screenshots, Waypoints, Minecraft Folder) are one renderer, `QuickTile`, and a list of entries in `HudPage` | `control/rshift/` |
+| Right Shift menu: the HUD page (`HudPageScreen`, what Right Shift opens in a world) and the window (`ModMenuScreen`: Mod Menu, the settings tabs, Mod Profiles, Module Presets, Theme), built from the reference catalog `assets/tgglauncher/rshift/catalog.json` (`Catalog`); the HUD page's quick tiles (MC Settings, Cosmetics, Screenshots, Waypoints, Minecraft Folder) are one renderer, `QuickTile`, and a list of entries in `HudPage` | `control/rshift/` |
 | HUD editing engine under the HUD page (select, drag, snap, scale, nudge, undo) | `control/editor/` |
 | Menu hint ("RShift · TGG Client menu": until the menu is first opened, at most three launches) | `control/store/MenuHint`, `render/KeyHint` |
 | 26.3 adapter: key mappings, key names and states, sounds, player data | `control/platform/` |
@@ -139,12 +139,12 @@ Fonts are generated from the launcher's fonts by `tools/make_fonts.py`; licences
   resource pack (its metadata comes from code at the running game's pack format, so the jar carries no `pack.mcmeta` for Fabric to pick up); with Fabric API nothing changes.
 - `KeyMappingAccessor`: the bound key, for key names and physical key state.
 
-**Files** (in the profile's `config/`): `flintclient/control-center.json` (global settings) and
-`flintclient/layouts/<id>.json` (one self-contained file per layout). Both have `"schema": 1`, are written
+**Files** (in the profile's `config/`): `tgglauncher/control-center.json` (global settings) and
+`tgglauncher/layouts/<id>.json` (one self-contained file per layout). Both have `"schema": 1`, are written
 atomically only on close, Save or a layout action, keep unknown keys, copy a damaged file aside instead of replacing
 it, and are never written when they come from a newer TGG Client. Key bindings live in Minecraft's `options.txt`.
 
-Waypoints live separately under `config/flintclient/waypoints/`, one hashed JSON file per world or server. The Waypoints page
+Waypoints live separately under `config/tgglauncher/waypoints/`, one hashed JSON file per world or server. The Waypoints page
 can copy a versioned portable JSON list to the clipboard and import it into another world; imports cap at 500 entries, keep
 all waypoint display options and groups, and skip exact duplicates. The world identity and active set are never exported.
 
@@ -166,7 +166,7 @@ that lookup answers for that player, now, or within 30 minutes of its last answe
 | Part | Where |
 | --- | --- |
 | The Store's address and which asset addresses are allowed | `control/store/StoreEndpoint` |
-| The launcher's handoff (`.flint-store.json`): which Store, and when you equipped something | `control/store/StoreHandoff` |
+| The launcher's handoff (`.tggclient-store.json`): which Store, and when you equipped something | `control/store/StoreHandoff` |
 | The lookup and downloads (no redirects, no credentials, answers capped at 4 MiB, posters at 2 MiB, animation strips at their manifest's size; every field checked) | `control/store/StoreCosmeticsClient` |
 | An animated cape's manifest, checked, and its wall-clock timing | `control/store/CapeAnimation` |
 | Frames cut from strips, kept at most 16 px per unit (box filter) within a memory budget | `control/feature/CapeFrames` |
@@ -192,7 +192,7 @@ that lookup answers for that player, now, or within 30 minutes of its last answe
 - **Assets:** downloaded only from the Store's own origin or over https from a Supabase project's public `cosmetic-assets`
   bucket (no query, credentials or `.`/`..` segments), checked against the Store's SHA-256 and size (64×32 at 1, 2, 4, 8 or 16×,
   the Store's own rule), decoded by `CapePng` (8-bit, not interlaced), uploaded with nearest filtering. Verified files are
-  cached in `<game dir>/flint/cache/cosmetics/<sha256>.png` (rehashed on every read; a changed file is deleted and downloaded
+  cached in `<game dir>/tggclient/cache/cosmetics/<sha256>.png` (rehashed on every read; a changed file is deleted and downloaded
   again; at most 256 files). At most 64 textures and 16 MiB of pixels; a texture nobody in view wears is released after 2 min.
   A refused asset is retried after 30 min.
 - **Animated capes** (the asset's `animation`, Store `docs/LAUNCHER-API.md` "Animated capes"): the manifest is checked as the
@@ -222,7 +222,7 @@ that lookup answers for that player, now, or within 30 minutes of its last answe
 - **Other cosmetics mods:** TGG Client comes first. Essential changes the cape after the player info (`AbstractClientPlayer.getSkin`,
   1.19.x `getCloakTextureLocation`: its own cape, a Minecraft cape picked in it, or none for its "cape off");
   `mixin/feature/PlayerSkinTGGFirstMixin` wraps that method whole and keeps the TGG Client cape on its wearers. With Essential
-  installed, `thirdparty/EssentialMixins` adds `flintclient.essential.mixins.json` once Essential's jar is on the class path
+  installed, `thirdparty/EssentialMixins` adds `tgglauncher.essential.mixins.json` once Essential's jar is on the class path
   (its loader adds it in its own pre-launch step), and Essential's per-player outfit loses the slots a TGG Client item takes
   (`cosmetics/platform/TGGFirst`, `control/feature/EssentialSlots`): its cape (with its glowing layer and 3D parts), and its
   wings/back, hat/head, top/suits, pet/shoulders, effect and arm items where TGG Client draws wings, headwear, bodywear, a pet, an
@@ -230,7 +230,7 @@ that lookup answers for that player, now, or within 30 minutes of its last answe
 - **Who sees it:** players running TGG Client, through the same public lookup. Other clients don't know about TGG Client capes.
 
 **Launcher handoff** (`control/store/StoreHandoff`; the launcher's contract is `docs/STORE-INTEGRATION.md`, "Game handoff
-(v1)", on its `store-launcher-sync` branch): `.flint-store.json` in the game directory (the profile folder), written by the
+(v1)", on its `store-launcher-sync` branch): `.tggclient-store.json` in the game directory (the profile folder), written by the
 launcher at every launch and rewritten, atomically, while the game runs whenever the player equips or removes something.
 The game only reads it, and only as a hint: it says which Store to ask and when to ask about you again, never what anyone
 wears, and holds no token or account.
@@ -249,7 +249,7 @@ wears, and holds no token or account.
   asked about again at once (at most once a second), with `Cache-Control: no-cache`, instead of at the next 60 s refresh, and
   an open Cosmetics window reads its list again. The Store
   may still answer from a copy up to 60 s old. A different `storeBaseUrl` starts over with that Store.
-- `-Dflint.store.baseUrl=` overrides the file's Store (development and QA); `equipRevision` still counts.
+- `-Dtggclient.store.baseUrl=` overrides the file's Store (development and QA); `equipRevision` still counts.
 
 ## Nametags and the TGG Client mark (`control/feature/NametagRules`, `TGGPresence`)
 
@@ -264,7 +264,7 @@ team, so its name is the only one. TGG Client never changes a server's own name 
 text display riding a player (never the TGG Client mark). The rules are pure Java (`NametagRules`, every line); a failing hook leaves
 Minecraft's answer.
 
-**Who wears the mark** (`TGGPresence`, `PresenceTargets`, Backend `flint_presence_*`): you, while "TGG Client icon on nametags" is on;
+**Who wears the mark** (`TGGPresence`, `PresenceTargets`, Backend `tggclient_presence_*`): you, while "TGG Client icon on nametags" is on;
 others when TGG Client's services say they announced in the last 15 minutes with "Show I'm on TGG Client" on. Asked about, once a second:
 the player entities in the world (nearest first), then the player list's entries, then the entries the server keeps unlisted
 (servers with their own tab layouts list fake entries and leave real players out); each once, never you, at most 200, and only
@@ -278,10 +278,10 @@ there but you; a server that hides every nametag and draws names only in its own
 write into a server's entities); clients without TGG Client never see marks.
 
 QA: `node qa/tools/mock-presence.mjs --tags UUID=MARK,...` answers lookups on 127.0.0.1:8788 for a QA-only build made with
-`FLINT_SUPABASE_URL=http://127.0.0.1:8788 FLINT_SUPABASE_ANON_KEY=flint-qa-stub` (never shipped), and `qa/.../QaBots` adds remote
+`TGGCLIENT_SUPABASE_URL=http://127.0.0.1:8788 TGGCLIENT_SUPABASE_ANON_KEY=tggclient-qa-stub` (never shipped), and `qa/.../QaBots` adds remote
 players to a single-player world (listed, unlisted or without a list entry), as `~/TGGQA/scripts/nametag-fixes/` does.
 
-## Packs added while playing (`.flint-packs.json`)
+## Packs added while playing (`.tggclient-packs.json`)
 
 The TGG Client app can add resource packs, shader packs and data packs to a profile while its game runs (and remove them); mods
 still need a restart there. The app writes the pack into its folder (a name nothing there has, so a pack the game has open is
@@ -325,7 +325,7 @@ never replaced; renamed into place in one step) and then the handoff, atomically
 The runtime half of Settings → Minecraft → "Automatic Optimization". It exists only where the
 runtime is installed (Minecraft 26.3, 26.2, 26.1.x, 1.21.11 or 1.21.10 with Fabric, while "TGG Client main menu in Minecraft" is on); the
 setting's Java flags are the launcher's (`app/src-tauri/src/perfcore.rs`). It reads
-`config/flint-performance.json` once at start-up. The launcher writes that file at every launch and
+`config/tggclient-performance.json` once at start-up. The launcher writes that file at every launch and
 the runtime never writes it. A missing, corrupt or newer-schema file falls back to defaults. One INFO
 line at start-up lists the config source, the detected performance mods (`Compat`) and the enabled
 modules.
@@ -353,13 +353,13 @@ with `"modules": {"<id>": false}` in the config file):
 **Shared and developer pieces:**
 - `FrameStats` is an allocation-free frame-time ring for future HUD modules. It records nothing until
   something acquires it.
-- `FLINT_DEV_FRAMESTATS=1`, set for the launcher, adds a once-a-minute FPS and frame-time log line in
+- `TGGCLIENT_DEV_FRAMESTATS=1`, set for the launcher, adds a once-a-minute FPS and frame-time log line in
   worlds (`dev.frameStatsLog`).
 - `graphics/` (TGG Client Graphics Core): `GraphicsInfo`, `GpuResourceTracker` (live TGG Client textures by kind)
   and `Preparations` (off-thread work handed to the render thread only when finished). Minecraft calls
   live only in `graphics/platform/` (one class per Minecraft version, in its overlay: 26.3, 26.2, 26.1 and 1.21.11, which 1.21.10 shares), see
   `docs/MULTI_VERSION_PLAN.md`.
-- Developer flags set by hand in `flint-performance.json` survive the launcher's rewrite:
+- Developer flags set by hand in `tggclient-performance.json` survive the launcher's rewrite:
   `dev.fontTiming` logs each TGG Client font set's render-thread cost, `dev.gpuResources` logs TGG Client's live
   textures at each world join and leave.
 - The font hook on `FontManager.getFontSetRaw` returns vanilla's result for every id and allocates

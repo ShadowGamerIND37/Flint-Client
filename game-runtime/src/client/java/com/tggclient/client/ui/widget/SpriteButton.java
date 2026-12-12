@@ -25,7 +25,7 @@ public final class SpriteButton extends Button {
 	public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		String base = sprite.get();
 		String path = isActive() && !isHoveredOrFocused() ? base : base + "_hovered";
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath("flintclient", "no_chat_reports/" + path), getX(), getY(),
+		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath("tgglauncher", "no_chat_reports/" + path), getX(), getY(),
 			getWidth(), getHeight());
 	}
 }

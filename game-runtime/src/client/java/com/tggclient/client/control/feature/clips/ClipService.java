@@ -12,8 +12,8 @@ import org.jspecify.annotations.Nullable;
  * TGGClient's clip threads and comes back through futures, completed off the render thread; hop to the game thread before touching
  * the game).
  *
- * <p>Library: {@code <gameDir>/flint/clips/<id>/} (see {@link ClipInfo}); the rolling buffer lives in
- * {@code <gameDir>/flint/clips/.buffer/} and is never shown. Clips stay until {@link #delete}; export and POV can be repeated
+ * <p>Library: {@code <gameDir>/tggclient/clips/<id>/} (see {@link ClipInfo}); the rolling buffer lives in
+ * {@code <gameDir>/tggclient/clips/.buffer/} and is never shown. Clips stay until {@link #delete}; export and POV can be repeated
  * any number of times.
  */
 public interface ClipService {
@@ -58,7 +58,7 @@ public interface ClipService {
 	/** The export folder: the settings' path when set and usable, else {@link #defaultExportDir}. */
 	Path exportDir();
 
-	/** Default export folder: {@code <gameDir>/flint/clips/exports} (the mod's own folder). */
+	/** Default export folder: {@code <gameDir>/tggclient/clips/exports} (the mod's own folder). */
 	Path defaultExportDir();
 
 	/**
@@ -81,7 +81,7 @@ public interface ClipService {
 
 	/**
 	 * Registers a writer called while a clip is saved, with the clip's folder and the video's wall-clock range
-	 * ({@code System.currentTimeMillis}); POV uses it to write {@code clip.flintpov}. Runs on the save worker.
+	 * ({@code System.currentTimeMillis}); POV uses it to write {@code clip.tggclientpov}. Runs on the save worker.
 	 */
 	void addSidecarWriter(SidecarWriter writer);
 

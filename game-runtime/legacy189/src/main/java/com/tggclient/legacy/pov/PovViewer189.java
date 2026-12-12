@@ -70,7 +70,7 @@ public final class PovViewer189 implements PovViewer.Impl {
 		TGGClient.LOG.warn("TGGClient: POV: " + why, error);
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.gui != null && mc.world != null) {
-			mc.gui.getChat().addMessage(new net.minecraft.text.LiteralText("§6Flint POV: §f" + why));
+			mc.gui.getChat().addMessage(new net.minecraft.text.LiteralText("§6TGGClient POV: §f" + why));
 		}
 	}
 

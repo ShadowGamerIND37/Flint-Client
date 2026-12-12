@@ -238,7 +238,7 @@ class CosmeticParserTest {
 	void emoteBonesSample() throws Refused {
 		CosmeticAnimation a = CosmeticAnimation.parse(bytes(Placeholders.EMOTE), CosmeticLimits.MAX_EMOTE_SECONDS);
 		Clip wave = a.clips().values().iterator().next();
-		assertEquals("flint_test_wave", wave.name());
+		assertEquals("tggclient_test_wave", wave.name());
 		assertEquals(CosmeticAnimation.Loop.ONCE, wave.loop());
 		assertTrue(wave.done(2.1));
 		EmotePose pose = new EmotePose();
@@ -339,8 +339,8 @@ class CosmeticParserTest {
 	 */
 	@Test
 	void referenceModelsLoseHiddenFacesOnly() throws IOException {
-		String dir = System.getenv("FLINT_COSMETICS_REFERENCE");
-		Assumptions.assumeTrue(dir != null && Files.isDirectory(Path.of(dir)), "FLINT_COSMETICS_REFERENCE not set");
+		String dir = System.getenv("TGGCLIENT_COSMETICS_REFERENCE");
+		Assumptions.assumeTrue(dir != null && Files.isDirectory(Path.of(dir)), "TGGCLIENT_COSMETICS_REFERENCE not set");
 		int models = 0;
 		int baked = 0;
 		int visible = 0;
@@ -387,13 +387,13 @@ class CosmeticParserTest {
 	// ---------- the reference cosmetics (a folder on the dev PC; never in the repo) ----------
 
 	/**
-	 * Every geometry and animation in {@code FLINT_COSMETICS_REFERENCE} (a folder of real cosmetics, used only as test input on
+	 * Every geometry and animation in {@code TGGCLIENT_COSMETICS_REFERENCE} (a folder of real cosmetics, used only as test input on
 	 * the dev PC) parses and bakes within the limits, timed. Skipped where the folder isn't set.
 	 */
 	@Test
 	void everyReferenceFileParses() throws IOException {
-		String dir = System.getenv("FLINT_COSMETICS_REFERENCE");
-		Assumptions.assumeTrue(dir != null && Files.isDirectory(Path.of(dir)), "FLINT_COSMETICS_REFERENCE not set");
+		String dir = System.getenv("TGGCLIENT_COSMETICS_REFERENCE");
+		Assumptions.assumeTrue(dir != null && Files.isDirectory(Path.of(dir)), "TGGCLIENT_COSMETICS_REFERENCE not set");
 		List<Path> geometries = new ArrayList<>();
 		List<Path> animations = new ArrayList<>();
 		try (Stream<Path> files = Files.list(Path.of(dir))) {

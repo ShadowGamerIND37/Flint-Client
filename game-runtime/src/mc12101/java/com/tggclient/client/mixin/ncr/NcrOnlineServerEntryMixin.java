@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ServerSelectionList.OnlineServerEntry.class)
 abstract class NcrOnlineServerEntryMixin {
 	@Unique
-	private static final ResourceLocation VERIFIED = ResourceLocation.fromNamespaceAndPath("flintclient", "no_chat_reports/verified_server");
+	private static final ResourceLocation VERIFIED = ResourceLocation.fromNamespaceAndPath("tgglauncher", "no_chat_reports/verified_server");
 	@Shadow
 	@Final
 	private JoinMultiplayerScreen screen;

@@ -77,7 +77,7 @@ public final class QaCapes {
 			csv.append(String.format(Locale.ROOT, "%.5f,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f%n", AT[i] / 1e9, DRAWS[i], DATA[i * 6], DATA[i * 6 + 1],
 				DATA[i * 6 + 2], DATA[i * 6 + 3], DATA[i * 6 + 4], DATA[i * 6 + 5]));
 		}
-		Path out = Path.of(System.getProperty("flintqa.out", "."));
+		Path out = Path.of(System.getProperty("tggclientqa.out", "."));
 		Files.writeString(out.resolve("capes-" + name + ".csv"), csv, StandardCharsets.UTF_8);
 		// Only frames that drew the cape anew (the head of frame k sees frame k-1's drawing).
 		double seconds = (AT[n - 1] - AT[0]) / 1e9;

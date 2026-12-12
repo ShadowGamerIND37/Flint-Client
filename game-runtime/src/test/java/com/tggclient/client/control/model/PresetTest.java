@@ -34,9 +34,9 @@ class PresetTest {
 
 	@Test
 	void balanced() {
-		Layout layout = Preset.BALANCED.create("balanced", "Balanced", HudThemeId.FLINT);
+		Layout layout = Preset.BALANCED.create("balanced", "Balanced", HudThemeId.TGGCLIENT);
 		assertEquals(List.of("fps", "ping", "coordinates", "direction", "armor", "effects"), enabled(layout));
-		assertEquals(HudThemeId.FLINT, Preset.BALANCED.theme());
+		assertEquals(HudThemeId.TGGCLIENT, Preset.BALANCED.theme());
 		assertEquals(HudPlacement.of(Anchor.TOP_RIGHT, 1, 1), layout.module(ModuleId.EFFECTS).placement());
 		assertEquals(HudPlacement.of(Anchor.BOTTOM_RIGHT, 4, 4), layout.module(ModuleId.ARMOR).placement());
 		assertTrue(layout.module(ModuleId.EFFECTS).bool(ModuleSettings.Effects.HIDE_VANILLA_EFFECTS));
@@ -44,11 +44,11 @@ class PresetTest {
 
 	@Test
 	void pvp() {
-		Layout layout = Preset.PVP.create("pvp", "PvP", HudThemeId.FLINT);
+		Layout layout = Preset.PVP.create("pvp", "PvP", HudThemeId.TGGCLIENT);
 		assertEquals(List.of("fps", "ping", "cps", "keystrokes", "armor", "effects"), enabled(layout));
 		assertEquals(HudPlacement.of(Anchor.BOTTOM_LEFT, 4, 40), layout.module(ModuleId.KEYSTROKES).placement());
 		assertEquals("PvP", Preset.PVP.label());
-		assertEquals(HudThemeId.FLINT, Preset.PVP.theme());
+		assertEquals(HudThemeId.TGGCLIENT, Preset.PVP.theme());
 	}
 
 	@Test

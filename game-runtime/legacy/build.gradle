@@ -3,7 +3,7 @@ import groovy.json.JsonSlurper
 // TGG Client's game runtime for an obfuscated Minecraft line (1.21.x), built from the same sources as the 26.x build in ../:
 // Loom's remap plugin with Mojang's names, Java 21, and the shared sources adapted by the line's overlay
 // (../src/mc<line>/shared-sources.rules, see buildSrc/SharedSources). The jar lands where the 26.x lines put theirs:
-// ../build/mc-<line>/libs/flint-game-runtime-<app>+<line>.jar.
+// ../build/mc-<line>/libs/tgglauncher-game-runtime-<app>+<line>.jar.
 //   ./gradlew -p legacy build -Pminecraft_version=1.21.11
 plugins {
 	id "net.fabricmc.fabric-loom-remap" version "${loom_version}"
@@ -32,7 +32,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"flintclient" {
+		"tgglauncher" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
@@ -166,7 +166,7 @@ tasks.named("test") {
 	useJUnitPlatform()
 }
 
-def generatedResources = layout.buildDirectory.dir("generated/flint-resources")
+def generatedResources = layout.buildDirectory.dir("generated/tggclient-resources")
 
 // The launcher's release notes, bundled for the in-game "What's new" card (as in the 26.x build).
 def generateTGGResources = tasks.register("generateTGGResources") {
@@ -178,11 +178,11 @@ def generateTGGResources = tasks.register("generateTGGResources") {
 	doLast {
 		def root = generatedResources.get().asFile
 		root.deleteDir()
-		def target = new File(root, "assets/flintclient/whats_new.json")
+		def target = new File(root, "assets/tgglauncher/whats_new.json")
 		target.parentFile.mkdirs()
 		target.text = notes.text
 		// The release covers the launcher carries (the owner's art, 480x270), for the "What's new" page; linear sampling.
-		def covers = new File(root, "assets/flintclient/textures/gui/whats_new")
+		def covers = new File(root, "assets/tgglauncher/textures/gui/whats_new")
 		covers.mkdirs()
 		(coverDir.listFiles() ?: new File[0]).sort { it.name }.each { png ->
 			def version = (png.name =~ /^tggclient-(\d+\.\d+\.\d+)-cover\.png$/)
@@ -196,8 +196,8 @@ def generateTGGResources = tasks.register("generateTGGResources") {
 
 sourceSets.client.resources.srcDir(generatedResources)
 
-// TGG Client's online services (short profile codes), from FLINT_SUPABASE_URL / FLINT_SUPABASE_ANON_KEY at build time (as in ../).
-apply from: "../flint-services.gradle"
+// TGG Client's online services (short profile codes), from TGGCLIENT_SUPABASE_URL / TGGCLIENT_SUPABASE_ANON_KEY at build time (as in ../).
+apply from: "../tggclient-services.gradle"
 
 processResources {
 	def modVersion = project.version
@@ -218,6 +218,7 @@ processResources {
 
 processClientResources {
 	dependsOn generateTGGResources
+	// Keep a resource-namespace alias for packs and extensions made for older TGGClient builds.
 	// Mixin refuses a compatibility level above the running Java: 1.21.x runs on Java 21, 1.19.x on Java 17 (an overlay's own
 	// mixin config may say JAVA_21 too).
 	def java = javaLevel
@@ -231,7 +232,7 @@ processClientResources {
 	def resourcesOut = destinationDir
 	inputs.files(adaptSharedSources)
 	doLast {
-		["flintclient.client.mixins.json", "flintclient.version.mixins.json"].each { name ->
+		["tgglauncher.client.mixins.json", "tgglauncher.version.mixins.json"].each { name ->
 			def config = new File(resourcesOut, name)
 			if (!config.exists()) {
 				return

@@ -18,7 +18,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Control Center's own settings, in {@code config/flintclient/control-center.json}: sounds, motion,
+ * The Control Center's own settings, in {@code config/tgglauncher/control-center.json}: sounds, motion,
  * accessibility, the HUD's debug-screen rule, the library's favourites and recents, the first-world hint and the
  * active layout. Key bindings are not here: they are Minecraft key mappings, saved in {@code options.txt}.
  *
@@ -28,7 +28,7 @@ import org.jspecify.annotations.Nullable;
  * per frame or per slider step. Getters are allocation-free.
  */
 public final class ControlSettings {
-	public static final String DIR = "flintclient";
+	public static final String DIR = "tgglauncher";
 	public static final String FILE = "control-center.json";
 	public static final int SCHEMA = 1;
 
@@ -76,7 +76,7 @@ public final class ControlSettings {
 	private int hintShows;
 	private boolean menuOpened;
 	private @Nullable String activeLayout;
-	private com.tggclient.client.control.model.MenuTheme menuTheme = com.tggclient.client.control.model.MenuTheme.FLINT;
+	private com.tggclient.client.control.model.MenuTheme menuTheme = com.tggclient.client.control.model.MenuTheme.TGGCLIENT;
 	/** The mods grid as compact rows (two columns) instead of cards. */
 	private boolean compactView;
 	/** Settings sections the player folded away, as {@code "moduleId/Section title"}. */
@@ -86,7 +86,7 @@ public final class ControlSettings {
 	/** {@link GameOptions}' values, by option, in {@link GameOptions#ALL}'s order. */
 	private final Object[] game = new Object[GameOptions.ALL.size()];
 
-	/** Settings under {@code configDir} (Fabric's config folder): {@code configDir/flintclient/control-center.json}. */
+	/** Settings under {@code configDir} (Fabric's config folder): {@code configDir/tgglauncher/control-center.json}. */
 	public ControlSettings(Path configDir) {
 		this(configDir, Clock.systemDefaultZone());
 	}
@@ -145,7 +145,8 @@ public final class ControlSettings {
 		for (int i = 0; i < game.length; i++) {
 			SettingDescriptor<?> option = GameOptions.ALL.get(i);
 			boolean stale = option == GameOptions.CLOCK_24H && !clockChosen;
-			game[i] = option.parse(gameObject == null || stale ? null : gameObject.get(option.id()));
+			JsonElement saved = gameObject == null || stale ? null : gameObject.get(option.id());
+			game[i] = option.parse(saved);
 		}
 	}
 
@@ -211,7 +212,7 @@ public final class ControlSettings {
 			root.addProperty("activeLayout", activeLayout);
 		}
 		// The menu's look and view: written once something differs from TGGClient's defaults (or the file has them already).
-		boolean menuDefaults = menuTheme.equals(com.tggclient.client.control.model.MenuTheme.FLINT) && !compactView && collapsed.isEmpty()
+		boolean menuDefaults = menuTheme.equals(com.tggclient.client.control.model.MenuTheme.TGGCLIENT) && !compactView && collapsed.isEmpty()
 			&& recentColors.isEmpty();
 		if (!menuDefaults || root.has("menu")) {
 			JsonObject menu = JsonFields.child(root, "menu");

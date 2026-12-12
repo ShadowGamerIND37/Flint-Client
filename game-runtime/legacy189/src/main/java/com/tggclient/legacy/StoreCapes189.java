@@ -174,7 +174,7 @@ public final class StoreCapes189 {
 		return out;
 	}
 
-	/** 1.8.9's textures: a dynamic texture of the pixels, registered with the texture manager under {@code flintclient:<name>}. */
+	/** 1.8.9's textures: a dynamic texture of the pixels, registered with the texture manager under {@code tgglauncher:<name>}. */
 	private static final StoreCapes.Textures<Cape> TEXTURES = new StoreCapes.Textures<>() {
 		@Override
 		public Cape upload(String name, int width, int height, int[] argb) {
@@ -193,7 +193,7 @@ public final class StoreCapes189 {
 				TextureUtil.prepare(texture.getGlId(), levels - 1, width, height);
 				uploadLevels(argb.clone(), width, height, levels, smooth);
 			}
-			Identifier id = new Identifier("flintclient", name);
+			Identifier id = new Identifier("tgglauncher", name);
 			Minecraft.getInstance().getTextureManager().register(id, texture);
 			return new Cape(id, texture, com.tggclient.client.platform.Texture.ofGl(texture.getGlId()), levels, smooth);
 		}
@@ -235,7 +235,7 @@ public final class StoreCapes189 {
 					FRAME[0] = null;
 				}
 			}
-			Identifier id = new Identifier("flintclient", name);
+			Identifier id = new Identifier("tgglauncher", name);
 			Minecraft.getInstance().getTextureManager().register(id, texture);
 			return new Cape(id, texture, com.tggclient.client.platform.Texture.ofGl(texture.getGlId()), levels, into.smooth());
 		}
@@ -273,7 +273,7 @@ public final class StoreCapes189 {
 			} finally {
 				FRAME[0] = null;
 			}
-			Identifier id = new Identifier("flintclient", name);
+			Identifier id = new Identifier("tgglauncher", name);
 			Minecraft.getInstance().getTextureManager().register(id, texture);
 			return new Cape(id, texture, com.tggclient.client.platform.Texture.ofGl(texture.getGlId()), 1, true);
 		}
@@ -301,7 +301,7 @@ public final class StoreCapes189 {
 				handoff = h;
 			}
 			StoreEndpoint endpoint = h.endpoint();
-			Path cache = mc.gameDir.toPath().resolve("flint").resolve("cache").resolve("cosmetics");
+			Path cache = mc.gameDir.toPath().resolve("tggclient").resolve("cache").resolve("cosmetics");
 			AssetCache files = AssetCache.forGame(h.assetCacheDir(), cache);
 			service = new StoreCapes<>(new StoreCosmeticsClient(endpoint, StoreCosmeticsClient.http()), files, TEXTURES,
 				StoreCapes.loaderThread());
@@ -388,7 +388,7 @@ public final class StoreCapes189 {
 	}
 
 	/**
-	 * The launcher rewrote its handoff ({@code .flint-store.json}, {@link StoreHandoff}): another Store starts over; a new
+	 * The launcher rewrote its handoff ({@code .tggclient-store.json}, {@link StoreHandoff}): another Store starts over; a new
 	 * {@code equipRevision} asks for your own cosmetics again now, past any cache. What you wear is the Store's answer.
 	 */
 	private static StoreCapes<Cape> handoff(Minecraft mc, StoreCapes<Cape> service, @Nullable UUID self) {

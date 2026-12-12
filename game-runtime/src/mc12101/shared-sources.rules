@@ -33,7 +33,7 @@ replace net.minecraft.network.chat.FontDescription com.tggclient.client.compat.F
 s-in ** new DynamicTexture\((?:\(\) -> (?:"[^"]*"|[^,"])+|\w+::toString), => new DynamicTexture(
 s-in {platform/Texture.java,control/platform/Mc263Overlay.java} super\((?:\(\) -> \w+|\w+::toString), (\w+)\); => super($1);
 # 26.x maps a scissor rectangle through the pose; 1.21.1 takes it as given.
-s-in platform/Frame.java graphics\.enableScissor\( => graphics.flintScissor(
+s-in platform/Frame.java graphics\.enableScissor\( => graphics.tggclientScissor(
 # 1.21.1's GUI scale is a double (always a whole number): compat/Bridges.Window.
 s-in ** \.getGuiScale\(\) => .guiScaleInt()
 s-in platform/AtlasImage.java writeRows\(texture\.getTexture\(\), => writeRows(texture,
@@ -78,7 +78,7 @@ replace Screenshot.takeScreenshot( com.tggclient.client.compat.McCompat.takeScre
 s-in {control/platform/Mc263GameData.java,control/platform/Mc263LookMods.java,control/platform/Mc263Overlay.java} (cooldowns|getCooldowns\(\))\.(isOnCooldown|getCooldownPercent)\((\w+)(\)|, ) => $1.$2($3.getItem()$4
 s-in control/platform/Mc263GameData.java cooldowns\.getCooldownGroup\((\w+(?:\[\w+\])?)\) => net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey($1.getItem())
 # 1.21.1's key categories are translation keys.
-s-in control/platform/ControlKeys.java public static final KeyMapping\.Category CATEGORY = .*; => public static final String CATEGORY = "key.category.flintclient.main";
+s-in control/platform/ControlKeys.java public static final KeyMapping\.Category CATEGORY = .*; => public static final String CATEGORY = "key.category.tgglauncher.main";
 s-in control/platform/Mc263ControlPlatform.java mapping\.getCategory\(\) == KeyMapping\.Category\.(\w+) => KeyMapping.CATEGORY_$1.equals(mapping.getCategory())
 
 # ---------- modules 1.21.1 can't have: their page says why, and they can't be turned on (compat/ModuleAvailability) ----------

@@ -90,13 +90,13 @@ pub fn default_minecraft(env: &Env) -> Option<PathBuf> {
 /// A single folder name from a launcher's records, safe to join to a folder (no separators, `..` or drive).
 pub fn component(name: &str) -> Option<&str> {
     let name = name.trim();
-    (!name.contains(['/', '\\']) && crate::flintpack::clean_path_within(name, 1, 255).is_some()).then_some(name)
+    (!name.contains(['/', '\\']) && crate::tggclientpack::clean_path_within(name, 1, 255).is_some()).then_some(name)
 }
 
 /// A relative path from a launcher's records (`icon.png`, `assets/x.png`), safe to join below a folder.
 pub fn relative(path: &str) -> Option<String> {
     let path = path.trim().replace('\\', "/");
-    crate::flintpack::clean_path_within(&path, 16, 512).map(str::to_owned)
+    crate::tggclientpack::clean_path_within(&path, 16, 512).map(str::to_owned)
 }
 
 /// A launcher's name for a mod loader, any letter case.
@@ -314,7 +314,7 @@ impl DbCopy {
         let stamp = || sources.iter().map(|p| std::fs::metadata(p).ok().map(|m| (m.len(), m.modified().ok()))).collect::<Vec<_>>();
         for _ in 0..4 {
             let before = stamp();
-            let dir = temp.join(format!("flint-import-{}", crate::core::random_hex(6)));
+            let dir = temp.join(format!("tggclient-import-{}", crate::core::random_hex(6)));
             // Removes its folder when dropped, whichever way this attempt ends.
             let mut copy = DbCopy { conn: None, dir };
             std::fs::create_dir_all(&copy.dir).map_err(|_| "TGGClient couldn't prepare a temporary folder to read it.".to_string())?;

@@ -1,5 +1,5 @@
 const OWNER = "ShadowGamerIND37";
-const REPO = "Flint-Client";
+const REPO = "TGGClient";
 const LATEST_RELEASE_API = `https://api.github.com/repos/${OWNER}/${REPO}/releases/latest`;
 
 const navToggle = document.querySelector(".nav-toggle");

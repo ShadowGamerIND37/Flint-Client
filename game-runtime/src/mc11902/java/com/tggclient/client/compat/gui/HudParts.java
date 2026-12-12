@@ -29,7 +29,7 @@ public final class HudParts {
 	public static int air = PLAIN;
 
 	/** Whether TGGClient drew the armor row this frame (Minecraft's is then left out). */
-	public static boolean flintArmor;
+	public static boolean tggclientArmor;
 
 	private HudParts() {
 	}

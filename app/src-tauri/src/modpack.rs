@@ -23,7 +23,7 @@ const MAX_FILE: u64 = 4 * 1024 * 1024 * 1024;
 pub(crate) const MAX_OVERRIDES: u64 = 32 * 1024 * 1024 * 1024;
 
 /// A modpack's (Modrinth or CurseForge) file path inside the profile, or None. Relative, `/`-separated, nothing that climbs
-/// out; then the same rules as a `.flintpack` path (`flintpack::clean_path`): no Windows device names (CON, PRN, AUX, NUL,
+/// out; then the same rules as a `.tggclientpack` path (`tggclientpack::clean_path`): no Windows device names (CON, PRN, AUX, NUL,
 /// COM1–9, LPT1–9, with or without an extension), no part ending in a dot or space, no control characters or `<>:"|?*\`, and
 /// the same length and depth limits.
 pub(crate) fn relative_safe(path: &str) -> Option<PathBuf> {
@@ -42,16 +42,16 @@ pub(crate) fn relative_safe(path: &str) -> Option<PathBuf> {
             _ => return None,
         }
     }
-    crate::flintpack::clean_path(&parts.join("/"))?;
+    crate::tggclientpack::clean_path(&parts.join("/"))?;
     Some(out)
 }
 
 /// Files TGGClient keeps in a profile for itself: its content records (which name the files that roll back,
 /// update and removal act on), backups, staging and kept-aside folders. A modpack never ships these, and
 /// one that tries is ignored for them, so a pack can't plant records that point TGGClient at other files.
-pub(crate) fn flint_owned(rel: &Path) -> bool {
-    let top_level_record = rel.components().count() == 1 && matches!(rel.to_str(), Some("flint-content.json" | "flint-mods.json"));
-    top_level_record || rel.components().any(|c| c.as_os_str().to_str().is_none_or(|part| part.starts_with(".flint")))
+pub(crate) fn tggclient_owned(rel: &Path) -> bool {
+    let top_level_record = rel.components().count() == 1 && matches!(rel.to_str(), Some("tggclient-content.json" | "tggclient-mods.json"));
+    top_level_record || rel.components().any(|c| c.as_os_str().to_str().is_none_or(|part| part.starts_with(".tggclient")))
 }
 
 /// Writes the pack's `overrides/` and `client-overrides/` into `staging`. `limit` caps the bytes actually
@@ -68,7 +68,7 @@ pub(crate) fn extract_folders<R: Read + std::io::Seek>(archive: &mut zip::ZipArc
         let mut entry = archive.by_index(i).map_err(|_| "The modpack file is damaged.".to_string())?;
         let name = entry.name().to_owned();
         let rel = prefixes.iter().find_map(|p| name.strip_prefix(p));
-        let Some(rel) = rel.and_then(relative_safe).filter(|r| !flint_owned(r)) else { continue };
+        let Some(rel) = rel.and_then(relative_safe).filter(|r| !tggclient_owned(r)) else { continue };
         let target = staging.join(&rel);
         if entry.is_dir() {
             std::fs::create_dir_all(&target).map_err(err("Could not apply pack settings"))?;
@@ -131,7 +131,7 @@ async fn run(app: &AppHandle, state: &AppState, job: &str, project_id: &str, ver
     let url = file["url"].as_str().ok_or("No download address")?.to_owned();
 
     let id = random_hex(6);
-    let staging = state.paths.root.join("profiles").join(format!("{id}.flint-importing"));
+    let staging = state.paths.root.join("profiles").join(format!("{id}.tggclient-importing"));
     std::fs::create_dir_all(&staging).map_err(err("Could not prepare the new profile"))?;
     let result = async {
         let pack_path = staging.join(".pack.mrpack");
@@ -168,8 +168,8 @@ async fn run(app: &AppHandle, state: &AppState, job: &str, project_id: &str, ver
         let mut installed_mods = Vec::new();
         for f in &wanted {
             let rel = f["path"].as_str().and_then(relative_safe).ok_or("The modpack lists an unsafe file path.")?;
-            if flint_owned(&rel) {
-                eprintln!("[flint] the modpack lists {}, a file TGGClient keeps for itself; left out", rel.display());
+            if tggclient_owned(&rel) {
+                eprintln!("[tggclient] the modpack lists {}, a file TGGClient keeps for itself; left out", rel.display());
                 continue;
             }
             let downloads: Vec<&str> = f["downloads"].as_array().map(|d| d.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
@@ -303,9 +303,9 @@ mod tests {
         }
     }
 
-    /// The `.flintpack` rules too: nothing Windows would refuse or silently change.
+    /// The `.tggclientpack` rules too: nothing Windows would refuse or silently change.
     #[test]
-    fn modpack_paths_follow_the_flintpack_rules() {
+    fn modpack_paths_follow_the_tggclientpack_rules() {
         let long_part = format!("mods/{}.jar", "a".repeat(252));
         let deep = vec!["d"; 33].join("/");
         for bad in [
@@ -322,12 +322,12 @@ mod tests {
     }
 
     #[test]
-    fn a_modpack_cannot_ship_flints_own_records() {
-        for owned in ["flint-content.json", "flint-mods.json", ".flint-identified.json", ".flint-backup/mod/x.jar", ".flint-staging-j1/a.jar", "mods/.flint-replaced/x.jar", ".flint-backup/sync/1/files/options.txt"] {
-            assert!(flint_owned(&relative_safe(owned).unwrap()), "{owned:?} belongs to TGGClient");
+    fn a_modpack_cannot_ship_tggclients_own_records() {
+        for owned in ["tggclient-content.json", "tggclient-mods.json", ".tggclient-identified.json", ".tggclient-backup/mod/x.jar", ".tggclient-staging-j1/a.jar", "mods/.tggclient-replaced/x.jar", ".tggclient-backup/sync/1/files/options.txt"] {
+            assert!(tggclient_owned(&relative_safe(owned).unwrap()), "{owned:?} belongs to TGGClient");
         }
-        for pack in ["mods/sodium.jar", "config/flint-content.json", "options.txt", "config/sodium-options.json", "resourcepacks/TGGClient Pack.zip", ".fabric/remapped.jar"] {
-            assert!(!flint_owned(&relative_safe(pack).unwrap()), "{pack:?} is ordinary pack content");
+        for pack in ["mods/sodium.jar", "config/tggclient-content.json", "options.txt", "config/sodium-options.json", "resourcepacks/TGGClient Pack.zip", ".fabric/remapped.jar"] {
+            assert!(!tggclient_owned(&relative_safe(pack).unwrap()), "{pack:?} is ordinary pack content");
         }
     }
 
@@ -342,13 +342,13 @@ mod tests {
     }
 
     #[test]
-    fn overrides_skip_flints_records_and_stay_inside_their_limit() {
+    fn overrides_skip_tggclients_records_and_stay_inside_their_limit() {
         let dir = TestDir::new();
         let staging = dir.0.join("staging");
-        let mut archive = pack(&[("overrides/config/a.txt", 10), ("overrides/flint-content.json", 10), ("client-overrides/.flint-identified.json", 10), ("overrides/../escape.txt", 10), ("modrinth.index.json", 2)]);
+        let mut archive = pack(&[("overrides/config/a.txt", 10), ("overrides/tggclient-content.json", 10), ("client-overrides/.tggclient-identified.json", 10), ("overrides/../escape.txt", 10), ("modrinth.index.json", 2)]);
         extract_overrides(&mut archive, &staging, 1000).unwrap();
         assert_eq!(std::fs::read(staging.join("config/a.txt")).unwrap().len(), 10);
-        assert!(!staging.join("flint-content.json").exists() && !staging.join(".flint-identified.json").exists());
+        assert!(!staging.join("tggclient-content.json").exists() && !staging.join(".tggclient-identified.json").exists());
         assert!(!dir.0.join("escape.txt").exists() && !staging.join("modrinth.index.json").exists());
 
         // The limit counts what is really written, across files.

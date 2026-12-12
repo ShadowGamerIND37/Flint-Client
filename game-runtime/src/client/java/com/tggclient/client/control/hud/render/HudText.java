@@ -27,8 +27,8 @@ class HudText {
 	}
 
 	/** Per style, in {@link HudThemeId} order: TGGClient, Classic, Minimal. */
-	HudText(String flint, String classic, String minimal) {
-		this.text = new String[] {flint, classic, minimal};
+	HudText(String tggclient, String classic, String minimal) {
+		this.text = new String[] {tggclient, classic, minimal};
 	}
 
 	/** The line to draw in face {@code faceIndex} on {@code surface}. */

@@ -98,9 +98,9 @@ public final class Mc263Cosmetics {
 
 	/** A local renderer always exists; when Store capes starts, it is rebound to their verified lookup/cache service. */
 	static @Nullable ModelCosmetics<Texture> service() {
-		Path freeRoot = Minecraft.getInstance().gameDirectory.toPath().resolve("flint").resolve("cosmetics").toAbsolutePath().normalize();
-		Path configDir = com.tggclient.client.control.feature.Features.flintDir();
-		Path freeConfig = (configDir == null ? Path.of("config", "flintclient") : configDir).resolve("free-cosmetics.json");
+		Path freeRoot = Minecraft.getInstance().gameDirectory.toPath().resolve("tggclient").resolve("cosmetics").toAbsolutePath().normalize();
+		Path configDir = com.tggclient.client.control.feature.Features.tggclientDir();
+		Path freeConfig = (configDir == null ? Path.of("config", "tgglauncher") : configDir).resolve("free-cosmetics.json");
 		com.tggclient.client.control.feature.FreeCosmetics.load(freeRoot, freeConfig);
 		StoreCapes<?> capes = StoreCapes.shared();
 		ModelCosmetics<Texture> s = service;
@@ -108,7 +108,7 @@ public final class Mc263Cosmetics {
 			if (s != null) {
 				s.clear();
 			}
-			Path cache = Minecraft.getInstance().gameDirectory.toPath().resolve("flint").resolve("cache").resolve("cosmetics3d");
+			Path cache = Minecraft.getInstance().gameDirectory.toPath().resolve("tggclient").resolve("cache").resolve("cosmetics3d");
 			com.tggclient.client.control.store.StoreEndpoint endpoint = capes == null
 				? java.util.Objects.requireNonNullElse(com.tggclient.client.control.store.StoreEndpoint.fromProperty(),
 					com.tggclient.client.control.store.StoreEndpoint.defaults()) : capes.client().endpoint();
@@ -218,7 +218,7 @@ public final class Mc263Cosmetics {
 		}
 	}
 
-	/** Dev items ({@code -Dflint.cosmetics.dev}) and the Cosmetics window's preview, on you (and dev items for all, on everyone). */
+	/** Dev items ({@code -Dtggclient.cosmetics.dev}) and the Cosmetics window's preview, on you (and dev items for all, on everyone). */
 	private static void wearDev(ModelCosmetics<Texture> s) {
 		if (!devRead) {
 			devRead = true;
@@ -253,7 +253,7 @@ public final class Mc263Cosmetics {
 	}
 
 	/**
-	 * Dev tours: the dev items of subfolder {@code set} of the {@code -Dflint.cosmetics.dev} folder instead ("" for the folder
+	 * Dev tours: the dev items of subfolder {@code set} of the {@code -Dtggclient.cosmetics.dev} folder instead ("" for the folder
 	 * itself). Answers what was read.
 	 */
 	public static String devSet(String set) {
@@ -419,15 +419,15 @@ public final class Mc263Cosmetics {
 
 	/**
 	 * The faces of solid boxes turned away from the eye are left out ({@link com.tggclient.client.cosmetics.HiddenFaces}):
-	 * on unless {@code -Dflint.cosmetics.hiddenFaces=false}.
+	 * on unless {@code -Dtggclient.cosmetics.hiddenFaces=false}.
 	 */
-	static boolean hiddenFaces = !"false".equals(System.getProperty("flint.cosmetics.hiddenFaces"));
+	static boolean hiddenFaces = !"false".equals(System.getProperty("tggclient.cosmetics.hiddenFaces"));
 	/**
 	 * Blended faces put in order by TGGClient ({@link SortedFaces}) instead of sorted by Minecraft: on unless {@code
-	 * -Dflint.cosmetics.sortedFaces=false}, and off with Iris (a shader pack draws the world again for its shadows, where Minecraft's
+	 * -Dtggclient.cosmetics.sortedFaces=false}, and off with Iris (a shader pack draws the world again for its shadows, where Minecraft's
 	 * own sorting is kept).
 	 */
-	static boolean sortedFaces = !"false".equals(System.getProperty("flint.cosmetics.sortedFaces"))
+	static boolean sortedFaces = !"false".equals(System.getProperty("tggclient.cosmetics.sortedFaces"))
 		&& !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris");
 	/** Iris's "rendering the shadow pass" (the world drawn again from the sun): null without Iris. */
 	private static final java.lang.invoke.@Nullable MethodHandle IRIS_SHADOW;

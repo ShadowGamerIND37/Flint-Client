@@ -23,14 +23,14 @@ public enum Preset implements Labelled {
 	MINIMAL("Minimal", HudThemeId.MINIMAL, List.of(
 		new Entry(ModuleId.FPS, HudPlacement.of(Anchor.TOP_LEFT, 4, 4)),
 		new Entry(ModuleId.COORDINATES, HudPlacement.of(Anchor.TOP_LEFT, 4, 19)))),
-	BALANCED("Balanced", HudThemeId.FLINT, List.of(
+	BALANCED("Balanced", HudThemeId.TGGCLIENT, List.of(
 		new Entry(ModuleId.FPS, HudPlacement.of(Anchor.TOP_LEFT, 4, 4)),
 		new Entry(ModuleId.PING, HudPlacement.of(Anchor.TOP_RIGHT, 4, 4)),
 		new Entry(ModuleId.COORDINATES, HudPlacement.of(Anchor.TOP_LEFT, 4, 19)),
 		new Entry(ModuleId.DIRECTION, HudPlacement.of(Anchor.TOP_LEFT, 4, 54)),
 		new Entry(ModuleId.EFFECTS, HudPlacement.of(Anchor.TOP_RIGHT, 1, 1)),
 		new Entry(ModuleId.ARMOR, HudPlacement.of(Anchor.BOTTOM_RIGHT, 4, 4)))),
-	PVP("PvP", HudThemeId.FLINT, List.of(
+	PVP("PvP", HudThemeId.TGGCLIENT, List.of(
 		new Entry(ModuleId.FPS, HudPlacement.of(Anchor.TOP_LEFT, 4, 4)),
 		new Entry(ModuleId.PING, HudPlacement.of(Anchor.TOP_RIGHT, 4, 4)),
 		new Entry(ModuleId.CPS, HudPlacement.of(Anchor.TOP_LEFT, 4, 19)),

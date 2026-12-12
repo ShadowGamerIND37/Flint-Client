@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * One of TGGClient's bundled typefaces at a size of the caller's choosing, for text that scales in steps
  * (HUD modules at 0.75×, 1.25×, ...). Like the {@link TGGFonts} roles it is rasterised once per pixel
- * scale, so it stays crisp: the font {@code flintclient:scaled_<file>_<size×100>_<scale>} is registered
+ * scale, so it stays crisp: the font {@code tgglauncher:scaled_<file>_<size×100>_<scale>} is registered
  * with the same names {@code FontManagerMixin} resolves, and its font set is only created when it is
  * first drawn.
  *

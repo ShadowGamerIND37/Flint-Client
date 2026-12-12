@@ -30,7 +30,7 @@ class LayoutMigrationTest {
 	/** The previous TGGClient's own output for a few changed modules (every setting written, as it always did). */
 	private static final String OLD_FILE = """
 		{"schema": 1, "id": "old", "name": "Old",
-		 "appearance": {"theme": "flint", "textColor": "default", "padding": 3},
+		 "appearance": {"theme": "tggclient", "textColor": "default", "padding": 3},
 		 "modules": {
 		   "fps": {"enabled": true, "settings": {"showLow": true},
 		           "hud": {"anchor": "TOP_LEFT", "x": 4.0, "y": 4.0, "scale": 1.0, "appearance": {"showLabel": false}}},
@@ -90,7 +90,7 @@ class LayoutMigrationTest {
 
 	@Test
 	void aMigratedFileIsNotDirtyUntilSomethingChanges(@TempDir Path config) throws Exception {
-		Path layouts = config.resolve("flintclient").resolve("layouts");
+		Path layouts = config.resolve("tgglauncher").resolve("layouts");
 		Files.createDirectories(layouts);
 		Files.writeString(layouts.resolve("old.json"), OLD_FILE);
 		ControlSettings settings = new ControlSettings(config);

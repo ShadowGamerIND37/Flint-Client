@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(InputConstants.class)
 abstract class InputConstantsMixin {
 	@Inject(method = "isKeyDown", at = @At("HEAD"), cancellable = true, require = 1)
-	private static void flintqa$held(Window window, int key, CallbackInfoReturnable<Boolean> callback) {
+	private static void tggclientqa$held(Window window, int key, CallbackInfoReturnable<Boolean> callback) {
 		if (TGGQa.ENABLED && QaInput.held(key)) {
 			callback.setReturnValue(true);
 		}

@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
 	@Inject(method = "tick", at = @At("HEAD"))
-	private void flintqa$tick(CallbackInfo ci) {
+	private void tggclientqa$tick(CallbackInfo ci) {
 		if (TGGQa.ENABLED) {
 			TGGQa.tick((Minecraft) (Object) this);
 		}

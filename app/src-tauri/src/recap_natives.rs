@@ -197,7 +197,7 @@ mod tests {
 
     #[test]
     fn installed_needs_every_jar_at_its_size() {
-        let root = std::env::temp_dir().join(format!("flint-recap-test-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("tggclient-recap-test-{}", std::process::id()));
         let dir = folder(&root);
         std::fs::create_dir_all(&dir).unwrap();
         assert!(installed(&root).is_none());

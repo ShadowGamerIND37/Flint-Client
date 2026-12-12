@@ -78,7 +78,7 @@ export function EditProfile({ profile, onClose }: { profile: Profile | null; onC
   const live = profile ? (store.profiles.find((p) => p.id === profile.id) ?? profile) : null;
   const [name, setName] = useState("");
   const [mode, setMode] = useState<Mode>("version");
-  const [item, setItem] = useState("item/flint_and_steel");
+  const [item, setItem] = useState("item/tggclient_and_steel");
   const [glyph, setGlyph] = useState("flame");
   const [color, setColor] = useState("ember");
   const [busy, setBusy] = useState(false);

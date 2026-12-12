@@ -14,21 +14,21 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A tour's own look for the QA player (offline, so it has only a default skin and no cape): a built-in skin texture, its
- * model and a cape texture, from {@code call com.tggclient.qa.QaSkin.set entity/player/wide/steve wide flintqa:qa_cape}
+ * model and a cape texture, from {@code call com.tggclient.qa.QaSkin.set entity/player/wide/steve wide tggclientqa:qa_cape}
  * ("none" for no cape) until {@code clear}. The test cape ships in this jar (the QA game has no Fabric API to load mod
  * assets): {@link #loadCape} registers it, so a mannequin's profile can name it too. Dev-only, like the rest of this mod.
  */
 public final class QaSkin {
-	private static final Identifier CAPE = Identifier.fromNamespaceAndPath("flintqa", "qa_cape");
+	private static final Identifier CAPE = Identifier.fromNamespaceAndPath("tggclientqa", "qa_cape");
 	private static volatile @Nullable PlayerSkin skin;
 
 	private QaSkin() {
 	}
 
-	/** Registers the test cape ({@code flintqa:qa_cape}) with the game's textures. Client thread. */
+	/** Registers the test cape ({@code tggclientqa:qa_cape}) with the game's textures. Client thread. */
 	public static String loadCape() {
 		Identifier path = new ClientAsset.ResourceTexture(CAPE).texturePath();
-		try (InputStream in = QaSkin.class.getResourceAsStream("/assets/flintqa/textures/qa_cape.png")) {
+		try (InputStream in = QaSkin.class.getResourceAsStream("/assets/tggclientqa/textures/qa_cape.png")) {
 			if (in == null) {
 				return "no cape in the QA jar";
 			}

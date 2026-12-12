@@ -32,7 +32,7 @@ public final class MenuBlend {
 	static final float DRIFT = 0.035F;
 
 	/** Going to Vanilla: TGGClient's menu, drawn over Minecraft's title screen while it fades. */
-	private static @Nullable TGGTitleScreen leavingFlint;
+	private static @Nullable TGGTitleScreen leavingTGGClient;
 	/** Coming back to TGGClient: Minecraft's title screen, drawn under TGGClient's menu while it fades in. */
 	private static @Nullable Screen leavingVanilla;
 	private static long start;
@@ -48,14 +48,14 @@ public final class MenuBlend {
 		MenuToggle.slideTo(true);
 		TGGTitleScreen.remember(true);
 		if (!Motion.reduced()) {
-			leavingFlint = from;
+			leavingTGGClient = from;
 			start = Util.getMillis();
 		}
 		Minecraft.getInstance().gui.setScreen(new TitleScreen());
 	}
 
 	/** The switch on Minecraft's title screen picked TGGClient: TGGClient's menu is shown at once and fades in over it. */
-	public static void toFlint(Screen from) {
+	public static void toTGGClient(Screen from) {
 		finish();
 		MenuToggle.slideTo(false);
 		TGGTitleScreen.remember(false);
@@ -74,12 +74,12 @@ public final class MenuBlend {
 
 	/** True while {@code screen} is TGGClient's menu fading away (it keeps what it draws until the blend ends). */
 	static boolean leaving(TGGTitleScreen screen) {
-		return leavingFlint == screen;
+		return leavingTGGClient == screen;
 	}
 
 	/** True while TGGClient's menu dissolves over Minecraft's title screen (the switch and cards there are drawn after it). */
 	public static boolean coveringVanilla() {
-		return leavingFlint != null;
+		return leavingTGGClient != null;
 	}
 
 	/** How far the blend is (0..1, linear). */
@@ -93,11 +93,11 @@ public final class MenuBlend {
 
 	/** Ends the blend: the menu left behind is let go. */
 	static void finish() {
-		TGGTitleScreen flint = leavingFlint;
-		leavingFlint = null;
+		TGGTitleScreen tggclient = leavingTGGClient;
+		leavingTGGClient = null;
 		leavingVanilla = null;
-		if (flint != null) {
-			flint.ghostDone();
+		if (tggclient != null) {
+			tggclient.ghostDone();
 		}
 	}
 
@@ -106,7 +106,7 @@ public final class MenuBlend {
 	 * screen's TGGClient parts ({@code extras}: the switch and the cards), which stay sharp on top.
 	 */
 	public static void paintOverVanilla(GuiGraphicsExtractor graphics, List<MenuScaled> extras, int mouseX, int mouseY, float partialTick) {
-		TGGTitleScreen ghost = leavingFlint;
+		TGGTitleScreen ghost = leavingTGGClient;
 		if (drawingGhost || ghost == null) {
 			return;
 		}
@@ -165,12 +165,12 @@ public final class MenuBlend {
 	}
 
 	/** How much of TGGClient's artwork shows while it comes in over Minecraft's menu (1 when it isn't blending). */
-	static float flintShown() {
+	static float tggclientShown() {
 		return leavingVanilla == null ? 1.0F : Motion.smooth(raw());
 	}
 
 	/** How much of TGGClient's controls show while its menu comes in: they come last (1 when it isn't blending). */
-	static float flintControlsShown() {
+	static float tggclientControlsShown() {
 		return leavingVanilla == null ? 1.0F : Motion.smooth(Math.max(0.0F, (raw() - (1.0F - CONTROLS)) / CONTROLS));
 	}
 }

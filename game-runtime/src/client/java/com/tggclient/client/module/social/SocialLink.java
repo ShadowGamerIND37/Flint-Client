@@ -1095,7 +1095,7 @@ public final class SocialLink implements FriendsClient.Source {
 		return id != null && id.matches("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}") ? id.toLowerCase(Locale.ROOT) : null;
 	}
 
-	/** An error as TGGClient codes it ({@code not_on_flint}, {@code offline}…): letters, digits and underscores, short. */
+	/** An error as TGGClient codes it ({@code not_on_tggclient}, {@code offline}…): letters, digits and underscores, short. */
 	public static String code(String error) {
 		StringBuilder out = new StringBuilder();
 		for (int i = 0; i < error.length() && out.length() < 40; i++) {

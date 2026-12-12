@@ -1,12 +1,12 @@
 # TGG Client's free local cosmetics
 
-TGG Client includes an original, no-purchase starter set of 3D cosmetics: Aurora Wings, Sky Crown, Mint Aura, Cloud Pet, Prism Shield, Solar Gloves and Traveller Bodywear. These assets were made for TGG Client, are not copied from Lunar Client, and are dedicated under CC0 1.0; see `game-runtime/src/client/resources/META-INF/licenses/CC0-1.0-TGG-Client-Free-Cosmetics.txt`. They are installed on first cosmetics initialization under `<game directory>/flint/cosmetics/`; existing files there are never overwritten.
+TGG Client includes an original, no-purchase starter set of 3D cosmetics: Aurora Wings, Sky Crown, Mint Aura, Cloud Pet, Prism Shield, Solar Gloves and Traveller Bodywear. These assets were made for TGG Client, are not copied from Lunar Client, and are dedicated under CC0 1.0; see `game-runtime/src/client/resources/META-INF/licenses/CC0-1.0-TGG-Client-Free-Cosmetics.txt`. They are installed on first cosmetics initialization under `<game directory>/tggclient/cosmetics/`; existing files there are never overwritten.
 
-Open the **Cosmetics** window, choose the corresponding category in **Owned cosmetics**, select a starter item and press **Equip**. Local choices work offline, persist in `config/flintclient/free-cosmetics.json`, and do not contact the Store or transmit a cosmetic selection to other players. Like TGG Client's other 3D cosmetics, they render locally. Turning off the game's **Show cosmetics** setting hides them.
+Open the **Cosmetics** window, choose the corresponding category in **Owned cosmetics**, select a starter item and press **Equip**. Local choices work offline, persist in `config/tgglauncher/free-cosmetics.json`, and do not contact the Store or transmit a cosmetic selection to other players. Like TGG Client's other 3D cosmetics, they render locally. Turning off the game's **Show cosmetics** setting hides them.
 
 ## Add a local model pack
 
-Each direct child folder of `<game directory>/flint/cosmetics/` can be one pack. TGG Client reads this folder when its cosmetics renderer starts; restart the game after adding or editing packs:
+Each direct child folder of `<game directory>/tggclient/cosmetics/` can be one pack. TGG Client reads this folder when its cosmetics renderer starts; restart the game after adding or editing packs:
 
 ```text
 my-pack/

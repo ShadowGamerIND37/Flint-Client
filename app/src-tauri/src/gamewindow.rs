@@ -3,7 +3,7 @@
 //! maximized, or windowed at the same size and place (kept on a monitor that is still there, never larger than it).
 //! A profile that has never been played opens maximized (windowed, filling the work area; never exclusive
 //! fullscreen) unless the player set Minecraft's own fullscreen option. While the game runs TGGClient notes where its
-//! window is (a moment after each change, and as it closes) in `flint-window.json` in the profile's game folder,
+//! window is (a moment after each change, and as it closes) in `tggclient-window.json` in the profile's game folder,
 //! so a crash keeps the last state too.
 //!
 //! The game's window is found from outside, by its process, so it works the same on every Minecraft
@@ -21,7 +21,7 @@ use tauri::{AppHandle, Manager};
 /// TGGClient steps aside at once).
 #[cfg(windows)]
 pub const WINDOW_WAIT: std::time::Duration = std::time::Duration::from_secs(60);
-const TRAY_ID: &str = "flint-game";
+const TRAY_ID: &str = "tggclient-game";
 
 /// Settings → General → "When the game starts".
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -159,7 +159,7 @@ pub fn hidden_in_tray(app: &AppHandle) -> bool {
 }
 
 /// The settings for this launch, read once, and where the game's window goes: as it was when the game last closed
-/// (`flint-window.json`), else maximized as Settings asks. A saved state's fullscreen is also written into Minecraft's
+/// (`tggclient-window.json`), else maximized as Settings asks. A saved state's fullscreen is also written into Minecraft's
 /// own options.txt (`fullscreen:`), which every version reads as it opens its window: call before the game starts.
 pub fn launch_choices(state: &AppState, game_dir: &Path) -> (OnStart, Place) {
     let settings = load_settings(state);
@@ -184,7 +184,7 @@ pub fn opening_size(_place: Place) -> Option<(i32, i32)> {
 }
 
 /// The file in a profile's game folder that keeps how its game window was when the game last closed.
-pub const STATE_FILE: &str = "flint-window.json";
+pub const STATE_FILE: &str = "tggclient-window.json";
 
 /// How the game's window was: windowed, maximized, or fullscreen (Minecraft's own: exclusive or TGGClient's borderless).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -320,8 +320,8 @@ pub fn report(app: &AppHandle) -> Value {
     let window = app.get_webview_window("main");
     serde_json::json!({
         "gameWindows": games,
-        "flintMinimized": window.as_ref().and_then(|w| w.is_minimized().ok()),
-        "flintVisible": window.as_ref().and_then(|w| w.is_visible().ok()),
+        "tggclientMinimized": window.as_ref().and_then(|w| w.is_minimized().ok()),
+        "tggclientVisible": window.as_ref().and_then(|w| w.is_visible().ok()),
     })
 }
 
@@ -694,7 +694,7 @@ mod tests {
     }
 
     #[test]
-    fn flint_minimizes_unless_told_otherwise() {
+    fn tggclient_minimizes_unless_told_otherwise() {
         assert_eq!(OnStart::from_settings(&json!({})), OnStart::Minimize);
         assert_eq!(OnStart::from_settings(&json!({ "minimizeOnLaunch": false })), OnStart::Minimize, "the old switch is retired");
         assert_eq!(OnStart::from_settings(&json!({ "gameStartBehavior": "keep" })), OnStart::KeepOpen);

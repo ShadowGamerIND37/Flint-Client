@@ -189,9 +189,9 @@ async fn a_request_accepted_makes_two_friends_with_events_on_both_sides() {
     let rig = rig().await;
     rig.steve().await;
     rig.alex().await;
-    assert_eq!(rig.steve.request(&rig.steve_mc, "Nobody").await, Err(Fail::Refused("not_on_flint".into())));
+    assert_eq!(rig.steve.request(&rig.steve_mc, "Nobody").await, Err(Fail::Refused("not_on_tggclient".into())));
     assert_eq!(rig.steve.request(&rig.steve_mc, "steve").await, Err(Fail::Refused("self".into())));
-    assert_eq!(rig.steve.request(&rig.steve_mc, "not a name!").await, Err(Fail::Refused("not_on_flint".into())));
+    assert_eq!(rig.steve.request(&rig.steve_mc, "not a name!").await, Err(Fail::Refused("not_on_tggclient".into())));
 
     let found = rig.steve.search(&rig.steve_mc, "al").await.unwrap();
     assert_eq!(found.iter().map(|p| (p.uuid.as_str(), p.relation.as_str(), p.accepts)).collect::<Vec<_>>(), [(ALEX, "none", true)]);
@@ -413,7 +413,7 @@ async fn offline_keeps_the_last_state_and_retries() {
 }
 
 #[tokio::test]
-async fn switching_accounts_starts_over_and_signing_out_of_flint_ends_the_session() {
+async fn switching_accounts_starts_over_and_signing_out_of_tggclient_ends_the_session() {
     let rig = rig().await;
     rig.friends().await;
     assert_eq!(rig.steve.snapshot().friends.len(), 1);
@@ -721,7 +721,7 @@ async fn a_challenge_that_ran_out_on_the_way_is_replaced_once() {
 }
 
 #[tokio::test]
-async fn switching_accounts_keeps_each_accounts_session_and_signing_out_of_flint_ends_it() {
+async fn switching_accounts_keeps_each_accounts_session_and_signing_out_of_tggclient_ends_it() {
     let (fake, steve_mc, _) = steve_keeping().await;
     let steve = social(&fake);
     steve.step(&steve_mc).await;
@@ -772,7 +772,7 @@ async fn a_long_history_never_replays_as_new_messages_after_a_start() {
 // ---------- Friends in the game (game.rs) ----------
 
 #[test]
-fn a_game_has_friends_only_as_flints_active_microsoft_account() {
+fn a_game_has_friends_only_as_tggclients_active_microsoft_account() {
     use super::game::{gate, Gate};
     assert_eq!(gate(Some((&fake::dashed(STEVE), false)), STEVE), Gate::Ready, "either spelling of the active account");
     assert_eq!(gate(Some((ALEX, false)), STEVE), Gate::OtherAccount);
@@ -826,8 +826,8 @@ async fn a_games_actions_run_as_the_pages_do() {
     rig.alex().await;
     let ask = |action: GameAction| act(&rig.steve, &rig.steve_mc, action);
     assert_eq!(ask(GameAction::Request { name: "alex".into() }).await.unwrap(), json!({ "result": "sent" }));
-    assert_eq!(ask(GameAction::Request { name: "nobody_here".into() }).await, Err(Fail::Refused("not_on_flint".into())));
-    assert_eq!(ask(GameAction::Request { name: "../../x".into() }).await, Err(Fail::Refused("not_on_flint".into())));
+    assert_eq!(ask(GameAction::Request { name: "nobody_here".into() }).await, Err(Fail::Refused("not_on_tggclient".into())));
+    assert_eq!(ask(GameAction::Request { name: "../../x".into() }).await, Err(Fail::Refused("not_on_tggclient".into())));
     rig.steve().await;
     let request = rig.steve.snapshot().outgoing[0].id.clone();
     assert_eq!(ask(GameAction::Cancel { id: request }).await.unwrap(), json!({}));

@@ -31,7 +31,7 @@ public abstract class GameMenuScreenMixin extends Screen {
 
 	/** The "TGGClient Pause Screen" button TGGClient adds at the top right of Minecraft's pause menu (when the player chose it). */
 	@Unique
-	private static final int FLINT_PAUSE = 31_102_012;
+	private static final int TGGCLIENT_PAUSE = 31_102_012;
 
 	/** On Minecraft's own pause menu (the player chose it): a small "TGGClient Pause Screen" button at the top right to go back. */
 	@Inject(method = "init", at = @At("TAIL"))
@@ -39,12 +39,12 @@ public abstract class GameMenuScreenMixin extends Screen {
 		if (com.tggclient.client.platform.PauseHost.probing() || ((Object) this).getClass() != GameMenuScreen.class) {
 			return;
 		}
-		buttons.add(new ButtonWidget(FLINT_PAUSE, width - 6 - 110, 6, 110, 20, "TGGClient Pause Screen"));
+		buttons.add(new ButtonWidget(TGGCLIENT_PAUSE, width - 6 - 110, 6, 110, 20, "TGGClient Pause Screen"));
 	}
 
 	@Inject(method = "buttonClicked", at = @At("HEAD"), cancellable = true)
 	private void tgg$confirmLeave(ButtonWidget button, CallbackInfo ci) {
-		if (button.id == FLINT_PAUSE) {
+		if (button.id == TGGCLIENT_PAUSE) {
 			ci.cancel();
 			com.tggclient.client.platform.PauseHost.remember(false);
 			Minecraft.getInstance().openScreen(new GameMenuScreen());

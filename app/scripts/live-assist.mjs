@@ -2,19 +2,19 @@
 // Live end-to-end check of TGG Client AI against a deployed STAGING gateway. Nothing is installed.
 //
 // One request:
-//   FLINT_AI_GATEWAY_URL=https://<staging>.workers.dev FLINT_AI_ACCESS_KEY=<staging key> \
+//   TGGCLIENT_AI_GATEWAY_URL=https://<staging>.workers.dev TGGCLIENT_AI_ACCESS_KEY=<staging key> \
 //     node scripts/live-assist.mjs 26.3 "Best FPS and PvP mods for Minecraft 26.3 Fabric."
 // The evaluation set (src/lib/assistEvalSet.ts), with a precision table and every wrong pick:
-//   FLINT_AI_GATEWAY_URL=… FLINT_AI_ACCESS_KEY=… node scripts/live-assist.mjs --eval 1.21.11 [--smart] [--only fps,shaders] [--record answers.json]
+//   TGGCLIENT_AI_GATEWAY_URL=… TGGCLIENT_AI_ACCESS_KEY=… node scripts/live-assist.mjs --eval 1.21.11 [--smart] [--only fps,shaders] [--record answers.json]
 //   (--smart also runs TGG Client's smart search for each request; --smart-only runs only that, with no gateway and no model calls;
 //    --replay answers.json re-runs answers saved by --record through the current planner and resolver, also without model calls.)
 //
 // 1. Asks the gateway's /v1/intents (staging-direct: the access key stands in for a Mojang session),
-//    as a random test player (x-flint-test-player) for every request, so no real player's quota is used.
+//    as a random test player (x-tggclient-test-player) for every request, so no real player's quota is used.
 // 2. Plans Modrinth requests with the app's own planner (src/lib/assistPlan.ts); a forgotten-project
 //    lookup searches Modrinth for each described feature, as the app does.
-// 3. Runs TGG Client's real Rust resolver (debug build, FLINT_SELFTEST=resolve) in a temporary data folder
-//    (under FLINT_LIVE_TMP when set).
+// 3. Runs TGG Client's real Rust resolver (debug build, TGGCLIENT_SELFTEST=resolve) in a temporary data folder
+//    (under TGGCLIENT_LIVE_TMP when set).
 // 4. Re-checks every chosen download on Modrinth: it must list this Minecraft version and loader.
 // The access key is read from the environment and never printed. One model call per request (two
 // if the model's first answer is malformed); the evaluation set is 9 requests.
@@ -37,19 +37,19 @@ const replay = evalMode && option("--replay") ? Object.fromEntries(JSON.parse(re
 const smartOnly = evalMode && (flag("--smart-only") || !!replay);
 const positional = args.filter((a, i) => !a.startsWith("--") && !["--only", "--record", "--replay"].includes(args[i - 1]));
 const version = positional[0] ?? (evalMode ? "1.21.11" : undefined);
-const gateway = (process.env.FLINT_AI_GATEWAY_URL ?? "").replace(/\/+$/, "");
-const key = process.env.FLINT_AI_ACCESS_KEY ?? "";
+const gateway = (process.env.TGGCLIENT_AI_GATEWAY_URL ?? "").replace(/\/+$/, "");
+const key = process.env.TGGCLIENT_AI_ACCESS_KEY ?? "";
 if (!version || (!evalMode && positional.length < 2) || (!smartOnly && (!gateway.startsWith("https://") || key.length < 32))) {
-  console.error("usage: FLINT_AI_GATEWAY_URL=https://… FLINT_AI_ACCESS_KEY=… node scripts/live-assist.mjs <version> <request…>\n       … node scripts/live-assist.mjs --eval [version] [--smart] [--only id,…] [--record file.json]");
+  console.error("usage: TGGCLIENT_AI_GATEWAY_URL=https://… TGGCLIENT_AI_ACCESS_KEY=… node scripts/live-assist.mjs <version> <request…>\n       … node scripts/live-assist.mjs --eval [version] [--smart] [--only id,…] [--record file.json]");
   process.exit(2);
 }
 // Staging only: production refuses the access key anyway, but this script must never spend a real player's searches.
-if (!smartOnly && !/staging/i.test(new URL(gateway).hostname) && process.env.FLINT_ALLOW_ANY_GATEWAY !== "1") {
-  console.error("refusing: FLINT_AI_GATEWAY_URL is not a staging gateway (set FLINT_ALLOW_ANY_GATEWAY=1 to override)");
+if (!smartOnly && !/staging/i.test(new URL(gateway).hostname) && process.env.TGGCLIENT_ALLOW_ANY_GATEWAY !== "1") {
+  console.error("refusing: TGGCLIENT_AI_GATEWAY_URL is not a staging gateway (set TGGCLIENT_ALLOW_ANY_GATEWAY=1 to override)");
   process.exit(2);
 }
-const UA = { "User-Agent": "TGGClient/1.0 (https://github.com/ShadowGamerIND37/Flint-Client)" };
-const BIN = fileURLToPath(new URL("../src-tauri/target.noindex/debug/flint-app", import.meta.url));
+const UA = { "User-Agent": "TGGClient/1.0 (https://github.com/ShadowGamerIND37/TGGClient)" };
+const BIN = fileURLToPath(new URL("../src-tauri/target.noindex/debug/tggclient-app", import.meta.url));
 const FACETS = {
   mod: (v) => [["project_type:mod"], ["categories:fabric"], [`versions:${v}`], ["client_side:required", "client_side:optional"]],
   resourcepack: (v) => [["project_type:resourcepack"], [`versions:${v}`]],
@@ -63,7 +63,7 @@ async function askGateway(prompt) {
   const started = Date.now();
   const response = await fetch(`${gateway}/v1/intents`, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-flint-access": key, "x-flint-test-player": randomBytes(16).toString("hex") },
+    headers: { "content-type": "application/json", "x-tggclient-access": key, "x-tggclient-test-player": randomBytes(16).toString("hex") },
     body: JSON.stringify({ requestId: `eval-${randomBytes(8).toString("hex")}`, prompt, gameVersion: version, loader: "fabric", installed: [] }),
   });
   const raw = await response.json().catch(() => null);
@@ -79,12 +79,12 @@ async function search(kind, query) {
 
 /** TGG Client's real resolver on these requests (debug build, isolated data folder). */
 function resolve(requests) {
-  const dir = mkdtempSync(join(process.env.FLINT_LIVE_TMP ?? tmpdir(), "flint-live-"));
+  const dir = mkdtempSync(join(process.env.TGGCLIENT_LIVE_TMP ?? tmpdir(), "tggclient-live-"));
   try {
     const file = join(dir, "requests.json");
     writeFileSync(file, JSON.stringify(requests.map(({ project, query, source, reason, kind }) => ({ project, query, source, reason, kind }))));
     const out = execFileSync(BIN, {
-      env: { ...process.env, FLINT_DATA_DIR: join(dir, "data"), FLINT_SELFTEST: `resolve:${version}:${file}`, FLINT_AI_ACCESS_KEY: "" },
+      env: { ...process.env, TGGCLIENT_DATA_DIR: join(dir, "data"), TGGCLIENT_SELFTEST: `resolve:${version}:${file}`, TGGCLIENT_AI_ACCESS_KEY: "" },
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
       timeout: 180_000,
@@ -202,7 +202,7 @@ if (!evalMode) {
       });
     }
   }
-  console.log(`\nFlint AI evaluation · Minecraft ${version} Fabric · ${new Date().toISOString().slice(0, 16)} · ${modelRequests} gateway request(s)`);
+  console.log(`\nTGGClient AI evaluation · Minecraft ${version} Fabric · ${new Date().toISOString().slice(0, 16)} · ${modelRequests} gateway request(s)`);
   console.table(rows);
   for (const mode of modes) {
     const r = rows.filter((x) => x.mode === mode);

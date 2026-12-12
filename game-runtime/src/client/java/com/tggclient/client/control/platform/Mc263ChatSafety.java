@@ -73,7 +73,7 @@ public final class Mc263ChatSafety {
 		UNDEFINED;
 
 		public MutableComponent tooltip() {
-			return Component.translatable("flintclient.ncr.gui.safety_status." + name().toLowerCase(java.util.Locale.ROOT));
+			return Component.translatable("tgglauncher.ncr.gui.safety_status." + name().toLowerCase(java.util.Locale.ROOT));
 		}
 
 		public boolean secure() {
@@ -106,7 +106,7 @@ public final class Mc263ChatSafety {
 		static final Mode[] SETTING = {NEVER, ALWAYS, PROMPT, ON_DEMAND};
 
 		String key() {
-			return "flintclient.ncr.gui.signing_mode." + name().toLowerCase(java.util.Locale.ROOT);
+			return "tgglauncher.ncr.gui.signing_mode." + name().toLowerCase(java.util.Locale.ROOT);
 		}
 
 		public MutableComponent title() {
@@ -325,7 +325,7 @@ public final class Mc263ChatSafety {
 	}
 
 	private static Path modesFile() {
-		return FabricLoader.getInstance().getConfigDir().resolve("flintclient").resolve("no-chat-reports-servers.json");
+		return FabricLoader.getInstance().getConfigDir().resolve("tgglauncher").resolve("no-chat-reports-servers.json");
 	}
 
 	private static Map<String, Mode> serverModes() {
@@ -452,7 +452,7 @@ public final class Mc263ChatSafety {
 				}
 				debug("Successfully connected to server, safety state: {}", current);
 				if (bool(NoChatReports.DEMAND_ON_SERVER) && !current.secure()) {
-					listener.getConnection().disconnect(Component.translatable("flintclient.ncr.disconnect.client"));
+					listener.getConnection().disconnect(Component.translatable("tgglauncher.ncr.disconnect.client"));
 				}
 			} catch (RuntimeException | LinkageError e) {
 				GUARD.fail(e);
@@ -495,7 +495,7 @@ public final class Mc263ChatSafety {
 			|| !"chat.disabled.missingProfileKey".equals(translatable.getKey())) {
 			return false;
 		}
-		Component replaced = Component.translatable("flintclient.ncr.chat.disabled.signing_requested").withStyle(message.getStyle());
+		Component replaced = Component.translatable("tgglauncher.ncr.chat.disabled.signing_requested").withStyle(message.getStyle());
 		if (!onRealms()) {
 			current = Level.INSECURE;
 		}
@@ -567,11 +567,11 @@ public final class Mc263ChatSafety {
 	public static Component safetyTooltip(Mode mode) {
 		MutableComponent tooltip = current.tooltip();
 		if (allowSigning()) {
-			tooltip = Component.translatable("flintclient.ncr.gui.safety_status.insecure_signing");
+			tooltip = Component.translatable("tgglauncher.ncr.gui.safety_status.insecure_signing");
 		} else if (inSingleplayer()) {
 			return tooltip;
 		}
-		String signing = "flintclient.ncr.gui.signing_status.";
+		String signing = "tgglauncher.ncr.gui.signing_status.";
 		ClientPacketListener connection = Minecraft.getInstance().getConnection();
 		if (connection != null && !McCompat.onlineMode(connection)) {
 			signing += "disabled_offline";
@@ -588,8 +588,8 @@ public final class Mc263ChatSafety {
 		if (onRealms()) {
 			return tooltip;
 		}
-		tooltip.append("\n\n").append(Component.translatable("flintclient.ncr.gui.safety_status_button.controls"));
-		tooltip.append("\n\n").append(Component.translatable("flintclient.ncr.gui.signing_mode",
+		tooltip.append("\n\n").append(Component.translatable("tgglauncher.ncr.gui.safety_status_button.controls"));
+		tooltip.append("\n\n").append(Component.translatable("tgglauncher.ncr.gui.signing_mode",
 			mode.title().withStyle(ChatFormatting.BOLD, ChatFormatting.AQUA)));
 		tooltip.append("\n").append((mode == Mode.DEFAULT ? mode.resolve() : mode).tooltip());
 		return tooltip;

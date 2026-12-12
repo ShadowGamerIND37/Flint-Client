@@ -18,7 +18,7 @@ function i18nCoverage(): Plugin {
   const id = "virtual:i18n-coverage";
   let dir = "src/locales";
   return {
-    name: "flint-i18n-coverage",
+    name: "tggclient-i18n-coverage",
     configResolved(config) {
       dir = `${config.root}/src/locales`;
     },
@@ -47,11 +47,11 @@ function i18nCoverage(): Plugin {
  */
 function compactCatalogs(): Plugin {
   // A module of its own (not the .json file, which the JSON plugin would take), named so its chunk is `de-….js`.
-  const prefix = "\0flint-catalog/";
+  const prefix = "\0tggclient-catalog/";
   let dir = "src/locales";
   let englishKeys: string[] = [];
   return {
-    name: "flint-compact-catalogs",
+    name: "tggclient-compact-catalogs",
     apply: "build",
     enforce: "pre",
     configResolved(config) {

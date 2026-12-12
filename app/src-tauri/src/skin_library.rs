@@ -9,8 +9,8 @@
 //! - A username resolves through Mojang's profile lookup and session server to the player's current skin on
 //!   `textures.minecraft.net` (its arm model kept as the suggestion). An address must be `https` and answer a PNG of 64×64 or
 //!   64×32 within 64 KiB (Mojang's limits for an upload).
-//! - Development and isolated runs (`FLINT_DATA_DIR`) may point the Mojang endpoints elsewhere (`FLINT_MOJANG_API_URL`,
-//!   `FLINT_MOJANG_SESSION_URL`), for tests that must never touch a real account.
+//! - Development and isolated runs (`TGGCLIENT_DATA_DIR`) may point the Mojang endpoints elsewhere (`TGGCLIENT_MOJANG_API_URL`,
+//!   `TGGCLIENT_MOJANG_SESSION_URL`), for tests that must never touch a real account.
 use crate::core::*;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -40,17 +40,17 @@ impl Mojang {
         Self { api: "https://api.mojang.com".into(), session: "https://sessionserver.mojang.com".into(), loopback_textures: false }
     }
 
-    /// The official endpoints; development runs and isolated measurement runs may name others (`FLINT_MOJANG_API_URL`,
-    /// `FLINT_MOJANG_SESSION_URL`: HTTPS, or plain HTTP on this computer). A release build always uses Mojang's.
+    /// The official endpoints; development runs and isolated measurement runs may name others (`TGGCLIENT_MOJANG_API_URL`,
+    /// `TGGCLIENT_MOJANG_SESSION_URL`: HTTPS, or plain HTTP on this computer). A release build always uses Mojang's.
     pub fn from_env() -> Self {
         let custom = crate::channel::isolated_overrides_allowed(crate::channel::isolated());
         let mut m = Self::official();
         if custom {
-            if let Some(api) = std::env::var("FLINT_MOJANG_API_URL").ok().filter(|u| test_endpoint(u)) {
+            if let Some(api) = std::env::var("TGGCLIENT_MOJANG_API_URL").ok().filter(|u| test_endpoint(u)) {
                 m.api = api.trim_end_matches('/').to_owned();
                 m.loopback_textures = true;
             }
-            if let Some(session) = std::env::var("FLINT_MOJANG_SESSION_URL").ok().filter(|u| test_endpoint(u)) {
+            if let Some(session) = std::env::var("TGGCLIENT_MOJANG_SESSION_URL").ok().filter(|u| test_endpoint(u)) {
                 m.session = session.trim_end_matches('/').to_owned();
                 m.loopback_textures = true;
             }

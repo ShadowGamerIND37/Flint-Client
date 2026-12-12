@@ -51,10 +51,10 @@ public final class ScreenshotsScreen extends TGGPageScreen {
 	private int areaBottom;
 	private final TextLine status = new TextLine(TGGFonts.SMALL, "");
 	private final TextLine info = new TextLine(TGGFonts.SMALL, "");
-	private final Paragraph emptyText = new Paragraph(TGGFonts.LABEL, Component.translatable("flintclient.screenshots.empty").getString());
+	private final Paragraph emptyText = new Paragraph(TGGFonts.LABEL, Component.translatable("tgglauncher.screenshots.empty").getString());
 
 	public ScreenshotsScreen(Screen parent) {
-		super(parent, Component.translatable("flintclient.menu.screenshots"));
+		super(parent, Component.translatable("tgglauncher.menu.screenshots"));
 	}
 
 	@Override
@@ -79,12 +79,12 @@ public final class ScreenshotsScreen extends TGGPageScreen {
 	}
 
 	private void initGrid() {
-		MenuButton folder = addRenderableWidget(new MenuButton(Component.translatable("flintclient.screenshots.folder"), Icon.FOLDER, MenuButton.Style.NEUTRAL, this::openFolder));
+		MenuButton folder = addRenderableWidget(new MenuButton(Component.translatable("tgglauncher.screenshots.folder"), Icon.FOLDER, MenuButton.Style.NEUTRAL, this::openFolder));
 		folder.setRectangle(84, BAR_H, MARGIN, height - 14 - BAR_H);
-		MenuButton refresh = addRenderableWidget(new MenuButton(Component.translatable("flintclient.screenshots.refresh"), null, MenuButton.Style.NEUTRAL, this::refresh));
+		MenuButton refresh = addRenderableWidget(new MenuButton(Component.translatable("tgglauncher.screenshots.refresh"), null, MenuButton.Style.NEUTRAL, this::refresh));
 		refresh.setRectangle(64, BAR_H, MARGIN + 88, height - 14 - BAR_H);
 		if (shots == null || shots.isEmpty()) {
-			status.set(shots == null ? Component.translatable("flintclient.screenshots.loading").getString() : "");
+			status.set(shots == null ? Component.translatable("tgglauncher.screenshots.loading").getString() : "");
 			return;
 		}
 		int areaW = width - 2 * MARGIN;
@@ -101,12 +101,12 @@ public final class ScreenshotsScreen extends TGGPageScreen {
 			Tile tile = addRenderableWidget(new Tile(i));
 			tile.setRectangle(TILE_W, TILE_H, left + (slot % cols) * (TILE_W + GAP), contentTop + (slot / cols) * (TILE_H + GAP));
 		}
-		status.set(Component.translatable("flintclient.screenshots.count", shots.size(), page + 1, pages).getString());
+		status.set(Component.translatable("tgglauncher.screenshots.count", shots.size(), page + 1, pages).getString());
 		if (pages > 1) {
-			MenuButton previous = addRenderableWidget(new MenuButton(Component.translatable("flintclient.page.previous"), Icon.CHEVRON_LEFT, MenuButton.Style.NEUTRAL, () -> turn(-1)));
+			MenuButton previous = addRenderableWidget(new MenuButton(Component.translatable("tgglauncher.page.previous"), Icon.CHEVRON_LEFT, MenuButton.Style.NEUTRAL, () -> turn(-1)));
 			previous.active = page > 0;
 			previous.setRectangle(56, BAR_H, width - MARGIN - 2 * 56 - 4, height - 14 - BAR_H);
-			MenuButton next = addRenderableWidget(new MenuButton(Component.translatable("flintclient.page.next"), Icon.CHEVRON_RIGHT, MenuButton.Style.NEUTRAL, () -> turn(1)));
+			MenuButton next = addRenderableWidget(new MenuButton(Component.translatable("tgglauncher.page.next"), Icon.CHEVRON_RIGHT, MenuButton.Style.NEUTRAL, () -> turn(1)));
 			next.active = page < pages - 1;
 			next.setRectangle(56, BAR_H, width - MARGIN - 56, height - 14 - BAR_H);
 		}
@@ -120,15 +120,15 @@ public final class ScreenshotsScreen extends TGGPageScreen {
 	private void initViewer() {
 		ScreenshotLibrary.Shot shot = shots.get(viewing);
 		int bar = height - 14 - BAR_H;
-		MenuButton previous = addRenderableWidget(new MenuButton(Component.translatable("flintclient.page.previous"), Icon.CHEVRON_LEFT, MenuButton.Style.NEUTRAL, () -> view(viewing - 1)));
+		MenuButton previous = addRenderableWidget(new MenuButton(Component.translatable("tgglauncher.page.previous"), Icon.CHEVRON_LEFT, MenuButton.Style.NEUTRAL, () -> view(viewing - 1)));
 		previous.active = viewing > 0;
 		previous.setRectangle(56, BAR_H, MARGIN, bar);
-		MenuButton next = addRenderableWidget(new MenuButton(Component.translatable("flintclient.page.next"), Icon.CHEVRON_RIGHT, MenuButton.Style.NEUTRAL, () -> view(viewing + 1)));
+		MenuButton next = addRenderableWidget(new MenuButton(Component.translatable("tgglauncher.page.next"), Icon.CHEVRON_RIGHT, MenuButton.Style.NEUTRAL, () -> view(viewing + 1)));
 		next.active = viewing < shots.size() - 1;
 		next.setRectangle(56, BAR_H, MARGIN + 60, bar);
-		MenuButton folder = addRenderableWidget(new MenuButton(Component.translatable("flintclient.screenshots.reveal"), Icon.FOLDER, MenuButton.Style.NEUTRAL, this::openFolder));
+		MenuButton folder = addRenderableWidget(new MenuButton(Component.translatable("tgglauncher.screenshots.reveal"), Icon.FOLDER, MenuButton.Style.NEUTRAL, this::openFolder));
 		folder.setRectangle(84, BAR_H, width - MARGIN - 84, bar);
-		MenuButton open = addRenderableWidget(new MenuButton(Component.translatable("flintclient.screenshots.open"), null, MenuButton.Style.NEUTRAL, () -> com.tggclient.client.compat.McCompat.openPath(shot.path())));
+		MenuButton open = addRenderableWidget(new MenuButton(Component.translatable("tgglauncher.screenshots.open"), null, MenuButton.Style.NEUTRAL, () -> com.tggclient.client.compat.McCompat.openPath(shot.path())));
 		open.setRectangle(56, BAR_H, width - MARGIN - 84 - 60, bar);
 		setInitialFocus(next.active ? next : previous);
 		float scale = com.tggclient.client.ui.MenuScale.pixels();

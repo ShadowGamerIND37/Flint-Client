@@ -85,7 +85,7 @@ const OFFLINE: &str = "TGGClient can't reach the TGGClient Store right now. Chec
 // ---------- where the Store is ----------
 
 /// The Store and the Mojang session server TGGClient talks to. Release builds always use the real ones; development and
-/// isolated QA builds may point at another Store with `FLINT_STORE_URL` (an https origin, or http on this computer).
+/// isolated QA builds may point at another Store with `TGGCLIENT_STORE_URL` (an https origin, or http on this computer).
 /// Mojang is never overridden in the app: the account's Minecraft token only ever goes to Mojang's session server.
 #[derive(Clone, Debug)]
 pub struct Endpoints {
@@ -110,7 +110,7 @@ impl std::fmt::Debug for AccessToken {
 }
 
 /// The Access token to send, if any: only in development or isolated QA builds, only when the Store was pointed away
-/// from production, and only when both values are given (`FLINT_STORE_ACCESS_CLIENT_ID`, `FLINT_STORE_ACCESS_CLIENT_SECRET`).
+/// from production, and only when both values are given (`TGGCLIENT_STORE_ACCESS_CLIENT_ID`, `TGGCLIENT_STORE_ACCESS_CLIENT_SECRET`).
 pub fn access_token_for(development: bool, store: &Url, id: Option<String>, secret: Option<String>) -> Option<AccessToken> {
     let production = Url::parse(PRODUCTION_STORE).ok()?;
     if !development || store.origin() == production.origin() {
@@ -130,14 +130,14 @@ impl Endpoints {
     pub fn from_env(development: bool) -> Self {
         let mut endpoints = Self::production();
         if development {
-            if let Some(store) = std::env::var("FLINT_STORE_URL").ok().as_deref().and_then(store_origin) {
+            if let Some(store) = std::env::var("TGGCLIENT_STORE_URL").ok().as_deref().and_then(store_origin) {
                 endpoints.store = store;
             }
             endpoints.access = access_token_for(
                 development,
                 &endpoints.store,
-                std::env::var("FLINT_STORE_ACCESS_CLIENT_ID").ok(),
-                std::env::var("FLINT_STORE_ACCESS_CLIENT_SECRET").ok(),
+                std::env::var("TGGCLIENT_STORE_ACCESS_CLIENT_ID").ok(),
+                std::env::var("TGGCLIENT_STORE_ACCESS_CLIENT_SECRET").ok(),
             );
         }
         endpoints
@@ -254,7 +254,7 @@ fn cache_path(state: &AppState, uuid: &str) -> PathBuf {
 }
 
 /// A TGGClient account by any spelling of its UUID, with the UUID in TGGClient's form.
-fn flint_account(state: &AppState, uuid: &str) -> CmdResult<(String, StoredAccount)> {
+fn tggclient_account(state: &AppState, uuid: &str) -> CmdResult<(String, StoredAccount)> {
     let id = canonical(uuid).ok_or("That isn't a Minecraft account id.")?;
     load_accounts(state)
         .accounts
@@ -304,7 +304,7 @@ fn save_session(state: &AppState, uuid: &str, session: &Session) {
         Ok(()) => {
             state.store.blocked.lock().unwrap().remove(&name);
         }
-        Err(_) => eprintln!("[flint] the TGGClient Store sign-in is kept for this run only: the system credential store refused it"),
+        Err(_) => eprintln!("[tggclient] the TGGClient Store sign-in is kept for this run only: the system credential store refused it"),
     }
 }
 
@@ -314,7 +314,7 @@ fn drop_session(state: &AppState, uuid: &str) -> Option<Session> {
     let name = credential_name(state, uuid);
     let previous = state.store.sessions.lock().unwrap().insert(name.clone(), None).flatten();
     if state.credentials.delete(&state.keyring_service, &name).is_err() {
-        eprintln!("[flint] couldn't remove a saved TGGClient Store sign-in from the system credential store");
+        eprintln!("[tggclient] couldn't remove a saved TGGClient Store sign-in from the system credential store");
     }
     previous
 }
@@ -668,7 +668,7 @@ fn load_cache(state: &AppState, uuid: &str) -> Option<Cached> {
 fn save_cache(state: &AppState, uuid: &str, etag: Option<String>, inventory: &Value) {
     let file = CacheFile { etag, fetched_at: now_millis(), inventory: inventory.clone() };
     if let Err(error) = write_json(&cache_path(state, uuid), &file) {
-        eprintln!("[flint] couldn't keep a copy of the Store inventory: {error}");
+        eprintln!("[tggclient] couldn't keep a copy of the Store inventory: {error}");
     }
 }
 
@@ -1064,7 +1064,7 @@ fn code_not_waiting(endpoints: &Endpoints) -> String {
 /// Where the Store keeps cosmetic files in a Supabase project's public storage (Store src/lib/server/config.ts `assetUrl`).
 const SUPABASE_ASSETS: &str = "/storage/v1/object/public/cosmetic-assets/";
 /// TGGClient's asset CDN (Cloudflare R2): the same files as the Store's storage, by the same hashes (`cdn_url`).
-pub const CDN_HOST: &str = "assets.flintclient.com";
+pub const CDN_HOST: &str = "assets.tggclient.com";
 
 /// Where a cosmetic file may come from (as the game's `StoreEndpoint.allowsAsset`): the Store itself, a Supabase project's
 /// public `cosmetic-assets` bucket over https, or TGGClient's CDN over https. Never with credentials, a query, a fragment or
@@ -1310,76 +1310,76 @@ pub fn store_info(state: State<'_, AppState>) -> StoreInfo {
 /// The account's Store page. `interactive`: the player asked (may ask the system for the saved sign-in again).
 #[tauri::command]
 pub async fn store_inventory(state: State<'_, AppState>, uuid: String, interactive: Option<bool>) -> CmdResult<StoreView> {
-    let (uuid, _) = flint_account(&state, &uuid)?;
+    let (uuid, _) = tggclient_account(&state, &uuid)?;
     Ok(view(&state, &uuid, interactive.unwrap_or(false)).await)
 }
 
 /// Signs the account in to the Store: TGGClient's own Minecraft session for it (renewed if needed), joined at Mojang.
 #[tauri::command]
 pub async fn store_sign_in(app: AppHandle, state: State<'_, AppState>, uuid: String) -> CmdResult<StoreView> {
-    let (uuid, account) = flint_account(&state, &uuid)?;
+    let (uuid, account) = tggclient_account(&state, &uuid)?;
     if account.qa || account.offline {
         return Err("An offline identity has no authenticated Minecraft account, so it can't sign in to the TGGClient Store.".into());
     }
     let access_token = crate::auth::minecraft_token_explicit(&app, &state, &account.uuid).await?;
     // A renewal may have brought a new name; Mojang's check is by the current one.
-    let username = flint_account(&state, &uuid).map(|(_, a)| a.username).unwrap_or(account.username);
+    let username = tggclient_account(&state, &uuid).map(|(_, a)| a.username).unwrap_or(account.username);
     sign_in_with_token(&state, &uuid, &username, &access_token).await?;
     Ok(view(&state, &uuid, true).await)
 }
 
 #[tauri::command]
 pub async fn store_sign_out(state: State<'_, AppState>, uuid: String) -> CmdResult<()> {
-    let (uuid, _) = flint_account(&state, &uuid)?;
+    let (uuid, _) = tggclient_account(&state, &uuid)?;
     sign_out(&state, &uuid).await;
     Ok(())
 }
 
 #[tauri::command]
 pub async fn store_changes(state: State<'_, AppState>, uuid: String, since: Option<i64>) -> CmdResult<Changes> {
-    let (uuid, _) = flint_account(&state, &uuid)?;
+    let (uuid, _) = tggclient_account(&state, &uuid)?;
     Ok(changes(&state, &uuid, since).await)
 }
 
 #[tauri::command]
 pub async fn store_equip(state: State<'_, AppState>, uuid: String, slot: String, cosmetic_id: Option<String>) -> CmdResult<StoreView> {
-    let (uuid, _) = flint_account(&state, &uuid)?;
+    let (uuid, _) = tggclient_account(&state, &uuid)?;
     equip(&state, &uuid, &slot, cosmetic_id.as_deref()).await
 }
 
 #[tauri::command]
 pub async fn store_asset(state: State<'_, AppState>, uuid: String, cosmetic_id: String) -> CmdResult<String> {
-    let (uuid, _) = flint_account(&state, &uuid)?;
+    let (uuid, _) = tggclient_account(&state, &uuid)?;
     asset(&state, &uuid, &cosmetic_id).await
 }
 
 #[tauri::command]
 pub async fn store_set_emotes(state: State<'_, AppState>, uuid: String, slots: Vec<Option<String>>) -> CmdResult<StoreView> {
-    let (uuid, _) = flint_account(&state, &uuid)?;
+    let (uuid, _) = tggclient_account(&state, &uuid)?;
     set_emotes(&state, &uuid, &slots).await
 }
 
 /// A file of a 3D cosmetic the account owns ([`model::model_file`]): `part` is geometry, texture, animation or thumbnail.
 #[tauri::command]
 pub async fn store_model_file(state: State<'_, AppState>, uuid: String, cosmetic_id: String, part: String) -> CmdResult<String> {
-    let (uuid, _) = flint_account(&state, &uuid)?;
+    let (uuid, _) = tggclient_account(&state, &uuid)?;
     model::model_file(&state, &uuid, &cosmetic_id, &part).await
 }
 
 #[tauri::command]
 pub async fn store_wallet(state: State<'_, AppState>, uuid: String) -> CmdResult<Wallet> {
-    let (uuid, _) = flint_account(&state, &uuid)?;
+    let (uuid, _) = tggclient_account(&state, &uuid)?;
     wallet(&state, &uuid).await
 }
 
 #[tauri::command]
 pub async fn store_orders(state: State<'_, AppState>, uuid: String) -> CmdResult<Vec<Order>> {
-    let (uuid, _) = flint_account(&state, &uuid)?;
+    let (uuid, _) = tggclient_account(&state, &uuid)?;
     orders(&state, &uuid).await
 }
 
 #[tauri::command]
 pub async fn store_approve_link(state: State<'_, AppState>, uuid: String, code: String) -> CmdResult<()> {
-    let (uuid, _) = flint_account(&state, &uuid)?;
+    let (uuid, _) = tggclient_account(&state, &uuid)?;
     approve_link(&state, &uuid, &code).await
 }

@@ -42,7 +42,7 @@ public final class Mc263Crosshair {
 		(path, error) -> TGGClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int CROSSHAIR = Mods.index(Crosshair.ID);
 	private static final Identifier VANILLA = Identifier.withDefaultNamespace("hud/crosshair");
-	private static final Identifier BRACKETS = Identifier.fromNamespaceAndPath("flintclient", "crosshair_indicator");
+	private static final Identifier BRACKETS = Identifier.fromNamespaceAndPath("tgglauncher", "crosshair_indicator");
 	private static final int VANILLA_STYLE = 0;
 	private static final int DEBUG_STYLE = 6;
 	/** Drawing units are hundredths of a GUI unit, so the original's fractional edges (gap - 0.5, 2 x thickness - 0.2) keep. */

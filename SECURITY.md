@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report security problems privately, not in a public issue. On this repository's
-[Security tab](https://github.com/IconicDemon/Flint-Client/security), choose **Report a vulnerability**. Only the
+[Security tab](https://github.com/ShadowGamerIND37/TGGClient/security), choose **Report a vulnerability**. Only the
 maintainers can see the report.
 
 Include what's affected, how to reproduce it, and the impact you expect. You'll get an acknowledgement within a week.

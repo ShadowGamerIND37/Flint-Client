@@ -11,17 +11,17 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(Screen.class)
 public interface ScreenAccessor {
 	@Invoker("keyPressed")
-	void flintqa$keyPressed(char chr, int key);
+	void tggclientqa$keyPressed(char chr, int key);
 
 	@Invoker("mouseClicked")
-	void flintqa$mouseClicked(int mouseX, int mouseY, int button);
+	void tggclientqa$mouseClicked(int mouseX, int mouseY, int button);
 
 	@Invoker("mouseReleased")
-	void flintqa$mouseReleased(int mouseX, int mouseY, int button);
+	void tggclientqa$mouseReleased(int mouseX, int mouseY, int button);
 
 	@Invoker("mouseDragged")
-	void flintqa$mouseDragged(int mouseX, int mouseY, int button, long duration);
+	void tggclientqa$mouseDragged(int mouseX, int mouseY, int button, long duration);
 
 	@Accessor("buttons")
-	List<ButtonWidget> flintqa$buttons();
+	List<ButtonWidget> tggclientqa$buttons();
 }

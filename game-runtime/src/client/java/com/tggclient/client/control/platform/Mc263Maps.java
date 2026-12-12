@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  * The maps' upkeep, once per client tick while the Minimap or the World Map is on:
  *
  * <ul>
- * <li><b>Which map.</b> One per world or server and dimension ({@code flint/maps/<world>/<dimension>}); switching world or
+ * <li><b>Which map.</b> One per world or server and dimension ({@code tggclient/maps/<world>/<dimension>}); switching world or
  * dimension writes the old one and opens the new.</li>
  * <li><b>Scanning.</b> The loaded chunks around you are swept a slice per tick, nearest first; a chunk is read when it is
  * new to the map, was sent again, or had a block change since it was last read (Minecraft marks changed chunks; the map
@@ -143,7 +143,7 @@ public final class Mc263Maps {
 		if (key == null) {
 			return null;
 		}
-		return Minecraft.getInstance().gameDirectory.toPath().resolve("flint").resolve("maps").resolve(WaypointStore.safeName(key));
+		return Minecraft.getInstance().gameDirectory.toPath().resolve("tggclient").resolve("maps").resolve(WaypointStore.safeName(key));
 	}
 
 	/** A dimension's maps folder name: "minecraft_the_nether". */

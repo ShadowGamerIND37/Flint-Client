@@ -62,13 +62,13 @@ public final class Mc263Overlay {
 	private static final Identifier INDICATOR_BACK = Identifier.withDefaultNamespace("hud/crosshair_attack_indicator_background");
 	private static final Identifier INDICATOR_PROGRESS = Identifier.withDefaultNamespace("hud/crosshair_attack_indicator_progress");
 	/** Feather's hit indicator: a crescent with a pointer, 205x59, drawn at a quarter size and tinted. */
-	private static final Identifier HIT_CRESCENT = Identifier.fromNamespaceAndPath("flintclient", "textures/gui/hit_indicator.png");
+	private static final Identifier HIT_CRESCENT = Identifier.fromNamespaceAndPath("tgglauncher", "textures/gui/hit_indicator.png");
 	private static final int CRESCENT_W = 205;
 	private static final int CRESCENT_H = 59;
 	/** Feather's hit marker: four strokes of an X around the crosshair, 16x16. */
-	private static final Identifier HIT_MARKER = Identifier.fromNamespaceAndPath("flintclient", "textures/gui/hit_marker.png");
+	private static final Identifier HIT_MARKER = Identifier.fromNamespaceAndPath("tgglauncher", "textures/gui/hit_marker.png");
 	/** The ring indicator's frames: 33 of 48x48 stacked, empty to full, filling clockwise from the top. */
-	private static final Identifier RING = Identifier.fromNamespaceAndPath("flintclient", "textures/gui/attack_ring.png");
+	private static final Identifier RING = Identifier.fromNamespaceAndPath("tgglauncher", "textures/gui/attack_ring.png");
 	private static final int RING_FRAME = 48;
 	private static final int RING_STEPS = 32;
 

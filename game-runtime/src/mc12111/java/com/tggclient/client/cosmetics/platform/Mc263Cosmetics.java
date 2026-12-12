@@ -93,9 +93,9 @@ public final class Mc263Cosmetics {
 
 	/** A local renderer always exists; when Store capes starts, it is rebound to their verified lookup/cache service. */
 	static @Nullable ModelCosmetics<Texture> service() {
-		Path freeRoot = Minecraft.getInstance().gameDirectory.toPath().resolve("flint").resolve("cosmetics").toAbsolutePath().normalize();
-		Path configDir = com.tggclient.client.control.feature.Features.flintDir();
-		Path freeConfig = (configDir == null ? Path.of("config", "flintclient") : configDir).resolve("free-cosmetics.json");
+		Path freeRoot = Minecraft.getInstance().gameDirectory.toPath().resolve("tggclient").resolve("cosmetics").toAbsolutePath().normalize();
+		Path configDir = com.tggclient.client.control.feature.Features.tggclientDir();
+		Path freeConfig = (configDir == null ? Path.of("config", "tgglauncher") : configDir).resolve("free-cosmetics.json");
 		com.tggclient.client.control.feature.FreeCosmetics.load(freeRoot, freeConfig);
 		StoreCapes<?> capes = StoreCapes.shared();
 		ModelCosmetics<Texture> s = service;
@@ -103,7 +103,7 @@ public final class Mc263Cosmetics {
 			if (s != null) {
 				s.clear();
 			}
-			Path cache = Minecraft.getInstance().gameDirectory.toPath().resolve("flint").resolve("cache").resolve("cosmetics3d");
+			Path cache = Minecraft.getInstance().gameDirectory.toPath().resolve("tggclient").resolve("cache").resolve("cosmetics3d");
 			com.tggclient.client.control.store.StoreEndpoint endpoint = capes == null
 				? java.util.Objects.requireNonNullElse(com.tggclient.client.control.store.StoreEndpoint.fromProperty(),
 					com.tggclient.client.control.store.StoreEndpoint.defaults()) : capes.client().endpoint();
@@ -205,7 +205,7 @@ public final class Mc263Cosmetics {
 		}
 	}
 
-	/** Dev items ({@code -Dflint.cosmetics.dev}) and the Cosmetics window's preview, on you (and dev items for all, on everyone). */
+	/** Dev items ({@code -Dtggclient.cosmetics.dev}) and the Cosmetics window's preview, on you (and dev items for all, on everyone). */
 	private static void wearDev(ModelCosmetics<Texture> s) {
 		if (!devRead) {
 			devRead = true;
@@ -240,7 +240,7 @@ public final class Mc263Cosmetics {
 	}
 
 	/**
-	 * Dev tours: the dev items of subfolder {@code set} of the {@code -Dflint.cosmetics.dev} folder instead ("" for the folder
+	 * Dev tours: the dev items of subfolder {@code set} of the {@code -Dtggclient.cosmetics.dev} folder instead ("" for the folder
 	 * itself). Answers what was read.
 	 */
 	public static String devSet(String set) {

@@ -323,7 +323,7 @@ class StoreCosmeticsClientTest {
 
 	@Test
 	void aCdn404FallsBackToTheStoresUrl() throws Exception {
-		Fake fake = new Fake(uri -> uri.getHost().equals("assets.flintclient.com") ? reply(404, "", null, null)
+		Fake fake = new Fake(uri -> uri.getHost().equals("assets.tggclient.com") ? reply(404, "", null, null)
 			: CompletableFuture.completedFuture(new Response(200, FILE, null, null)));
 		StoreCosmeticsClient client = client(fake);
 		assertArrayEquals(FILE, client.download(withCdn(CDN)).get());
@@ -334,24 +334,24 @@ class StoreCosmeticsClientTest {
 	@Test
 	void aCdnFileThatIsntTheStoresHashFallsBackToTheUrl() throws Exception {
 		Fake fake = new Fake(uri -> CompletableFuture.completedFuture(new Response(200,
-			uri.getHost().equals("assets.flintclient.com") ? "swapped".getBytes(StandardCharsets.UTF_8) : FILE, null, null)));
+			uri.getHost().equals("assets.tggclient.com") ? "swapped".getBytes(StandardCharsets.UTF_8) : FILE, null, null)));
 		assertArrayEquals(FILE, client(fake).download(withCdn(CDN)).get());
 		assertEquals(List.of(URI.create(CDN), URI.create(EMBER)), fake.uris);
 	}
 
 	@Test
 	void aCdnThatCantBeReachedOrIsTooLargeFallsBackToo() throws Exception {
-		Fake offline = new Fake(uri -> uri.getHost().equals("assets.flintclient.com") ? CompletableFuture.failedFuture(new ConnectException("no route"))
+		Fake offline = new Fake(uri -> uri.getHost().equals("assets.tggclient.com") ? CompletableFuture.failedFuture(new ConnectException("no route"))
 			: CompletableFuture.completedFuture(new Response(200, FILE, null, null)));
 		assertArrayEquals(FILE, client(offline).download(withCdn(CDN)).get());
 		Fake thrown = new Fake(uri -> {
-			if (uri.getHost().equals("assets.flintclient.com")) {
+			if (uri.getHost().equals("assets.tggclient.com")) {
 				throw new IllegalStateException("the client is closed");
 			}
 			return CompletableFuture.completedFuture(new Response(200, FILE, null, null));
 		});
 		assertArrayEquals(FILE, client(thrown).download(withCdn(CDN)).get());
-		Fake large = new Fake(uri -> uri.getHost().equals("assets.flintclient.com")
+		Fake large = new Fake(uri -> uri.getHost().equals("assets.tggclient.com")
 			? CompletableFuture.completedFuture(new Response(200, new byte[StoreCosmeticsClient.MAX_ASSET_BYTES + 1], null, null))
 			: CompletableFuture.completedFuture(new Response(200, FILE, null, null)));
 		assertArrayEquals(FILE, client(large).download(withCdn(CDN)).get());

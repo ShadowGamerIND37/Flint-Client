@@ -28,7 +28,7 @@ public final class ServerSlot extends TGGButton {
 
 	/** {@code icon}: the server's icon texture (64 × 64), or null for the monogram. */
 	public ServerSlot(QuickPlay.Entry pin, @Nullable Identifier icon, Consumer<QuickPlay.Entry> onJoin) {
-		super(Component.translatable("flintclient.quickplay.join", pin.name()), () -> {
+		super(Component.translatable("tgglauncher.quickplay.join", pin.name()), () -> {
 		});
 		this.pin = pin;
 		this.icon = icon;
@@ -52,13 +52,13 @@ public final class ServerSlot extends TGGButton {
 		}
 		shownStatus = status;
 		Component state = switch (status) {
-			case ONLINE -> Component.translatable("flintclient.shortcut.status.online", ServerShortcuts.pingMillis(pin));
-			case INCOMPATIBLE -> Component.translatable("flintclient.shortcut.status.incompatible", String.valueOf(ServerShortcuts.reportedVersion(pin)));
-			case OFFLINE -> Component.translatable("flintclient.shortcut.status.offline");
-			case CHECKING -> Component.translatable("flintclient.shortcut.status.checking");
-			default -> Component.translatable("flintclient.shortcut.status.unknown");
+			case ONLINE -> Component.translatable("tgglauncher.shortcut.status.online", ServerShortcuts.pingMillis(pin));
+			case INCOMPATIBLE -> Component.translatable("tgglauncher.shortcut.status.incompatible", String.valueOf(ServerShortcuts.reportedVersion(pin)));
+			case OFFLINE -> Component.translatable("tgglauncher.shortcut.status.offline");
+			case CHECKING -> Component.translatable("tgglauncher.shortcut.status.checking");
+			default -> Component.translatable("tgglauncher.shortcut.status.unknown");
 		};
-		tooltip(Component.translatable("flintclient.quickplay.tooltip", pin.name(), pin.address(), state));
+		tooltip(Component.translatable("tgglauncher.quickplay.tooltip", pin.name(), pin.address(), state));
 	}
 
 	@Override

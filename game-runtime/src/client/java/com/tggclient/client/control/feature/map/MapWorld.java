@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The map of one dimension of one world or server: its regions, read from and written to its folder
- * ({@code flint/maps/<world>/<dimension>/}) on one background thread, or kept only in memory (a cave layer: no folder).
+ * ({@code tggclient/maps/<world>/<dimension>/}) on one background thread, or kept only in memory (a cave layer: no folder).
  *
  * <ul>
  * <li>Regions are read when asked for ({@link #request}): the preview part for far, zoomed-out views, everything near the

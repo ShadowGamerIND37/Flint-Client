@@ -8,7 +8,7 @@ import org.apache.logging.log4j.Logger;
  * {@code com.tggclient.legacy.TGGLegacy}; the 26.x one is the shared TGGClient, which 1.8.9 doesn't compile.
  */
 public final class TGGClient {
-	public static final String MOD_ID = "flintclient";
+	public static final String MOD_ID = "tgglauncher";
 	public static final Logger LOGGER = LogManager.getLogger("TGGClient");
 
 	private TGGClient() {

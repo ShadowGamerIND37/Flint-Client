@@ -4,10 +4,10 @@
 //
 //   node scripts/wardrobe-shots.cjs <out dir> [base url]   (vite running: npx vite --port 5821 --strictPort)
 //
-// Needs playwright-core (FLINT_PLAYWRIGHT, or the playwright-core package on the module path) and Microsoft Edge.
+// Needs playwright-core (TGGCLIENT_PLAYWRIGHT, or the playwright-core package on the module path) and Microsoft Edge.
 const path = require("node:path");
 const fs = require("node:fs");
-const { chromium } = require(process.env.FLINT_PLAYWRIGHT || "playwright-core");
+const { chromium } = require(process.env.TGGCLIENT_PLAYWRIGHT || "playwright-core");
 
 const out = path.resolve(process.argv[2] || "wardrobe-shots");
 const base = process.argv[3] || "http://localhost:5821";
@@ -101,7 +101,7 @@ const category = async (page, name) => {
     await page.locator(".wd-panel .btn", { hasText: "Apply" }).click();
     await page.waitForTimeout(1300);
     await shot("skins-applied");
-    const applied = await page.evaluate(() => window.__flintAppliedSkins ?? []);
+    const applied = await page.evaluate(() => window.__tggclientAppliedSkins ?? []);
     console.log("applied (mock only):", JSON.stringify(applied));
 
     // An empty state: an account that owns nothing.

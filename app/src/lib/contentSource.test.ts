@@ -16,7 +16,7 @@ test("the picked source lasts for the session and defaults to Modrinth", () => {
   assert.equal(sessionSource(storage), "curseforge");
   rememberSource("modrinth", storage);
   assert.equal(sessionSource(storage), "modrinth");
-  box.set("flint-library-source", "something-else");
+  box.set("tggclient-library-source", "something-else");
   assert.equal(sessionSource(storage), "modrinth");
   const broken = { getItem: () => { throw new Error("denied"); }, setItem: () => { throw new Error("denied"); } };
   assert.equal(sessionSource(broken), "modrinth");

@@ -82,7 +82,7 @@ final class SocialParts {
 
 	private static final Map<String, String> ERRORS = Map.ofEntries(
 		Map.entry("offline", "TGGClient can't reach Friends right now. Check your connection; TGGClient keeps trying."),
-		Map.entry("not_on_flint", "That player isn't on TGGClient yet. They need to open TGGClient once before you can add them."),
+		Map.entry("not_on_tggclient", "That player isn't on TGGClient yet. They need to open TGGClient once before you can add them."),
 		Map.entry("not_accepting", "They aren't accepting friend requests right now."),
 		Map.entry("already_friends", "You're already friends."),
 		Map.entry("already_sent", "You've already sent them a request."),

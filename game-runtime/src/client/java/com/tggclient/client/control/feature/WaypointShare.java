@@ -14,8 +14,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class WaypointShare {
 	/** The command a click in chat runs, answered by TGGClient on this computer. */
-	public static final String COMMAND = "flintwaypoint";
-	private static final Pattern FLINT = Pattern.compile(
+	public static final String COMMAND = "tggclientwaypoint";
+	private static final Pattern TGGCLIENT = Pattern.compile(
 		"\\[TGGClient waypoint] (.{1,32}?) at x (-?\\d{1,8}), y (-?\\d{1,4}), z (-?\\d{1,8})(?: \\(([^)]{1,40})\\))?");
 	private static final Pattern XAERO = Pattern.compile(
 		"xaero-waypoint:([^:]{1,32}):[^:]{0,3}:(-?\\d{1,8}):(~|-?\\d{1,4}):(-?\\d{1,8}):\\d{1,2}:(?:true|false):\\d{1,3}:(?:Internal[-_])?([a-z_\\-]{1,40})");
@@ -65,7 +65,7 @@ public final class WaypointShare {
 
 	/** The first waypoint in a chat line, or null. {@code numbersAlone}: also three bare numbers ("120, 64, -30"). */
 	public static @Nullable Found find(String text, boolean numbersAlone) {
-		Matcher m = FLINT.matcher(text);
+		Matcher m = TGGCLIENT.matcher(text);
 		if (m.find()) {
 			return new Found(m.group(1).strip(), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3)), Integer.parseInt(m.group(4)),
 				dimensionOf(m.group(5)));
@@ -99,7 +99,7 @@ public final class WaypointShare {
 		return COMMAND + " add " + dim + " " + f.x() + " " + f.y() + " " + f.z() + " " + name;
 	}
 
-	/** A click's command read back ({@code flintwaypoint add <dim> <x> <y> <z> <name>}), or null when it isn't one. */
+	/** A click's command read back ({@code tggclientwaypoint add <dim> <x> <y> <z> <name>}), or null when it isn't one. */
 	public static @Nullable Found parseCommand(String command) {
 		String c = command.startsWith("/") ? command.substring(1) : command;
 		if (!c.startsWith(COMMAND + " add ")) {

@@ -132,7 +132,7 @@ public final class Backdrop {
 
 	/** The artwork's ARGB pixels at its full size, or null when this jar doesn't carry it (or it can't be read). */
 	private static int @Nullable [] decode() {
-		try (InputStream in = Backdrop.class.getResourceAsStream("/assets/flintclient/" + ARTWORK)) {
+		try (InputStream in = Backdrop.class.getResourceAsStream("/assets/tgglauncher/" + ARTWORK)) {
 			BufferedImage image = in == null ? null : ImageIO.read(in);
 			if (image == null || image.getWidth() != ARTWORK_W || image.getHeight() != ARTWORK_H) {
 				return null;

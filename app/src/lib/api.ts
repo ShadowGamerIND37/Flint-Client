@@ -643,8 +643,8 @@ export type ShowcaseSlide = {
 };
 export type ShowcaseAnswer = { slides: ShowcaseSlide[]; rotateMs: number };
 
-/** A part of a profile a `.flintpack` can carry (src-tauri/src/flintpack.rs `Section`). */
-export type PackSection = "mods" | "resourcepacks" | "shaderpacks" | "config" | "options" | "flint" | "worlds";
+/** A part of a profile a `.tggclientpack` can carry (src-tauri/src/tggclientpack.rs `Section`). */
+export type PackSection = "mods" | "resourcepacks" | "shaderpacks" | "config" | "options" | "tggclient" | "worlds";
 /** What one section of a profile (export) or a pack (import) holds. `worlds` counts worlds; `downloads`, files fetched from Modrinth. */
 export type PackSectionInfo = { id: PackSection; files: number; size: number; worlds?: number | null; downloads?: number };
 export type PackPreview = {
@@ -969,16 +969,16 @@ export const api = {
   updateContent: (profileId: string, items: UpdateRequest[]) => call<string>("content_update", { profileId, items }),
   pinContent: (profileId: string, items: { kind: ContentKind; fileName: string; world?: string | null }[], pinned: boolean) =>
     call<void>("content_pin", { profileId, items, pinned }),
-  /** `.flintpack` export and import (src-tauri/src/flintpack.rs). Export and import run as jobs. */
-  packScan: (profileId: string) => call<{ sections: PackSectionInfo[] }>("flintpack_scan", { profileId }),
-  packPickSave: (profileId: string) => call<string | null>("flintpack_pick_save", { profileId }),
-  packPickOpen: () => call<string | null>("flintpack_pick_open"),
-  packExport: (profileId: string, sections: PackSection[], path: string) => call<string>("flintpack_export", { profileId, sections, path }),
-  packInspect: (path: string) => call<PackPreview>("flintpack_inspect", { path }),
-  packImport: (path: string, name: string) => call<string>("flintpack_import", { path, name }),
-  packReveal: (path: string) => call<void>("flintpack_reveal", { path }),
-  /** The `.flintpack` TGGClient was opened with (double-click), handed over once. */
-  packTakeOpened: () => call<string | null>("flintpack_take_opened"),
+  /** `.tggclientpack` export and import (src-tauri/src/tggclientpack.rs). Export and import run as jobs. */
+  packScan: (profileId: string) => call<{ sections: PackSectionInfo[] }>("tggclientpack_scan", { profileId }),
+  packPickSave: (profileId: string) => call<string | null>("tggclientpack_pick_save", { profileId }),
+  packPickOpen: () => call<string | null>("tggclientpack_pick_open"),
+  packExport: (profileId: string, sections: PackSection[], path: string) => call<string>("tggclientpack_export", { profileId, sections, path }),
+  packInspect: (path: string) => call<PackPreview>("tggclientpack_inspect", { path }),
+  packImport: (path: string, name: string) => call<string>("tggclientpack_import", { path, name }),
+  packReveal: (path: string) => call<void>("tggclientpack_reveal", { path }),
+  /** The `.tggclientpack` TGGClient was opened with (double-click), handed over once. */
+  packTakeOpened: () => call<string | null>("tggclientpack_take_opened"),
   worlds: (profileId: string) => call<World[]>("profile_worlds", { profileId }),
   screenshots: (profileId: string) => call<Screenshot[]>("profile_screenshots", { profileId }),
   /** Recorded play sessions, oldest first (playstats.rs). */

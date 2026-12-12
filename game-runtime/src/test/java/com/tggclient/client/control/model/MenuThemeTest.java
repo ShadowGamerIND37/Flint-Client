@@ -8,10 +8,10 @@ import org.junit.jupiter.api.Test;
 /** The menu's theme: the app's five looks and two fonts, read back from what was saved. */
 class MenuThemeTest {
 	@Test
-	void missingPartsAreFlintsOwn() {
-		assertEquals(MenuTheme.FLINT, new MenuTheme(null, null));
-		assertEquals(MenuTheme.FLINT, MenuTheme.read(null, null));
-		assertEquals(MenuTheme.FLINT, MenuTheme.read("plaid", "comic"));
+	void missingPartsAreTGGClientsOwn() {
+		assertEquals(MenuTheme.TGGCLIENT, new MenuTheme(null, null));
+		assertEquals(MenuTheme.TGGCLIENT, MenuTheme.read(null, null));
+		assertEquals(MenuTheme.TGGCLIENT, MenuTheme.read("plaid", "comic"));
 	}
 
 	@Test
@@ -24,23 +24,23 @@ class MenuThemeTest {
 	}
 
 	@Test
-	void flintIsDawnsSlateWhiteAndOrange() {
-		assertEquals(MenuTheme.Look.FLINT, MenuTheme.FLINT.look());
-		assertEquals(0x0D0F12, MenuTheme.Look.FLINT.background);
-		assertEquals(0xEDEDED, MenuTheme.Look.FLINT.ink);
-		assertEquals(0xF97316, MenuTheme.FLINT.accentRgb());
+	void tggclientIsDawnsSlateWhiteAndOrange() {
+		assertEquals(MenuTheme.Look.TGGCLIENT, MenuTheme.TGGCLIENT.look());
+		assertEquals(0x0D0F12, MenuTheme.Look.TGGCLIENT.background);
+		assertEquals(0xEDEDED, MenuTheme.Look.TGGCLIENT.ink);
+		assertEquals(0xF97316, MenuTheme.TGGCLIENT.accentRgb());
 		assertEquals(6, MenuTheme.Look.values().length, "Orange (TGGClient's own), Ice Cream, Mint, Cherry, Passion Fruit and Blueberry");
 		assertEquals(java.util.List.of("Orange", "Ice Cream", "Mint", "Cherry", "Passion Fruit", "Blueberry"),
 			java.util.Arrays.stream(MenuTheme.Look.values()).map(MenuTheme.Look::label).toList(), "the names shown, no \"TGGClient \" prefix");
-		assertEquals(java.util.List.of("flint", "icecream", "moss", "bloodstone", "dusk", "aurora"),
+		assertEquals(java.util.List.of("tggclient", "icecream", "moss", "bloodstone", "dusk", "aurora"),
 			java.util.Arrays.stream(MenuTheme.Look.values()).map(MenuTheme.Look::id).toList(), "the saved ids are kept");
-		assertEquals("Orange", MenuTheme.Look.FLINT.label());
-		assertEquals("flint", MenuTheme.Look.FLINT.id(), "the id saved settings use is kept");
+		assertEquals("Orange", MenuTheme.Look.TGGCLIENT.label());
+		assertEquals("tggclient", MenuTheme.Look.TGGCLIENT.id(), "the id saved settings use is kept");
 	}
 
 	@Test
-	void theRemovedEmberLookReadsAsFlintsOwn() {
-		assertEquals(MenuTheme.Look.FLINT, MenuTheme.read("ember", "default").look());
+	void theRemovedEmberLookReadsAsTGGClientsOwn() {
+		assertEquals(MenuTheme.Look.TGGCLIENT, MenuTheme.read("ember", "default").look());
 	}
 
 	@Test

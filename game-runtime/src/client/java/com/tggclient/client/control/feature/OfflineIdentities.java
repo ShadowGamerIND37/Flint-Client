@@ -80,7 +80,7 @@ public final class OfflineIdentities {
 	private final Map<String, Named> names = new HashMap<>();
 	private final Set<String> wanted = new LinkedHashSet<>();
 	private final Set<UUID> accounts = new LinkedHashSet<>();
-	private Set<UUID> onFlint = Set.of();
+	private Set<UUID> onTGGClient = Set.of();
 	private long onTGGAt = NEVER;
 	private boolean nameInFlight;
 	private boolean presenceInFlight;
@@ -143,7 +143,7 @@ public final class OfflineIdentities {
 		if (offline != offlineServer || !java.util.Objects.equals(you, this.you)) {
 			// Another server (or none): who was on TGGClient there proves nothing here.
 			session++;
-			onFlint = Set.of();
+			onTGGClient = Set.of();
 			onTGGAt = NEVER;
 			accounts.clear();
 		}
@@ -192,7 +192,7 @@ public final class OfflineIdentities {
 			newAccount = true;
 		}
 		boolean fresh = now - onTGGAt < PRESENCE_STALE_NANOS;
-		return fresh && onFlint.contains(mojang) ? mojang : null;
+		return fresh && onTGGClient.contains(mojang) ? mojang : null;
 	}
 
 	/** After a gathering: sends what is due (a name lookup, a presence lookup) and picks up answers. */
@@ -263,7 +263,7 @@ public final class OfflineIdentities {
 			presenceAnswer = null;
 			presenceInFlight = false;
 			if (p.session() == session && p.found().status() == PresenceClient.Status.OK) {
-				onFlint = new HashSet<>(p.found().players().keySet());
+				onTGGClient = new HashSet<>(p.found().players().keySet());
 				onTGGAt = now;
 			}
 			// A failed lookup keeps the last answer until it is stale.
@@ -310,6 +310,6 @@ public final class OfflineIdentities {
 	/** One line for the dev tour. */
 	public String describe() {
 		return "Offline ids: " + (offlineServer ? "offline-mode server" : "online-mode or none") + ", " + names.size() + " names, "
-			+ accounts.size() + " accounts, " + onFlint.size() + " on TGGClient";
+			+ accounts.size() + " accounts, " + onTGGClient.size() + " on TGGClient";
 	}
 }

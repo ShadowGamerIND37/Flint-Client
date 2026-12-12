@@ -123,8 +123,8 @@ public final class LoginSigning {
 
 	/** Prompt mode: the server wants signed chat; ask. Allow joins again signing, Dismiss shows why the login was refused. */
 	static final class SigningRequired extends WarningScreen {
-		private static final Component TITLE = Component.translatable("flintclient.ncr.gui.signing_required.header").withStyle(ChatFormatting.BOLD);
-		private static final Component CONTENT = Component.translatable("flintclient.ncr.gui.signing_required.contents");
+		private static final Component TITLE = Component.translatable("tgglauncher.ncr.gui.signing_required.header").withStyle(ChatFormatting.BOLD);
+		private static final Component CONTENT = Component.translatable("tgglauncher.ncr.gui.signing_required.contents");
 		private final Screen back;
 		private final Component reason;
 		private final ServerAddress address;
@@ -141,8 +141,8 @@ public final class LoginSigning {
 		@Override
 		protected void initButtons(int textHeight) {
 			addRenderableWidget(new Button(width / 2 - 155, 100 + textHeight, 150, 20,
-				Component.translatable("flintclient.ncr.gui.signing_required.allow_signing"), button -> joinSigning(back, address, data)));
-			addRenderableWidget(new Button(width / 2 + 5, 100 + textHeight, 150, 20, Component.translatable("flintclient.ncr.gui.signing_required.cancel"),
+				Component.translatable("tgglauncher.ncr.gui.signing_required.allow_signing"), button -> joinSigning(back, address, data)));
+			addRenderableWidget(new Button(width / 2 + 5, 100 + textHeight, 150, 20, Component.translatable("tgglauncher.ncr.gui.signing_required.cancel"),
 				button -> minecraft.setScreen(new DisconnectedScreen(back, CommonComponents.CONNECT_FAILED, reason))));
 		}
 

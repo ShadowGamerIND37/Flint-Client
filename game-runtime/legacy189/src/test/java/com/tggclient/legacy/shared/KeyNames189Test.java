@@ -10,7 +10,7 @@ import org.lwjgl.input.Keyboard;
 
 class KeyNames189Test {
 	@Test
-	void flintsDefaultKeysHaveTheirSharedNames() {
+	void tggclientsDefaultKeysHaveTheirSharedNames() {
 		assertEquals("key.keyboard.right.shift", KeyNames189.name(Keyboard.KEY_RSHIFT));
 		assertEquals("key.keyboard.c", KeyNames189.name(Keyboard.KEY_C));
 		assertEquals("key.keyboard.n", KeyNames189.name(Keyboard.KEY_N));

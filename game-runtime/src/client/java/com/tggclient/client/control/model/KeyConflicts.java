@@ -16,7 +16,7 @@ public final class KeyConflicts {
 	 * {@code settingId} of {@code moduleId} itself; empty for no key. A key read only in the open chat shares only with
 	 * others like it.
 	 */
-	public static List<String> flintUses(Layout layout, String key, String moduleId, String settingId) {
+	public static List<String> tggclientUses(Layout layout, String key, String moduleId, String settingId) {
 		List<String> out = new ArrayList<>();
 		if (key.isEmpty()) {
 			return out;

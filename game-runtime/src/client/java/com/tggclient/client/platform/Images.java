@@ -17,7 +17,7 @@ public final class Images {
 	private Images() {
 	}
 
-	/** The PNG at {@code flintclient:<path>}, or null when there is none. */
+	/** The PNG at {@code tgglauncher:<path>}, or null when there is none. */
 	public static @Nullable Pixels read(String path) throws IOException {
 		Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(Texture.id(path));
 		if (resource.isEmpty()) {

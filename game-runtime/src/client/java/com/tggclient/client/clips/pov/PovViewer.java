@@ -15,10 +15,10 @@ import java.util.function.DoubleConsumer;
  * and their block changes), written by the line's recorder through the clip engine's sidecar hook when the clip is saved.
  */
 public final class PovViewer {
-	public static final String TIMELINE = "clip.flintpov";
+	public static final String TIMELINE = "clip.tggclientpov";
 	/** A POV is on screen (set by the line's viewer every frame): TGGClient's live HUD widgets stay out of it. */
 	public static volatile boolean viewing;
-	public static final String WORLD = "clip.flintworld";
+	public static final String WORLD = "clip.tggclientworld";
 
 	/** Someone whose POV can be watched: the timeline's key, their name, whether it is you, and whether it is a player. */
 	public record Who(String key, String name, boolean local, boolean player) {

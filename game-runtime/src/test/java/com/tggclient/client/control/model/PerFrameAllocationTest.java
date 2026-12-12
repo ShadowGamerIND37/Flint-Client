@@ -31,7 +31,7 @@ class PerFrameAllocationTest {
 		ControlSettings settings = new ControlSettings(config);
 		LayoutStore store = new LayoutStore(config, settings);
 		store.load();
-		Preset.PVP.applyTo(store.active(), HudThemeId.FLINT);
+		Preset.PVP.applyTo(store.active(), HudThemeId.TGGCLIENT);
 		Frame frame = new Frame(store, settings);
 		long sink = frame.run(2_000);
 		long before = hotspot.getCurrentThreadAllocatedBytes();

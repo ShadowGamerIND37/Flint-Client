@@ -1,182 +1,32 @@
-//! Where TGGClient keeps its data: one folder named "TGGClient" in the system's application data folder
-//! (`%APPDATA%\TGGClient`, `~/Library/Application Support/TGGClient`, `~/.local/share/TGGClient`): profiles, games,
-//! settings, and the window's own web data (WebView2's `EBWebView` on Windows) beside them.
-//!
-//! Earlier installs used the product folder "Flint Client" or the app's bundle identifier (`com.flintclient.desktop`),
-//! with web data in a second local-application-data folder. At start, before anything opens a file in it, the old folder is
-//! renamed to the TGGClient name in one same-disk step, so nothing is copied or left half-moved. This only happens while
-//! nothing is using the old folder (no other launcher, no game started from it; on Windows a running game also prevents
-//! the rename). If it is in use, this start keeps using it as it is and the next start tries again. Only stale web data
-//! (a cache) is removed, and only once the TGGClient folder has its own.
+//! Where TGGClient keeps its profile, game and settings data.
 
 use std::path::{Path, PathBuf};
 
 /// The data folder's name ("TGGClient"; staging builds use their own: channel.rs).
 pub const FOLDER: &str = crate::channel::DATA_FOLDER;
-/// Previous data-folder names. Keep them for safe, one-time migration; the bundle identifier remains unchanged.
-const LEGACY_BRAND: &str = "Flint Client";
-const LEGACY_BUNDLE: &str = "com.flintclient.desktop";
-const LEGACY_FOLDERS: &[&str] = &[LEGACY_BRAND, LEGACY_BUNDLE];
-/// The existing single-instance mutex name is tied to the unchanged bundle identifier.
-#[cfg(windows)]
-const INSTANCE_MUTEX: &str = "com.flintclient.desktop-sim";
-/// WebView2's folder in the web data directory.
-const WEB_DATA: &str = "EBWebView";
 
-/// The folders this run uses.
 #[derive(Debug, PartialEq, Eq)]
 pub struct DataDirs {
-    /// Profiles, games and settings (Tauri's app data directory).
     pub data: PathBuf,
-    /// The window's web data (Tauri's app local data directory, where WebView2 keeps its folder).
     pub local: PathBuf,
 }
 
-/// The folders for this run, after moving the old folder to the new name when it can be. None when the system has no
-/// application data folder (then Tauri's defaults stand).
+/// Use the current TGGClient data folder directly; no old-product folders are adopted.
 pub fn settle() -> Option<DataDirs> {
-    let base = dirs::data_dir()?;
-    let local_base = dirs::data_local_dir()?;
-    // A staging test build never adopts a production data folder.
-    if crate::channel::STAGING {
-        let root = base.join(FOLDER);
-        return Some(DataDirs { data: root.clone(), local: root });
-    }
-    Some(settle_in(&base, &local_base, legacy_in_use))
+    let root = dirs::data_dir()?.join(FOLDER);
+    Some(DataDirs { data: root.clone(), local: root })
 }
 
-fn settle_in(base: &Path, local_base: &Path, legacy_in_use: impl FnMut(&Path) -> Option<String>) -> DataDirs {
-    let root = base.join(FOLDER);
-    let mut legacy_in_use = legacy_in_use;
-    if !has_entries(&root) {
-        for name in LEGACY_FOLDERS {
-            let legacy = base.join(name);
-            if !has_entries(&legacy) {
-                continue;
-            }
-            let legacy_local = local_base.join(name);
-            if let Some(why) = legacy_in_use(&legacy) {
-                eprintln!("[tggclient] keeping the existing data folder at {} for now ({why}); it can move to {} after the game and launcher close", legacy.display(), root.display());
-                return DataDirs { data: legacy, local: legacy_local };
-            }
-            // An empty folder of the new name (made by hand, or left by an uninstall) is in the way of the rename.
-            if root.is_dir() {
-                let _ = std::fs::remove_dir(&root);
-            }
-            if let Err(error) = std::fs::rename(&legacy, &root) {
-                eprintln!("[tggclient] couldn't move the existing data folder to {} ({error}); using {} for now", root.display(), legacy.display());
-                return DataDirs { data: legacy, local: legacy_local };
-            }
-            eprintln!("[tggclient] moved the existing data folder to {}", root.display());
-            break;
-        }
-    }
-    for name in LEGACY_FOLDERS {
-        let legacy_local = local_base.join(name);
-        if legacy_local != root {
-            adopt_web_data(&legacy_local, &root);
-        }
-    }
-    DataDirs { data: root.clone(), local: root }
-}
-
-/// The old web data folder: moved in beside the rest; once the new folder has web data of its own, the old copy (a cache:
-/// it holds no more than the Library's grid or list view) is removed, and the old folder with it once empty.
-fn adopt_web_data(legacy_local: &Path, root: &Path) {
-    let from = legacy_local.join(WEB_DATA);
-    let to = root.join(WEB_DATA);
-    if from.is_dir() {
-        if to.exists() {
-            let _ = std::fs::remove_dir_all(&from);
-        } else if std::fs::create_dir_all(root).is_err() || std::fs::rename(&from, &to).is_err() {
-            // In use, or on another disk: it stays, and the window starts a fresh one.
-            return;
-        }
-    }
-    let _ = std::fs::remove_dir(legacy_local);
-}
-
-fn has_entries(dir: &Path) -> bool {
-    std::fs::read_dir(dir).is_ok_and(|mut entries| entries.next().is_some())
-}
-
-/// Why an old data folder must stay where it is for now: another TGGClient process or a game is using it.
-fn legacy_in_use(legacy: &Path) -> Option<String> {
-    #[cfg(windows)]
-    {
-        // The single-instance mutex is tied to the unchanged Tauri bundle identifier.
-        use windows_sys::Win32::System::Threading::{OpenMutexW, SYNCHRONIZATION_SYNCHRONIZE};
-        let name: Vec<u16> = INSTANCE_MUTEX.encode_utf16().chain(std::iter::once(0)).collect();
-        // SAFETY: a valid, nul-terminated name; the handle is closed at once.
-        let handle = unsafe { OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, 0, name.as_ptr()) };
-        if !handle.is_null() {
-            unsafe { windows_sys::Win32::Foundation::CloseHandle(handle) };
-            return Some("TGGClient is already running".into());
-        }
-        // Another copy of TGGClient (a development build holds no mutex) may be using it. And Windows can rename a folder a
-        // running program was started from, and a game would then lose the folder it saves into: so no program may run
-        // from it (TGGClient's own Java runtimes are in it) and no Java may name it.
-        windows_processes_using(legacy, own_exe_name().as_deref())
-    }
-    #[cfg(not(windows))]
-    {
-        // Everything running that names the old folder (a game, its Java) or is this same app, wherever it was started
-        // from (another TGGClient, or a development build of it).
-        let scan = crate::core::ProcessScan::take();
-        let exe = own_exe_name();
-        match scan.lines() {
-            Err(error) => Some(format!("couldn't check what is running: {error}")),
-            Ok(lines) => {
-                let own = std::process::id().to_string();
-                let folder = legacy.display().to_string();
-                lines.iter().find_map(|line| {
-                    let (pid, command) = line.trim_start().split_once(' ').unwrap_or((line, ""));
-                    let command = command.trim_start();
-                    if pid == own {
-                        None
-                    } else if command.contains(&folder) {
-                        Some("a game started from it is running".to_owned())
-                    } else if exe.as_deref().is_some_and(|exe| runs_program(command, exe)) {
-                        Some("TGGClient is already running".to_owned())
-                    } else {
-                        None
-                    }
-                })
-            }
-        }
-    }
-}
-
-/// Windows: a game (a Java naming `folder` on its command line) or a program started from it is running. Elsewhere
-/// `core::ProcessScan` sees games, so this is None.
+/// Whether a game is still using a profile folder. On other platforms, the caller's process scan handles it.
 pub fn game_using(folder: &Path) -> Option<String> {
     #[cfg(windows)]
-    {
-        windows_processes_using(folder, None)
-    }
+    { windows_processes_using(folder) }
     #[cfg(not(windows))]
-    {
-        let _ = folder;
-        None
-    }
+    { let _ = folder; None }
 }
 
-/// This program's file name, lowercased ("flint-app.exe").
-fn own_exe_name() -> Option<String> {
-    std::env::current_exe().ok()?.file_name().map(|name| name.to_string_lossy().to_lowercase())
-}
-
-/// Whether a command line (as `ps` shows it, unquoted: "/Applications/TGGClient.app/Contents/MacOS/flint-app") runs
-/// a program of the file name `exe`: a word of it ends in "/<exe>". A stray match only puts the move off to a later start.
-#[cfg(any(not(windows), test))]
-fn runs_program(command: &str, exe: &str) -> bool {
-    command.split_whitespace().any(|word| word.rsplit('/').next().is_some_and(|name| name.eq_ignore_ascii_case(exe)) && word.contains('/'))
-}
-
-/// Another copy of this program (`own_exe`, by file name: a development build runs from elsewhere), a running program
-/// started from `folder`, or a Java given it on its command line (a game, with a Java of its own).
 #[cfg(windows)]
-fn windows_processes_using(folder: &Path, own_exe: Option<&str>) -> Option<String> {
+fn windows_processes_using(folder: &Path) -> Option<String> {
     use windows_sys::Wdk::System::Threading::{NtQueryInformationProcess, ProcessCommandLineInformation};
     use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE, UNICODE_STRING};
     use windows_sys::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS};
@@ -198,10 +48,6 @@ fn windows_processes_using(folder: &Path, own_exe: Option<&str>) -> Option<Strin
             let pid = entry.th32ProcessID;
             let exe_len = entry.szExeFile.iter().position(|&c| c == 0).unwrap_or(entry.szExeFile.len());
             let exe = String::from_utf16_lossy(&entry.szExeFile[..exe_len]).to_lowercase();
-            if pid != own && own_exe.is_some_and(|name| name == exe) {
-                found = Some("TGGClient is already running".into());
-                break;
-            }
             let process = if pid == own || pid == 0 { std::ptr::null_mut() } else { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
             if !process.is_null() {
                 let mut path = [0u16; 1024];
@@ -239,185 +85,27 @@ fn windows_processes_using(folder: &Path, own_exe: Option<&str>) -> Option<Strin
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::core::TestDir;
 
-    /// Nothing runs from a fresh folder; a program started from it (a copy of Windows' ping, waiting) is seen.
+    #[test]
+    fn fresh_install_uses_the_tggclient_folder() {
+        assert_eq!(FOLDER, "TGGClient");
+        assert_eq!(FOLDER, crate::channel::DATA_FOLDER);
+    }
+
     #[cfg(windows)]
     #[test]
-    fn programs_running_from_a_folder_are_seen() {
+    fn a_program_running_from_a_profile_folder_is_seen() {
+        use crate::core::TestDir;
         let dir = TestDir::new();
-        assert_eq!(windows_processes_using(&dir.0, None), None);
+        assert_eq!(windows_processes_using(&dir.0), None);
         let system = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
         let ping = dir.0.join("ping.exe");
         std::fs::copy(Path::new(&system).join(r"System32\PING.EXE"), &ping).unwrap();
         let mut child = std::process::Command::new(&ping).args(["-n", "4", "127.0.0.1"]).stdout(std::process::Stdio::null()).spawn().unwrap();
         std::thread::sleep(std::time::Duration::from_millis(200));
-        let seen = windows_processes_using(&dir.0, None);
+        let seen = windows_processes_using(&dir.0);
         let _ = child.kill();
         let _ = child.wait();
         assert!(seen.is_some_and(|why| why.contains("running from it")));
-    }
-
-    #[test]
-    fn a_command_line_running_the_app_is_recognised() {
-        assert!(runs_program("/Applications/TGGClient.app/Contents/MacOS/flint-app", "flint-app"));
-        assert!(runs_program("/home/me/flint/target/debug/flint-app --onboarding", "flint-app"));
-        assert!(!runs_program("/usr/bin/java -jar flint-app-helper.jar", "flint-app"));
-        assert!(!runs_program("grep flint-app", "flint-app"), "a bare word is no program path");
-    }
-
-    /// Another copy of this program is seen by its file name, wherever it runs from (a development build elsewhere).
-    #[cfg(windows)]
-    #[test]
-    fn another_copy_of_the_app_is_seen_wherever_it_runs_from() {
-        let dir = TestDir::new();
-        let system = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
-        let copy = dir.0.join("flint-copy-test.exe");
-        std::fs::copy(Path::new(&system).join(r"System32\PING.EXE"), &copy).unwrap();
-        let elsewhere = TestDir::new();
-        assert_eq!(windows_processes_using(&elsewhere.0, Some("flint-copy-test.exe")), None);
-        let mut child = std::process::Command::new(&copy).args(["-n", "4", "127.0.0.1"]).stdout(std::process::Stdio::null()).spawn().unwrap();
-        std::thread::sleep(std::time::Duration::from_millis(200));
-        let seen = windows_processes_using(&elsewhere.0, Some("flint-copy-test.exe"));
-        let _ = child.kill();
-        let _ = child.wait();
-        assert_eq!(seen.as_deref(), Some("TGGClient is already running"));
-    }
-
-    /// A Java whose command line names the folder (as a game's `--gameDir` does) is seen. Needs a JDK on the PATH (it runs a
-    /// one-file program that waits): `cargo test --lib datadir -- --ignored`.
-    #[cfg(windows)]
-    #[test]
-    #[ignore]
-    fn a_java_naming_the_folder_is_seen() {
-        let dir = TestDir::new();
-        let folder = dir.0.join("Some Data");
-        std::fs::create_dir_all(&folder).unwrap();
-        let program = dir.0.join("Wait.java");
-        std::fs::write(&program, "class Wait { public static void main(String[] a) throws Exception { Thread.sleep(8000); } }").unwrap();
-        let mut java = std::process::Command::new("java")
-            .arg(&program)
-            .arg("--gameDir")
-            .arg(folder.join("profiles").join("p1"))
-            .spawn()
-            .expect("a java on the PATH");
-        std::thread::sleep(std::time::Duration::from_millis(1500));
-        let seen = windows_processes_using(&folder, None);
-        let _ = java.kill();
-        let _ = java.wait();
-        assert_eq!(seen.as_deref(), Some("a game started from it is running"));
-    }
-
-    fn layout() -> (TestDir, PathBuf, PathBuf) {
-        let dir = TestDir::new();
-        let base = dir.0.join("Roaming");
-        let local = dir.0.join("Local");
-        std::fs::create_dir_all(&base).unwrap();
-        std::fs::create_dir_all(&local).unwrap();
-        (dir, base, local)
-    }
-
-    fn install_named(base: &Path, local: &Path, name: &str) {
-        let profile = base.join(name).join("profiles/p1/saves/World");
-        std::fs::create_dir_all(&profile).unwrap();
-        std::fs::write(profile.join("level.dat"), "world").unwrap();
-        std::fs::write(base.join(name).join("settings.json"), "{}").unwrap();
-        std::fs::create_dir_all(local.join(name).join(WEB_DATA).join("Default")).unwrap();
-        std::fs::write(local.join(name).join(WEB_DATA).join("Default/Preferences"), "{}").unwrap();
-    }
-
-    fn old_install(base: &Path, local: &Path) {
-        install_named(base, local, LEGACY_BRAND);
-    }
-
-    #[test]
-    fn the_old_folder_moves_whole_and_the_web_data_comes_along() {
-        let (_dir, base, local) = layout();
-        old_install(&base, &local);
-        let dirs = settle_in(&base, &local, |_| None);
-        let root = base.join(FOLDER);
-        assert_eq!(dirs, DataDirs { data: root.clone(), local: root.clone() });
-        assert_eq!(std::fs::read_to_string(root.join("profiles/p1/saves/World/level.dat")).unwrap(), "world");
-        assert!(root.join("settings.json").is_file());
-        assert!(root.join(WEB_DATA).join("Default/Preferences").is_file(), "the web data moved in beside the rest");
-        assert!(!base.join(LEGACY_BRAND).exists() && !local.join(LEGACY_BRAND).exists(), "no old folder is left");
-        // The next start finds everything in place and changes nothing.
-        assert_eq!(settle_in(&base, &local, |_| panic!("nothing to move, nothing to check")), dirs);
-        assert!(root.join("profiles/p1/saves/World/level.dat").is_file());
-    }
-
-    #[test]
-    fn the_bundle_identifier_folder_from_older_installs_also_migrates() {
-        let (_dir, base, local) = layout();
-        install_named(&base, &local, LEGACY_BUNDLE);
-        let dirs = settle_in(&base, &local, |_| None);
-        let root = base.join(FOLDER);
-        assert_eq!(dirs, DataDirs { data: root.clone(), local: root.clone() });
-        assert_eq!(std::fs::read_to_string(root.join("profiles/p1/saves/World/level.dat")).unwrap(), "world");
-        assert!(root.join(WEB_DATA).join("Default/Preferences").is_file());
-        assert!(!base.join(LEGACY_BUNDLE).exists());
-    }
-
-    #[test]
-    fn a_folder_in_use_stays_where_it_is_until_a_later_start() {
-        let (_dir, base, local) = layout();
-        old_install(&base, &local);
-        let dirs = settle_in(&base, &local, |_| Some("TGGClient is already running".into()));
-        assert_eq!(dirs, DataDirs { data: base.join(LEGACY_BRAND), local: local.join(LEGACY_BRAND) });
-        assert!(base.join(LEGACY_BRAND).join("settings.json").is_file() && !base.join(FOLDER).exists());
-        assert!(local.join(LEGACY_BRAND).join(WEB_DATA).is_dir(), "the web data stays with it");
-        let dirs = settle_in(&base, &local, |_| None);
-        assert_eq!(dirs.data, base.join(FOLDER));
-        assert!(base.join(FOLDER).join("settings.json").is_file());
-    }
-
-    #[test]
-    fn a_new_folder_with_data_is_never_replaced() {
-        let (_dir, base, local) = layout();
-        old_install(&base, &local);
-        let root = base.join(FOLDER);
-        std::fs::create_dir_all(&root).unwrap();
-        std::fs::write(root.join("settings.json"), "new").unwrap();
-        let dirs = settle_in(&base, &local, |_| panic!("no move is tried"));
-        assert_eq!(dirs.data, root);
-        assert_eq!(std::fs::read_to_string(root.join("settings.json")).unwrap(), "new");
-        assert!(base.join(LEGACY_BRAND).join("profiles/p1/saves/World/level.dat").is_file(), "the old folder is left alone");
-    }
-
-    #[test]
-    fn an_empty_new_folder_does_not_stop_the_move() {
-        let (_dir, base, local) = layout();
-        old_install(&base, &local);
-        std::fs::create_dir_all(base.join(FOLDER)).unwrap();
-        assert_eq!(settle_in(&base, &local, |_| None).data, base.join(FOLDER));
-        assert!(base.join(FOLDER).join("settings.json").is_file());
-    }
-
-    #[test]
-    fn a_fresh_install_uses_the_new_folder() {
-        let (_dir, base, local) = layout();
-        let dirs = settle_in(&base, &local, |_| panic!("nothing to move"));
-        assert_eq!(dirs, DataDirs { data: base.join(FOLDER), local: base.join(FOLDER) });
-    }
-
-    #[test]
-    fn stale_old_web_data_goes_once_the_new_folder_has_its_own() {
-        let (_dir, base, local) = layout();
-        std::fs::create_dir_all(base.join(FOLDER).join(WEB_DATA)).unwrap();
-        std::fs::write(base.join(FOLDER).join("settings.json"), "{}").unwrap();
-        std::fs::create_dir_all(local.join(LEGACY_BRAND).join(WEB_DATA).join("Default")).unwrap();
-        settle_in(&base, &local, |_| None);
-        assert!(!local.join(LEGACY_BRAND).exists());
-        assert!(base.join(FOLDER).join(WEB_DATA).is_dir());
-    }
-
-    #[test]
-    fn other_things_in_the_old_local_folder_are_kept() {
-        let (_dir, base, local) = layout();
-        old_install(&base, &local);
-        std::fs::write(local.join(LEGACY_BRAND).join("notes.txt"), "mine").unwrap();
-        settle_in(&base, &local, |_| None);
-        assert_eq!(std::fs::read_to_string(local.join(LEGACY_BRAND).join("notes.txt")).unwrap(), "mine");
-        assert!(base.join(FOLDER).join(WEB_DATA).is_dir());
     }
 }

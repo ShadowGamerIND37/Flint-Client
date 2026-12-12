@@ -156,7 +156,7 @@ public final class NowPlaying {
 
 	private static volatile @Nullable NowPlaying shared;
 
-	/** The game's: the TGGClient app that started it (or the QA stand-in with {@code -Dflintqa.media=demo}). */
+	/** The game's: the TGGClient app that started it (or the QA stand-in with {@code -Dtggclientqa.media=demo}). */
 	public static NowPlaying get() {
 		NowPlaying now = shared;
 		if (now == null) {

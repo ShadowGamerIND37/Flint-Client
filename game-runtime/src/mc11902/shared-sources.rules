@@ -362,7 +362,7 @@ s import net\.minecraft\.world\.TickRateManager;\n =>
 s mc\.getFps\(\) => com.tggclient.client.compat.data.DataCompat.fps(mc)
 s connection\.serverBrand\(\) => mc.player.getServerBrand()
 s integrated\.getCurrentSmoothedTickTime\(\) => integrated.getAverageTickTime()
-s (?s)\t\t\t\tTickRateManager ticks = mc\.level\.tickRateManager\(\);\n.*?\t\t\t\tline\("tick_manager_status", true, lang\("text\.flintf3\.line\.tick_manager_status\." \+ status\)\); => \t\t\t\tline("tick_manager_status", true, lang("text.flintf3.line.tick_manager_status.normal"));
+s (?s)\t\t\t\tTickRateManager ticks = mc\.level\.tickRateManager\(\);\n.*?\t\t\t\tline\("tick_manager_status", true, lang\("text\.tgglauncherf3\.line\.tick_manager_status\." \+ status\)\); => \t\t\t\tline("tick_manager_status", true, lang("text.tgglauncherf3.line.tick_manager_status.normal"));
 s \.thenApply\(result -> result\.orElse\(null\)\) => .thenApply(result -> result.left().orElse(null))
 
 file control/platform/sound/SoundPhysicsParams.java

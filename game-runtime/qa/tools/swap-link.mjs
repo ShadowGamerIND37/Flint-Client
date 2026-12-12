@@ -2,12 +2,12 @@
 // content/ingame.rs and swap.rs), to check them in real 26.3 games without the launcher: the Library's ops against real
 // Modrinth (search, a project's 26.3 Fabric build and its required libraries downloaded into the QA game's folder, removals
 // held until the game that loaded them ends) and CurseForge search through the local relay; and the swap: a mod change
-// starts the standby game (the QA runner again, same game folder, FLINT_SWAP_STANDBY, idle priority, a mods folder copy
+// starts the standby game (the QA runner again, same game folder, TGGCLIENT_SWAP_STANDBY, idle priority, a mods folder copy
 // without what was taken out), which takes over when the first game hands over. The answers have the launcher's shapes.
 //
 // usage: node qa/tools/swap-link.mjs --game DIR --standby-script FILE --standby-run NAME [--port 18795] [--log FILE]
 //        [--size WxH] [--curseforge http://127.0.0.1:4810] [--mc VERSION]
-// Prints FLINT_LAUNCHER_LINK and FLINT_LAUNCHER_LINK_SECRET for the first game (and writes them to LOG.env).
+// Prints TGGCLIENT_LAUNCHER_LINK and TGGCLIENT_LAUNCHER_LINK_SECRET for the first game (and writes them to LOG.env).
 import crypto from "node:crypto";
 import fs from "node:fs";
 import net from "node:net";
@@ -33,8 +33,8 @@ const curseforge = option("--curseforge", "http://127.0.0.1:4810");
 // 1.5 GB more; otherwise the first game hands over at once and the new one starts after it ends. --prewarm: always early.
 const forcePrewarm = args.includes("--prewarm");
 const HEAP_MB = 3072;
-// FLINT_FFMPEG: an ffmpeg.exe for the frozen-frame video (optional).
-const FFMPEG = [process.env.FLINT_FFMPEG].find((p) => p && fs.existsSync(p)) ?? null;
+// TGGCLIENT_FFMPEG: an ffmpeg.exe for the frozen-frame video (optional).
+const FFMPEG = [process.env.TGGCLIENT_FFMPEG].find((p) => p && fs.existsSync(p)) ?? null;
 const MARGIN_MB = 1536;
 if (!game || !standbyScript) throw new Error("--game and --standby-script are required");
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -45,7 +45,7 @@ const RUNNER = path.join(HERE, "..", MC === "1.8.9" ? "run_qa_189.mjs" : "run_qa
 // 1.8.9 runs Fabric Loader through Ornithe: its mods are Modrinth's "ornithe" builds (as the launcher's ornithe.rs takes them).
 const MOD_LOADER = MC === "1.8.9" ? "ornithe" : "fabric";
 const MODRINTH = "https://api.modrinth.com/v2";
-const UA = "flint-dev-qa";
+const UA = "tggclient-dev-qa";
 const first = crypto.randomBytes(32).toString("hex");
 const MANIFEST = path.join(game, ".qa-library.json");
 // Every game this link started keeps its secret (as the launcher's registry does until the game ends): a standby game that
@@ -77,7 +77,7 @@ function listed(kind) {
 	const dir = path.join(game, DIRS[kind]);
 	if (!fs.existsSync(dir)) return [];
 	const m = manifest();
-	return fs.readdirSync(dir).filter((f) => !f.startsWith(".") && (kind === "mod" ? f.endsWith(".jar") && !f.startsWith("flint-") : f.endsWith(".zip")))
+	return fs.readdirSync(dir).filter((f) => !f.startsWith(".") && (kind === "mod" ? f.endsWith(".jar") && !f.startsWith("tggclient-") : f.endsWith(".zip")))
 		.filter((f) => !(kind === "mod" && pending.has(f)))
 		.map((f) => ({ kind, fileName: f, title: m[f]?.title ?? f.replace(/\.(jar|zip)$/, ""), version: m[f]?.version ?? "", enabled: true, icon: m[f]?.icon ?? null, projectId: m[f]?.projectId ?? null, slug: m[f]?.slug ?? "" }));
 }
@@ -204,10 +204,10 @@ function startStandby(gen, handedOver = false) {
 	swap.phase = handedOver ? "go" : "warming";
 	swap.secret = crypto.randomBytes(32).toString("hex");
 	known.add(swap.secret);
-	const env = { ...process.env, FLINT_SWAP_STANDBY: handedOver ? "urgent" : "1", FLINT_LAUNCHER_LINK: `127.0.0.1:${port}`, FLINT_LAUNCHER_LINK_SECRET: swap.secret,
-		FLINTQA_NO_LOCK: "1", FLINTQA_KEEP_MODS: "1", FLINTQA_PRIORITY: handedOver ? "normal" : "idle" };
+	const env = { ...process.env, TGGCLIENT_SWAP_STANDBY: handedOver ? "urgent" : "1", TGGCLIENT_LAUNCHER_LINK: `127.0.0.1:${port}`, TGGCLIENT_LAUNCHER_LINK_SECRET: swap.secret,
+		TGGCLIENTQA_NO_LOCK: "1", TGGCLIENTQA_KEEP_MODS: "1", TGGCLIENTQA_PRIORITY: handedOver ? "normal" : "idle" };
 	if (pending.size) {
-		const copy = path.join(game, ".flint-swap-mods");
+		const copy = path.join(game, ".tggclient-swap-mods");
 		fs.rmSync(copy, { recursive: true, force: true });
 		fs.mkdirSync(copy);
 		for (const f of fs.readdirSync(path.join(game, "mods"))) {
@@ -215,7 +215,7 @@ function startStandby(gen, handedOver = false) {
 				try { fs.linkSync(path.join(game, "mods", f), path.join(copy, f)); } catch { fs.copyFileSync(path.join(game, "mods", f), path.join(copy, f)); }
 			}
 		}
-		env.FLINTQA_JVM = `${env.FLINTQA_JVM ?? ""} -Dfabric.modsFolder=${copy}`.trim();
+		env.TGGCLIENTQA_JVM = `${env.TGGCLIENTQA_JVM ?? ""} -Dfabric.modsFolder=${copy}`.trim();
 	}
 	const runner = ["--reuse", "--game", path.basename(game)];
 	if (size) runner.push("--size", size);
@@ -390,8 +390,8 @@ const server = net.createServer((socket) => {
 	socket.on("error", () => {});
 });
 server.listen(port, "127.0.0.1", () => {
-	console.log(`FLINT_LAUNCHER_LINK=127.0.0.1:${port}`);
-	console.log(`FLINT_LAUNCHER_LINK_SECRET=${first}`);
-	if (logFile) fs.writeFileSync(logFile + ".env", `FLINT_LAUNCHER_LINK=127.0.0.1:${port}\nFLINT_LAUNCHER_LINK_SECRET=${first}\n`);
+	console.log(`TGGCLIENT_LAUNCHER_LINK=127.0.0.1:${port}`);
+	console.log(`TGGCLIENT_LAUNCHER_LINK_SECRET=${first}`);
+	if (logFile) fs.writeFileSync(logFile + ".env", `TGGCLIENT_LAUNCHER_LINK=127.0.0.1:${port}\nTGGCLIENT_LAUNCHER_LINK_SECRET=${first}\n`);
 	log(`swap link up for ${game}`);
 });

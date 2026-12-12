@@ -17,33 +17,33 @@ use tauri::{AppHandle, Manager, State};
 #[serde(rename_all = "camelCase")]
 pub struct Requirement {
     pub by: String,
-    pub flint: bool,
+    pub tggclient: bool,
     pub predicate: Value,
     /// A `breaks` entry: the loader must NOT match.
     pub breaks: bool,
 }
 
 /// The name TGGClient's runtime has in Fabric's messages.
-pub const FLINT: &str = "TGGClient";
+pub const TGGCLIENT: &str = "TGGClient";
 
 /// What TGGClient's runtime and the profile's mods ask of the loader.
 pub fn requirements(state: &AppState, profile: &Profile) -> Vec<Requirement> {
-    let flint = crate::runtime::requirement(state, profile, "fabricloader");
+    let tggclient = crate::runtime::requirement(state, profile, "fabricloader");
     let mods = crate::perfcore::scan_mods(&state.paths.profile_dir(&profile.id).join("mods"));
-    requirements_from(flint, &mods)
+    requirements_from(tggclient, &mods)
 }
 
-pub fn requirements_from(flint: Option<Value>, mods: &[crate::perfcore::ModJar]) -> Vec<Requirement> {
+pub fn requirements_from(tggclient: Option<Value>, mods: &[crate::perfcore::ModJar]) -> Vec<Requirement> {
     let mut out = Vec::new();
-    if let Some(predicate) = flint {
-        out.push(Requirement { by: FLINT.into(), flint: true, predicate, breaks: false });
+    if let Some(predicate) = tggclient {
+        out.push(Requirement { by: TGGCLIENT.into(), tggclient: true, predicate, breaks: false });
     }
     for jar in mods.iter().filter(|m| m.file != crate::runtime::FILE_NAME) {
         if let Some(p) = jar.requires.get("fabricloader") {
-            out.push(Requirement { by: jar.name.clone(), flint: false, predicate: p.clone(), breaks: false });
+            out.push(Requirement { by: jar.name.clone(), tggclient: false, predicate: p.clone(), breaks: false });
         }
         if let Some(p) = jar.breaks.get("fabricloader") {
-            out.push(Requirement { by: jar.name.clone(), flint: false, predicate: p.clone(), breaks: true });
+            out.push(Requirement { by: jar.name.clone(), tggclient: false, predicate: p.clone(), breaks: true });
         }
     }
     out
@@ -183,7 +183,7 @@ mod tests {
     }
 
     #[test]
-    fn hides_versions_older_than_flint_needs_and_recommends_the_newest_stable() {
+    fn hides_versions_older_than_tggclient_needs_and_recommends_the_newest_stable() {
         let reqs = requirements_from(Some(json!(">=0.19.5")), &[]);
         let list = choices(&meta(), &reqs, Some("0.19.2"));
         let c = |v: &str| list.iter().find(|c| c.version == v).unwrap().clone();

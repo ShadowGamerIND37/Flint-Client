@@ -173,8 +173,8 @@ class PresenceClientTest {
 	void onlyServicesOnThisComputerAreAskedAboutAnyone() {
 		Fake fake = new Fake(uri -> reply(200, "{}"));
 		assertFalse(new PresenceClient(SERVICES, fake).asksAnyone(), "TGGClient's servers know Mojang accounts only");
-		assertTrue(new PresenceClient(new TGGServices("http://127.0.0.1:8788", "flint-qa"), fake).asksAnyone());
-		assertTrue(new PresenceClient(new TGGServices("http://localhost:54321", "flint-qa"), fake).asksAnyone());
+		assertTrue(new PresenceClient(new TGGServices("http://127.0.0.1:8788", "tggclient-qa"), fake).asksAnyone());
+		assertTrue(new PresenceClient(new TGGServices("http://localhost:54321", "tggclient-qa"), fake).asksAnyone());
 		assertFalse(new PresenceClient(null, fake).asksAnyone());
 		// The lockdown's answer to the old sign-in is a failure (retried with back-off), never a refusal of the account.
 		assertEquals(PresenceClient.Status.FAILED, PresenceClient.error("update_required"));

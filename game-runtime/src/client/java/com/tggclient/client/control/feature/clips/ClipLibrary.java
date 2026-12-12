@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
- * TGGClient Clips' library on disk: {@code <root>/<id>/clip.mp4 + meta.json + thumb.jpg (+ clip.flintpov)}; {@code <root>/.buffer}
+ * TGGClient Clips' library on disk: {@code <root>/<id>/clip.mp4 + meta.json + thumb.jpg (+ clip.tggclientpov)}; {@code <root>/.buffer}
  * (the rolling buffer) and {@code <root>/exports} (the default export folder) are not clips. Plain file work; callers run it
  * off the render thread.
  */
@@ -27,7 +27,7 @@ public final class ClipLibrary {
 	public static final String VIDEO = "clip.mp4";
 	public static final String META = "meta.json";
 	public static final String THUMB = "thumb.jpg";
-	public static final String POV = "clip.flintpov";
+	public static final String POV = "clip.tggclientpov";
 	public static final String BUFFER_DIR = ".buffer";
 	public static final String EXPORTS_DIR = "exports";
 	static final int FORMAT = 1;

@@ -55,7 +55,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  *
  * What is made takes the archive's place, under its name; the archive itself is kept as it was in {@code
- * flint/originals/<folder>} of the game folder, never deleted. Everything runs on one low-priority worker: a file still being
+ * tggclient/originals/<folder>} of the game folder, never deleted. Everything runs on one low-priority worker: a file still being
  * copied in waits until it holds still, and the screen showing the folder picks up the result (Minecraft's pack screen
  * watches its folder; the line's code refreshes the others).
  */
@@ -383,7 +383,7 @@ public final class PackFixer {
 		// The inner folder moves up beside it under a passing name, the emptied folder goes to originals, and the inner
 		// one takes its name.
 		Path parent = folder.getParent();
-		Path passing = Names.unique(parent, "." + folder.getFileName() + ".flint-moving");
+		Path passing = Names.unique(parent, "." + folder.getFileName() + ".tggclient-moving");
 		Files.move(inner, passing);
 		Path kept;
 		try {
@@ -431,9 +431,9 @@ public final class PackFixer {
 		return Outcome.fixed(names, kept);
 	}
 
-	/** Moves {@code original} to {@code flint/originals/<folder>/}, under a name not taken there yet. */
+	/** Moves {@code original} to {@code tggclient/originals/<folder>/}, under a name not taken there yet. */
 	private Path keep(Kind kind, Path original) throws IOException {
-		Path dir = gameDir.resolve("flint").resolve("originals").resolve(kind.folder);
+		Path dir = gameDir.resolve("tggclient").resolve("originals").resolve(kind.folder);
 		Files.createDirectories(dir);
 		Path kept = Names.unique(dir, original.getFileName().toString());
 		Files.move(original, kept);
@@ -441,7 +441,7 @@ public final class PackFixer {
 	}
 
 	private Path workDir() throws IOException {
-		Path staging = gameDir.resolve("flint").resolve("unpacking");
+		Path staging = gameDir.resolve("tggclient").resolve("unpacking");
 		Files.createDirectories(staging);
 		return Files.createTempDirectory(staging, "fix-");
 	}

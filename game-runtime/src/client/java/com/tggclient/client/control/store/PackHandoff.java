@@ -38,7 +38,7 @@ import org.jspecify.annotations.Nullable;
  * line's code calls it once a second. Game thread. Pure Java (every line, 1.8.9 included).
  */
 public final class PackHandoff {
-	public static final String FILE = ".flint-packs.json";
+	public static final String FILE = ".tggclient-packs.json";
 	/** The file layout this runtime reads. */
 	static final int SCHEMA = 1;
 	static final int MAX_BYTES = 64 * 1024;

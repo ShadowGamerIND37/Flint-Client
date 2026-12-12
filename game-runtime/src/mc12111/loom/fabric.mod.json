@@ -1,17 +1,33 @@
 {
   "schemaVersion": 1,
-  "id": "flintclient",
+  "id": "tgglauncher",
   "version": "0",
   "custom": {
     "loom:injected_interfaces": {
-      "net/minecraft/class_329": ["com/tggclient/client/compat/GuiBridge"],
-      "net/minecraft/class_332": ["com/tggclient/client/compat/GraphicsBridge"],
-      "net/minecraft/class_338": ["com/tggclient/client/compat/Bridges$Chat"],
-      "net/minecraft/class_303$class_7590": ["com/tggclient/client/compat/Bridges$ChatLine"],
-      "net/minecraft/class_310": ["com/tggclient/client/compat/Bridges$Game"],
-      "net/minecraft/class_638": ["com/tggclient/client/compat/Bridges$Level"],
-      "net/minecraft/class_4184": ["com/tggclient/client/compat/Bridges$Camera"],
-      "net/minecraft/class_9288": ["com/tggclient/client/compat/Bridges$ContainerContents"]
+      "net/minecraft/class_329": [
+        "com/tggclient/client/compat/GuiBridge"
+      ],
+      "net/minecraft/class_332": [
+        "com/tggclient/client/compat/GraphicsBridge"
+      ],
+      "net/minecraft/class_338": [
+        "com/tggclient/client/compat/Bridges$Chat"
+      ],
+      "net/minecraft/class_303$class_7590": [
+        "com/tggclient/client/compat/Bridges$ChatLine"
+      ],
+      "net/minecraft/class_310": [
+        "com/tggclient/client/compat/Bridges$Game"
+      ],
+      "net/minecraft/class_638": [
+        "com/tggclient/client/compat/Bridges$Level"
+      ],
+      "net/minecraft/class_4184": [
+        "com/tggclient/client/compat/Bridges$Camera"
+      ],
+      "net/minecraft/class_9288": [
+        "com/tggclient/client/compat/Bridges$ContainerContents"
+      ]
     }
   }
 }

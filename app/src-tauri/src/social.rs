@@ -24,7 +24,7 @@
 //!   the project's address says Friends isn't available in it.
 //! - **In the game** (`game.rs`): a game TGGClient started gets this state, trimmed, for the account it plays as, and runs these
 //!   same actions over the game link (`gamelink.rs`); the Friends session never leaves TGGClient.
-//! - The project address and key come from the build (`FLINT_SUPABASE_URL`, `FLINT_SUPABASE_ANON_KEY`, as for the game
+//! - The project address and key come from the build (`TGGCLIENT_SUPABASE_URL`, `TGGCLIENT_SUPABASE_ANON_KEY`, as for the game
 //!   runtime's services); a secret (service role) key is refused. Tokens never appear in logs, errors or `Debug`.
 
 #[cfg(test)]
@@ -148,11 +148,11 @@ impl Endpoints {
     /// Release builds: the address and key the build was made with. Development builds may also take them from the
     /// environment when run, to try Friends against another project.
     pub fn from_build(development: bool) -> Option<Self> {
-        let built = Self::new(option_env!("FLINT_SUPABASE_URL").unwrap_or_default(), option_env!("FLINT_SUPABASE_ANON_KEY").unwrap_or_default());
+        let built = Self::new(option_env!("TGGCLIENT_SUPABASE_URL").unwrap_or_default(), option_env!("TGGCLIENT_SUPABASE_ANON_KEY").unwrap_or_default());
         if built.is_some() || !development {
             return built;
         }
-        Self::new(&std::env::var("FLINT_SUPABASE_URL").ok()?, &std::env::var("FLINT_SUPABASE_ANON_KEY").ok()?)
+        Self::new(&std::env::var("TGGCLIENT_SUPABASE_URL").ok()?, &std::env::var("TGGCLIENT_SUPABASE_ANON_KEY").ok()?)
     }
 
     fn rpc(&self, name: &str) -> Url {
@@ -483,7 +483,7 @@ pub enum Fail {
     Unavailable,
     /// The Friends session has ended: sign in again.
     Expired,
-    /// The server said no, with its code (`not_on_flint`, `rate_limited`…), or TGGClient refused the request itself.
+    /// The server said no, with its code (`not_on_tggclient`, `rate_limited`…), or TGGClient refused the request itself.
     Refused(String),
     /// Mojang didn't take the account's session.
     Mojang,
@@ -558,7 +558,7 @@ pub(crate) fn answer_of(name: &str, status: u16, body: Value) -> Result<Value, F
         let code = code_of(&body["error"]);
         if code == "invalid" {
             // TGGClient sent something the server couldn't take: a bug to find, shown as a calm "didn't work".
-            eprintln!("[flint] Friends: {name} refused its arguments as invalid");
+            eprintln!("[tggclient] Friends: {name} refused its arguments as invalid");
         }
         return Err(if code == "expired" { Fail::Expired } else { Fail::Refused(code) });
     }
@@ -886,7 +886,7 @@ impl Social {
             started.elapsed().as_millis(),
             if attempt > 0 { ", a second challenge" } else { "" }
         );
-        eprintln!("[flint] Friends: {line}");
+        eprintln!("[tggclient] Friends: {line}");
         mc.note(&line);
         {
             let mut inner = self.inner.lock().unwrap();
@@ -1260,7 +1260,7 @@ impl Social {
     pub async fn request(&self, mc: &dyn Minecraft, name: &str) -> Result<String, Fail> {
         let name = name.trim();
         if !is_player_name(name) {
-            return Err(Fail::Refused("not_on_flint".into()));
+            return Err(Fail::Refused("not_on_tggclient".into()));
         }
         let (_, body) = self.authed(mc, "flint_friend_request", |token| json!({ "p_token": token, "p_name": name })).await?;
         let result = status_of(&body["result"], &["sent", "accepted"], "sent");
@@ -1428,7 +1428,7 @@ pub fn forget_account(state: &AppState, uuid: &str) {
         }
     }
     if state.credentials.delete(&state.keyring_service, &name).is_err() {
-        eprintln!("[flint] Friends: couldn't remove a saved session from the system credential store");
+        eprintln!("[tggclient] Friends: couldn't remove a saved session from the system credential store");
     }
     if let Some(file) = view_file(state, &uuid) {
         let _ = std::fs::remove_file(file);
@@ -1457,7 +1457,7 @@ impl Minecraft for AppMinecraft {
         let state = self.app.state::<AppState>();
         let secret = serde_json::to_string(session).expect("a session serializes");
         if state.credentials.write(&state.keyring_service, &session_credential(&state, uuid), &secret).is_err() {
-            eprintln!("[flint] Friends: the session is kept for this run only: the system credential store refused it");
+            eprintln!("[tggclient] Friends: the session is kept for this run only: the system credential store refused it");
         }
     }
 

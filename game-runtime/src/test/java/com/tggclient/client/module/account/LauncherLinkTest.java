@@ -110,7 +110,7 @@ class LauncherLinkTest {
 	}
 
 	@Test
-	void flintsRefusalsAndAStaleSecretAreToldApart() throws Exception {
+	void tggclientsRefusalsAndAStaleSecretAreToldApart() throws Exception {
 		LauncherLink link = serve(request -> switch (request.get("op").getAsString()) {
 			case "activate" -> "{\"ok\":false,\"error\":\"That account isn't signed in to TGGClient any more.\"}";
 			case "addAccount" -> request.has("opens") && request.get("opens").getAsBoolean()

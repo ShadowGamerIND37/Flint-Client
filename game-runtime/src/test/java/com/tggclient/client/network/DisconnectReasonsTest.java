@@ -83,7 +83,7 @@ class DisconnectReasonsTest {
 			"Netty's timeout is a ConnectException too");
 		assertEquals(ConnectionOutcome.CONNECT_TIMEOUT, DisconnectReasons.outcome(new SocketTimeoutException()));
 		assertEquals(ConnectionOutcome.CANCELLED, DisconnectReasons.outcome(new CancellationException()));
-		assertEquals(ConnectionOutcome.UNKNOWN_HOST, DisconnectReasons.outcome(new UnknownHostException("flint-qa.invalid")));
+		assertEquals(ConnectionOutcome.UNKNOWN_HOST, DisconnectReasons.outcome(new UnknownHostException("tggclient-qa.invalid")));
 		assertEquals(ConnectionOutcome.NETWORK_ERROR, DisconnectReasons.outcome(new NoRouteToHostException()));
 		assertEquals(ConnectionOutcome.NETWORK_ERROR, DisconnectReasons.outcome(new IOException("Connection reset")));
 		assertEquals(ConnectionOutcome.NETWORK_ERROR, DisconnectReasons.outcome((Throwable) null));

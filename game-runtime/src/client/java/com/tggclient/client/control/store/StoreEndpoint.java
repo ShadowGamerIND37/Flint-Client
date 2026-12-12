@@ -31,12 +31,12 @@ public final class StoreEndpoint {
 	public static final String WEBSITE_BASE = "https://tgglauncher.netlify.app";
 	/** The Store API contract this runtime speaks ({@code /api/v1/}). */
 	public static final int CONTRACT_VERSION = 1;
-	/** A Store address for development or QA ({@code -Dflint.store.baseUrl=http://127.0.0.1:8787}). */
-	public static final String PROPERTY = "flint.store.baseUrl";
+	/** A Store address for development or QA ({@code -Dtggclient.store.baseUrl=http://127.0.0.1:8787}). */
+	public static final String PROPERTY = "tggclient.store.baseUrl";
 	public static final String LOOKUP_PATH = "/api/v1/players/cosmetics/";
 	static final String SUPABASE_ASSETS = "/storage/v1/object/public/cosmetic-assets/";
 	/** TGGClient's asset CDN (Cloudflare R2): the same files as the Store's storage, by the same hashes ({@code cdn_url}). */
-	public static final String CDN_HOST = "assets.flintclient.com";
+	public static final String CDN_HOST = "assets.tggclient.com";
 	private static final Pattern SUPABASE_HOST = Pattern.compile("[a-z0-9]{20}\\.supabase\\.co");
 	private static final Pattern HOST = Pattern.compile("[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*");
 

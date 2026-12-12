@@ -37,8 +37,8 @@ for (const [line, minecraft, project] of lines) {
   if (result.status !== 0) throw new Error(`Gradle build failed for Minecraft ${line} (exit ${result.status}).`);
 
   const source = project === "main"
-    ? join(gameRuntime, `build/libs/flint-game-runtime-${version}.jar`)
-    : join(gameRuntime, `build/mc-${line}/libs/flint-game-runtime-${version}+${line}.jar`);
+    ? join(gameRuntime, `build/libs/tgglauncher-game-runtime-${version}.jar`)
+    : join(gameRuntime, `build/mc-${line}/libs/tgglauncher-game-runtime-${version}+${line}.jar`);
   const asset = `tggclient-runtime-${line}.jar`;
   const target = join(out, asset);
   copyFileSync(source, target);

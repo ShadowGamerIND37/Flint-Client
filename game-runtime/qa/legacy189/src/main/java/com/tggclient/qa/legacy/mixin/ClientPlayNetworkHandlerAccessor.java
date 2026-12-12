@@ -11,5 +11,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(ClientPlayNetworkHandler.class)
 public interface ClientPlayNetworkHandlerAccessor {
 	@Accessor("onlinePlayers")
-	Map<UUID, PlayerInfo> flintqa$onlinePlayers();
+	Map<UUID, PlayerInfo> tggclientqa$onlinePlayers();
 }

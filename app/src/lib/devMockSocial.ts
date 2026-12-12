@@ -108,7 +108,7 @@ export function createSocialMock(params: URLSearchParams, me: () => { uuid: stri
   }
 
   // `&friendsStress`: measurement data (lib/perf and the R11 harness): 60 more friends and a full 200-message chat with
-  // Kestrel, plus `window.flintMockSocial` to push messages, typing and presence changes the way the backend would.
+  // Kestrel, plus `window.tggclientMockSocial` to push messages, typing and presence changes the way the backend would.
   let typing: string[] = [];
   if (demo && params.has("friendsStress")) {
     for (let i = 0; i < 60; i++) {
@@ -122,7 +122,7 @@ export function createSocialMock(params: URLSearchParams, me: () => { uuid: stri
       list.push({ id: 1000 + i, from: mine ? self : KESTREL.uuid, to: mine ? KESTREL.uuid : self, body: `message ${i}: ${"the quick brown fox jumps over the lazy dog ".repeat(1 + (i % 4))}`, sensitive: false, at: now - (200 - i) * 20 * MIN, read: true });
     }
   }
-  (window as unknown as { flintMockSocial: unknown }).flintMockSocial = {
+  (window as unknown as { tggclientMockSocial: unknown }).tggclientMockSocial = {
     incoming: (body: string) => {
       const message: ChatMessage = { id: nextId++, from: KESTREL.uuid, to: me()?.uuid ?? "", body, sensitive: false, at: Date.now(), read: false };
       (conversations[KESTREL.uuid] ??= []).push(message);
@@ -217,7 +217,7 @@ export function createSocialMock(params: URLSearchParams, me: () => { uuid: stri
       }
       case "social_request": {
         const p = player(String(args.name));
-        if (!p) throw "not_on_flint";
+        if (!p) throw "not_on_tggclient";
         if (friends.some((f) => f.uuid === p.uuid)) throw "already_friends";
         if (outgoing.some((r) => r.uuid === p.uuid)) throw "already_sent";
         if (incoming.some((r) => r.uuid === p.uuid)) {

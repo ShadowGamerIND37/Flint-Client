@@ -15,7 +15,7 @@ fn installable(plan: &Value) -> Vec<content::InstallItem> {
         .collect()
 }
 
-/// `FLINT_SELFTEST=resolve:<version>:<requests.json>` runs only TGGClient's real Modrinth resolver (the
+/// `TGGCLIENT_SELFTEST=resolve:<version>:<requests.json>` runs only TGGClient's real Modrinth resolver (the
 /// one behind "Find mods with TGGClient") on a list of requests and prints the checked plan as one JSON
 /// line. Nothing is installed. Used to verify live AI answers end to end.
 fn resolve_only(app: AppHandle, version: String, file: String) {
@@ -160,9 +160,9 @@ fn locked(state: &AppState, id: &str) -> bool {
     state.install_cancel.lock().unwrap().contains_key(id) || state.running.lock().unwrap().contains_key(id)
 }
 
-/// Debug builds only: `FLINT_SELFTEST=pausetest:<version>:<loader>:<phase>` drives the install
+/// Debug builds only: `TGGCLIENT_SELFTEST=pausetest:<version>:<loader>:<phase>` drives the install
 /// pipeline the way the Pause and Resume buttons do and records every state event. Phases, run as
-/// separate processes against the same FLINT_DATA_DIR:
+/// separate processes against the same TGGCLIENT_DATA_DIR:
 /// - `pause`: create a profile, install, pause at about 25%, check the lock is released, run and
 ///   interrupt a check.
 /// - `offline` (run with HTTPS_PROXY pointing at a closed port): retrying must end in an error
@@ -314,7 +314,7 @@ fn pause_test(app: AppHandle, version: String, loader: String, phase: String) {
 /// the record of already-hashed files is removed first, so the check spends a while hashing jars.
 async fn interrupted_check(app: &AppHandle, rec: &Recorder, id: &str, rehash: bool) -> Value {
     if rehash {
-        let _ = std::fs::remove_file(app.state::<AppState>().paths.game().join(".flint-verified.json"));
+        let _ = std::fs::remove_file(app.state::<AppState>().paths.game().join(".tggclient-verified.json"));
     }
     rec.mark("check2");
     let started = Instant::now();
@@ -349,9 +349,9 @@ fn walk_parts(path: &std::path::Path) -> usize {
         .sum()
 }
 
-/// Debug builds only: `FLINT_SELFTEST=<version>:<loader>[:launch]` exercises the real install,
-/// mod and launch pipeline against an isolated FLINT_DATA_DIR, printing results to stdout.
-/// `FLINT_SELFTEST=discord`: drives the real Rich Presence service against the running Discord app,
+/// Debug builds only: `TGGCLIENT_SELFTEST=<version>:<loader>[:launch]` exercises the real install,
+/// mod and launch pipeline against an isolated TGGCLIENT_DATA_DIR, printing results to stdout.
+/// `TGGCLIENT_SELFTEST=discord`: drives the real Rich Presence service against the running Discord app,
 /// with `sleep` processes standing in for games (so exits and crashes can be timed exactly).
 fn discord_lifecycle(app: AppHandle) {
     use crate::discord::{Presence, Session};
@@ -403,7 +403,7 @@ fn discord_lifecycle(app: AppHandle) {
     });
 }
 
-/// `FLINT_SELFTEST=discord-watch:<seconds>`: prints the presence status every 3 s (for the
+/// `TGGCLIENT_SELFTEST=discord-watch:<seconds>`: prints the presence status every 3 s (for the
 /// Discord-starts-late and keeper-takeover checks, which change things from outside).
 fn discord_watch(app: AppHandle, secs: u64, with_game: bool, keep: bool) {
     use crate::discord::{Presence, Session};
@@ -433,7 +433,7 @@ fn discord_watch(app: AppHandle, secs: u64, with_game: bool, keep: bool) {
     });
 }
 
-/// `FLINT_SELFTEST=gamelink:<dir>:<seconds>` (QA data only): the game link with test identities, for a game the QA runner
+/// `TGGCLIENT_SELFTEST=gamelink:<dir>:<seconds>` (QA data only): the game link with test identities, for a game the QA runner
 /// starts. TGGClient's accounts become the QA identity the runner plays as (TGGQA); the link's address and a secret for one
 /// game go to `<dir>/link.env` (QA tooling only: a real launch hands them to the game's environment and nowhere else).
 /// When `<dir>/add-second` appears, a second test identity is added (as a finished sign-in would). Every `accounts-changed`
@@ -442,7 +442,7 @@ fn game_link(app: AppHandle, dir: String, seconds: u64) {
     tauri::async_runtime::spawn(async move {
         let state = app.state::<AppState>();
         if !state.qa {
-            println!("[selftest] gamelink needs FLINT_QA=1");
+            println!("[selftest] gamelink needs TGGCLIENT_QA=1");
             app.exit(1);
             return;
         }
@@ -652,7 +652,7 @@ pub fn run(app: AppHandle, spec: String) {
         if launch && state.qa && parts.contains(&"quick") {
             report("qa_account", json!(auth::auth_qa_account(app.state()).map(|a| a.username)));
             let again = parts.iter().find_map(|p| p.strip_prefix("again=")).and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
-            let log = state.paths.profile_dir(&profile.id).join("logs/flint-launch.log");
+            let log = state.paths.profile_dir(&profile.id).join("logs/tggclient-launch.log");
             for round in 0..=again {
                 let timed = Instant::now();
                 let launched = game::profile_launch(app.clone(), app.state(), profile.id.clone()).await;
@@ -709,7 +709,7 @@ pub fn run(app: AppHandle, spec: String) {
             report("windows", crate::gamewindow::report(&app));
             let played = data::find_profile(&state, &profile.id).ok().and_then(|p| p.last_played);
             report("last_played_recorded", json!(played.is_some()));
-            let log = state.paths.profile_dir(&profile.id).join("logs/flint-launch.log");
+            let log = state.paths.profile_dir(&profile.id).join("logs/tggclient-launch.log");
             let text = std::fs::read_to_string(&log).unwrap_or_default();
             let lines: Vec<&str> = text.lines().collect();
             println!("[selftest] log tail:\n{}", lines[lines.len().saturating_sub(25)..].join("\n"));

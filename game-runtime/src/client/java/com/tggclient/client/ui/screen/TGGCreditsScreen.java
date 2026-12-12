@@ -47,8 +47,8 @@ public final class TGGCreditsScreen extends TGGPageScreen {
 	}
 
 	public TGGCreditsScreen(Screen parent) {
-		super(parent, Component.translatable("flintclient.credits.title"));
-		version.set("Version " + TGGInfo.flintVersion() + " · Minecraft " + TGGInfo.minecraftVersion());
+		super(parent, Component.translatable("tgglauncher.credits.title"));
+		version.set("Version " + TGGInfo.tggclientVersion() + " · Minecraft " + TGGInfo.minecraftVersion());
 		for (TGGCredits.Section section : TGGCredits.SECTIONS) {
 			blocks.add(new Block(new TextLine(TGGFonts.CAPS, section.title().toUpperCase(java.util.Locale.ROOT), 0.16F), null, null, null));
 			for (TGGCredits.Entry entry : section.entries()) {
@@ -61,7 +61,7 @@ public final class TGGCreditsScreen extends TGGPageScreen {
 	@Override
 	protected void initPage(int contentTop) {
 		top = contentTop;
-		MenuButton minecraftCredits = addRenderableWidget(new MenuButton(Component.translatable("flintclient.credits.minecraft"), Icon.SPARK,
+		MenuButton minecraftCredits = addRenderableWidget(new MenuButton(Component.translatable("tgglauncher.credits.minecraft"), Icon.SPARK,
 			MenuButton.Style.NEUTRAL, () -> minecraft.gui.setScreen(new CreditsAndAttributionScreen(this))));
 		int bw = Math.min(140, width - 2 * MARGIN - 80);
 		minecraftCredits.setRectangle(bw, HEADER_H, width - MARGIN - bw, MARGIN);

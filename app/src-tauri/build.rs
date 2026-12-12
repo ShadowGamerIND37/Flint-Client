@@ -4,18 +4,18 @@
 mod runtime_pack;
 
 fn main() {
-    println!("cargo:rerun-if-env-changed=FLINT_AI_GATEWAY_URL");
-    println!("cargo:rerun-if-env-changed=FLINT_DISCORD_URL");
-    // Friends' server (src/social.rs), as the game runtime's services get it (game-runtime/flint-services.gradle).
-    println!("cargo:rerun-if-env-changed=FLINT_SUPABASE_URL");
-    println!("cargo:rerun-if-env-changed=FLINT_SUPABASE_ANON_KEY");
+    println!("cargo:rerun-if-env-changed=TGGCLIENT_AI_GATEWAY_URL");
+    println!("cargo:rerun-if-env-changed=TGGCLIENT_DISCORD_URL");
+    // Friends' server (src/social.rs), as the game runtime's services get it (game-runtime/tggclient-services.gradle).
+    println!("cargo:rerun-if-env-changed=TGGCLIENT_SUPABASE_URL");
+    println!("cargo:rerun-if-env-changed=TGGCLIENT_SUPABASE_ANON_KEY");
     // Set by scripts/release-build.mjs; plain `cargo build` and dev builds have no build number.
-    println!("cargo:rerun-if-env-changed=FLINT_BUILD");
-    println!("cargo:rerun-if-env-changed=FLINT_COMMIT");
+    println!("cargo:rerun-if-env-changed=TGGCLIENT_BUILD");
+    println!("cargo:rerun-if-env-changed=TGGCLIENT_COMMIT");
     // Which services a build talks to (src/channel.rs): production, or TGG Client's staging project and staging Store.
-    println!("cargo:rerun-if-env-changed=FLINT_CHANNEL");
-    println!("cargo:rerun-if-env-changed=FLINT_STORE_URL");
-    println!("cargo:rerun-if-env-changed=FLINT_ATTEST_SK");
+    println!("cargo:rerun-if-env-changed=TGGCLIENT_CHANNEL");
+    println!("cargo:rerun-if-env-changed=TGGCLIENT_STORE_URL");
+    println!("cargo:rerun-if-env-changed=TGGCLIENT_ATTEST_SK");
     check_channel();
     embed_game_runtime();
     embed_attest_key();
@@ -30,11 +30,11 @@ const ATTEST_PAD: [u8; 32] = [
     0xc2, 0x76, 0x4d, 0xbb, 0x91, 0x08, 0xef, 0x5a, 0x33, 0xd7, 0x6e, 0x1c, 0xa0, 0x49, 0x82, 0xf5,
 ];
 
-/// The development signing key, for local builds that don't set `FLINT_ATTEST_SK`. Machine-specific, absent on CI/elsewhere.
+/// The development signing key, for local builds that don't set `TGGCLIENT_ATTEST_SK`. Machine-specific, absent on CI/elsewhere.
 const DEV_ATTEST_KEY_FILE: &str = r"C:\Users\dchau\TGGQA\.integrity-keys\attest-dev-sk.pkcs8.b64";
 
 /// Bakes the launcher's launch-signing key into the binary (obfuscated) so a shipped launcher signs genuine launches with
-/// no environment set on the player's PC. The key comes from `FLINT_ATTEST_SK` (base64 PKCS#8 DER) in the build environment
+/// no environment set on the player's PC. The key comes from `TGGCLIENT_ATTEST_SK` (base64 PKCS#8 DER) in the build environment
 /// — a release build sets it to the production key; a local build falls back to the development key file when present. The
 /// private key never reaches the repo: only its XOR-obfuscated bytes land in `OUT_DIR`, and the public half is already in
 /// the game runtime. With no key at all the baked slice is empty and the launcher signs nothing, so with enforcement on
@@ -44,35 +44,35 @@ const DEV_ATTEST_KEY_FILE: &str = r"C:\Users\dchau\TGGQA\.integrity-keys\attest-
 /// - the baked key's public half must equal the public key the game runtime verifies with (`PUBLIC_KEY_B64` in
 ///   Integrity.java, read from this repo) — otherwise the build stops here;
 /// - a release-profile build (`cargo build --release`, `tauri build`) with no key at all stops too, unless
-///   `FLINT_ATTEST_ALLOW_UNSIGNED=1` says that is intended (an unofficial build that will run with TGG Client off).
+///   `TGGCLIENT_ATTEST_ALLOW_UNSIGNED=1` says that is intended (an unofficial build that will run with TGG Client off).
 fn embed_attest_key() {
     use base64::Engine;
     println!("cargo:rerun-if-changed={DEV_ATTEST_KEY_FILE}");
-    println!("cargo:rerun-if-env-changed=FLINT_ATTEST_ALLOW_UNSIGNED");
+    println!("cargo:rerun-if-env-changed=TGGCLIENT_ATTEST_ALLOW_UNSIGNED");
     let out_dir = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());
-    let from_env = std::env::var("FLINT_ATTEST_SK").ok().filter(|v| !v.trim().is_empty());
-    let source = if from_env.is_some() { "FLINT_ATTEST_SK" } else { DEV_ATTEST_KEY_FILE };
+    let from_env = std::env::var("TGGCLIENT_ATTEST_SK").ok().filter(|v| !v.trim().is_empty());
+    let source = if from_env.is_some() { "TGGCLIENT_ATTEST_SK" } else { DEV_ATTEST_KEY_FILE };
     let b64 = from_env.or_else(|| std::fs::read_to_string(DEV_ATTEST_KEY_FILE).ok());
     let obf: Vec<u8> = match b64 {
         Some(b64) => {
             let der = base64::engine::general_purpose::STANDARD
                 .decode(b64.trim())
-                .expect("FLINT_ATTEST_SK / the dev key must be valid base64 PKCS#8 DER");
+                .expect("TGGCLIENT_ATTEST_SK / the dev key must be valid base64 PKCS#8 DER");
             check_attest_key_matches_runtime(&der, source);
             der.iter().enumerate().map(|(i, b)| b ^ ATTEST_PAD[i % ATTEST_PAD.len()]).collect()
         }
         None => {
             let release = std::env::var("PROFILE").is_ok_and(|p| p == "release");
-            let allowed = std::env::var("FLINT_ATTEST_ALLOW_UNSIGNED").is_ok_and(|v| v.trim() == "1");
+            let allowed = std::env::var("TGGCLIENT_ATTEST_ALLOW_UNSIGNED").is_ok_and(|v| v.trim() == "1");
             if release && !allowed {
                 panic!(
-                    "release build without a launch-signing key: set FLINT_ATTEST_SK (base64 PKCS#8 DER of the key whose public \
+                    "release build without a launch-signing key: set TGGCLIENT_ATTEST_SK (base64 PKCS#8 DER of the key whose public \
                      half is PUBLIC_KEY_B64 in game-runtime/.../integrity/Integrity.java). Without it every launch from this \
                      launcher is unsigned and the game turns TGG Client's features off for every player. (Set \
-                     FLINT_ATTEST_ALLOW_UNSIGNED=1 only for an unofficial build that should run with TGG Client off.)"
+                     TGGCLIENT_ATTEST_ALLOW_UNSIGNED=1 only for an unofficial build that should run with TGG Client off.)"
                 );
             }
-            println!("cargo:warning=no launch-signing key (FLINT_ATTEST_SK unset and no dev key file); this build signs no launches, so with enforcement on TGGClient's in-game features are off");
+            println!("cargo:warning=no launch-signing key (TGGCLIENT_ATTEST_SK unset and no dev key file); this build signs no launches, so with enforcement on TGGClient's in-game features are off");
             Vec::new()
         }
     };
@@ -124,41 +124,41 @@ const PRODUCTION_SUPABASE_REF: &str = "vkqzlqjbpvxrskwpvijt";
 const STAGING_SUPABASE_REF: &str = "mxgeolovubvnjjhwihsi";
 const PRODUCTION_STORE_HOST: &str = "tgglauncher.netlify.app";
 
-/// A staging build (`FLINT_CHANNEL=staging`) must have every staging service and none of production's, or it stops here:
+/// A staging build (`TGGCLIENT_CHANNEL=staging`) must have every staging service and none of production's, or it stops here:
 /// it can never fall back to production because something was left unset. A release build of the production channel
 /// refuses the staging project, so a test build can't go out as a release by mistake.
 fn check_channel() {
     let env = |name: &str| std::env::var(name).unwrap_or_default().trim().to_owned();
-    let channel = env("FLINT_CHANNEL");
-    let supabase = env("FLINT_SUPABASE_URL");
-    let key = env("FLINT_SUPABASE_ANON_KEY");
-    let store = env("FLINT_STORE_URL");
+    let channel = env("TGGCLIENT_CHANNEL");
+    let supabase = env("TGGCLIENT_SUPABASE_URL");
+    let key = env("TGGCLIENT_SUPABASE_ANON_KEY");
+    let store = env("TGGCLIENT_STORE_URL");
     let release = std::env::var("PROFILE").is_ok_and(|p| p == "release");
     match channel.as_str() {
         "staging" => {
             let mut missing = Vec::new();
             if supabase.is_empty() || key.is_empty() {
-                missing.push("FLINT_SUPABASE_URL and FLINT_SUPABASE_ANON_KEY (the staging project's address and publishable key)");
+                missing.push("TGGCLIENT_SUPABASE_URL and TGGCLIENT_SUPABASE_ANON_KEY (the staging project's address and publishable key)");
             }
             if store.is_empty() {
-                missing.push("FLINT_STORE_URL (the staging Store's https origin)");
+                missing.push("TGGCLIENT_STORE_URL (the staging Store's https origin)");
             }
             if !missing.is_empty() {
-                panic!("A staging build (FLINT_CHANNEL=staging) needs {}: stopping rather than talk to production.", missing.join(" and "));
+                panic!("A staging build (TGGCLIENT_CHANNEL=staging) needs {}: stopping rather than talk to production.", missing.join(" and "));
             }
             if supabase.contains(PRODUCTION_SUPABASE_REF) || store.contains(PRODUCTION_STORE_HOST) {
-                panic!("A staging build (FLINT_CHANNEL=staging) was given a production address: stopping.");
+                panic!("A staging build (TGGCLIENT_CHANNEL=staging) was given a production address: stopping.");
             }
             if !store.starts_with("https://") {
-                panic!("FLINT_STORE_URL must be the staging Store's https origin.");
+                panic!("TGGCLIENT_STORE_URL must be the staging Store's https origin.");
             }
         }
         "" | "production" => {
             if release && supabase.contains(STAGING_SUPABASE_REF) {
-                panic!("A release build was given TGG Client's staging project: set FLINT_CHANNEL=staging for a staging build.");
+                panic!("A release build was given TGG Client's staging project: set TGGCLIENT_CHANNEL=staging for a staging build.");
             }
         }
-        other => panic!("Unknown FLINT_CHANNEL {other:?}: use staging, or leave it unset for production."),
+        other => panic!("Unknown TGGCLIENT_CHANNEL {other:?}: use staging, or leave it unset for production."),
     }
 }
 
@@ -198,7 +198,7 @@ const PACK_ORDER: &[&str] = &["26.3", "1.8.9", "26.2", "26.1", "1.21.11", "1.21.
 /// lines further apart than the window (26.3 and 1.21.x, 1.8.9 and 1.19) each carried their own copy of the files they
 /// share. Measured on the round-13 jars (108 MB of files, 44 MB of them distinct): jar after jar packed to 10.65 MB in
 /// the app (9.86 MB in the node experiment), each file once to 7.87 MB in the same experiment, and every line but the first
-/// decodes less to unpack. Quality 10 / 11 would pack that to 7.19 / 6.96 MB (FLINT_PACK_QUALITY, measurements only).
+/// decodes less to unpack. Quality 10 / 11 would pack that to 7.19 / 6.96 MB (TGGCLIENT_PACK_QUALITY, measurements only).
 const PACK_QUALITY: i32 = 9;
 const PACK_WINDOW_BITS: i32 = 25;
 
@@ -246,7 +246,7 @@ fn file_ranges(line: &str, jar: &[u8]) -> Vec<(usize, usize)> {
 }
 
 /// Embeds TGG Client's in-game runtime jars (built by `game-runtime/`, versioned with the app), one per Minecraft line, packed
-/// into one brotli stream (`flint-runtimes.br`) with the list of what is in it (`flint-runtimes.rs`: each line's jar size
+/// into one brotli stream (`tggclient-runtimes.br`) with the list of what is in it (`tggclient-runtimes.rs`: each line's jar size
 /// and SHA-256, in stream order). The stream is unpacked again here and checked against that list before the app is
 /// built. Without a jar the app still builds; profiles on that line then simply don't get TGG Client's in-game menu.
 fn embed_game_runtime() {
@@ -267,9 +267,9 @@ fn embed_game_runtime() {
         let i = RUNTIME_LINES.iter().position(|(l, _)| l == line).expect("every packed line is a runtime line");
         let minecraft = RUNTIME_LINES[i].1;
         let jar = if i == 0 {
-            manifest.join(format!("../../game-runtime/build/libs/flint-game-runtime-{version}.jar"))
+            manifest.join(format!("../../game-runtime/build/libs/tgglauncher-game-runtime-{version}.jar"))
         } else {
-            manifest.join(format!("../../game-runtime/build/mc-{line}/libs/flint-game-runtime-{version}+{line}.jar"))
+            manifest.join(format!("../../game-runtime/build/mc-{line}/libs/tgglauncher-game-runtime-{version}+{line}.jar"))
         };
         println!("cargo:rerun-if-changed={}", jar.display());
         let bytes = std::fs::read(&jar).unwrap_or_else(|_| {
@@ -298,9 +298,9 @@ fn embed_game_runtime() {
     listing.push(']');
     assert!(u32::try_from(own_total).is_ok(), "the packed jars' offsets fit in 32 bits");
 
-    // FLINT_PACK_QUALITY: measurements only, ignored by release builds (always PACK_QUALITY).
-    println!("cargo:rerun-if-env-changed=FLINT_PACK_QUALITY");
-    let quality = std::env::var("FLINT_PACK_QUALITY").ok().and_then(|q| q.trim().parse().ok()).filter(|q| (0..=11).contains(q) && std::env::var("PROFILE").is_ok_and(|p| p != "release")).unwrap_or(PACK_QUALITY);
+    // TGGCLIENT_PACK_QUALITY: measurements only, ignored by release builds (always PACK_QUALITY).
+    println!("cargo:rerun-if-env-changed=TGGCLIENT_PACK_QUALITY");
+    let quality = std::env::var("TGGCLIENT_PACK_QUALITY").ok().and_then(|q| q.trim().parse().ok()).filter(|q| (0..=11).contains(q) && std::env::var("PROFILE").is_ok_and(|p| p != "release")).unwrap_or(PACK_QUALITY);
     let params = brotli::enc::BrotliEncoderParams { quality, lgwin: PACK_WINDOW_BITS, large_window: true, size_hint: stream.len(), ..Default::default() };
     let mut packed = Vec::new();
     brotli::BrotliCompress(&mut stream.as_slice(), &mut packed, &params).expect("pack the runtime jars");
@@ -313,6 +313,6 @@ fn embed_game_runtime() {
         assert!(&rebuilt == jar, "the {} runtime jar unpacks to exactly what was packed", PACK_ORDER[index]);
     }
 
-    std::fs::write(out_dir.join("flint-runtimes.br"), &packed).expect("write the packed runtime jars");
-    std::fs::write(out_dir.join("flint-runtimes.rs"), listing).expect("write the runtime jar listing");
+    std::fs::write(out_dir.join("tggclient-runtimes.br"), &packed).expect("write the packed runtime jars");
+    std::fs::write(out_dir.join("tggclient-runtimes.rs"), listing).expect("write the runtime jar listing");
 }

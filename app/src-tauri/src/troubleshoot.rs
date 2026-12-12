@@ -223,7 +223,7 @@ fn profiles_report(state: &AppState) -> Value {
                 "worlds": count_files(&dir.join("saves"), &[]).0,
                 "memoryMb": p.memory_mb,
                 "lastPlayed": p.last_played,
-                "flintRuntime": dir.join("mods").join(crate::runtime::FILE_NAME).is_file(),
+                "tggclientRuntime": dir.join("mods").join(crate::runtime::FILE_NAME).is_file(),
             })
         })
         .collect();
@@ -263,7 +263,7 @@ fn recent_logs(state: &AppState) -> Vec<LogFile> {
     for profile in load_profiles(state).profiles {
         let dir = state.paths.profile_dir(&profile.id);
         let folder = file_part(crate::profilefolder::current(&profile));
-        for name in ["flint-launch.log", "latest.log"] {
+        for name in ["tggclient-launch.log", "latest.log"] {
             let path = dir.join("logs").join(name);
             if let Some(time) = modified(&path) {
                 launches.push(LogFile { name: format!("logs/{folder}/{name}"), path, modified: time });
@@ -486,7 +486,7 @@ mod tests {
         std::fs::write(game.join("mods/sodium.jar"), b"jar").unwrap();
         std::fs::write(game.join("mods/old.jar.disabled"), b"jar").unwrap();
         let jwt = "eyJhbGciOiJIUzI1NiJ9.eyJ4dWlkIjoiMjUzNTQxMjM0NTY3ODkwMSJ9.c2lnbmF0dXJlLWhlcmU";
-        std::fs::write(game.join("logs/flint-launch.log"), format!("[TGGClient] Minecraft 26.2 prepared\njava --accessToken {jwt} --gameDir C:\\Users\\jordan\\x\n")).unwrap();
+        std::fs::write(game.join("logs/tggclient-launch.log"), format!("[TGGClient] Minecraft 26.2 prepared\njava --accessToken {jwt} --gameDir C:\\Users\\jordan\\x\n")).unwrap();
         std::fs::write(game.join("crash-reports/crash-2026-11-02_10.00.00-client.txt"), "Description: Rendering overlay\nplayer@example.com\n").unwrap();
         std::fs::write(dir.0.join("settings.json"), r#"{"theme":"moss","maxDownloads":8}"#).unwrap();
         record(&dir.0, "game", "PvP", "Minecraft crashed: Rendering overlay (exit code 1).", Some("26.2"));
@@ -496,7 +496,7 @@ mod tests {
         let path = dir.0.join("out/TGGClient diagnostics.zip");
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         write_zip(&path, &files).unwrap();
-        assert!(!dir.0.join("out/.TGGClient diagnostics.zip.flint-part").exists());
+        assert!(!dir.0.join("out/.TGGClient diagnostics.zip.tggclient-part").exists());
 
         let mut zip = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
         let mut read = |name: &str| {
@@ -508,7 +508,7 @@ mod tests {
         assert_eq!(profiles[0]["name"], "PvP");
         assert_eq!((profiles[0]["mods"].as_u64(), profiles[0]["modsSwitchedOff"].as_u64()), (Some(1), Some(1)));
         assert!(profiles[0].get("path").is_none() && profiles[0].get("id").is_none());
-        let launch = read("logs/PvP-26.2/flint-launch.log");
+        let launch = read("logs/PvP-26.2/tggclient-launch.log");
         assert!(!launch.contains(jwt) && !launch.contains("jordan") && launch.contains("--gameDir ~\\x"), "{launch}");
         let crash = read("crash-reports/PvP-26.2/crash-2026-11-02_10.00.00-client.txt");
         assert!(crash.contains("Rendering overlay") && crash.contains("[email]") && !crash.contains("example.com"));

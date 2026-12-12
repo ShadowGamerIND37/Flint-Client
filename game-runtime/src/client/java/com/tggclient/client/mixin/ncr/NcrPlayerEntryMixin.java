@@ -36,7 +36,7 @@ abstract class NcrPlayerEntryMixin {
 			WidgetVisibility.set(reportButton, false);
 		} else if (Mc263ChatSafety.current().secure()) {
 			reportButton.active = false;
-			reportButton.setTooltip(Tooltip.create(Component.translatable("flintclient.ncr.gui.no_reporting")));
+			reportButton.setTooltip(Tooltip.create(Component.translatable("tgglauncher.ncr.gui.no_reporting")));
 			reportButton.setTooltipDelay(Duration.ofMillis(500L));
 		}
 	}

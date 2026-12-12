@@ -80,7 +80,7 @@ class CardPicturesTest {
 	}
 
 	private static byte[] picture(String key) throws IOException {
-		try (InputStream in = CardPicturesTest.class.getResourceAsStream("/assets/flintclient/textures/mods/" + key + ".png")) {
+		try (InputStream in = CardPicturesTest.class.getResourceAsStream("/assets/tgglauncher/textures/mods/" + key + ".png")) {
 			return in == null ? null : in.readAllBytes();
 		}
 	}

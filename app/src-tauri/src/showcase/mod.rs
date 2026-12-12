@@ -4,7 +4,7 @@
 //! would be another module answering the same `Answer`; the card (src/features/home/ShowcaseCard.tsx) doesn't change.
 //!
 //! - **Fetching**: the Store this build talks to (store::Endpoints: tgglauncher.netlify.app, a staging build's staging Store,
-//!   or `FLINT_STORE_URL` in development and isolated runs, with the same Access token), so it works wherever the Store
+//!   or `TGGCLIENT_STORE_URL` in development and isolated runs, with the same Access token), so it works wherever the Store
 //!   and Partners do. No sign-in and nothing about the player is sent. A 6 s timeout; `If-None-Match` with the last ETag;
 //!   the answer's `max-age` (60 s) is respected, so asking on every window focus costs nothing; `429` waits for
 //!   `Retry-After`; one request at a time.

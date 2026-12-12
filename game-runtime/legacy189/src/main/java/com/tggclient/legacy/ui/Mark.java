@@ -52,7 +52,7 @@ public final class Mark {
 	private static BufferedImage crest() {
 		if (!tried) {
 			tried = true;
-			try (InputStream in = Mark.class.getResourceAsStream("/assets/flintclient/tggclient-icon.png")) {
+			try (InputStream in = Mark.class.getResourceAsStream("/assets/tgglauncher/tggclient-icon.png")) {
 				if (in != null) {
 					crest = ImageIO.read(in);
 				}

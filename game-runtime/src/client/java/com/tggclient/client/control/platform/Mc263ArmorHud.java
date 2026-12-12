@@ -59,7 +59,7 @@ public final class Mc263ArmorHud {
 	private static final int HOTBAR_REPEAT_END = 1 + 8 * STEP;
 	private static final Identifier HOTBAR = Identifier.withDefaultNamespace("hud/hotbar");
 	private static final Identifier OFFHAND_LEFT = Identifier.withDefaultNamespace("hud/hotbar_offhand_left");
-	private static final Identifier WARNING = Identifier.fromNamespaceAndPath("flintclient", "textures/gui/armor_warning.png");
+	private static final Identifier WARNING = Identifier.fromNamespaceAndPath("tgglauncher", "textures/gui/armor_warning.png");
 	/** The worn slots in the inventory's order (helmet first). */
 	private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 	/**
@@ -74,7 +74,7 @@ public final class Mc263ArmorHud {
 	/** Every slot whose wear can sound the alarm: the armour, then the main hand and the offhand. */
 	private static final EquipmentSlot[] ALL_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET,
 		EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND};
-	private static final SoundEvent BREAKING = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("flintclient", "armor_breaking"));
+	private static final SoundEvent BREAKING = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("tgglauncher", "armor_breaking"));
 	private static final RandomSource RANDOM = RandomSource.create();
 
 	// Anchors and options, by their index in the settings.

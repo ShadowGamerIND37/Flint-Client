@@ -410,7 +410,7 @@ impl World {
                     "permanence": if r.requirement.starts_with("discord_") { "conditional" } else { "permanent" },
                     "starts_at": null, "ends_at": null, "sort": 100 + i,
                     "asset": self.asset_json(&r.cosmetic_id), "animated": c.animation.is_some(), "hd": false,
-                    "categories": ["static", "flint"], "origin": "flint", "publisher": { "name": "TGGClient" }
+                    "categories": ["static", "tggclient"], "origin": "tggclient", "publisher": { "name": "TGGClient" }
                 }))
             })
             .collect();

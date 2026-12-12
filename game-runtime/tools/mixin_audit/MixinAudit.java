@@ -183,7 +183,7 @@ public class MixinAudit {
 	}
 
 	static String derive(String handler, boolean invoker) {
-		String n = handler.replaceFirst("^flint\\$", "");
+		String n = handler.replaceFirst("^tggclient\\$", "");
 		for (String p : invoker ? new String[] {"call", "invoke"} : new String[] {"get", "set", "is"}) {
 			if (n.startsWith(p) && n.length() > p.length() && Character.isUpperCase(n.charAt(p.length()))) {
 				n = n.substring(p.length());

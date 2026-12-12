@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * TGGClient's pause screen, shown in place of Minecraft's pause menu (Esc in a world) while the player keeps it (the default; the
  * switch at the top right goes to Minecraft's own, whose TGGClient switch comes back: {@code PauseHost}). The live world behind it,
- * blurred as the menu blurs it and dimmed, with a faint rise of the theme's accent from the bottom; in the middle TGGClient's mark and FLINT
+ * blurred as the menu blurs it and dimmed, with a faint rise of the theme's accent from the bottom; in the middle TGGClient's mark and TGGCLIENT
  * CLIENT over Back to Game, TGGClient Settings (the Right Shift menu), STORE (the accent), Options and Save and Quit to Title
  * (Disconnect on a server); at the top right the player and Mod Menu, Library, Social, Server List, Partnered Servers and the switch;
  * at the bottom right Advancements, Statistics, Open to LAN (single player, as Minecraft offers it), Screenshots and Minecraft Folder.

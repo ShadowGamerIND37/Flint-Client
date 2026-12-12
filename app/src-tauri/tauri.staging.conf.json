@@ -1,6 +1,6 @@
 {
   "productName": "TGGClient Staging",
-  "identifier": "com.flintclient.desktop.staging",
+  "identifier": "com.tggclient.desktop.staging",
   "app": {
     "windows": [
       {
@@ -28,7 +28,7 @@
   "plugins": {
     "updater": {
       "endpoints": [
-        "https://github.com/ShadowGamerIND37/Flint-Client/releases/latest/download/latest.json"
+        "https://github.com/ShadowGamerIND37/TGGClient/releases/latest/download/latest.json"
       ]
     }
   }

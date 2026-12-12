@@ -290,7 +290,7 @@ class FriendsClientTest {
 	}
 
 	@Test
-	void actionsEndOnTheRenderThreadWithFlintsCode() {
+	void actionsEndOnTheRenderThreadWithTGGClientsCode() {
 		FriendsClient client = client();
 		List<Runnable> queued = new ArrayList<>();
 		FriendsClient deferred = new FriendsClient((who, chat) -> friends("ready", ""), queued::add, () -> now, () -> playing);
@@ -302,11 +302,11 @@ class FriendsClientTest {
 		deferred.tick();
 		assertEquals("sent", got.get());
 		deferred.run(() -> {
-			throw new LinkException("not_on_flint", false);
+			throw new LinkException("not_on_tggclient", false);
 		}, got::set, code -> got.set("failed " + code));
 		queued.remove(0).run();
 		deferred.tick();
-		assertEquals("failed not_on_flint", got.get());
+		assertEquals("failed not_on_tggclient", got.get());
 		deferred.run(() -> {
 			throw new LinkException("TGGClient isn't reachable.", true);
 		}, got::set, code -> got.set("failed " + code));

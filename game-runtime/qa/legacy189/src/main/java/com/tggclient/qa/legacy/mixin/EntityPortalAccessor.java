@@ -11,11 +11,11 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(Entity.class)
 public interface EntityPortalAccessor {
 	@Accessor("lastPortalPos")
-	void flintqa$setLastPortalPos(BlockPos pos);
+	void tggclientqa$setLastPortalPos(BlockPos pos);
 
 	@Accessor("lastPortalOffset")
-	void flintqa$setLastPortalOffset(Vec3d offset);
+	void tggclientqa$setLastPortalOffset(Vec3d offset);
 
 	@Accessor("lastPortalFacing")
-	void flintqa$setLastPortalFacing(Direction facing);
+	void tggclientqa$setLastPortalFacing(Direction facing);
 }

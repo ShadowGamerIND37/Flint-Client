@@ -8,7 +8,7 @@
 //! - A resource pack or shader pack put into the mods folder by mistake (an archive with `pack.mcmeta`, or a `shaders`
 //!   folder, and no mod in it) goes to the folder it belongs in.
 //!
-//! The archive itself is kept as it was in `flint/originals/mods` of the profile, never deleted. .rar and .7z are read
+//! The archive itself is kept as it was in `tggclient/originals/mods` of the profile, never deleted. .rar and .7z are read
 //! with the computer's own archiver (bsdtar: Windows 10 and 11, macOS); without one they stay where they are.
 
 use std::io::{Read, Seek};
@@ -79,7 +79,7 @@ fn archive_kind(path: &Path) -> Option<Kind> {
 /// One archive: its mods put in place (and it kept in originals), or it moved to where it belongs; None when it is none
 /// of these (left alone).
 fn take(profile_dir: &Path, archive: &Path, limits: Limits) -> Result<Option<String>, String> {
-    let scratch = profile_dir.join("flint").join("unpacking").join(format!("mods-{}", std::process::id()));
+    let scratch = profile_dir.join("tggclient").join("unpacking").join(format!("mods-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&scratch);
     std::fs::create_dir_all(&scratch).map_err(|e| e.to_string())?;
     let result = take_in(profile_dir, archive, &scratch, limits);
@@ -149,7 +149,7 @@ fn take_in(profile_dir: &Path, archive: &Path, scratch: &Path, limits: Limits) -
             placed.push(target);
         }
         let names: Vec<String> = taken.iter().map(|(n, _)| n.clone()).collect();
-        return Ok(Some(format!("unpacked {} (the archive is kept in flint/originals/mods)", names.join(", "))));
+        return Ok(Some(format!("unpacked {} (the archive is kept in tggclient/originals/mods)", names.join(", "))));
     }
     // No mod in it: a pack put into the wrong folder goes where it belongs (the game makes it readable there).
     let destination = if contents.pack {
@@ -225,7 +225,7 @@ fn unique(dir: &Path, name: &str) -> PathBuf {
 
 /// Writes a new file whole or not at all (a part file, then renamed).
 fn write_new(target: &Path, bytes: &[u8]) -> Result<(), String> {
-    let part = target.with_extension("jar.flint-part");
+    let part = target.with_extension("jar.tggclient-part");
     std::fs::write(&part, bytes).map_err(|e| e.to_string())?;
     std::fs::rename(&part, target).map_err(|e| {
         let _ = std::fs::remove_file(&part);
@@ -241,9 +241,9 @@ fn move_file(from: &Path, to: &Path) -> Result<(), String> {
     std::fs::remove_file(from).map_err(|e| e.to_string())
 }
 
-/// Moves the archive to `flint/originals/mods`, under a name not taken there.
+/// Moves the archive to `tggclient/originals/mods`, under a name not taken there.
 fn keep(profile_dir: &Path, archive: &Path) -> Result<PathBuf, String> {
-    let dir = profile_dir.join("flint").join("originals").join("mods");
+    let dir = profile_dir.join("tggclient").join("originals").join("mods");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let kept = unique(&dir, &archive.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
     move_file(archive, &kept)?;
@@ -356,8 +356,8 @@ mod tests {
         assert_eq!(std::fs::read(p.join("mods/sodium.jar")).unwrap(), fabric_mod("sodium"));
         assert!(!p.join("mods/library.jar").exists(), "a jar that is no Fabric mod is left out");
         assert!(!p.join("mods/My mods.zip").exists());
-        assert_eq!(std::fs::read(p.join("flint/originals/mods/My mods.zip")).unwrap(), archive);
-        assert!(!p.join("flint/unpacking").read_dir().is_ok_and(|mut d| d.next().is_some()), "no scratch left");
+        assert_eq!(std::fs::read(p.join("tggclient/originals/mods/My mods.zip")).unwrap(), archive);
+        assert!(!p.join("tggclient/unpacking").read_dir().is_ok_and(|mut d| d.next().is_some()), "no scratch left");
         // Nothing left to do the next time.
         assert_eq!(tidy(&p), Report::default());
     }
@@ -445,6 +445,6 @@ mod tests {
         std::fs::rename(dir.0.join("made.7z"), p.join("mods/Lithium ✦.7z")).unwrap();
         let report = tidy(&p);
         assert_eq!(std::fs::read(p.join("mods/lithium.jar")).unwrap(), fabric_mod("lithium"), "{report:?}");
-        assert!(p.join("flint/originals/mods/Lithium ✦.7z").is_file());
+        assert!(p.join("tggclient/originals/mods/Lithium ✦.7z").is_file());
     }
 }

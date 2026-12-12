@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The full notes for this TGGClient version, from the same bundled file as the card: the release's cover (the owner's art, the
- * same picture the launcher's news and flintclient.com show, where this jar carries it), "TGGClient 1.0.3" (the version, as the card
+ * same picture the launcher's news and tgglauncher.com show, where this jar carries it), "TGGClient 1.0.3" (the version, as the card
  * names it), the release's title and date, then every point. Scrolls (wheel, arrow keys, Page Up/Down, Home/End) when the
  * notes are taller than the window, with a thin bar at the right, as the credits page does.
  */
@@ -40,11 +40,11 @@ public final class WhatsNewScreen extends TGGPageScreen {
 	private int viewPx;
 
 	public WhatsNewScreen(Screen parent, WhatsNew.Note note) {
-		super(parent, Component.translatable("flintclient.news.heading"));
+		super(parent, Component.translatable("tgglauncher.news.heading"));
 		this.cover = com.tggclient.client.platform.Texture.bundled("textures/gui/whats_new/" + note.version() + ".png");
 		this.version = new TextLine(TGGFonts.HEADING, "TGGClient " + note.version());
 		this.title = new TextLine(TGGFonts.STRONG, note.title());
-		this.dated = new TextLine(TGGFonts.SMALL, Component.translatable("flintclient.news.version", note.version(), note.date()).getString());
+		this.dated = new TextLine(TGGFonts.SMALL, Component.translatable("tgglauncher.news.version", note.version(), note.date()).getString());
 		for (String point : note.points()) {
 			points.add(new Paragraph(TGGFonts.LABEL, point));
 		}

@@ -24,13 +24,13 @@ final class Lang {
 		"menu.singleplayer", "Singleplayer",
 		"menu.multiplayer", "Multiplayer",
 		"menu.playdemo", "Play Demo World");
-	private static Map<String, String> flint;
+	private static Map<String, String> tggclient;
 
 	private Lang() {
 	}
 
 	static String get(String key) {
-		String own = flint().get(key);
+		String own = tggclient().get(key);
 		if (own != null) {
 			return own;
 		}
@@ -46,11 +46,11 @@ final class Lang {
 		return NEWER.getOrDefault(key, key);
 	}
 
-	private static Map<String, String> flint() {
-		Map<String, String> map = flint;
+	private static Map<String, String> tggclient() {
+		Map<String, String> map = tggclient;
 		if (map == null) {
 			map = new HashMap<>();
-			try (InputStream in = Lang.class.getResourceAsStream("/assets/flintclient/lang/en_us.json")) {
+			try (InputStream in = Lang.class.getResourceAsStream("/assets/tgglauncher/lang/en_us.json")) {
 				if (in != null) {
 					JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
 					for (Map.Entry<String, JsonElement> e : root.entrySet()) {
@@ -62,7 +62,7 @@ final class Lang {
 			} catch (Exception e) {
 				LogManager.getLogger("TGGClient").warn("TGGClient: couldn't read its translations", e);
 			}
-			flint = map;
+			tggclient = map;
 		}
 		return map;
 	}

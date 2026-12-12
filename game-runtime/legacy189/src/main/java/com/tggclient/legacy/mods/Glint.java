@@ -29,7 +29,7 @@ public final class Glint extends Module {
 	/** One turn of Chroma's colour wheel (milliseconds), as on 26.3. */
 	public static final long CHROMA_MILLIS = 6000;
 	private static final Identifier GLINT = new Identifier("textures/misc/enchanted_item_glint.png");
-	private static final Identifier GREY = new Identifier("flintclient", "textures/misc/glint_grey");
+	private static final Identifier GREY = new Identifier("tgglauncher", "textures/misc/glint_grey");
 
 	public final Setting.Choice armorMode = option(LookMods.Glint.ARMOR_MODE);
 	public final Setting.Color armorColor = color(LookMods.Glint.ARMOR_COLOR);

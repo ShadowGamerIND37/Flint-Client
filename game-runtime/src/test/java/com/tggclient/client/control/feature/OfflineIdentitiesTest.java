@@ -23,7 +23,7 @@ class OfflineIdentitiesTest {
 	private static final UUID PEBBLE_OFFLINE = OfflineIdentities.offlineId("Pebble");
 
 	private final Map<String, UUID> mojang = new HashMap<>(Map.of("pebble", PEBBLE_ACCOUNT, "me", ACCOUNT));
-	private Set<UUID> flint = Set.of(PEBBLE_ACCOUNT);
+	private Set<UUID> tggclient = Set.of(PEBBLE_ACCOUNT);
 	private final List<List<String>> namesAsked = new ArrayList<>();
 	private final List<List<UUID>> presenceAsked = new ArrayList<>();
 
@@ -43,7 +43,7 @@ class OfflineIdentitiesTest {
 			presenceAsked.add(accounts);
 			Map<UUID, String> on = new HashMap<>();
 			for (UUID a : accounts) {
-				if (flint.contains(a)) {
+				if (tggclient.contains(a)) {
 					on.put(a, "default");
 				}
 			}
@@ -96,7 +96,7 @@ class OfflineIdentitiesTest {
 
 	@Test
 	void aNameWhoseAccountIsntOnTGGGetsNothing() {
-		flint = Set.of();
+		tggclient = Set.of();
 		OfflineIdentities ids = ids();
 		Map<String, UUID> others = Map.of("Pebble", PEBBLE_OFFLINE);
 		for (int i = 0; i < 5; i++) {
@@ -128,7 +128,7 @@ class OfflineIdentitiesTest {
 	@Test
 	void someoneElseUsingYourNameNeverGetsYourAccount() {
 		OfflineIdentities ids = ids();
-		flint = Set.of(ACCOUNT);
+		tggclient = Set.of(ACCOUNT);
 		// "me" on another player (can't happen on one server, but a renamed bot could): never your account.
 		Map<String, UUID> others = Map.of("ME", OfflineIdentities.offlineId("ME"));
 		for (int i = 0; i < 4; i++) {

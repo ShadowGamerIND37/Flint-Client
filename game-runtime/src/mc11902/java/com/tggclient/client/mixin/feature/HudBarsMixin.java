@@ -60,14 +60,14 @@ abstract class HudBarsMixin {
 	@Inject(method = "renderPlayerHealth", at = @At(value = "INVOKE_STRING", shift = At.Shift.AFTER,
 		target = "Lnet/minecraft/util/profiling/ProfilerFiller;push(Ljava/lang/String;)V", args = "ldc=armor"))
 	private void tgg$armor(PoseStack pose, CallbackInfo callback) {
-		HudParts.flintArmor = false;
+		HudParts.tggclientArmor = false;
 		if (HudParts.armor == HudParts.SKIP) {
 			return;
 		}
 		Player player = getCameraPlayer();
 		if (player != null && Mc263Bars.drawArmor(GuiGraphics.of(pose), player, screenHeight - 39, HudParts.heartRows, HudParts.rowHeight,
 			screenWidth / 2 - 91)) {
-			HudParts.flintArmor = true;
+			HudParts.tggclientArmor = true;
 		}
 		HudParts.icons();
 	}
@@ -78,7 +78,7 @@ abstract class HudBarsMixin {
 			args = "ldc=armor"), to = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V",
 			args = "ldc=health")))
 	private boolean tgg$vanillaArmor(Gui hud, PoseStack pose, int x, int y, int u, int v, int w, int h) {
-		return !HudParts.flintArmor;
+		return !HudParts.tggclientArmor;
 	}
 
 	@Inject(method = "renderHearts", at = @At("HEAD"), cancellable = true)

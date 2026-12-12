@@ -19,7 +19,7 @@ pub mod updates;
 
 pub const MODRINTH_CDN: &[&str] = &["cdn.modrinth.com"];
 /// The hosts a modpack's downloads may come from: the ones Modrinth itself allows in a .mrpack (its CDN, GitHub and
-/// GitLab). Used by .mrpack installs and by .flintpack format 2. GitHub's release downloads redirect to
+/// GitLab). Used by .mrpack installs and by .tggclientpack format 2. GitHub's release downloads redirect to
 /// objects.githubusercontent.com / release-assets.githubusercontent.com, which the download client's redirect check
 /// allows (`core::DOWNLOAD_REDIRECT_HOSTS`); every file is still checked against its SHA-512.
 pub const PACK_HOSTS: &[&str] = &["cdn.modrinth.com", "github.com", "raw.githubusercontent.com", "gitlab.com"];
@@ -138,14 +138,14 @@ pub async fn set_enhanced_rendering(app: AppHandle, state: State<'_, AppState>, 
             continue;
         }
         let p = found.map_err(|e| format!("Couldn't reach Modrinth for the Argentum renderer: {e}"))?;
-        roots.push(Pending { project: p, kind: "mod".into(), version_id: None, source: "flint".into(), reason: Some(reason.to_string()), required: true, required_by: None });
+        roots.push(Pending { project: p, kind: "mod".into(), version_id: None, source: "tggclient".into(), reason: Some(reason.to_string()), required: true, required_by: None });
     }
     if roots.is_empty() {
         return Ok(None);
     }
     let plan = resolve(&state, &profile, Some(&profile_id), roots).await?;
     let all = plan["items"].as_array().map(Vec::as_slice).unwrap_or_default();
-    let missing: Vec<&str> = all.iter().filter(|i| i["source"] == "flint" && i["status"] != "ok").filter_map(|i| i["title"].as_str()).collect();
+    let missing: Vec<&str> = all.iter().filter(|i| i["source"] == "tggclient" && i["status"] != "ok").filter_map(|i| i["title"].as_str()).collect();
     if !missing.is_empty() {
         return Err(format!("Modrinth has no build of {} for this profile's Minecraft right now.", mod_names(&missing.iter().map(|s| s.to_string()).collect::<Vec<_>>())));
     }
@@ -156,7 +156,7 @@ pub async fn set_enhanced_rendering(app: AppHandle, state: State<'_, AppState>, 
             Some(InstallItem {
                 version_id: i["versionId"].as_str()?.to_owned(),
                 kind: Some("mod".into()),
-                source: if i["source"] == "flint" { "flint".into() } else { "dependency".into() },
+                source: if i["source"] == "tggclient" { "tggclient".into() } else { "dependency".into() },
                 reason: i["reason"].as_str().map(str::to_owned),
             })
         })
@@ -207,13 +207,13 @@ const IRIS: &str = "YL57xq9U";
 const DISABLED: &str = ".disabled";
 /// Where an install moves a same-named jar that TGGClient didn't put there, inside `mods`. Fabric only
 /// loads jars at the top of `mods` (and skips hidden names), so a jar kept here is inert.
-const REPLACED: &str = ".flint-replaced";
+const REPLACED: &str = ".tggclient-replaced";
 
 fn default_kind() -> String {
     "mod".into()
 }
 
-/// One piece of content TGGClient installed into a profile. Stored per profile in `flint-content.json`.
+/// One piece of content TGGClient installed into a profile. Stored per profile in `tggclient-content.json`.
 #[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct ContentEntry {
@@ -256,13 +256,13 @@ pub struct ContentEntry {
 }
 
 fn manifest_path(state: &AppState, id: &str) -> PathBuf {
-    state.paths.profile_dir(id).join("flint-content.json")
+    state.paths.profile_dir(id).join("tggclient-content.json")
 }
 
 /// Reads the profile's content manifest, migrating the older mods-only manifest on first use.
 pub fn load(state: &AppState, id: &str) -> Vec<ContentEntry> {
     let path = manifest_path(state, id);
-    let entries: Vec<ContentEntry> = if path.exists() { read_json(&path) } else { read_json(&state.paths.profile_dir(id).join("flint-mods.json")) };
+    let entries: Vec<ContentEntry> = if path.exists() { read_json(&path) } else { read_json(&state.paths.profile_dir(id).join("tggclient-mods.json")) };
     trusted_entries(entries)
 }
 
@@ -1317,7 +1317,7 @@ struct Staged {
 }
 
 fn backup_dir(state: &AppState, profile_id: &str, kind: &str) -> PathBuf {
-    state.paths.profile_dir(profile_id).join(".flint-backup").join(kind)
+    state.paths.profile_dir(profile_id).join(".tggclient-backup").join(kind)
 }
 
 /// Installs a batch all-or-nothing: every file is downloaded and verified into a staging folder
@@ -1430,7 +1430,7 @@ async fn stage_item(b: &Batch<'_>, item: &InstallItem) -> CmdResult<(Staged, Opt
             sha1,
             size,
             source: match item.source.as_str() {
-                "assistant" | "dependency" | "optional" | "modpack" | "flint" => item.source.clone(),
+                "assistant" | "dependency" | "optional" | "modpack" | "tggclient" => item.source.clone(),
                 _ => "user".into(),
             },
             reason: item.reason.clone().map(|r| r.chars().take(200).collect()),
@@ -1501,12 +1501,12 @@ fn fits_with_mods(state: &AppState, profile: &Profile, profile_id: &str, staged:
         let Some(first) = found.first() else { return Ok(staged) };
         let incoming_file = |file: &str| staged.iter().any(|s| s.entry.kind == "mod" && s.entry.file_name == file);
         let culprits: HashSet<String> = found.iter().flat_map(|c| [&c.declarer.file, &c.other.file]).filter(|f| incoming_file(f)).cloned().collect();
-        let asked = staged.iter().any(|s| culprits.contains(&s.entry.file_name) && s.entry.source != "flint");
+        let asked = staged.iter().any(|s| culprits.contains(&s.entry.file_name) && s.entry.source != "tggclient");
         if asked {
             return Err(format!("{}, so nothing was installed: Minecraft wouldn't start with both.", first.summary(false)));
         }
         for clash in &found {
-            eprintln!("[flint] performance set: held back, {}", clash.summary(true));
+            eprintln!("[tggclient] performance set: held back, {}", clash.summary(true));
         }
         staged.retain(|s| !culprits.contains(&s.entry.file_name));
     }
@@ -1526,7 +1526,7 @@ pub(crate) async fn install_batch_as(
     let profile = find_profile(state, profile_id)?;
     let items: Vec<InstallItem> = items.into_iter().take(60).collect();
     can_change(state, profile_id, items.iter().map(|i| i.kind.as_deref().unwrap_or("mod")), in_game)?;
-    let staging = state.paths.profile_dir(profile_id).join(format!(".flint-staging-{job}"));
+    let staging = state.paths.profile_dir(profile_id).join(format!(".tggclient-staging-{job}"));
     std::fs::create_dir_all(&staging).map_err(err("Could not prepare the download"))?;
     let total = items.len();
 
@@ -1717,7 +1717,7 @@ fn commit_staged(state: &AppState, profile_id: &str, staged: Vec<Staged>, enable
     // The files are in: a game that misses the message still lists them when its pack screen opens.
     if !notes.is_empty() {
         if let Err(error) = livepacks::tell_game(&state.paths.profile_dir(profile_id), &notes) {
-            eprintln!("[flint] couldn't tell the running game about new packs: {error}");
+            eprintln!("[tggclient] couldn't tell the running game about new packs: {error}");
         }
     }
     let kinds: HashSet<&str> = notes.iter().map(|n| n.kind.as_str()).collect();
@@ -1735,7 +1735,7 @@ fn commit_staged(state: &AppState, profile_id: &str, staged: Vec<Staged>, enable
     }))
 }
 
-/// Moves a file TGGClient didn't install (one the player added by hand) into `.flint-replaced` beside
+/// Moves a file TGGClient didn't install (one the player added by hand) into `.tggclient-replaced` beside
 /// it, so an install with the same file name doesn't silently overwrite it. Returns where it went.
 fn set_aside(path: &Path) -> CmdResult<PathBuf> {
     let (Some(dir), Some(name)) = (path.parent(), path.file_name().and_then(|n| n.to_str())) else {
@@ -1750,7 +1750,7 @@ fn set_aside(path: &Path) -> CmdResult<PathBuf> {
         .find(|candidate| !candidate.exists())
         .expect("an unused name exists");
     std::fs::rename(path, &kept).map_err(err("Could not keep the file being replaced"))?;
-    eprintln!("[flint] {name} wasn't installed by TGGClient; moved it to {REPLACED}/{} before installing a file with the same name", kept.file_name().unwrap_or_default().to_string_lossy());
+    eprintln!("[tggclient] {name} wasn't installed by TGGClient; moved it to {REPLACED}/{} before installing a file with the same name", kept.file_name().unwrap_or_default().to_string_lossy());
     Ok(kept)
 }
 
@@ -1840,7 +1840,7 @@ struct Identified {
 }
 
 fn identified_path(state: &AppState, id: &str) -> PathBuf {
-    state.paths.profile_dir(id).join(".flint-identified.json")
+    state.paths.profile_dir(id).join(".tggclient-identified.json")
 }
 
 /// `target` (mods only): the profile, to say of each jar TGGClient didn't install whether it can run there (`custommods::issue`).
@@ -2232,7 +2232,7 @@ fn remove_items_as(state: &AppState, profile_id: &str, items: &[ContentRef], fre
     save(state, profile_id, &manifest)?;
     if !notes.is_empty() {
         if let Err(error) = livepacks::tell_game(&state.paths.profile_dir(profile_id), &notes) {
-            eprintln!("[flint] couldn't tell the running game about removed packs: {error}");
+            eprintln!("[tggclient] couldn't tell the running game about removed packs: {error}");
         }
     }
     outcome
@@ -2302,7 +2302,7 @@ fn performance_install_items(items: &[Value], present: &HashSet<String>) -> Vec<
         .filter(|i| i["status"] == "ok" && i["versionId"].is_string() && !already_present(i["slug"].as_str().unwrap_or_default(), present))
         .collect();
     let title = |i: &Value| i["title"].as_str().unwrap_or_default().to_owned();
-    let mut kept: HashSet<String> = ok.iter().filter(|i| i["source"] == "flint").map(|i| title(i)).collect();
+    let mut kept: HashSet<String> = ok.iter().filter(|i| i["source"] == "tggclient").map(|i| title(i)).collect();
     loop {
         let before = kept.len();
         for item in ok.iter().filter(|i| i["source"] == "dependency") {
@@ -2321,7 +2321,7 @@ fn performance_install_items(items: &[Value], present: &HashSet<String>) -> Vec<
             Some(InstallItem {
                 version_id: i["versionId"].as_str()?.to_owned(),
                 kind: Some("mod".into()),
-                source: if i["source"] == "flint" { "flint".into() } else { "dependency".into() },
+                source: if i["source"] == "tggclient" { "tggclient".into() } else { "dependency".into() },
                 reason: i["reason"].as_str().map(str::to_owned),
             })
         })
@@ -2349,7 +2349,7 @@ async fn plan_performance_set(state: &AppState, profile_id: &str) -> Option<(Pro
     let mut roots = Vec::new();
     for ((_, reason), found) in set.into_iter().zip(projects) {
         if let Ok(p) = found {
-            roots.push(Pending { project: p, kind: "mod".into(), version_id: None, source: "flint".into(), reason: Some(reason.to_string()), required: false, required_by: None });
+            roots.push(Pending { project: p, kind: "mod".into(), version_id: None, source: "tggclient".into(), reason: Some(reason.to_string()), required: false, required_by: None });
         }
     }
     if roots.is_empty() {
@@ -2631,12 +2631,12 @@ pub fn launch_preflight(state: &AppState, profile_id: &str) -> CmdResult<()> {
     if find_profile(state, profile_id).is_ok_and(|p| p.loader == "fabric") {
         // Mods dropped in as .zip, .rar or .7z (and packs dropped in by mistake) first become what Fabric loads.
         for line in crate::modarchives::tidy(&state.paths.profile_dir(profile_id)).lines {
-            eprintln!("[flint] mods folder: {line}");
+            eprintln!("[tggclient] mods folder: {line}");
         }
         let jars = crate::perfcore::scan_mods(&dir);
         // Two copies of a mod start fine (Fabric picks one), so they're only noted.
         for duplicate in crate::perfcore::duplicate_mods(&jars) {
-            eprintln!("[flint] {duplicate}");
+            eprintln!("[tggclient] {duplicate}");
         }
         // Mods too old for the loader the game starts on (it's never older than TGGClient's runtime needs): they'd crash
         // before the window opens. Dependency overrides can't lift that, so this is checked with or without them.
@@ -2866,7 +2866,7 @@ mod tests {
     /// TGGClient's record and the jar of the performance set's Sodium in a profile.
     fn sodium_installed(version_id: &str, number: &str, breaks_iris: &str) -> (ContentEntry, crate::perfcore::ModJar) {
         let file = format!("sodium-fabric-{number}.jar");
-        let entry = ContentEntry { kind: "mod".into(), project_id: "AANobbMI".into(), version_id: version_id.into(), slug: "sodium".into(), title: "Sodium".into(), version_number: number.into(), file_name: file.clone(), source: "flint".into(), ..Default::default() };
+        let entry = ContentEntry { kind: "mod".into(), project_id: "AANobbMI".into(), version_id: version_id.into(), slug: "sodium".into(), title: "Sodium".into(), version_number: number.into(), file_name: file.clone(), source: "tggclient".into(), ..Default::default() };
         let jar = crate::perfcore::ModJar {
             file,
             id: "sodium".into(),
@@ -2944,9 +2944,9 @@ mod tests {
         let mods = state.paths.profile_dir("p1").join("mods");
         crate::perfcore::test_jar(&mods, "iris-fabric-1.11.7+mc26.3.jar", r#"{"id":"iris","name":"Iris","version":"1.11.7+mc26.3","depends":{"sodium":["0.9.x"]}}"#);
         crate::perfcore::test_jar(&mods, "sodium-fabric-0.9.2+mc26.3.jar", r#"{"id":"sodium","name":"Sodium","version":"0.9.2+mc26.3","breaks":{"iris":"<=1.11.2"}}"#);
-        let sodium_entry = ContentEntry { kind: "mod".into(), project_id: "AANobbMI".into(), version_id: "bAZQdGpg".into(), title: "Sodium".into(), file_name: "sodium-fabric-0.9.2+mc26.3.jar".into(), source: "flint".into(), ..Default::default() };
+        let sodium_entry = ContentEntry { kind: "mod".into(), project_id: "AANobbMI".into(), version_id: "bAZQdGpg".into(), title: "Sodium".into(), file_name: "sodium-fabric-0.9.2+mc26.3.jar".into(), source: "tggclient".into(), ..Default::default() };
         save(&state, "p1", &[sodium_entry]).unwrap();
-        let staging = state.paths.profile_dir("p1").join(".flint-staging-test");
+        let staging = state.paths.profile_dir("p1").join(".tggclient-staging-test");
         let sodium_093 = |source: &str| {
             crate::perfcore::test_jar(&staging, "sodium-fabric-0.9.3+mc26.3.jar", r#"{"id":"sodium","name":"Sodium","version":"0.9.3+mc26.3","breaks":{"iris":"<=1.12.0"}}"#);
             let mut s = staged_file(&state, "mod", "sodium-fabric-0.9.3+mc26.3.jar", None, &std::fs::read(staging.join("sodium-fabric-0.9.3+mc26.3.jar")).unwrap());
@@ -2959,7 +2959,7 @@ mod tests {
         assert!(error.contains("Sodium 0.9.3+mc26.3 doesn't work with Iris 1.11.7+mc26.3") && error.contains("nothing was installed"), "{error}");
         // TGGClient's own pick (the performance set): it waits, and the rest of the batch goes ahead.
         let other = staged_file(&state, "mod", "other.jar", None, b"not a jar");
-        let kept = fits_with_mods(&state, &profile, "p1", vec![sodium_093("flint"), other]).unwrap();
+        let kept = fits_with_mods(&state, &profile, "p1", vec![sodium_093("tggclient"), other]).unwrap();
         assert_eq!(kept.iter().map(|s| s.entry.file_name.as_str()).collect::<Vec<_>>(), ["other.jar"]);
         // Sodium 0.9.2 for an Iris going in next to it: fine.
         let iris_staged = {
@@ -2970,7 +2970,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn curseforge_content_is_planned_with_its_dependencies_and_links_where_flint_cant_download() {
+    async fn curseforge_content_is_planned_with_its_dependencies_and_links_where_tggclient_cant_download() {
         let cf_mod = |id: u64, slug: &str, name: &str| {
             curseforge::project_of(&json!({ "id": id, "classId": 6, "slug": slug, "name": name, "latestFilesIndexes": [{ "gameVersion": "1.21.1", "fileId": 1, "modLoader": 4 }], "links": { "websiteUrl": format!("https://www.curseforge.com/minecraft/mc-mods/{slug}") } }))
         };
@@ -3139,7 +3139,7 @@ mod tests {
         };
         write("mods/a.jar", 100);
         write("mods/b.jar", 50);
-        write("mods/.flint-scan.json", 7);
+        write("mods/.tggclient-scan.json", 7);
         write("saves/World/region/r.0.0.mca", 4096);
         write("saves/World/level.dat", 10);
         write("options.txt", 3);
@@ -3178,7 +3178,7 @@ mod tests {
         assert!(loaded[1].previous.is_none(), "an earlier version outside the folder is forgotten");
         // The older mods-only manifest is read the same way.
         std::fs::remove_file(manifest_path(&state, "p1")).unwrap();
-        write_json(&state.paths.profile_dir("p1").join("flint-mods.json"), &vec![entry("/etc/passwd"), entry("ok.jar")]).unwrap();
+        write_json(&state.paths.profile_dir("p1").join("tggclient-mods.json"), &vec![entry("/etc/passwd"), entry("ok.jar")]).unwrap();
         assert_eq!(load(&state, "p1").iter().map(|e| e.file_name.as_str()).collect::<Vec<_>>(), ["ok.jar"]);
     }
 
@@ -3409,14 +3409,14 @@ mod tests {
     #[test]
     fn the_performance_set_leaves_optional_extras_and_their_libraries_out() {
         let plan = vec![
-            json!({ "title": "Sodium", "source": "flint", "status": "ok", "versionId": "a" }),
-            json!({ "title": "Zoomify", "source": "flint", "status": "ok", "versionId": "b" }),
+            json!({ "title": "Sodium", "source": "tggclient", "status": "ok", "versionId": "a" }),
+            json!({ "title": "Zoomify", "source": "tggclient", "status": "ok", "versionId": "b" }),
             json!({ "title": "Fabric API", "source": "dependency", "status": "ok", "versionId": "c", "requiredByAll": ["Zoomify"] }),
             json!({ "title": "YACL", "source": "dependency", "status": "ok", "versionId": "d", "requiredBy": "Zoomify" }),
             json!({ "title": "Kotlin", "source": "dependency", "status": "ok", "versionId": "e", "requiredByAll": ["YACL"] }),
             json!({ "title": "Mod Menu", "source": "optional", "status": "ok", "versionId": "f", "requiredBy": "Zoomify" }),
             json!({ "title": "Text Placeholder API", "source": "dependency", "status": "ok", "versionId": "g", "requiredByAll": ["Mod Menu"] }),
-            json!({ "title": "Broken", "source": "flint", "status": "unavailable" }),
+            json!({ "title": "Broken", "source": "tggclient", "status": "unavailable" }),
         ];
         let ids: Vec<String> = performance_install_items(&plan, &HashSet::new()).into_iter().map(|i| i.version_id).collect();
         assert_eq!(ids, ["a", "b", "c", "d", "e"], "chains are followed; the extra and its library are not installed");
@@ -3425,10 +3425,10 @@ mod tests {
     #[test]
     fn performance_mods_added_by_hand_are_not_installed_again() {
         let plan = vec![
-            json!({ "title": "Sodium", "slug": "sodium", "source": "flint", "status": "ok", "versionId": "sodium" }),
-            json!({ "title": "Lithium", "slug": "lithium", "source": "flint", "status": "ok", "versionId": "lithium" }),
-            json!({ "title": "Entity Culling", "slug": "entityculling", "source": "flint", "status": "ok", "versionId": "culling" }),
-            json!({ "title": "Dynamic FPS", "slug": "dynamic-fps", "source": "flint", "status": "ok", "versionId": "dynamic" }),
+            json!({ "title": "Sodium", "slug": "sodium", "source": "tggclient", "status": "ok", "versionId": "sodium" }),
+            json!({ "title": "Lithium", "slug": "lithium", "source": "tggclient", "status": "ok", "versionId": "lithium" }),
+            json!({ "title": "Entity Culling", "slug": "entityculling", "source": "tggclient", "status": "ok", "versionId": "culling" }),
+            json!({ "title": "Dynamic FPS", "slug": "dynamic-fps", "source": "tggclient", "status": "ok", "versionId": "dynamic" }),
             json!({ "title": "Fabric API", "slug": "fabric-api", "source": "dependency", "status": "ok", "versionId": "fapi", "requiredByAll": ["Entity Culling", "Dynamic FPS"] }),
         ];
         let dir = TestDir::new();
@@ -3503,7 +3503,7 @@ mod tests {
     }
 
     #[test]
-    fn a_file_flint_did_not_install_is_kept_when_an_install_takes_its_name() {
+    fn a_file_tggclient_did_not_install_is_kept_when_an_install_takes_its_name() {
         let dir = TestDir::new();
         let mods = dir.0.join("mods");
         std::fs::create_dir_all(&mods).unwrap();
@@ -3599,7 +3599,7 @@ mod tests {
 
     /// A verified download waiting in the profile's staging folder, as `install_batch` leaves it.
     fn staged_file(state: &AppState, kind: &str, file: &str, world: Option<&str>, bytes: &[u8]) -> Staged {
-        let staging = state.paths.profile_dir("p1").join(".flint-staging-test");
+        let staging = state.paths.profile_dir("p1").join(".tggclient-staging-test");
         std::fs::create_dir_all(&staging).unwrap();
         std::fs::write(staging.join(file), bytes).unwrap();
         Staged {
@@ -3773,33 +3773,33 @@ mod tests {
 
     /// Dev-only: the launcher's own live install and removal (`commit_staged`, `remove_items`) against a real game folder, for the
     /// QA tours that run a game and check what it shows (game-runtime/qa/tools/live-packs.mjs). Only the Modrinth download is
-    /// left out: the pack comes from a file. FLINT_QA_ROOT is a folder laid out as TGGClient's data folder (`profiles/<id>` is the game
-    /// folder), FLINT_QA_PROFILE the profile's id, FLINT_QA_ACTION `install` or `remove`, FLINT_QA_KIND, FLINT_QA_FILE (the pack
-    /// to install, or the file name to remove), FLINT_QA_TITLE, FLINT_QA_ENABLE (`false` for "Turn it on in the game now" off),
-    /// FLINT_QA_WORLD (a data pack's world). The profile's game counts as running, as when TGGClient started it. Prints one
+    /// left out: the pack comes from a file. TGGCLIENT_QA_ROOT is a folder laid out as TGGClient's data folder (`profiles/<id>` is the game
+    /// folder), TGGCLIENT_QA_PROFILE the profile's id, TGGCLIENT_QA_ACTION `install` or `remove`, TGGCLIENT_QA_KIND, TGGCLIENT_QA_FILE (the pack
+    /// to install, or the file name to remove), TGGCLIENT_QA_TITLE, TGGCLIENT_QA_ENABLE (`false` for "Turn it on in the game now" off),
+    /// TGGCLIENT_QA_WORLD (a data pack's world). The profile's game counts as running, as when TGGClient started it. Prints one
     /// `QA-DRIVER` line with the outcome.
     #[test]
     #[ignore = "QA driver: run by game-runtime/qa/tools/live-packs.mjs against a running game"]
     fn qa_live_pack_change() {
         let env = |key: &str| std::env::var(key).unwrap_or_default();
-        let state = AppState::for_tests(PathBuf::from(env("FLINT_QA_ROOT")));
-        let id = env("FLINT_QA_PROFILE");
-        assert!(crate::core::is_safe_id(&id), "FLINT_QA_PROFILE");
+        let state = AppState::for_tests(PathBuf::from(env("TGGCLIENT_QA_ROOT")));
+        let id = env("TGGCLIENT_QA_PROFILE");
+        assert!(crate::core::is_safe_id(&id), "TGGCLIENT_QA_PROFILE");
         state.running.lock().unwrap().insert(id.clone(), RunningGame { kill: None });
-        let kind = env("FLINT_QA_KIND");
-        let world = Some(env("FLINT_QA_WORLD")).filter(|w| !w.is_empty());
-        let outcome: CmdResult<Value> = match env("FLINT_QA_ACTION").as_str() {
+        let kind = env("TGGCLIENT_QA_KIND");
+        let world = Some(env("TGGCLIENT_QA_WORLD")).filter(|w| !w.is_empty());
+        let outcome: CmdResult<Value> = match env("TGGCLIENT_QA_ACTION").as_str() {
             "install" => {
-                let source = PathBuf::from(env("FLINT_QA_FILE"));
+                let source = PathBuf::from(env("TGGCLIENT_QA_FILE"));
                 let name = source.file_name().unwrap().to_string_lossy().into_owned();
-                let staging = state.paths.profile_dir(&id).join(".flint-staging-qa");
+                let staging = state.paths.profile_dir(&id).join(".tggclient-staging-qa");
                 std::fs::create_dir_all(&staging).unwrap();
                 std::fs::copy(&source, staging.join(&name)).unwrap();
                 let entry = ContentEntry {
                     kind: kind.clone(),
                     project_id: format!("qa-{}", name.to_ascii_lowercase().replace(|c: char| !c.is_ascii_alphanumeric(), "")),
                     version_id: "qa".into(),
-                    title: env("FLINT_QA_TITLE"),
+                    title: env("TGGCLIENT_QA_TITLE"),
                     file_name: name.clone(),
                     world: world.clone(),
                     source: "user".into(),
@@ -3807,12 +3807,12 @@ mod tests {
                     ..Default::default()
                 };
                 let dir = kind_dir(&state, &id, &kind, world.as_deref());
-                let result = dir.and_then(|dir| commit_staged(&state, &id, vec![Staged { entry, staged: staging.join(&name), dir }], env("FLINT_QA_ENABLE") != "false", false));
+                let result = dir.and_then(|dir| commit_staged(&state, &id, vec![Staged { entry, staged: staging.join(&name), dir }], env("TGGCLIENT_QA_ENABLE") != "false", false));
                 let _ = std::fs::remove_dir_all(&staging);
                 result
             }
-            "remove" => remove_items(&state, &id, &[ContentRef { kind: kind.clone(), file_name: env("FLINT_QA_FILE"), world }]).map(|()| json!("removed")),
-            other => Err(format!("unknown FLINT_QA_ACTION {other:?}")),
+            "remove" => remove_items(&state, &id, &[ContentRef { kind: kind.clone(), file_name: env("TGGCLIENT_QA_FILE"), world }]).map(|()| json!("removed")),
+            other => Err(format!("unknown TGGCLIENT_QA_ACTION {other:?}")),
         };
         println!("QA-DRIVER {}", json!({ "ok": outcome.is_ok(), "result": outcome.as_ref().ok(), "error": outcome.as_ref().err() }));
     }

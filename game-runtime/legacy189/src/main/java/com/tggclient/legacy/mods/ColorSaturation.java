@@ -220,7 +220,7 @@ public final class ColorSaturation extends Module {
 	}
 
 	private static String source(String file) {
-		String path = "assets/flintclient/shaders/gl120/" + file;
+		String path = "assets/tgglauncher/shaders/gl120/" + file;
 		try (InputStream in = ColorSaturation.class.getClassLoader().getResourceAsStream(path)) {
 			if (in == null) {
 				throw new IllegalStateException("missing " + path);

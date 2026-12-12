@@ -1,16 +1,16 @@
 // Dev-only QA tour mod for Minecraft 1.8.9: runs a script of steps inside the game (screenshots, clicks on TGG Client's menu, FPS
-// samples). Never shipped. The jar lands at ../build/mc-1.8.9/libs/flint-qa-1.0.0+1.8.9.jar, beside the other lines' QA jars.
+// samples). Never shipped. The jar lands at ../build/mc-1.8.9/libs/tggclient-qa-1.0.0+1.8.9.jar, beside the other lines' QA jars.
 plugins {
 	id "net.fabricmc.fabric-loom-remap" version "${loom_version}"
 	id "ploceus" version "${ploceus_version}"
 }
 
 base {
-	archivesName = "flint-qa"
+	archivesName = "tggclient-qa"
 }
 
 version = "1.0.0+${project.minecraft_version}"
-group = "com.flintclient"
+group = "com.tgglauncher"
 layout.buildDirectory = file("../build/mc-${project.minecraft_version}")
 
 ploceus {

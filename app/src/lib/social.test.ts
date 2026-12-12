@@ -67,7 +67,7 @@ test("a send whose message arrived already shows once", () => {
 
 test("names and error codes", () => {
   assert.ok(isPlayerName("Steve_01") && !isPlayerName("") && !isPlayerName("seventeen_letters") && !isPlayerName("no spaces"));
-  assert.equal(errorKey("not_on_flint"), "friends.errors.notOnFlint");
+  assert.equal(errorKey("not_on_tggclient"), "friends.errors.notOnTGGClient");
   assert.equal(errorKey("something new"), "friends.errors.generic");
   assert.equal(errorKey(new Error("x")), "friends.errors.generic");
 });

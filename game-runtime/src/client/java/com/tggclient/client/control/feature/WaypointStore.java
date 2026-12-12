@@ -21,7 +21,7 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Waypoints, one file per world or server ({@code config/flintclient/waypoints/<key>.json}), so a private server's places
+ * Waypoints, one file per world or server ({@code config/tgglauncher/waypoints/<key>.json}), so a private server's places
  * never show on another. The key comes from the version layer ("sp:" + the save folder, "mp:" + the server address); the
  * file name is a readable part of it plus a short hash, so two keys never share a file. The current world's list is read
  * when the world is joined and written on every change (waypoints change only when you act).

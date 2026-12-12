@@ -8,15 +8,15 @@
 //        [--region-cape SCALE] [--asset FILE.json] [--switch SECONDS] [--switch-after SECONDS] [--slow-ms MS]
 //        [--preview SCALE] [--cdn] [--cdn-fail] [--asset-cache DIR] [--full-poster]
 //
-// - Listens on 127.0.0.1 only. Point the game at it with -Dflint.store.baseUrl=http://127.0.0.1:8787 (for QA tours:
-//   FLINTQA_JVM="-Dflint.store.baseUrl=http://127.0.0.1:8787" node qa/run_qa_windows.mjs ...). A Store on loopback may be
+// - Listens on 127.0.0.1 only. Point the game at it with -Dtggclient.store.baseUrl=http://127.0.0.1:8787 (for QA tours:
+//   TGGCLIENTQA_JVM="-Dtggclient.store.baseUrl=http://127.0.0.1:8787" node qa/run_qa_windows.mjs ...). A Store on loopback may be
 //   asked about offline-mode ids too, so QA's offline identity gets its cape.
 // - --cape: the texture (64x32, or a whole multiple); without it, a bright test cape is made here.
 // - --only: only that player wears it (UUID,UUID… for only those; default: everyone asked about).
 // - --revoke-after: from that many seconds after the first lookup, nobody wears anything (an unequip or a refund); with
 //   --handoff, the file is rewritten with a new equipRevision then, as the launcher does when the player takes a cape off.
 // - --bad-hash: the answer names a hash that isn't the file's (the game must refuse the texture).
-// - --handoff: plays the launcher's part: writes GAME_DIR/.flint-store.json (launcher docs/STORE-INTEGRATION.md, v1) naming this
+// - --handoff: plays the launcher's part: writes GAME_DIR/.tggclient-store.json (launcher docs/STORE-INTEGRATION.md, v1) naming this
 //   Store, so the game needs no -D flag; with --equip-after, nobody wears anything until that many seconds after the first
 //   lookup, then the cape is "equipped" and the file is rewritten with a new equipRevision, as the launcher does.
 // - --animated: an animated cape (Store docs/LAUNCHER-API.md "Animated capes"), made here exactly as the Store's own e2e fixtures
@@ -40,7 +40,7 @@
 //   (a slow download), so a game that shows nothing while it loads would show it.
 // - --preview SCALE (with --animated): the Store's card preview (animation.preview, Store src/lib/cape-animation.ts CapePreview):
 //   the same frames at SCALE (4, 8 or 16, below the animation's), its own strips; other players' capes play it in game.
-// - --cdn: every file also has a cdn_url (TGG Client's CDN in production, assets.flintclient.com), here this server's /cdn/ copy of
+// - --cdn: every file also has a cdn_url (TGG Client's CDN in production, assets.tggclient.com), here this server's /cdn/ copy of
 //   it; --cdn-fail answers 404 there, so the game falls back to the url.
 // - --asset-cache DIR (with --handoff): the handoff names DIR as the launcher's shared cache of verified files (assetCacheDir).
 // - --models DIR: 3D cosmetics too (the cosmetics contract, website's answer: asset.model). Every subfolder of DIR with an
@@ -82,7 +82,7 @@ function writeHandoff(equipRevision) {
 	const base = `http://127.0.0.1:${port}`;
 	const json = JSON.stringify({ schema: 1, contractVersion: 1, storeBaseUrl: base, publicCosmeticsUrl: `${base}/api/v1/players/cosmetics/`,
 		equipRevision, ...(assetCache ? { assetCacheDir: path.resolve(assetCache) } : {}) }, null, 2);
-	const file = path.join(handoffDir, ".flint-store.json");
+	const file = path.join(handoffDir, ".tggclient-store.json");
 	fs.writeFileSync(file + ".tmp", json);
 	fs.renameSync(file + ".tmp", file);
 	console.log(`${new Date().toISOString()} handoff written: equipRevision ${equipRevision}`);

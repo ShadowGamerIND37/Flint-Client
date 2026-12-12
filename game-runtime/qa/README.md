@@ -1,9 +1,9 @@
 # TGG Client QA tour (dev only, never shipped)
 
 Scripted tours of TGG Client inside a real Minecraft 26.3, used for beta verification. Nothing here is part of the app: the
-launcher embeds only `game-runtime/build/libs/flint-game-runtime-*.jar`.
+launcher embeds only `game-runtime/build/libs/tgglauncher-game-runtime-*.jar`.
 
-- `src/` — the `flintqa` Fabric mod: runs the script named by `-Dflintqa.script`, one step per client tick, and logs
+- `src/` — the `tggclientqa` Fabric mod: runs the script named by `-Dtggclientqa.script`, one step per client tick, and logs
   `QA PASS` / `QA FAIL` lines. Step list: see `TGGQa.java`.
 - `run_qa.py` — prepares an isolated game folder in `~/TGGQA/games/<name>` (never the owner's profiles or saves),
   launches Minecraft from the TGG Client launcher's installed files (read only) with the offline QA identity, posts real
@@ -31,7 +31,7 @@ the cache, sha1-checked, when the launcher's copy is missing or incomplete) with
 (`./gradlew -p legacy build -Pminecraft_version=1.21.11 && ./gradlew -p qa build -Pminecraft_version=1.21.11`; the QA
 mod builds with Loom's remap plugin there, `src/mc12111`). 1.21.x runs under intermediary names, so the tour's
 reflection (`option fov`, `expect-screen ChatScreen`, a handler's private method) goes through `QaNames`, which reads
-the Mojang-to-intermediary names the QA build bundles from Loom's mappings (`flintqa-names.tsv`); on 26.x it is the
+the Mojang-to-intermediary names the QA build bundles from Loom's mappings (`tggclientqa-names.tsv`); on 26.x it is the
 identity. `--mc 1.21.10` likewise (`-Pminecraft_version=1.21.10` for both builds; `src/mc12110`, where a file of the
 same path as one in `src/main` replaces it, as `QaSkin` does).
 
@@ -48,7 +48,7 @@ server for multiplayer checks is `~/TGGQA/server/run.sh` (127.0.0.1:25599, offli
 
 TGG Client Store capes without the Store: `node qa/tools/mock-store.mjs --revoke-after 120` answers the Store's public cosmetics
 lookup on 127.0.0.1:8787 (a test cape for everyone asked about, then nobody after 120 s), and
-`FLINTQA_JVM="-Dflint.store.baseUrl=http://127.0.0.1:8787" node qa/run_qa_windows.mjs ~/TGGQA/scripts/store-capes.txt RUN`
+`TGGCLIENTQA_JVM="-Dtggclient.store.baseUrl=http://127.0.0.1:8787" node qa/run_qa_windows.mjs ~/TGGQA/scripts/store-capes.txt RUN`
 films the QA player's back with the cape, then without it after the refresh (`--cape FILE.png` for another texture,
 `--bad-hash` for a texture the game must refuse; `--animated standard|hd|long` for the Store's e2e animated capes, with
 `--bad-strip` for a strip the game must refuse, keeping the poster).
@@ -92,11 +92,11 @@ listed|noinfo DX DZ`); `QaBots.mount` / `unmount` (1.8.9: `ride TEXT` / `unride`
 stand) on you in the integrated server, as servers draw their own name (vanilla's /ride refuses players); `QaBots.badge on|off`
 flips "TGG Client icon on nametags"; `QaBots.known` logs the marks TGG Client knows. For the marks, `node qa/tools/mock-presence.mjs
 --tags UUID=MARK,...` answers TGG Client presence on 127.0.0.1:8788 for a QA-only runtime built with
-`FLINT_SUPABASE_URL=http://127.0.0.1:8788 FLINT_SUPABASE_ANON_KEY=flint-qa-stub` (passed with `--no-runtime --mods DIR`; never
+`TGGCLIENT_SUPABASE_URL=http://127.0.0.1:8788 TGGCLIENT_SUPABASE_ANON_KEY=tggclient-qa-stub` (passed with `--no-runtime --mods DIR`; never
 ship it) and logs whom the game asks about. `APPDATA=<an empty folder>` makes either runner use only `~/TGGQA/mc-cache`.
 The Windows runner takes the same `game.lock` as the 1.8.9 one.
 
-Packs the TGG Client app adds while the game runs (`.flint-packs.json`, see the runtime README): `node qa/tools/live-packs.mjs TOUR
+Packs the TGG Client app adds while the game runs (`.tggclient-packs.json`, see the runtime README): `node qa/tools/live-packs.mjs TOUR
 --mc VERSION [--mods DIR] [--size WxH]` generates test packs (resource packs recolouring dirt, grass and stone, one of another
 pack format, shader packs that tint the screen, a data pack), runs the tour with the right runner in a folder laid out as TGG Client's
 data folder (`~/TGGQA/live-packs/root/profiles/lp-<version>`), and answers each `await-signal` (rp-on, rp-listed, rp-while-open,
@@ -118,7 +118,7 @@ owner's OK. A segment the owner clicked into is marked `*`. Run it inside heavy-
 
 The in-game Library and Instant Swap without the launcher: `node qa/tools/swap-link.mjs --game DIR --standby-script A,B` answers
 the Library's game-link ops against real Modrinth (CurseForge search through the local relay) and plays the launcher's swap
-(`app/src-tauri/src/swap.rs`): a mod change starts the standby game (this runner again with `FLINTQA_NO_LOCK`,
-`FLINTQA_KEEP_MODS`, `FLINTQA_PRIORITY=idle`, `FLINT_SWAP_STANDBY`; the first swap runs tour A, the next B), early when free
+(`app/src-tauri/src/swap.rs`): a mod change starts the standby game (this runner again with `TGGCLIENTQA_NO_LOCK`,
+`TGGCLIENTQA_KEEP_MODS`, `TGGCLIENTQA_PRIORITY=idle`, `TGGCLIENT_SWAP_STANDBY`; the first swap runs tour A, the next B), early when free
 memory holds a second game (`--prewarm`: always), else after the first game hands over. The tours and drivers are in
 `~/TGGQA/scripts/library/` (`run-swap.sh`, `run-mp.sh` with the local server, `run-preview.sh`, `run-fit.sh`).

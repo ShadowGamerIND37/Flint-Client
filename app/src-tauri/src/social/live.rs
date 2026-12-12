@@ -725,7 +725,7 @@ pub fn refused_upgrade(status: u16, retry_after: Option<&str>) -> Ended {
         // Not deployed (yet), or a request it can't take: a bug to fix, not to retry every second.
         400 | 404 | 405 | 426 | 501 => {
             if status == 400 {
-                eprintln!("[flint] Friends live: the Store refused the socket's address (HTTP 400); asked again in 10 minutes");
+                eprintln!("[tggclient] Friends live: the Store refused the socket's address (HTTP 400); asked again in 10 minutes");
             }
             Ended::Missing
         }
@@ -744,7 +744,7 @@ pub fn closed(frame: Option<&CloseFrame>, was_live: bool) -> Ended {
         Some(1013) => Ended::Down { was_live },
         // A first frame that wasn't the auth, or a frame over 4 KiB: only a bug here sends those; not again in a loop.
         Some(code @ (4400 | 1009)) => {
-            eprintln!("[flint] Friends live: the hub closed the socket as invalid ({code}); asked again in 10 minutes");
+            eprintln!("[tggclient] Friends live: the hub closed the socket as invalid ({code}); asked again in 10 minutes");
             Ended::Missing
         }
         // No auth in 5 s (4008), the hub restarting (1001), anything else: a drop.

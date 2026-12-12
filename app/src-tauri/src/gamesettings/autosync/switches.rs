@@ -80,7 +80,7 @@ impl Switch {
             "servers" => Switch::Servers,
             "hotbars" => Switch::Hotbars,
             "commands" => Switch::CommandHistory,
-            // "mods/" and TGGClient's own "flint/".
+            // "mods/" and TGGClient's own "tggclient/".
             _ => Switch::ModSettings,
         }
     }
@@ -141,7 +141,7 @@ mod tests {
             ("options/lang", Switch::GameOptions),
             ("options/someMod.unknown", Switch::GameOptions),
             ("options/key_key.jump", Switch::Keybinds),
-            ("options/key_key.flintclient.control_center", Switch::Keybinds),
+            ("options/key_key.tgglauncher.control_center", Switch::Keybinds),
             ("options/key_somemod.zoom", Switch::Keybinds),
             ("options/mouseSensitivity", Switch::Keybinds),
             ("options/toggleSprint", Switch::Keybinds),
@@ -153,8 +153,8 @@ mod tests {
             ("hotbars/hotbar.nbt", Switch::Hotbars),
             ("commands/command_history.txt", Switch::CommandHistory),
             ("mods/sodium/sodium-options.json", Switch::ModSettings),
-            ("flint/layout/pvp", Switch::ModSettings),
-            ("flint/shortcuts", Switch::ModSettings),
+            ("tggclient/layout/pvp", Switch::ModSettings),
+            ("tggclient/shortcuts", Switch::ModSettings),
         ];
         for (key, switch) in cases {
             assert_eq!(Switch::of(key), switch, "{key}");

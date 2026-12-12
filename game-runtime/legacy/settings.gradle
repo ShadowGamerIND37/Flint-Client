@@ -12,4 +12,4 @@ pluginManagement {
 	}
 }
 
-rootProject.name = "flint-game-runtime"
+rootProject.name = "tgglauncher-game-runtime"

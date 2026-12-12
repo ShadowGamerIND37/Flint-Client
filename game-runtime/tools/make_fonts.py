@@ -21,7 +21,7 @@ from fontTools.varLib import instancer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.join(HERE, "../../app/src/assets/fonts")
-TARGET = os.path.join(HERE, "../src/client/resources/assets/flintclient/font")
+TARGET = os.path.join(HERE, "../src/client/resources/assets/tgglauncher/font")
 
 
 def instance(path: str, weight: int, dest: str) -> None:

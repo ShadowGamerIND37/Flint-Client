@@ -13,7 +13,7 @@ import path from "node:path";
 
 const ROOT = path.join(os.homedir(), "TGGQA", "bench");
 const API = "https://api.modrinth.com/v2";
-const UA = "flintclient/benchmark (dev tooling)";
+const UA = "tgglauncher/benchmark (dev tooling)";
 const MODERN = ["26.3", "26.2", "26.1.2", "26.1.1", "26.1", "1.21.11", "1.21.10", "1.21.1"];
 const VERSIONS = process.argv.length > 2 ? process.argv.slice(2) : [...MODERN, "1.8.9"];
 const PERFORMANCE_SET = ["sodium", "lithium", "ferrite-core", "immediatelyfast", "entityculling", "dynamic-fps"];

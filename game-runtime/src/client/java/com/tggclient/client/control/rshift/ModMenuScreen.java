@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * TGGClient's Right Shift window ({@link ModMenuWindow}), over the game (dimmed, and blurred by Minecraft's menu blur when
- * "Blur TGGClient menus" is on) or over TGGClient's artwork on the title screen. It opens from the HUD page's EDIT FLINT MODS (or
+ * "Blur TGGClient menus" is on) or over TGGClient's artwork on the title screen. It opens from the HUD page's EDIT TGGCLIENT MODS (or
  * straight away where there is no world), fades in over 180 ms and out over 120 ms, and closes with Right Shift (a fresh
  * press, never while typing), Escape once no picker or question inside wants it, or the close button. Right Shift and
  * Escape leave TGGClient's menu altogether (back to the game, or to the title or pause screen it was opened over); Close goes

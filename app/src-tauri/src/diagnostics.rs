@@ -265,7 +265,7 @@ fn named_mod_ids(text: &str) -> Vec<String> {
 /// Mods never named as suspects: the game, the loader and the libraries every mod runs through, and TGGClient itself, which a
 /// player can't switch off from the profile (its hooks sit in most rendering stacks without being the cause).
 fn never_suspected(id: &str) -> bool {
-    matches!(id, "minecraft" | "java" | "fabricloader" | "fabric" | "fabric-api" | "mixinextras" | "flintclient") || id.starts_with("fabric-")
+    matches!(id, "minecraft" | "java" | "fabricloader" | "fabric" | "fabric-api" | "mixinextras" | "tgglauncher") || id.starts_with("fabric-")
 }
 
 /// The display names of the mods in `mods` (the profile's `mods` folder) that the crash report names, or without one the
@@ -440,9 +440,9 @@ More details:
 
     #[test]
     fn crashes_name_the_mods_in_their_stack() {
-        let mods = [jar("sodium", "Sodium"), jar("iris", "Iris"), jar("flintclient", "TGGClient"), jar("appleskin", "AppleSkin")];
+        let mods = [jar("sodium", "Sodium"), jar("iris", "Iris"), jar("tgglauncher", "TGGClient"), jar("appleskin", "AppleSkin")];
         let report = "---- Minecraft Crash Report ----\nDescription: Rendering entity in world\n\njava.lang.NullPointerException: x\n\
-\tat net.minecraft.class_757.handler$zza000$flintclient$onRender(class_757.java:10)\n\
+\tat net.minecraft.class_757.handler$zza000$tgglauncher$onRender(class_757.java:10)\n\
 \tat net.minecraft.class_757.handler$bcd123$iris$beforeRender(class_757.java:12)\n\
 \tat net.minecraft.class_757.wrapOperation$aaa000$sodium$draw(class_757.java:14)\n\
 \tat net.minecraft.class_757.redirect$xyz999$fabric-rendering-v1$call(class_757.java:16)\n\

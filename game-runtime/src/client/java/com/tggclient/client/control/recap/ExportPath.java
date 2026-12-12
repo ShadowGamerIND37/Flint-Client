@@ -125,7 +125,7 @@ public final class ExportPath {
 			return false;
 		}
 		try {
-			Path probe = Files.createTempFile(dir, ".flint-recap-", ".tmp");
+			Path probe = Files.createTempFile(dir, ".tggclient-recap-", ".tmp");
 			Files.deleteIfExists(probe);
 			return true;
 		} catch (IOException | SecurityException | UnsupportedOperationException e) {

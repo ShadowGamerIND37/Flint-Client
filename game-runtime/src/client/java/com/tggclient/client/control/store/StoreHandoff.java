@@ -42,7 +42,7 @@ import org.jspecify.annotations.Nullable;
  * for 255 ms in one QA flight (r8perf, JFR: {@code getLastModifiedTime0} under {@code poll}); the equip still shows within a tick.
  */
 public final class StoreHandoff {
-	public static final String FILE = ".flint-store.json";
+	public static final String FILE = ".tggclient-store.json";
 	/** The file layout this runtime reads. */
 	static final int SCHEMA = 1;
 	static final int MAX_BYTES = 16 * 1024;

@@ -70,7 +70,7 @@ pub const ICON_GROUPS: &[(&str, &[&str])] = &[
         &[
             "item/diamond_pickaxe",
             "item/netherite_pickaxe",
-            "item/flint_and_steel",
+            "item/tggclient_and_steel",
             "item/fishing_rod",
             "item/shears",
             "item/spyglass",
@@ -345,7 +345,7 @@ pub async fn modpack_icon(state: &AppState, id: &str, icon_url: Option<&str>, ti
         }
     }
     if let Some(e) = last {
-        eprintln!("[flint] the modpack's icon wasn't used: {e}");
+        eprintln!("[tggclient] the modpack's icon wasn't used: {e}");
     }
     fallback_icon(title)
 }
@@ -635,7 +635,7 @@ mod tests {
     }
 
     #[test]
-    fn a_picture_file_is_a_name_flint_made() {
+    fn a_picture_file_is_a_name_tggclient_made() {
         assert!(picture_name_ok("abcdef123456-1793567026123.png"));
         assert!(picture_name_ok("abcdef123456-1.webp"));
         assert!(!picture_name_ok("../abcdef123456-1.png"));

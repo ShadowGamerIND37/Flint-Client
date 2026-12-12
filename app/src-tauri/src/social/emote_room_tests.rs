@@ -14,7 +14,7 @@ const ALEX: &str = "ec561538f3fd461daff5086b22154bce";
 const WAVE: &str = "c6a771fe-05ee-4aa5-a587-592560c12aa6";
 
 #[test]
-fn every_flint_names_a_server_one_way() {
+fn every_tggclient_names_a_server_one_way() {
     assert_eq!(normalize("Play.Example.COM").as_deref(), Some("play.example.com:25565"));
     assert_eq!(normalize("play.example.com.").as_deref(), Some("play.example.com:25565"));
     assert_eq!(normalize(" play.example.com:25565 ").as_deref(), Some("play.example.com:25565"));
@@ -330,23 +330,23 @@ async fn an_expired_session_is_told_apart_from_a_drop() {
     server.await.unwrap();
 }
 
-/// By hand, against the website's local demo Store (`FLINT_EMOTE_STORE`, default <http://localhost:3200/>) with its two demo
-/// accounts (`FLINT_EMOTE_ACCOUNTS`: a JSON list of {username, uuid, friends_token}): CollectorKai and Marlow in one room;
+/// By hand, against the website's local demo Store (`TGGCLIENT_EMOTE_STORE`, default <http://localhost:3200/>) with its two demo
+/// accounts (`TGGCLIENT_EMOTE_ACCOUNTS`: a JSON list of {username, uuid, friends_token}): CollectorKai and Marlow in one room;
 /// Kai's wave reaches Marlow (with how long ago it started), never Kai; a second wave within 2 s is refused as rate limited;
 /// Kai's stop reaches Marlow. The tokens are never printed.
 #[tokio::test]
 #[ignore]
 async fn local_demo_room() {
-    let file = std::env::var("FLINT_EMOTE_ACCOUNTS").expect("FLINT_EMOTE_ACCOUNTS");
+    let file = std::env::var("TGGCLIENT_EMOTE_ACCOUNTS").expect("TGGCLIENT_EMOTE_ACCOUNTS");
     let accounts: Vec<Value> = serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap();
     let account = |name: &str| {
         let a = accounts.iter().find(|a| a["username"] == name).expect(name);
         live::Target { uuid: a["uuid"].as_str().unwrap().replace('-', "").to_lowercase(), token: a["friends_token"].as_str().unwrap().to_owned() }
     };
     let (kai, marlow) = (account("CollectorKai"), account("Marlow"));
-    let base = std::env::var("FLINT_EMOTE_STORE").unwrap_or_else(|_| "http://localhost:3200/".into());
+    let base = std::env::var("TGGCLIENT_EMOTE_STORE").unwrap_or_else(|_| "http://localhost:3200/".into());
     let store = crate::store::Endpoints { store: Url::parse(&base).unwrap(), mojang: Url::parse(&base).unwrap(), access: None };
-    let address = normalize(&format!("flint-emote-e2e-{}.example.com", now())).unwrap();
+    let address = normalize(&format!("tggclient-emote-e2e-{}.example.com", now())).unwrap();
     let rooms: Vec<std::sync::Arc<Room>> = (0..2).map(|_| std::sync::Arc::new(Room::default())).collect();
     let mut tasks = Vec::new();
     for (room, who) in rooms.iter().zip([kai.clone(), marlow.clone()]) {

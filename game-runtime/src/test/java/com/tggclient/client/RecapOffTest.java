@@ -26,7 +26,7 @@ class RecapOffTest {
 	@Test
 	void noRecapModule() {
 		assumeFalse(TGGFeatures.RECAP);
-		assertNull(ModuleRegistry.find("flint_clips"), "no Recap card, settings or Save clip key");
+		assertNull(ModuleRegistry.find("tggclient_clips"), "no Recap card, settings or Save clip key");
 	}
 
 	@Test
@@ -35,7 +35,7 @@ class RecapOffTest {
 		// this line's own mixins: every Recap capture and POV hook is one the plugin leaves out, and nothing else is
 		List<String> recap = new ArrayList<>();
 		List<String> others = new ArrayList<>();
-		for (String config : List.of("/flintclient.version.mixins.json", "/flintclient.client.mixins.json")) {
+		for (String config : List.of("/tgglauncher.version.mixins.json", "/tgglauncher.client.mixins.json")) {
 			try (InputStream in = RecapOffTest.class.getResourceAsStream(config)) {
 				if (in == null) {
 					continue;
@@ -67,10 +67,10 @@ class RecapOffTest {
 		assumeFalse(TGGFeatures.RECAP);
 		JsonObject saved = LayoutCodec.toJson(new Layout("default", "Default"));
 		JsonObject clips = JsonParser.parseString("{\"enabled\":true,\"settings\":{\"saveClipKey\":\"key.keyboard.f8\",\"clipSeconds\":60}}").getAsJsonObject();
-		saved.getAsJsonObject("modules").add("flint_clips", clips.deepCopy());
+		saved.getAsJsonObject("modules").add("tggclient_clips", clips.deepCopy());
 		Layout read = LayoutCodec.read(saved, "default");
 		assertEquals(LayoutCodec.read(LayoutCodec.toJson(new Layout("default", "Default")), "default"), read, "Recap's entry changes nothing here");
 		LayoutCodec.write(read, saved);
-		assertEquals(clips, saved.getAsJsonObject("modules").getAsJsonObject("flint_clips"), "left in the file as it was, for a release with Recap");
+		assertEquals(clips, saved.getAsJsonObject("modules").getAsJsonObject("tggclient_clips"), "left in the file as it was, for a release with Recap");
 	}
 }

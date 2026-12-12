@@ -24,7 +24,7 @@ public final class GameState {
 		return minecraft.getConnection() != null && !minecraft.isLocalServer();
 	}
 
-	/** TGGClient Network Core is running (it can be switched off in flint-performance.json). */
+	/** TGGClient Network Core is running (it can be switched off in tggclient-performance.json). */
 	public static boolean networkCoreRunning() {
 		return NetworkCore.active();
 	}

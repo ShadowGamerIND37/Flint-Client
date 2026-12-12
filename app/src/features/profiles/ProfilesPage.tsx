@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, errorText, type Profile, type ProfileFiles, type RunState } from "../../lib/api";
 import { neighbourAfterRemoval } from "../../lib/carousel";
-import { takePendingPack } from "../../lib/flintpack";
+import { takePendingPack } from "../../lib/tggclientpack";
 import { bytes, playTime, relativeTime, shortDate } from "../../lib/format";
 import { t, useT, type MessageKey, type Translate } from "../../lib/i18n";
 import { useSettings } from "../../lib/settings";
@@ -52,7 +52,7 @@ export default function ProfilesPage({ navigate, target, onOpenChange }: { navig
   const [duplicating, setDuplicating] = useState<Profile | null>(null);
   const [deleting, setDeleting] = useState<Profile | null>(null);
   const [exporting, setExporting] = useState<Profile | null>(null);
-  // A .flintpack TGGClient was opened with (double-click) opens its import preview straight away.
+  // A .tggclientpack TGGClient was opened with (double-click) opens its import preview straight away.
   const [importPath, setImportPath] = useState<string | null>(() => takePendingPack());
   const { settings, update } = useSettings();
   const view = settings.profilesView;
@@ -200,7 +200,7 @@ export type ProfileActions = {
   export: (p: Profile) => void;
 };
 
-/** "New profile", with a menu beside it for the other way to add one: importing a .flintpack. */
+/** "New profile", with a menu beside it for the other way to add one: importing a .tggclientpack. */
 function NewProfileButton({ onNew, onImport }: { onNew: () => void; onImport: () => void }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -226,7 +226,7 @@ function NewProfileButton({ onNew, onImport }: { onNew: () => void; onImport: ()
           onClose={() => setOpen(false)}
           items={[
             { label: t("profiles.add.new"), hint: t("profiles.add.newHint"), icon: <Icon name="plus" size={15} />, onSelect: onNew },
-            { label: t("profiles.add.import"), hint: ".flintpack", icon: <Icon name="download" size={15} />, onSelect: onImport },
+            { label: t("profiles.add.import"), hint: ".tggclientpack", icon: <Icon name="download" size={15} />, onSelect: onImport },
           ]}
         />
       </Popover>
@@ -259,7 +259,7 @@ export function ProfileMenu({ profile: p, navigate, actions, anchor, open, onClo
           { label: t("profiles.menu.edit"), hint: t("profiles.menu.editHint"), icon: <Icon name="edit" size={15} />, onSelect: () => actions.rename(p) },
           { label: t(p.pinnedAt ? "profiles.menu.unpin" : "profiles.menu.pin"), icon: <Icon name="star" size={15} />, onSelect: () => pin(p) },
           { label: t("profiles.menu.duplicate"), icon: <Icon name="copy" size={15} />, onSelect: () => actions.duplicate(p) },
-          { label: t("profiles.menu.export"), hint: ".flintpack", icon: <Icon name="upload" size={15} />, onSelect: () => actions.export(p) },
+          { label: t("profiles.menu.export"), hint: ".tggclientpack", icon: <Icon name="upload" size={15} />, onSelect: () => actions.export(p) },
           { label: t("profiles.menu.openFolder"), icon: <Icon name="folder" size={15} />, onSelect: () => void api.revealFolder("profile", p.id) },
           { type: "separator" },
           { label: t("profiles.menu.delete"), icon: <Icon name="trash" size={15} />, danger: true, onSelect: () => actions.remove(p) },

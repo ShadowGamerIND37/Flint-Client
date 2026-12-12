@@ -12,14 +12,14 @@ import org.apache.logging.log4j.LogManager;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Font Awesome 6 Free Solid glyphs (SIL OFL 1.1, {@code assets/flintclient/font/fa-solid-900.ttf}) rasterised into square
+ * Font Awesome 6 Free Solid glyphs (SIL OFL 1.1, {@code assets/tgglauncher/font/fa-solid-900.ttf}) rasterised into square
  * white masks for the mask atlas ({@code render.MaskAtlas}), on Minecraft 1.8.9, where LWJGL 2 has no stb_truetype: Java's
  * own font engine draws them, placed as the 26.x rasteriser places them (one em, the glyph centred across and on Font
  * Awesome's baseline, its edges antialiased). The font is read once for every size. Platform class (see {@link Clock}).
  * Render thread.
  */
 public final class GlyphRaster {
-	private static final String FILE = "/assets/flintclient/font/fa-solid-900.ttf";
+	private static final String FILE = "/assets/tgglauncher/font/fa-solid-900.ttf";
 	/** Font Awesome's em is 512 units, 448 of them above the baseline. */
 	private static final float ASCENT = 448 / 512.0F;
 	private static @Nullable Font font;

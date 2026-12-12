@@ -650,7 +650,7 @@
    "motif": "volcano"
   },
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc": {
-   "slug": "flint-builders",
+   "slug": "tggclient-builders",
    "shape": "featured",
    "hue": 250,
    "motif": "forge"
@@ -856,7 +856,7 @@
      "primary": {
       "kind": "open_url",
       "label": "Visit website",
-      "url": "https://cinderbloc.example/flint"
+      "url": "https://cinderbloc.example/tggclient"
      },
      "featured_image": {
       "url": "https://vkqzlqjbpvxrskwpvijt.supabase.co/storage/v1/object/public/partner-media/partners/7a1e0004-5c2d-4b8e-9f10-000000000004/c5cee56b7264eebdbc2d0aecc124cd4926cae3f1c4f5e06632f61218977d308e.webp",
@@ -1106,7 +1106,7 @@
      "primary": {
       "kind": "open_url",
       "label": "Visit website",
-      "url": "https://cinderbloc.example/flint"
+      "url": "https://cinderbloc.example/tggclient"
      },
      "featured_image": {
       "url": "https://vkqzlqjbpvxrskwpvijt.supabase.co/storage/v1/object/public/partner-media/partners/7a1e0004-5c2d-4b8e-9f10-000000000004/c5cee56b7264eebdbc2d0aecc124cd4926cae3f1c4f5e06632f61218977d308e.webp",
@@ -2552,7 +2552,7 @@
     },
     {
      "id": "0b2d7c41-8e3a-4f1b-a2c9-5d6e7f809a1b",
-     "slug": "flint-builders",
+     "slug": "tggclient-builders",
      "name": "TGGClient Builders",
      "kind": "discord",
      "label": "Partner",
@@ -2592,7 +2592,7 @@
      "primary": {
       "kind": "open_url",
       "label": "Visit website",
-      "url": "https://blazehost.net/flint"
+      "url": "https://blazehost.net/tggclient"
      },
      "links": {
       "website": "https://blazehost.net/"

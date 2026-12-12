@@ -59,7 +59,7 @@ const SOURCE: Partial<Record<string, MessageKey>> = {
   dependency: "workspace.source.dependency",
   optional: "workspace.source.optional",
   manual: "workspace.source.manual",
-  flint: "workspace.source.flint",
+  tggclient: "workspace.source.tggclient",
 };
 const FILTER_LABEL: Record<Filter, MessageKey> = {
   all: "workspace.filter.all",
@@ -195,7 +195,7 @@ export function Workspace({
                       onSelect: () => pin(profile),
                     },
                     { label: t("workspace.menu.duplicate"), icon: <Icon name="copy" size={15} />, onSelect: () => actions.duplicate(profile) },
-                    { label: t("workspace.menu.export"), hint: ".flintpack", icon: <Icon name="upload" size={15} />, onSelect: () => actions.export(profile) },
+                    { label: t("workspace.menu.export"), hint: ".tggclientpack", icon: <Icon name="upload" size={15} />, onSelect: () => actions.export(profile) },
                     { label: t("workspace.menu.openFolder"), icon: <Icon name="folder" size={15} />, onSelect: () => void api.revealFolder("profile", profile.id) },
                     ...(profile.installed
                       ? [
@@ -514,7 +514,7 @@ function ProfileMemory({ profile, navigate }: { profile: Profile; navigate: Navi
 function ContentTab({ profile, navigate }: { profile: Profile; navigate: Navigate }) {
   // Re-renders for this profile's content changes and running state only, not every progress tick.
   const store = useStoreSelect((s) => ({ revision: s.contentRevision[profile.id] ?? 0, running: s.states[profile.id]?.state === "running" }));
-  const { flintAssist } = useSettings().settings;
+  const { tggclientAssist } = useSettings().settings;
   const t = useT();
   const toast = useToast();
   const [data, setData] = useState<ProfileContent | null>(null);
@@ -769,7 +769,7 @@ function ContentTab({ profile, navigate }: { profile: Profile; navigate: Navigat
           )}
           {profile.loader === "fabric" && profile.gameVersion === "1.8.9" && <ArgentumRenderer key={`ar-${profile.id}`} profile={profile} running={running} />}
           {profile.loader === "fabric" && profile.gameVersion !== "1.8.9" && <PackFeatures key={`pf-${profile.id}`} profile={profile} running={running} />}
-          {flintAssist && (
+          {tggclientAssist && (
             <button type="button" className="lib-ai" aria-expanded={assisting} onClick={() => setAssisting((a) => !a)}>
               <AssistMark size={20} />
               {t("workspace.content.findWithAi")}
@@ -789,7 +789,7 @@ function ContentTab({ profile, navigate }: { profile: Profile; navigate: Navigat
       {files.dragging && <DropArea profile={profile} takesMods={takesMods} />}
       <AddedPanel adding={files.adding} result={files.result} onClose={files.close} />
 
-      {flintAssist && assisting && (
+      {tggclientAssist && assisting && (
         <Suspense fallback={null}>
           <TGGClientAI
             profile={profile}
@@ -1333,7 +1333,7 @@ function LogsTab({ profile }: { profile: Profile }) {
         setLogs(l);
         setOpen((current) => {
           if (current && l.some((x) => x.name === current.name && x.folder === current.folder)) return current;
-          const launchLog = l.find((x) => x.name === "flint-launch.log");
+          const launchLog = l.find((x) => x.name === "tggclient-launch.log");
           const crash = l.find((x) => x.kind === "crash" && (!launchLog || (x.modified ?? 0) >= (launchLog.modified ?? 0)));
           return crash ?? launchLog ?? l[0] ?? null;
         });
@@ -1441,7 +1441,7 @@ function LogsTab({ profile }: { profile: Profile }) {
           <span className="log-title">
             <strong>{open?.name}</strong>
             <span className="faint log-meta">
-              <span>{t(open?.kind === "crash" ? "workspace.logs.crashReport" : open?.name === "flint-launch.log" ? "workspace.logs.launchLog" : "workspace.logs.minecraftLog")} · {t("workspace.logs.tokensHidden")}</span>
+              <span>{t(open?.kind === "crash" ? "workspace.logs.crashReport" : open?.name === "tggclient-launch.log" ? "workspace.logs.launchLog" : "workspace.logs.minecraftLog")} · {t("workspace.logs.tokensHidden")}</span>
               {gameActive && open?.kind === "log" && <span className="log-live" title={t("workspace.logs.live")}><i />LIVE</span>}
             </span>
           </span>

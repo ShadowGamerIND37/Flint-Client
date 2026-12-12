@@ -1,7 +1,7 @@
 const OWNER = "ShadowGamerIND37";
-const REPO = "Flint-Client";
-const FALLBACK_TAG = "v1.0.10";
-const FALLBACK_URL = `https://github.com/${OWNER}/${REPO}/releases/download/${FALLBACK_TAG}/TGGClient_1.0.10_x64-setup.exe`;
+const REPO = "TGGClient";
+const FALLBACK_TAG = "v1.0.16";
+const FALLBACK_URL = `https://github.com/${OWNER}/${REPO}/releases/download/${FALLBACK_TAG}/TGGClient_1.0.16_x64-setup.exe`;
 const RELEASES_API = `https://api.github.com/repos/${OWNER}/${REPO}/releases/latest`;
 
 function redirect(url) {

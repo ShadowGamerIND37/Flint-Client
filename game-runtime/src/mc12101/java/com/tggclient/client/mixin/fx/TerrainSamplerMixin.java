@@ -21,9 +21,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LevelRenderer.class)
 abstract class TerrainSamplerMixin {
 	@Unique
-	private static final int FLINT_MAX_ANISOTROPY = 0x84FE;
+	private static final int TGGCLIENT_MAX_ANISOTROPY = 0x84FE;
 	@Unique
-	private static final int FLINT_MAX_ANISOTROPY_LIMIT = 0x84FF;
+	private static final int TGGCLIENT_MAX_ANISOTROPY_LIMIT = 0x84FF;
 	/** The graphics card's limit (0: not asked yet, 1: no anisotropic filtering). */
 	@Unique
 	private static float tgg$limit;
@@ -54,13 +54,13 @@ abstract class TerrainSamplerMixin {
 		if (tgg$limit == 0) {
 			var caps = org.lwjgl.opengl.GL.getCapabilities();
 			tgg$limit = caps.GL_EXT_texture_filter_anisotropic || caps.GL_ARB_texture_filter_anisotropic || caps.OpenGL46
-				? Math.max(1, GL11.glGetFloat(FLINT_MAX_ANISOTROPY_LIMIT)) : 1;
+				? Math.max(1, GL11.glGetFloat(TGGCLIENT_MAX_ANISOTROPY_LIMIT)) : 1;
 		}
 		tgg$atlas = id;
 		tgg$applied = wanted;
 		if (tgg$limit >= 2) {
 			atlas.bind();
-			GL11.glTexParameterf(GL11.GL_TEXTURE_2D, FLINT_MAX_ANISOTROPY, VisualPolish.clamp(wanted, tgg$limit));
+			GL11.glTexParameterf(GL11.GL_TEXTURE_2D, TGGCLIENT_MAX_ANISOTROPY, VisualPolish.clamp(wanted, tgg$limit));
 			com.tggclient.client.TGGLog.LOGGER.info("TGGClient Visual Polish: block atlas {} anisotropy {} (card limit {})", id, VisualPolish.clamp(wanted, tgg$limit), tgg$limit);
 		}
 		// Crisper distance: the atlas's mipmap bias (a sharper texture level a little sooner; 0 puts Minecraft's back).

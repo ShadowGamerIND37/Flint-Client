@@ -18,7 +18,7 @@ use std::path::Path;
 use std::sync::OnceLock;
 
 /// The runtime's config, in the profile's `config` folder (the game's `FabricLoader.getConfigDir()`).
-pub const CONFIG_FILE: &str = "flint-performance.json";
+pub const CONFIG_FILE: &str = "tggclient-performance.json";
 const CONFIG_SCHEMA: u32 = 1;
 /// A `fabric.mod.json` larger than this isn't read (real ones are a few KB).
 const MAX_MOD_JSON: u64 = 1024 * 1024;
@@ -294,10 +294,10 @@ pub struct LaunchTuning {
     pub heap_max_mb: u64,
 }
 
-/// Developer use only, never shown in the app: `FLINT_DEV_FRAMESTATS=1` for the launcher makes the
+/// Developer use only, never shown in the app: `TGGCLIENT_DEV_FRAMESTATS=1` for the launcher makes the
 /// runtime log frame statistics.
 pub fn frame_stats_log_requested() -> bool {
-    std::env::var("FLINT_DEV_FRAMESTATS").is_ok_and(|v| v == "1")
+    std::env::var("TGGCLIENT_DEV_FRAMESTATS").is_ok_and(|v| v == "1")
 }
 
 /// The config file's contents (schema 1). `modules` holds per-module on/off overrides; empty means
@@ -331,7 +331,7 @@ pub fn ui_theme(settings: &Value) -> &'static str {
 
 /// The font the app's settings choose (Settings › Appearance › Font, lib/settings.tsx FONTS), as the app reads it:
 /// `minecraft`, `gothic` or `default` (TGGClient's own). A settings file from before fontVersion 2 named Minecraft's `pixel`.
-/// The value name `gothic` and the shared asset `assets/flintclient/font/grenzegotisch.ttf` are the UiFont contract the
+/// The value name `gothic` and the shared asset `assets/tgglauncher/font/grenzegotisch.ttf` are the UiFont contract the
 /// in-game runtime reads.
 pub fn ui_font(settings: &Value) -> &'static str {
     // A player who never picked a font keeps TGGClient's in-game look of 1.0.4 and earlier: Minecraft's font in the menus.
@@ -385,7 +385,7 @@ pub fn sync_runtime_config(game_dir: &Path, config: Option<&Value>) -> CmdResult
             // launch before this file existed. The runtime then reads the previous launch's copy, or
             // its defaults when there is none.
             if let Err(e) = write_json(&path, &config) {
-                eprintln!("[flint] couldn't save {CONFIG_FILE} for the game: {e}");
+                eprintln!("[tggclient] couldn't save {CONFIG_FILE} for the game: {e}");
             }
             Ok(())
         }
@@ -502,10 +502,10 @@ pub fn scan_mods(dir: &Path) -> Vec<ModJar> {
     out
 }
 
-/// What the last scan of a mods folder found, kept in the folder (`.flint-scan.json`: hidden, so Fabric, exports and the
+/// What the last scan of a mods folder found, kept in the folder (`.tggclient-scan.json`: hidden, so Fabric, exports and the
 /// folder's listings pass it by) for the next run of TGGClient, by jar file name with its size and modification time. Written
 /// by the TGGClient version that read the jars: another version reads them again (what a scan takes from a jar may change).
-const SCAN_RECORD: &str = ".flint-scan.json";
+const SCAN_RECORD: &str = ".tggclient-scan.json";
 
 /// The TGGClient version and the way it reads jars, as the record names them: `/2` reads `depends.java` into `ModJar::java`, so
 /// a record a 1.0.5 build without it wrote is read again.
@@ -513,13 +513,13 @@ const SCAN_FORMAT: &str = concat!(env!("CARGO_PKG_VERSION"), "/2");
 
 #[derive(Serialize, serde::Deserialize)]
 struct ScanRecord {
-    flint: String,
+    tggclient: String,
     jars: Vec<(String, u64, u128, Option<ModJar>)>,
 }
 
 fn read_scan_record(dir: &Path) -> HashMap<String, JarStamp> {
     let Some(record) = read_json_opt::<ScanRecord>(&dir.join(SCAN_RECORD)) else { return HashMap::new() };
-    if record.flint != SCAN_FORMAT {
+    if record.tggclient != SCAN_FORMAT {
         return HashMap::new();
     }
     record
@@ -545,7 +545,7 @@ fn write_scan_record(dir: &Path, found: &HashMap<String, JarStamp>) {
     static WRITING: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _held = WRITING.lock().unwrap_or_else(|e| e.into_inner());
     // Only a cache: a folder that can't be written to just means the jars are read again next run.
-    let _ = write_json(&dir.join(SCAN_RECORD), &ScanRecord { flint: SCAN_FORMAT.to_owned(), jars });
+    let _ = write_json(&dir.join(SCAN_RECORD), &ScanRecord { tggclient: SCAN_FORMAT.to_owned(), jars });
 }
 
 /// The mods folders whose `SCAN_RECORD` this run already read.
@@ -1055,7 +1055,7 @@ mod tests {
     }
 
     #[test]
-    fn legacy_tuning_is_flint_0_4_0s_g1_set() {
+    fn legacy_tuning_is_tggclient_0_4_0s_g1_set() {
         assert_eq!(tuning_args(JvmPolicy::Legacy), LEGACY);
         let unlock = LEGACY.iter().position(|a| *a == "-XX:+UnlockExperimentalVMOptions").unwrap();
         let experimental = LEGACY.iter().position(|a| a.starts_with("-XX:G1NewSizePercent")).unwrap();
@@ -1094,7 +1094,7 @@ mod tests {
     }
 
     #[test]
-    fn the_heap_flag_is_flints_maximum() {
+    fn the_heap_flag_is_tggclients_maximum() {
         assert_eq!(heap_args(4096), ["-Xmx4096M"], "as TGGClient 0.4.0");
         assert_eq!(heap_args(1024), ["-Xmx1024M"]);
     }
@@ -1169,10 +1169,10 @@ mod tests {
         sync_runtime_config(&dir.0, Some(&config)).unwrap();
         assert_eq!(read_json_opt::<Value>(&path), Some(config));
         assert!(!dir.0.join("config").join(format!("{CONFIG_FILE}.tmp")).exists(), "written atomically");
-        std::fs::write(dir.0.join("config/flintclient.json"), "{}").unwrap();
+        std::fs::write(dir.0.join("config/tgglauncher.json"), "{}").unwrap();
         sync_runtime_config(&dir.0, None).unwrap();
         assert!(!path.exists());
-        assert!(dir.0.join("config/flintclient.json").exists(), "the runtime's own config is left alone");
+        assert!(dir.0.join("config/tgglauncher.json").exists(), "the runtime's own config is left alone");
         sync_runtime_config(&dir.0, None).unwrap();
 
         // A `config` that can't hold the file doesn't stop the launch.
@@ -1230,7 +1230,7 @@ mod tests {
     }
 
     #[test]
-    fn the_next_run_of_flint_reads_only_jars_that_changed() {
+    fn the_next_run_of_tggclient_reads_only_jars_that_changed() {
         use std::io::Write;
         let dir = TestDir::new();
         let mut zip = zip::ZipWriter::new(std::fs::File::create(dir.0.join("a.jar")).unwrap());
@@ -1260,8 +1260,8 @@ mod tests {
         // A record written by another TGGClient version is not trusted.
         let mut record: ScanRecord = read_json_opt(&dir.0.join(SCAN_RECORD)).unwrap();
         // ("1.0.5" alone: a 1.0.5 build that didn't read `depends.java` yet.)
-        assert_eq!(record.flint, SCAN_FORMAT);
-        record.flint = env!("CARGO_PKG_VERSION").into();
+        assert_eq!(record.tggclient, SCAN_FORMAT);
+        record.tggclient = env!("CARGO_PKG_VERSION").into();
         for jar in &mut record.jars {
             if let Some(found) = &mut jar.3 {
                 found.id = "stale".into();
@@ -1339,7 +1339,7 @@ mod tests {
         test_jar(&dir.0, "off.jar.disabled", &json("off"));
         test_jar(&dir.0, ".hidden.jar", &json("hidden"));
         test_jar(&dir.0, "Upper.JAR", &json("upper"));
-        test_jar(&dir.0.join(".flint-replaced"), "old.jar", &json("old"));
+        test_jar(&dir.0.join(".tggclient-replaced"), "old.jar", &json("old"));
         test_jar(&dir.0.join("sub"), "nested.jar", &json("nested"));
         test_jar(&dir.0, "server.jar", r#"{"id":"server","version":"1","environment":"server"}"#);
         test_jar(&dir.0, "client.jar", r#"{"id":"client","version":"1","environment":"client"}"#);
@@ -1421,11 +1421,11 @@ mod tests {
         assert_eq!(missing_dependencies(&scan_mods(&mods)).iter().map(|m| m.id.as_str()).collect::<Vec<_>>(), ["cloth-config2"]);
     }
 
-    /// Reads real mods folders named in FLINT_MODS_DIRS (separated by ';'), read only: what each would be missing.
+    /// Reads real mods folders named in TGGCLIENT_MODS_DIRS (separated by ';'), read only: what each would be missing.
     #[test]
     #[ignore]
     fn real_mods_folders() {
-        for dir in std::env::var("FLINT_MODS_DIRS").unwrap_or_default().split(';').filter(|d| !d.is_empty()) {
+        for dir in std::env::var("TGGCLIENT_MODS_DIRS").unwrap_or_default().split(';').filter(|d| !d.is_empty()) {
             let jars = scan_mods(Path::new(dir));
             let missing = missing_dependencies(&jars);
             println!("{dir}: {} mods, missing {:?}", jars.len(), missing.iter().map(|m| (m.id.as_str(), m.needed_by.len())).collect::<Vec<_>>());

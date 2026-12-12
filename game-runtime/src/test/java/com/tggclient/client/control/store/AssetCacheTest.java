@@ -175,7 +175,7 @@ class AssetCacheTest {
 
 	@Test
 	void aSharedCacheDeletesTheProfilesOldOneAndNoHandoffKeepsIt(@TempDir Path root) throws Exception {
-		Path profile = root.resolve("profile").resolve("flint").resolve("cache").resolve("cosmetics");
+		Path profile = root.resolve("profile").resolve("tggclient").resolve("cache").resolve("cosmetics");
 		Files.createDirectories(profile);
 		Files.writeString(profile.resolve("a".repeat(64) + ".png"), "old");
 		AssetCache own = AssetCache.forGame(null, profile);

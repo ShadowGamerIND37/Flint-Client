@@ -25,9 +25,9 @@ abstract class PlayerSkinTGGFirstMixin {
 	protected abstract @Nullable PlayerInfo getPlayerInfo();
 
 	@WrapMethod(method = "getCloakTextureLocation")
-	private @Nullable ResourceLocation tgg$flintCapeFirst(Operation<ResourceLocation> original) {
+	private @Nullable ResourceLocation tgg$tggclientCapeFirst(Operation<ResourceLocation> original) {
 		ResourceLocation given = original.call();
-		PlayerSkin flint = TGGFirst.storeCapeSkin((AbstractClientPlayer) (Object) this, getPlayerInfo(), null);
-		return flint == null || flint.capeTexture() == given ? given : flint.capeTexture();
+		PlayerSkin tggclient = TGGFirst.storeCapeSkin((AbstractClientPlayer) (Object) this, getPlayerInfo(), null);
+		return tggclient == null || tggclient.capeTexture() == given ? given : tggclient.capeTexture();
 	}
 }

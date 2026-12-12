@@ -57,12 +57,12 @@ public final class Integrity {
 	}
 
 	/** Environment the TGGClient launcher sets for the game (see app/src-tauri/src/integrity.rs). Absent ⇒ not a TGGClient launch. */
-	static final String ENV_TOKEN = "FLINT_ATTEST";
-	static final String ENV_NONCE = "FLINT_ATTEST_NONCE";
-	static final String ENV_BIND = "FLINT_ATTEST_BIND";
-	static final String ENV_DIR = "FLINT_ATTEST_DIR";
+	static final String ENV_TOKEN = "TGGCLIENT_ATTEST";
+	static final String ENV_NONCE = "TGGCLIENT_ATTEST_NONCE";
+	static final String ENV_BIND = "TGGCLIENT_ATTEST_BIND";
+	static final String ENV_DIR = "TGGCLIENT_ATTEST_DIR";
 
-	static final String MAGIC = "flint-attest-v1";
+	static final String MAGIC = "tggclient-attest-v1";
 	/** The companion files the launcher drops on the class path, in the fixed order their bytes are joined for the digest. */
 	static final String[] COMPANION_FILES = {"rt0.jar", "rt1.jar", "rt2.jar", "rt3.jar", "rt4.jar"};
 	static final String[] COMPANION_ENTRIES =

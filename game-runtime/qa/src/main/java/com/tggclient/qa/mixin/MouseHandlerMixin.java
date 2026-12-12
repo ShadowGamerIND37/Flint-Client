@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(MouseHandler.class)
 abstract class MouseHandlerMixin {
 	@Inject(method = "onButton", at = @At("HEAD"), cancellable = true, require = 1)
-	private void flintqa$tourClicksOnly(long window, MouseButtonInfo info, int action, CallbackInfo ci) {
+	private void tggclientqa$tourClicksOnly(long window, MouseButtonInfo info, int action, CallbackInfo ci) {
 		if (TGGQa.ENABLED && !TGGQa.tourClick) {
 			TGGQa.log("ignored a real mouse button " + info.button() + (action == 1 ? " press" : " release") + " (not the tour's)");
 			ci.cancel();
@@ -26,14 +26,14 @@ abstract class MouseHandlerMixin {
 
 	/** The frame's mouse movement is applied (QaFrames: input poll to present). */
 	@Inject(method = "handleAccumulatedMovement", at = @At("HEAD"), require = 0)
-	private void flintqa$polled(CallbackInfo ci) {
+	private void tggclientqa$polled(CallbackInfo ci) {
 		com.tggclient.qa.QaFrames.polled();
 		com.tggclient.qa.QaInputProbe.frame();
 	}
 
 	/** A cursor event reached the game (QaInputProbe: how soon a mouse movement arrives). */
 	@Inject(method = "onMove", at = @At("HEAD"), require = 0)
-	private void flintqa$moved(long window, double x, double y, CallbackInfo ci) {
+	private void tggclientqa$moved(long window, double x, double y, CallbackInfo ci) {
 		com.tggclient.qa.QaInputProbe.moved();
 	}
 }

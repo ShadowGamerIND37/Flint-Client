@@ -35,7 +35,7 @@ public final class QaJfr {
 		Recording done = recording;
 		recording = null;
 		done.stop();
-		Path file = Path.of(System.getProperty("flintqa.out", ".")).resolve(name + ".jfr");
+		Path file = Path.of(System.getProperty("tggclientqa.out", ".")).resolve(name + ".jfr");
 		done.dump(file);
 		done.close();
 		return "wrote " + file;

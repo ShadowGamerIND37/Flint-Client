@@ -418,9 +418,9 @@ static PARTS: &[(&str, &str)] = &[
 ];
 
 /// TGGClient's own key mappings (game-runtime ControlKeys.java), with their defaults in 26.3.
-pub static FLINT_BINDS: &[(&str, &str, &str)] = &[
-    ("key.flintclient.control_center", "Open TGGClient Control Center", "key.keyboard.right.shift"),
-    ("key.flintclient.hud_editor", "Open HUD editor", "key.keyboard.unknown"),
+pub static TGGCLIENT_BINDS: &[(&str, &str, &str)] = &[
+    ("key.tgglauncher.control_center", "Open TGGClient Control Center", "key.keyboard.right.shift"),
+    ("key.tgglauncher.hud_editor", "Open HUD editor", "key.keyboard.unknown"),
 ];
 
 pub const KEY_PREFIX: &str = "key_";
@@ -447,7 +447,7 @@ impl Setting {
     pub fn bind(mapping: &str, bind: Bind, default: Option<String>) -> Setting {
         let label = match bind {
             Bind::Vanilla => lookup(MAPPING_LABELS, mapping).unwrap_or(mapping).to_owned(),
-            Bind::TGGClient => FLINT_BINDS.iter().find(|(m, ..)| *m == mapping).map(|(_, l, _)| *l).unwrap_or(mapping).to_owned(),
+            Bind::TGGClient => TGGCLIENT_BINDS.iter().find(|(m, ..)| *m == mapping).map(|(_, l, _)| *l).unwrap_or(mapping).to_owned(),
             Bind::Mod => mapping.to_owned(),
         };
         Setting {
@@ -803,7 +803,7 @@ pub fn catalogue(family: Option<&'static FamilyData>) -> Vec<Setting> {
         }
     }
     out.extend(mappings.into_iter().map(|(mapping, default)| Setting::bind(mapping, Bind::Vanilla, Some(default.to_owned()))));
-    out.extend(FLINT_BINDS.iter().map(|(mapping, _, default)| Setting::bind(mapping, Bind::TGGClient, Some((*default).to_owned()))));
+    out.extend(TGGCLIENT_BINDS.iter().map(|(mapping, _, default)| Setting::bind(mapping, Bind::TGGClient, Some((*default).to_owned()))));
     out
 }
 
@@ -1154,9 +1154,9 @@ mod tests {
         let forward = catalogue(Some(family("26.3"))).into_iter().find(|s| s.id == "keybind.key.forward").unwrap();
         assert_eq!(forward.default.as_deref(), Some("key.keyboard.w"));
         assert_eq!(forward.key, "key_key.forward");
-        let flint = catalogue(None).into_iter().find(|s| s.id == "keybind.key.flintclient.control_center").unwrap();
-        assert_eq!(flint.bind, Some(Bind::TGGClient));
-        assert_eq!(flint.default.as_deref(), Some("key.keyboard.right.shift"));
+        let tggclient = catalogue(None).into_iter().find(|s| s.id == "keybind.key.tgglauncher.control_center").unwrap();
+        assert_eq!(tggclient.bind, Some(Bind::TGGClient));
+        assert_eq!(tggclient.default.as_deref(), Some("key.keyboard.right.shift"));
     }
 
     #[test]

@@ -53,7 +53,7 @@ public final class PovLink {
 			return new Players(List.of(), "This clip has no POV data (saved before POV, or nobody else was near)");
 		}
 		try {
-			// The viewer takes the clip's FOLDER (it reads clip.flintpov and clip.flintworld there), not the sidecar file:
+			// The viewer takes the clip's FOLDER (it reads clip.tggclientpov and clip.tggclientworld there), not the sidecar file:
 			// passing the file listed nobody in every saved clip ("Nobody else was recorded") and Inspect never opened.
 			Method m = v.getMethod("players", Path.class);
 			List<?> found = (List<?>) m.invoke(null, folderOf(clip, sidecar));
@@ -96,11 +96,11 @@ public final class PovLink {
 		}
 	}
 
-	/** QA: a saved clip folder as the library hands it to the player (video + clip.flintpov). */
+	/** QA: a saved clip folder as the library hands it to the player (video + clip.tggclientpov). */
 	private static ClipInfo qaClip(String folder) {
 		Path f = Path.of(folder);
 		return new ClipInfo(f.getFileName().toString(), "QA", 0L, 0L, 10_000L, 0L, 1280, 720, 60, false, "", "", f.resolve("clip.mp4"), null,
-			f.resolve("clip.flintpov"));
+			f.resolve("clip.tggclientpov"));
 	}
 
 	/** QA: what the player's POV menu lists for a saved clip folder (the same call the menu makes). */

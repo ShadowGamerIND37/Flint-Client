@@ -14,13 +14,13 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * TGGClient Performance Core settings for this launch, from {@code config/flint-performance.json} inside the
+ * TGGClient Performance Core settings for this launch, from {@code config/tggclient-performance.json} inside the
  * profile. The launcher writes the file before every launch; the runtime only reads it, once. A missing
  * file means defaults. An unusable one (corrupt JSON, a value of the wrong type, a newer schema) means
  * defaults and one warning. Keys the runtime doesn't use are ignored.
  */
 public final class PerfConfig {
-	public static final String FILE_NAME = "flint-performance.json";
+	public static final String FILE_NAME = "tggclient-performance.json";
 	/** The newest file layout this runtime reads. */
 	static final int SCHEMA = 1;
 

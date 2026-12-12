@@ -103,7 +103,7 @@ fn is_archive(name: &str) -> bool {
 /// A mod file in `mods/`: a jar, enabled or not (Fabric loads only the top of the folder).
 pub fn is_mod_file(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
-    !ignored(name) && (lower.ends_with(".jar") || lower.ends_with(".jar.disabled")) && !crate::flintpack::is_runtime_jar(&lower)
+    !ignored(name) && (lower.ends_with(".jar") || lower.ends_with(".jar.disabled")) && !crate::tggclientpack::is_runtime_jar(&lower)
 }
 
 /// A world: a real folder in `saves/` with a level.dat.
@@ -194,7 +194,7 @@ pub fn jar_kind(path: &Path) -> JarKind {
     }
 }
 
-/// One file to copy: its path in the new profile (`/`-separated, checked with `flintpack::clean_path_within`).
+/// One file to copy: its path in the new profile (`/`-separated, checked with `tggclientpack::clean_path_within`).
 #[derive(Clone, Debug)]
 pub struct PlanFile {
     pub rel: String,
@@ -338,7 +338,7 @@ impl<'a> Walk<'a> {
             self.skip(rel, LINK);
             return None;
         }
-        if crate::flintpack::clean_path_within(&rel, self.limits.max_depth + 1, MAX_PATH).is_none() {
+        if crate::tggclientpack::clean_path_within(&rel, self.limits.max_depth + 1, MAX_PATH).is_none() {
             self.skip(rel, UNSAFE_NAME);
             return None;
         }

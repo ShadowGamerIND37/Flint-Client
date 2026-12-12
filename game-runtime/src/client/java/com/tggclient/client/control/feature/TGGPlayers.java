@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class TGGPlayers {
 	/**
-	 * The marks, in the order of their glyphs in TGGClient's badge font ({@code flintclient:badge}, from U+E000); new marks are
+	 * The marks, in the order of their glyphs in TGGClient's badge font ({@code tgglauncher:badge}, from U+E000); new marks are
 	 * added at the end so every glyph keeps its place. The pictures are the owner's v3 icon set, the same files TGGClient Admin
 	 * and the Creator portal show. A tag name the game doesn't know (a newer mark) shows as the default mark.
 	 */

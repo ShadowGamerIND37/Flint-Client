@@ -22,16 +22,16 @@ use rsa::pkcs8::DecodePrivateKey;
 use rsa::{Pkcs1v15Sign, RsaPrivateKey};
 use sha2::{Digest, Sha256};
 
-const MAGIC: &str = "flint-attest-v1";
+const MAGIC: &str = "tggclient-attest-v1";
 
 /// Build-environment secret: the base64 PKCS#8 DER private key the launcher signs launches with. Absent ⇒ no signing.
-pub const ENV_SK: &str = "FLINT_ATTEST_SK";
+pub const ENV_SK: &str = "TGGCLIENT_ATTEST_SK";
 
 /// Environment the launcher sets for the game process (read by Integrity.java).
-pub const ENV_TOKEN: &str = "FLINT_ATTEST";
-pub const ENV_NONCE: &str = "FLINT_ATTEST_NONCE";
-pub const ENV_BIND: &str = "FLINT_ATTEST_BIND";
-pub const ENV_DIR: &str = "FLINT_ATTEST_DIR";
+pub const ENV_TOKEN: &str = "TGGCLIENT_ATTEST";
+pub const ENV_NONCE: &str = "TGGCLIENT_ATTEST_NONCE";
+pub const ENV_BIND: &str = "TGGCLIENT_ATTEST_BIND";
+pub const ENV_DIR: &str = "TGGCLIENT_ATTEST_DIR";
 
 /// Folder (under the shared game directory) the companions live in. Blends in beside `libraries/`, `assets/`, `versions/`.
 pub const SUPPORT_DIR: &str = "support";
@@ -69,7 +69,7 @@ pub fn prepare(game_dir: &Path, profile_id: &str, game_version: &str) -> Attesta
     match try_prepare(game_dir, profile_id, game_version) {
         Ok(a) => a,
         Err(e) => {
-            eprintln!("[flint] launch attestation skipped: {e}");
+            eprintln!("[tggclient] launch attestation skipped: {e}");
             Attestation { classpath: Vec::new(), env: Vec::new() }
         }
     }
@@ -169,7 +169,7 @@ const ATTEST_PAD: [u8; 32] = [
     0xc2, 0x76, 0x4d, 0xbb, 0x91, 0x08, 0xef, 0x5a, 0x33, 0xd7, 0x6e, 0x1c, 0xa0, 0x49, 0x82, 0xf5,
 ];
 
-/// The signing key: a `FLINT_ATTEST_SK` in the runtime environment wins (dev/CI override; development and measurement builds
+/// The signing key: a `TGGCLIENT_ATTEST_SK` in the runtime environment wins (dev/CI override; development and measurement builds
 /// only, never a release build); otherwise the key baked into the launcher at build time. `None` only when neither is
 /// present — then the launcher signs nothing (report-only / stand-down).
 fn signing_key() -> Result<Option<RsaPrivateKey>, String> {
@@ -273,7 +273,7 @@ mod tests {
     #[test]
     fn message_has_the_exact_four_line_shape() {
         let m = build_message(GOLDEN_NONCE, GOLDEN_SHARES_HEX, GOLDEN_BIND);
-        assert_eq!(m, format!("flint-attest-v1\n{GOLDEN_NONCE}\n{GOLDEN_SHARES_HEX}\n{GOLDEN_BIND}"));
+        assert_eq!(m, format!("tggclient-attest-v1\n{GOLDEN_NONCE}\n{GOLDEN_SHARES_HEX}\n{GOLDEN_BIND}"));
     }
 
     #[test]
@@ -306,17 +306,17 @@ mod tests {
 
     /// Not a unit test: a helper to produce a real, signed attestation for the live QA boot (the launcher's exact code). Run
     /// explicitly with the dir/profile/version/out in the environment, e.g.
-    ///   FLINT_EMIT_DIR=<gamedir> FLINT_EMIT_PROFILE=p FLINT_EMIT_VERSION=26.3 FLINT_EMIT_OUT=<file> \
+    ///   TGGCLIENT_EMIT_DIR=<gamedir> TGGCLIENT_EMIT_PROFILE=p TGGCLIENT_EMIT_VERSION=26.3 TGGCLIENT_EMIT_OUT=<file> \
     ///     cargo test --no-default-features integrity::tests::emit_attestation_for_qa -- --ignored --nocapture
     /// It writes the companions into <dir>/support and the `-D` launch properties into <file>, which the QA boot passes as
-    /// FLINTQA_JVM so the game sees a genuine TGGClient launch.
+    /// TGGCLIENTQA_JVM so the game sees a genuine TGGClient launch.
     #[test]
     #[ignore]
     fn emit_attestation_for_qa() {
-        let dir = std::env::var("FLINT_EMIT_DIR").expect("FLINT_EMIT_DIR");
-        let profile = std::env::var("FLINT_EMIT_PROFILE").unwrap_or_else(|_| "qa".into());
-        let version = std::env::var("FLINT_EMIT_VERSION").unwrap_or_else(|_| "26.3".into());
-        let out = std::env::var("FLINT_EMIT_OUT").expect("FLINT_EMIT_OUT");
+        let dir = std::env::var("TGGCLIENT_EMIT_DIR").expect("TGGCLIENT_EMIT_DIR");
+        let profile = std::env::var("TGGCLIENT_EMIT_PROFILE").unwrap_or_else(|_| "qa".into());
+        let version = std::env::var("TGGCLIENT_EMIT_VERSION").unwrap_or_else(|_| "26.3".into());
+        let out = std::env::var("TGGCLIENT_EMIT_OUT").expect("TGGCLIENT_EMIT_OUT");
         std::env::remove_var(ENV_SK); // use the baked key, exactly as a shipped launcher would
         let a = try_prepare(std::path::Path::new(&dir), &profile, &version).expect("prepare");
         assert!(a.env.iter().any(|(k, _)| *k == ENV_TOKEN), "a key is baked so the launch is signed");
@@ -327,11 +327,11 @@ mod tests {
 
     #[test]
     fn a_configured_key_signs_the_launch_with_companions() {
-        // A build with a baked key (a local build bakes the dev key, a release FLINT_ATTEST_SK) signs a prepare without an env
+        // A build with a baked key (a local build bakes the dev key, a release TGGCLIENT_ATTEST_SK) signs a prepare without an env
         // override: companions are written and a token/nonce/binding are set. A non-release build with no key at all (CI
         // without the secret) writes the companions but no token.
         std::env::remove_var(ENV_SK);
-        let dir = std::env::temp_dir().join(format!("flint-attest-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tggclient-attest-test-{}", std::process::id()));
         let a = try_prepare(&dir, "p", "1.21.11").expect("prepare");
         assert!(!a.classpath.is_empty(), "companions written");
         assert!(a.env.iter().any(|(k, _)| *k == ENV_DIR), "dir passed");

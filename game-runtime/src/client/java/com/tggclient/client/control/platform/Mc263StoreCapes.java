@@ -60,7 +60,7 @@ import org.jspecify.annotations.Nullable;
  * have given them instead: the wearer's Minecraft cape, or the elytra's own texture ({@link #wingsCape}, from
  * {@code mixin/feature/WingsLayerMixin}).
  *
- * <p>The Store is the launcher's ({@link StoreHandoff}: {@code .flint-store.json} in the game directory, looked at
+ * <p>The Store is the launcher's ({@link StoreHandoff}: {@code .tggclient-store.json} in the game directory, looked at
  * with one {@code stat} four times a second and read only when it changed); when its {@code equipRevision} changes (the player
  * equipped or removed something in the launcher), your own cosmetics are asked for again at once, past any cache, and an open
  * Cosmetics window reads its list again ({@link CapeChoices}). A cape picked in that window is on you at once
@@ -187,7 +187,7 @@ public final class Mc263StoreCapes {
 				handoff = h;
 			}
 			StoreEndpoint endpoint = h.endpoint();
-			Path cache = Minecraft.getInstance().gameDirectory.toPath().resolve("flint").resolve("cache").resolve("cosmetics");
+			Path cache = Minecraft.getInstance().gameDirectory.toPath().resolve("tggclient").resolve("cache").resolve("cosmetics");
 			AssetCache files = AssetCache.forGame(h.assetCacheDir(), cache);
 			service = new StoreCapes<>(new StoreCosmeticsClient(endpoint, StoreCosmeticsClient.http()), files, TEXTURES,
 				StoreCapes.loaderThread());

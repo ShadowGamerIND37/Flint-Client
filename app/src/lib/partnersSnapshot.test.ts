@@ -6,7 +6,7 @@ import type { PartnersAnswer } from "./api";
 import fixtures from "./partnerFixtures.json" with { type: "json" };
 import { applyAnswer, INITIAL, type PartnersSnapshot } from "./partnersSnapshot.ts";
 
-const answer = (extra: Partial<PartnersAnswer>): PartnersAnswer => ({ source: "network", problem: null, body: null, fetchedAt: 1000, mediaBase: "flint-partner://localhost/", mediaProjects: fixtures.mediaProjects, allowLoopback: false, ...extra });
+const answer = (extra: Partial<PartnersAnswer>): PartnersAnswer => ({ source: "network", problem: null, body: null, fetchedAt: 1000, mediaBase: "tggclient-partner://localhost/", mediaProjects: fixtures.mediaProjects, allowLoopback: false, ...extra });
 
 function run(steps: [PartnersAnswer, boolean][]): PartnersSnapshot[] {
   let snapshot = INITIAL;

@@ -37,7 +37,7 @@ public final class WhatsNew {
 	}
 
 	private static @Nullable Note load() {
-		try (InputStream in = WhatsNew.class.getResourceAsStream("/assets/flintclient/whats_new.json")) {
+		try (InputStream in = WhatsNew.class.getResourceAsStream("/assets/tgglauncher/whats_new.json")) {
 			if (in == null) {
 				return null;
 			}
@@ -48,7 +48,7 @@ public final class WhatsNew {
 				if (chosen == null) {
 					chosen = entry;
 				}
-				if (TGGInfo.flintVersion().equals(text(entry, "version"))) {
+				if (TGGInfo.tggclientVersion().equals(text(entry, "version"))) {
 					chosen = entry;
 					break;
 				}

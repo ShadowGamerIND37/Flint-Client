@@ -99,7 +99,7 @@ public final class LegacyStamp {
 
 	public static String dump(String name) throws Exception {
 		on = false;
-		File file = new File(System.getProperty("flintqa.out", "."), "stamps-" + name + ".csv");
+		File file = new File(System.getProperty("tggclientqa.out", "."), "stamps-" + name + ".csv");
 		Writer w = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8);
 		try {
 			w.write("frame,before_ns,after_ns\n");

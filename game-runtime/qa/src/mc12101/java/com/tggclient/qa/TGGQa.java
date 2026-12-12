@@ -25,8 +25,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Dev-only QA driver: runs the script named by {@code -Dflintqa.script}, one step per client tick, writing screenshots
- * to {@code -Dflintqa.out}/screenshots. Every line it logs starts with "QA "; "QA PASS" / "QA FAIL" lines are the
+ * Dev-only QA driver: runs the script named by {@code -Dtggclientqa.script}, one step per client tick, writing screenshots
+ * to {@code -Dtggclientqa.out}/screenshots. Every line it logs starts with "QA "; "QA PASS" / "QA FAIL" lines are the
  * results, and "QA DONE failures=N" ends the run. Inert without the property. Never shipped in TGGClient.
  *
  * <p>Steps (one per line, # for comments): wait-title S, sleep S, log TEXT, shot NAME, screen, widgets, keymap,
@@ -37,10 +37,10 @@ import org.slf4j.LoggerFactory;
  * quit.
  */
 public final class TGGQa implements ClientModInitializer {
-	/** An Instant Swap standby game runs its own tour (flintqa.standbyScript / flintqa.standbyOut), the first game the other. */
-	private static final boolean STANDBY = System.getenv("FLINT_SWAP_STANDBY") != null;
-	private static final String SCRIPT = STANDBY && System.getProperty("flintqa.standbyScript") != null ? System.getProperty("flintqa.standbyScript") : System.getProperty("flintqa.script");
-	private static final String OUT = STANDBY && System.getProperty("flintqa.standbyOut") != null ? System.getProperty("flintqa.standbyOut") : System.getProperty("flintqa.out", ".");
+	/** An Instant Swap standby game runs its own tour (tggclientqa.standbyScript / tggclientqa.standbyOut), the first game the other. */
+	private static final boolean STANDBY = System.getenv("TGGCLIENT_SWAP_STANDBY") != null;
+	private static final String SCRIPT = STANDBY && System.getProperty("tggclientqa.standbyScript") != null ? System.getProperty("tggclientqa.standbyScript") : System.getProperty("tggclientqa.script");
+	private static final String OUT = STANDBY && System.getProperty("tggclientqa.standbyOut") != null ? System.getProperty("tggclientqa.standbyOut") : System.getProperty("tggclientqa.out", ".");
 	public static final boolean ENABLED = SCRIPT != null;
 	/**
 	 * True while the tour itself presses a mouse button through Minecraft's handler: during a tour every other button event
@@ -184,9 +184,9 @@ public final class TGGQa implements ClientModInitializer {
 				log(sb.toString());
 			}
 			case "keymap" -> {
-				StringBuilder sb = new StringBuilder("keymap flint:");
+				StringBuilder sb = new StringBuilder("keymap tggclient:");
 				for (KeyMapping m : mc.options.keyMappings) {
-					if (m.getName().contains("flintclient")) {
+					if (m.getName().contains("tgglauncher")) {
 						sb.append(' ').append(m.getName()).append('=').append(m.saveString());
 					}
 				}

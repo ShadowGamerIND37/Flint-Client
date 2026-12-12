@@ -107,7 +107,7 @@ class SocialLinkTest {
 		assertEquals(STEVE, SocialLink.canonical("8667BA71-B85A-4004-AF54-457A9734EED7"));
 		assertNull(SocialLink.canonical("8667ba71b85a4004af54457a9734eed"));
 		assertNull(SocialLink.canonical("../8667ba71b85a4004af54457a9734eed7"));
-		assertEquals("not_on_flint", SocialLink.code("not_on_flint"));
+		assertEquals("not_on_tggclient", SocialLink.code("not_on_tggclient"));
 		assertEquals("evilcode", SocialLink.code("evil<code>"));
 		assertEquals("invalid", SocialLink.code("<>"));
 		assertNull(SocialLink.requestId(new JsonPrimitive("a b")));

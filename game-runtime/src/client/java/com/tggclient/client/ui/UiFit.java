@@ -21,7 +21,7 @@ import java.util.Set;
  * per class.
  */
 public final class UiFit {
-	private static final String FLINT = "com.tggclient.";
+	private static final String TGGCLIENT = "com.tggclient.";
 	private static final ClassValue<Boolean> FITS = new ClassValue<>() {
 		@Override
 		protected Boolean computeValue(Class<?> type) {
@@ -78,7 +78,7 @@ public final class UiFit {
 		Set<String> minecraftNames = new HashSet<>();
 		Set<String> minecraftSignatures = new HashSet<>();
 		for (Class<?> c : concat(chain, interfaces)) {
-			if (c.getName().startsWith(FLINT)) {
+			if (c.getName().startsWith(TGGCLIENT)) {
 				continue;
 			}
 			for (Method method : c.getDeclaredMethods()) {
@@ -89,7 +89,7 @@ public final class UiFit {
 			}
 		}
 		for (Class<?> c : chain) {
-			if (!c.getName().startsWith(FLINT)) {
+			if (!c.getName().startsWith(TGGCLIENT)) {
 				continue;
 			}
 			for (Method method : c.getDeclaredMethods()) {

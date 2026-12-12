@@ -18,7 +18,7 @@ import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
 /**
- * A clip's match data (the {@code .flintpov} sidecar): who was there, and per game tick where each of them stood, looked,
+ * A clip's match data (the {@code .tggclientpov} sidecar): who was there, and per game tick where each of them stood, looked,
  * swung and was hurt, with their equipment as it changed. The POV viewer re-renders a clip from any of them with it.
  *
  * <p>Same idea as Flashback's per-tick {@code ActionMoveEntities} and ReplayMod's spectate (the camera put on the

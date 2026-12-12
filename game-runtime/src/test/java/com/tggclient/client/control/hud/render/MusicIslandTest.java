@@ -40,7 +40,7 @@ class MusicIslandTest {
 	@Test
 	void playerTextFollowsTheFontSettingAtMinecraftsCapHeight() {
 		FontFace ui = HudFaces.face(HudFaces.UI);
-		assertEquals(HudThemeId.FLINT, HudFaces.theme(HudFaces.UI));
+		assertEquals(HudThemeId.TGGCLIENT, HudFaces.theme(HudFaces.UI));
 		assertFalse(ui.minecraft(), "a TGGClient face, so the font setting decides how it is drawn");
 		UiFont.Family was = UiFont.family();
 		try {

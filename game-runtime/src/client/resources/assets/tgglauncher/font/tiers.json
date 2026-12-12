@@ -1,0 +1,25 @@
+{
+	"providers": [
+		{"type": "space", "advances": {" ": 4}},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/axe.png", "ascent": 8, "height": 8, "chars": ["\uE701"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/mace.png", "ascent": 8, "height": 8, "chars": ["\uE702"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/nethop.png", "ascent": 8, "height": 8, "chars": ["\uE703"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/pot.png", "ascent": 8, "height": 8, "chars": ["\uE704"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/smp.png", "ascent": 8, "height": 8, "chars": ["\uE705"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/sword.png", "ascent": 8, "height": 8, "chars": ["\uE706"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/uhc.png", "ascent": 8, "height": 8, "chars": ["\uE707"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/vanilla.png", "ascent": 8, "height": 8, "chars": ["\uE708"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/bed.png", "ascent": 8, "height": 8, "chars": ["\uE801"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/bow.png", "ascent": 8, "height": 8, "chars": ["\uE802"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/creeper.png", "ascent": 8, "height": 8, "chars": ["\uE803"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/debuff.png", "ascent": 8, "height": 8, "chars": ["\uE804"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/dia_crystal.png", "ascent": 8, "height": 8, "chars": ["\uE805"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/dia_smp.png", "ascent": 8, "height": 8, "chars": ["\uE806"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/elytra.png", "ascent": 8, "height": 8, "chars": ["\uE807"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/manhunt.png", "ascent": 8, "height": 8, "chars": ["\uE808"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/minecart.png", "ascent": 8, "height": 8, "chars": ["\uE809"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/og_vanilla.png", "ascent": 8, "height": 8, "chars": ["\uE810"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/speed.png", "ascent": 8, "height": 8, "chars": ["\uE811"]},
+		{"type": "bitmap", "file": "tgglauncher:font/tiers/trident.png", "ascent": 8, "height": 8, "chars": ["\uE812"]}
+	]
+}

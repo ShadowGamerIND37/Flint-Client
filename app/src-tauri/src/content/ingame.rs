@@ -28,7 +28,7 @@ use std::time::Duration;
 /// What the in-game Library offers.
 pub const KINDS: [&str; 3] = ["mod", "resourcepack", "shader"];
 /// The mods to remove once the game that loaded them has ended (`[{"kind":"mod","fileName":…}]`).
-pub const PENDING: &str = ".flint-pending-removal.json";
+pub const PENDING: &str = ".tggclient-pending-removal.json";
 /// Where icons may come from: Modrinth's CDN and CurseForge's picture host.
 pub const ART_HOSTS: [&str; 2] = ["cdn.modrinth.com", "media.forgecdn.net"];
 const MAX_ART: usize = 1024 * 1024;
@@ -549,12 +549,12 @@ pub async fn settle_pending(state: &AppState, profile_id: &str) {
             continue;
         }
         if let Err(error) = remove_items(state, profile_id, &[ContentRef { kind: p.kind.clone(), file_name: p.file_name.clone(), world: None }]) {
-            eprintln!("[flint] couldn't remove {} as the game asked: {error}", p.file_name);
+            eprintln!("[tggclient] couldn't remove {} as the game asked: {error}", p.file_name);
             left.push(p);
         }
     }
     if let Err(error) = write_pending(state, profile_id, &left) {
-        eprintln!("[flint] couldn't update the mods waiting to be removed: {error}");
+        eprintln!("[tggclient] couldn't update the mods waiting to be removed: {error}");
     }
 }
 
@@ -882,13 +882,13 @@ mod tests {
     #[test]
     fn file_names() {
         assert!(plain("Sodium 0.9.jar"));
-        assert!(!plain("../flint.jar"));
-        assert!(!plain(".flint-content.json"));
+        assert!(!plain("../tggclient.jar"));
+        assert!(!plain(".tggclient-content.json"));
     }
 
     fn art_temp(name: &str) -> PathBuf {
         let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        std::env::temp_dir().join(format!("flint-library-art-{name}-{nanos}"))
+        std::env::temp_dir().join(format!("tggclient-library-art-{name}-{nanos}"))
     }
 
     fn png(n: usize) -> Vec<u8> {

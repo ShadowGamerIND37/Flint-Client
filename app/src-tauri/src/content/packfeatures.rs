@@ -112,7 +112,7 @@ pub async fn set_pack_features(app: AppHandle, state: State<'_, AppState>, profi
     for ((_, reason), found) in wanted.into_iter().zip(projects) {
         // A project Modrinth can't give right now is left out; the others still go in.
         if let Ok(p) = found {
-            roots.push(Pending { project: p, kind: "mod".into(), version_id: None, source: "flint".into(), reason: Some(reason.to_string()), required: false, required_by: None });
+            roots.push(Pending { project: p, kind: "mod".into(), version_id: None, source: "tggclient".into(), reason: Some(reason.to_string()), required: false, required_by: None });
         }
     }
     if roots.is_empty() {
@@ -127,12 +127,12 @@ pub async fn set_pack_features(app: AppHandle, state: State<'_, AppState>, profi
             Some(InstallItem {
                 version_id: i["versionId"].as_str()?.to_owned(),
                 kind: Some("mod".into()),
-                source: if i["source"] == "flint" { "flint".into() } else { "dependency".into() },
+                source: if i["source"] == "tggclient" { "tggclient".into() } else { "dependency".into() },
                 reason: i["reason"].as_str().map(str::to_owned),
             })
         })
         .collect();
-    if !items.iter().any(|i| i.source == "flint") {
+    if !items.iter().any(|i| i.source == "tggclient") {
         return Err(format!("Modrinth has no build of the resource pack feature mods for Minecraft {} right now.", profile.game_version));
     }
     let (id, _) = state.jobs.create(&app, "install", Some(&profile.id), JOB_TITLE, items.len());

@@ -57,9 +57,9 @@ public final class ChatSafetyScreens {
 
 	/** The server asks for signed chat: allow it for this session, or dismiss (optionally for the rest of the session). */
 	static final class UnsafeServer extends WarningScreen {
-		private static final Component TITLE = Component.translatable("flintclient.ncr.gui.signing_required.header").withStyle(ChatFormatting.BOLD);
-		private static final Component CONTENT = Component.translatable("flintclient.ncr.gui.signing_required.contents");
-		private static final Component CHECK = Component.translatable("flintclient.ncr.gui.signing_required.check");
+		private static final Component TITLE = Component.translatable("tgglauncher.ncr.gui.signing_required.header").withStyle(ChatFormatting.BOLD);
+		private static final Component CONTENT = Component.translatable("tgglauncher.ncr.gui.signing_required.contents");
+		private static final Component CHECK = Component.translatable("tgglauncher.ncr.gui.signing_required.check");
 		private final Screen previous;
 
 		UnsafeServer(Screen previous) {
@@ -70,11 +70,11 @@ public final class ChatSafetyScreens {
 		@Override
 		protected Layout addFooterButtons() {
 			LinearLayout row = LinearLayout.horizontal().spacing(8);
-			row.addChild(Button.builder(Component.translatable("flintclient.ncr.gui.signing_required.allow_signing"), button -> {
+			row.addChild(Button.builder(Component.translatable("tgglauncher.ncr.gui.signing_required.allow_signing"), button -> {
 				Mc263ChatSafety.setAllowSigning(true);
 				this.minecraft.gui.setScreen(previous);
 			}).build());
-			row.addChild(Button.builder(Component.translatable("flintclient.ncr.gui.signing_required.cancel"), button -> {
+			row.addChild(Button.builder(Component.translatable("tgglauncher.ncr.gui.signing_required.cancel"), button -> {
 				if (this.stopShowing.selected()) {
 					Mc263ChatSafety.setHideThisSession(true);
 				}
@@ -86,9 +86,9 @@ public final class ChatSafetyScreens {
 
 	/** Realms isn't private: a warning before it opens, with a link to No Chat Reports' explanation. */
 	static final class RealmsWarning extends WarningScreen {
-		private static final Component TITLE = Component.translatable("flintclient.ncr.gui.realms_warning.header").withStyle(ChatFormatting.BOLD);
-		private static final Component CONTENT = Component.translatable("flintclient.ncr.gui.realms_warning.contents");
-		private static final Component CHECK = Component.translatable("flintclient.ncr.gui.realms_warning.check");
+		private static final Component TITLE = Component.translatable("tgglauncher.ncr.gui.realms_warning.header").withStyle(ChatFormatting.BOLD);
+		private static final Component CONTENT = Component.translatable("tgglauncher.ncr.gui.realms_warning.contents");
+		private static final Component CHECK = Component.translatable("tgglauncher.ncr.gui.realms_warning.check");
 		private static final URI WIKI = URI.create("https://github.com/Aizistral-Studios/No-Chat-Reports/wiki/The-Realms-Question");
 		private final Screen previous;
 		private final Screen realms;
@@ -109,7 +109,7 @@ public final class ChatSafetyScreens {
 				}
 				this.minecraft.gui.setScreen(realms);
 			}).build());
-			row.addChild(Button.builder(Component.translatable("flintclient.ncr.gui.realms_warning.learn_more"), ConfirmLinkScreen.confirmLink(this, WIKI, true))
+			row.addChild(Button.builder(Component.translatable("tgglauncher.ncr.gui.realms_warning.learn_more"), ConfirmLinkScreen.confirmLink(this, WIKI, true))
 				.build());
 			row.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.minecraft.gui.setScreen(previous)).build());
 			return row;
@@ -142,12 +142,12 @@ public final class ChatSafetyScreens {
 		List<SpriteButton> out = new ArrayList<>(2);
 		if (Mc263ChatSafety.bool(NoChatReports.SHOW_RELOAD_BUTTON)) {
 			SpriteButton reload = new SpriteButton(0, 0, () -> "config_reload_button", self -> Mc263ChatSafety.reloadModes());
-			reload.setTooltip(Tooltip.create(Component.translatable("flintclient.ncr.gui.reload_config_tooltip")));
+			reload.setTooltip(Tooltip.create(Component.translatable("tgglauncher.ncr.gui.reload_config_tooltip")));
 			out.add(reload);
 		}
 		if (Mc263ChatSafety.bool(NoChatReports.SHOW_NCR_BUTTON)) {
-			Consumer<SpriteButton> tooltip = self -> self.setTooltip(Tooltip.create(Component.translatable("flintclient.ncr.gui.ncr_toggle_tooltip",
-				Language.getInstance().getOrDefault("flintclient.ncr.gui.ncr_state_" + (Mc263ChatSafety.bool(NoChatReports.ENABLE_MOD) ? "on" : "off")))));
+			Consumer<SpriteButton> tooltip = self -> self.setTooltip(Tooltip.create(Component.translatable("tgglauncher.ncr.gui.ncr_toggle_tooltip",
+				Language.getInstance().getOrDefault("tgglauncher.ncr.gui.ncr_state_" + (Mc263ChatSafety.bool(NoChatReports.ENABLE_MOD) ? "on" : "off")))));
 			SpriteButton toggle = new SpriteButton(0, 0, () -> Mc263ChatSafety.bool(NoChatReports.ENABLE_MOD) ? "ncr_active_button" : "ncr_inactive_button",
 				self -> {
 					Mc263ChatSafety.setEnableMod(!Mc263ChatSafety.bool(NoChatReports.ENABLE_MOD));
@@ -162,7 +162,7 @@ public final class ChatSafetyScreens {
 	/** The "Safe Server" tooltip: No Chat Reports' text, wrapped at 250 pixels keeping its formatting codes. */
 	public static List<FormattedCharSequence> verifiedTooltip(Font font) {
 		List<FormattedCharSequence> lines = new ArrayList<>();
-		for (String line : wrap(font, Language.getInstance().getOrDefault("flintclient.ncr.gui.verified_server"), 250)) {
+		for (String line : wrap(font, Language.getInstance().getOrDefault("tgglauncher.ncr.gui.verified_server"), 250)) {
 			lines.add(Component.literal(line).getVisualOrderText());
 		}
 		return lines;

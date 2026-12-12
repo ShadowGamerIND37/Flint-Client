@@ -3,17 +3,17 @@
 // %USERPROFILE%\TGGQA\bench\results\<tag>.jsonl plus the machine's details to <tag>-machine.json.
 //
 // usage: node game-runtime/qa/bench/run-bench.mjs --tag NAME [--scenario main|packs|shaders|long] [--versions 26.3,1.8.9]
-//        [--configs vanilla,flint] [--reps 2] [--no-wait]
+//        [--configs vanilla,tggclient] [--reps 2] [--no-wait]
 //
 // Configurations (the same heap, window size and world for both):
 // - vanilla: Minecraft + Fabric Loader + the QA tour mod only, on the Java the version asks for (Java 8 for 1.8.9), with
 //   Java's default collector settings: what a plain launcher runs.
-// - flint: TGG Client's runtime jar and TGG Client's performance set for that version (fetch-assets.mjs; none on 1.8.9, where TGG Client
+// - tggclient: TGG Client's runtime jar and TGG Client's performance set for that version (fetch-assets.mjs; none on 1.8.9, where TGG Client
 //   offers no Modrinth mods), on Java 25 as the app runs every line (runtime.rs JAVA_FOR_LINE), with the collector
 //   settings Automatic Optimization passes (perfcore.rs: G1 set + compact object headers).
-// - shaders (scenario shaders): flint plus Iris and the shader pack.
+// - shaders (scenario shaders): tggclient plus Iris and the shader pack.
 // Game windows stay behind the owner's windows (the runners' default); Dynamic FPS's unfocused limits are switched off above.
-// Runs are interleaved (vanilla, flint, vanilla, flint...) and each waits for an idle machine first: no Rust or Gradle
+// Runs are interleaved (vanilla, tggclient, vanilla, tggclient...) and each waits for an idle machine first: no Rust or Gradle
 // build running and CPU load under 20% for 30 s, so a background build never skews a result.
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -25,7 +25,7 @@ import { BENCH, packName } from "./names.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const QA = path.resolve(HERE, "..");
 const QA_ROOT = path.join(os.homedir(), "TGGQA");
-const FLINT_JVM = "-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M -XX:+UseCompactObjectHeaders";
+const TGGCLIENT_JVM = "-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M -XX:+UseCompactObjectHeaders";
 const SIZE = "1600x900";
 
 const opt = (name, fallback) => {
@@ -36,7 +36,7 @@ const TAG = opt("tag", null);
 if (!TAG) throw new Error("--tag NAME is required");
 const SCENARIO = opt("scenario", "main");
 const VERSIONS = opt("versions", "26.3,26.2,26.1.2,26.1.1,26.1,1.21.11,1.21.10,1.21.1,1.8.9").split(",");
-const CONFIGS = opt("configs", SCENARIO === "shaders" ? "shaders" : "vanilla,flint").split(",");
+const CONFIGS = opt("configs", SCENARIO === "shaders" ? "shaders" : "vanilla,tggclient").split(",");
 const REPS = Number(opt("reps", "1"));
 // Overrides for a one-off comparison: another tour script, another mods folder (a player's own set) for the non-vanilla
 // configs, and more resource packs (from bench/<version>/resourcepacks) to put in the game folder.
@@ -180,10 +180,10 @@ async function runOne(scenario, version, config, rep, cores) {
 	const script = SCRIPT ? path.resolve(SCRIPT) : scenario === "shaders" ? path.join(scripts, "bench-shaders.txt") : scenario === "long" ? path.join(scripts, "bench-long.txt") : scenario === "mp" ? path.join(scripts, "bench-mp.txt") : legacy && scenario === "packs" ? path.join(scripts, "bench-1.8.9-packs.txt") : path.join(scripts, `bench-${version}.txt`);
 	const args = [path.join(QA, legacy ? "run_qa_189.mjs" : "run_qa_windows.mjs"), script, name, "--game", gameName, "--reuse", "--size", SIZE, "--timeout", scenario === "long" ? "1200" : "900"];
 	const env = { ...process.env };
-	delete env.FLINTQA_JVM;
-	delete env.FLINTQA_JAVA_COMPONENT;
+	delete env.TGGCLIENTQA_JVM;
+	delete env.TGGCLIENTQA_JAVA_COMPONENT;
 	if (config === "vanilla") args.push("--no-runtime");
-	else env.FLINTQA_JVM = FLINT_JVM;
+	else env.TGGCLIENTQA_JVM = TGGCLIENT_JVM;
 	if (legacy) {
 		args.push("--java", config === "vanilla" ? "8" : "25");
 		// 1.8.9 has no pack step: the packs session starts with both packs on (options.txt, which the runner keeps and adds its
@@ -198,7 +198,7 @@ async function runOne(scenario, version, config, rep, cores) {
 		args.push("--mc", version);
 		if (config !== "vanilla") {
 			args.push("--mods", MODS_DIR ? path.resolve(MODS_DIR) : path.join(BENCH, version, config === "shaders" ? "iris" : "perf"));
-			if (version.startsWith("1.21")) env.FLINTQA_JAVA_COMPONENT = "java-runtime-epsilon";
+			if (version.startsWith("1.21")) env.TGGCLIENTQA_JAVA_COMPONENT = "java-runtime-epsilon";
 		}
 	}
 	fs.mkdirSync(runDir, { recursive: true });

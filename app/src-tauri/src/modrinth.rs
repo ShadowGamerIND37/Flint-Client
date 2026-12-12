@@ -18,10 +18,10 @@ pub const VERSIONS_TTL: Duration = Duration::from_secs(300);
 pub const TAGS_TTL: Duration = Duration::from_secs(24 * 3600);
 
 /// Identifies TGGClient to Modrinth with the app's own version (overridable at build time with
-/// FLINT_RELEASE_VERSION so the header tracks published releases).
+/// TGGCLIENT_RELEASE_VERSION so the header tracks published releases).
 pub fn user_agent() -> String {
-    let version = option_env!("FLINT_RELEASE_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"));
-    format!("TGGClient/{version} (https://github.com/ShadowGamerIND37/Flint-Client)")
+    let version = option_env!("TGGCLIENT_RELEASE_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"));
+    format!("TGGClient/{version} (https://github.com/ShadowGamerIND37/TGGClient)")
 }
 
 #[derive(Serialize, Clone, Default)]
@@ -45,7 +45,7 @@ pub struct Modrinth {
 impl Modrinth {
     /// Staging data is only reachable from development or QA runs, never from a normal install.
     pub fn new(allow_staging: bool) -> Self {
-        let staging = allow_staging && std::env::var("FLINT_MODRINTH_API").is_ok_and(|v| v == "staging");
+        let staging = allow_staging && std::env::var("TGGCLIENT_MODRINTH_API").is_ok_and(|v| v == "staging");
         Self {
             base: if staging { STAGING } else { PRODUCTION },
             staging,

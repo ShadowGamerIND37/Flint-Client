@@ -83,7 +83,7 @@ public final class FreeCosmetics {
 					if (java.nio.file.Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
 						continue;
 					}
-					String resource = "assets/flintclient/free-cosmetics/" + pack + "/" + name;
+					String resource = "assets/tgglauncher/free-cosmetics/" + pack + "/" + name;
 					try (var in = FreeCosmetics.class.getClassLoader().getResourceAsStream(resource)) {
 						if (in == null) {
 							continue;

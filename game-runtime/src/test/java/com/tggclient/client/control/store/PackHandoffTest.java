@@ -28,7 +28,7 @@ class PackHandoffTest {
 
 	/** Replaces the file the way the launcher does (a new file renamed over the old), with a modification time of its own. */
 	private static void write(Path dir, String json, long millis) throws Exception {
-		Path temp = dir.resolve("." + PackHandoff.FILE + ".flint-tmp");
+		Path temp = dir.resolve("." + PackHandoff.FILE + ".tggclient-tmp");
 		Files.writeString(temp, json, StandardCharsets.UTF_8);
 		Files.setLastModifiedTime(temp, FileTime.fromMillis(millis));
 		Files.move(temp, dir.resolve(PackHandoff.FILE), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);

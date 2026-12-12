@@ -125,7 +125,7 @@ public final class GuiSprites {
 		}
 		ResourceLocation atlasSprite = ATLAS.get(id);
 		if (atlasSprite == null) {
-			// A mod's own sprite (TGGClient's: flintclient:no_chat_reports/...) is its file under textures/gui/sprites, drawn whole.
+			// A mod's own sprite (TGGClient's: tgglauncher:no_chat_reports/...) is its file under textures/gui/sprites, drawn whole.
 			if (!"minecraft".equals(id.getNamespace())) {
 				return OWN.computeIfAbsent(id, k -> new Region(new ResourceLocation(k.getNamespace(), "textures/gui/sprites/" + k.getPath() + ".png"),
 					0, 0, 1, 1, 1, 1));

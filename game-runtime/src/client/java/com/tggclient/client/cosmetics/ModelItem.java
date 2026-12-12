@@ -98,8 +98,8 @@ public record ModelItem(String id, CosmeticKind kind, @Nullable FileRef geometry
 		return false;
 	}
 
-	/** The address of a file the TGGClient app hands over ({@code modelFile}): {@code flint-link:/<id>/<part>}. */
-	public static final String LINK = "flint-link";
+	/** The address of a file the TGGClient app hands over ({@code modelFile}): {@code tggclient-link:/<id>/<part>}. */
+	public static final String LINK = "tggclient-link";
 
 	/**
 	 * An item as the TGGClient app describes it to the game (its "model": sizes, frames, anchor; no addresses or hashes): its

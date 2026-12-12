@@ -199,7 +199,7 @@ public final class RecapHooks {
 	/** From client start-up. */
 	public static void install() {
 		try {
-			engine = RecapEngine.install(FabricLoader.getInstance().getGameDir(), FabricLoader.getInstance().getConfigDir().resolve("flintclient"),
+			engine = RecapEngine.install(FabricLoader.getInstance().getGameDir(), FabricLoader.getInstance().getConfigDir().resolve("tgglauncher"),
 				com.tggclient.client.util.TGGInfo.minecraftVersion(), RecapHooks::server);
 		} catch (RuntimeException | LinkageError e) {
 			TGGLog.LOGGER.warn("Recap: couldn't start", e);

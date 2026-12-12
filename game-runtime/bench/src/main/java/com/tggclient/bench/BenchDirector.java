@@ -113,7 +113,7 @@ final class BenchDirector {
 		result.phase = phase.name();
 		startWatchdog();
 		// A crash (System.exit) or a kill by the runner still leaves a result saying how far the run got.
-		Runtime.getRuntime().addShutdownHook(new Thread(() -> writeAfterAbort("game exited before the scenario finished"), "flintbench-exit"));
+		Runtime.getRuntime().addShutdownHook(new Thread(() -> writeAfterAbort("game exited before the scenario finished"), "tggclientbench-exit"));
 	}
 
 	/** Called at the end of every Minecraft.tick(). */
@@ -363,7 +363,7 @@ final class BenchDirector {
 	private static void closeStrayScreen(Minecraft mc, long now) {
 		Screen screen = mc.gui.screen();
 		if (mc.level != null && mc.player != null && screen != null && !(screen instanceof LevelLoadingScreen)) {
-			TGGBench.LOGGER.info("[flintbench] closing {}", describe(screen));
+			TGGBench.LOGGER.info("[tggclientbench] closing {}", describe(screen));
 			if (screen instanceof PopupScreen) {
 				popupClosed = true;
 			}
@@ -428,7 +428,7 @@ final class BenchDirector {
 		FrameRecorder frames = TGGBench.FRAMES;
 		result.segments.add(new Segment(name, now, Segment.durationNs(seconds, TGGBench.QUICK), frames.frames, frames.ticks, TGGBench.SAMPLES.count));
 		result.anchor(now, uptimeMs());
-		TGGBench.LOGGER.info("[flintbench] segment {}", name);
+		TGGBench.LOGGER.info("[tggclientbench] segment {}", name);
 	}
 
 	private static void endSegment(Minecraft mc, long now) {
@@ -452,7 +452,7 @@ final class BenchDirector {
 		phase = next;
 		phaseStartNs = now;
 		result.phase = next.name();
-		TGGBench.LOGGER.info("[flintbench] phase {}", next);
+		TGGBench.LOGGER.info("[tggclientbench] phase {}", next);
 	}
 
 	/** Ends the run: closes the open segment, writes the result once, and quits the game. */
@@ -467,14 +467,14 @@ final class BenchDirector {
 			}
 			result.anchor(System.nanoTime(), uptimeMs());
 		} catch (Throwable t) {
-			TGGBench.LOGGER.warn("[flintbench] couldn't close the last segment", t);
+			TGGBench.LOGGER.warn("[tggclientbench] couldn't close the last segment", t);
 		}
 		if (success) {
 			result.phase = Phase.DONE.name();
 		} else {
 			result.error = error;
 			result.errorStack = cause == null ? null : stackTrace(cause);
-			TGGBench.LOGGER.error("[flintbench] stopping: {}", error, cause);
+			TGGBench.LOGGER.error("[tggclientbench] stopping: {}", error, cause);
 		}
 		if (written.compareAndSet(false, true)) {
 			write();
@@ -487,9 +487,9 @@ final class BenchDirector {
 		Path out = Path.of(TGGBench.OUT).toAbsolutePath();
 		try {
 			ResultWriter.writeAtomically(out, result, TGGBench.FRAMES, TGGBench.SAMPLES, TGGBench.GC, Probe.THROTTLE_NAMES);
-			TGGBench.LOGGER.info("[flintbench] done {}", out);
+			TGGBench.LOGGER.info("[tggclientbench] done {}", out);
 		} catch (Throwable t) {
-			TGGBench.LOGGER.error("[flintbench] couldn't write {}", out, t);
+			TGGBench.LOGGER.error("[tggclientbench] couldn't write {}", out, t);
 		}
 	}
 
@@ -502,7 +502,7 @@ final class BenchDirector {
 		if (!written.compareAndSet(false, true)) {
 			return false;
 		}
-		TGGBench.LOGGER.error("[flintbench] {} (phase {})", error, result.phase);
+		TGGBench.LOGGER.error("[tggclientbench] {} (phase {})", error, result.phase);
 		result.error = error;
 		result.anchor(System.nanoTime(), uptimeMs());
 		write();
@@ -524,7 +524,7 @@ final class BenchDirector {
 			if (writeAfterAbort("timeout (client thread unresponsive)")) {
 				Runtime.getRuntime().halt(3);
 			}
-		}, "flintbench-watchdog");
+		}, "tggclientbench-watchdog");
 		thread.setDaemon(true);
 		thread.start();
 	}

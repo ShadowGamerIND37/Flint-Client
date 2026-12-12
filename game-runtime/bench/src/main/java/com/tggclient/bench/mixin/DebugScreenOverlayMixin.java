@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(DebugScreenOverlay.class)
 abstract class DebugScreenOverlayMixin {
 	@ModifyVariable(method = "logFrameDuration(J)V", at = @At("HEAD"), argsOnly = true, require = 1)
-	private long flintbench$onFrame(long frameDuration) {
+	private long tggclientbench$onFrame(long frameDuration) {
 		if (TGGBench.ENABLED) {
 			TGGBench.onFrame(frameDuration);
 		}

@@ -2,13 +2,13 @@
 // with simple Bedrock geometry drawn here (made for TGGClient's tests, no one else's art), and the skin changer's list. Never
 // bundled into production builds; nothing here is a real product. `?store=v2` adds the cosmetics and the emote wheel;
 // `?store=v2,future` also a kind TGGClient doesn't know yet. The skin changer never touches a real account: Apply only
-// records the pick (`window.__flintAppliedSkins`).
+// records the pick (`window.__tggclientAppliedSkins`).
 
 type Cube = { origin: number[]; size: number[]; uv: number[]; rotation?: number[]; pivot?: number[]; inflate?: number };
 type Bone = { name: string; parent?: string; pivot: number[]; rotation?: number[]; cubes?: Cube[] };
 
 const geometry = (id: string, bones: Bone[], tw = 32, th = 32) =>
-  JSON.stringify({ format_version: "1.12.0", "minecraft:geometry": [{ description: { identifier: `geometry.flint.${id}`, texture_width: tw, texture_height: th }, bones }] });
+  JSON.stringify({ format_version: "1.12.0", "minecraft:geometry": [{ description: { identifier: `geometry.tggclient.${id}`, texture_width: tw, texture_height: th }, bones }] });
 
 /** Placeholder models in player-model coordinates (feet at y 0, neck at 24, back at +z). */
 export const MODELS: Record<string, { geometry: string; anchor: string; frames?: number; side?: "left" | "right"; hidesCape?: boolean }> = {
@@ -94,7 +94,7 @@ export const MODELS: Record<string, { geometry: string; anchor: string; frames?:
   },
 };
 
-export const EMOTE_ANIMATION = JSON.stringify({ format_version: "1.8.0", animations: { "animation.flint.wave": { animation_length: 2, loop: false, bones: { right_arm: { rotation: { "0.0": [0, 0, 0], "1.0": [0, 0, -150], "2.0": [0, 0, 0] } } } } } });
+export const EMOTE_ANIMATION = JSON.stringify({ format_version: "1.8.0", animations: { "animation.tggclient.wave": { animation_length: 2, loop: false, bones: { right_arm: { rotation: { "0.0": [0, 0, 0], "1.0": [0, 0, -150], "2.0": [0, 0, 0] } } } } } });
 
 /** The kinds' placeholder items: [kind, name, hue]. */
 export const V2_ITEMS: [string, string, number][] = [
@@ -320,8 +320,8 @@ export async function skinLibraryCall(cmd: string, args: Record<string, any>): P
       const skin = list.find((s) => s.id === args.id);
       if (!skin) throw "TGGClient doesn't have that skin any more.";
       // A mock of Minecraft's skin API: nothing leaves the browser.
-      const w = window as unknown as { __flintAppliedSkins?: unknown[] };
-      (w.__flintAppliedSkins ??= []).push({ uuid, id: skin.id, variant: args.variant });
+      const w = window as unknown as { __tggclientAppliedSkins?: unknown[] };
+      (w.__tggclientAppliedSkins ??= []).push({ uuid, id: skin.id, variant: args.variant });
       return { name: "IconicDemon", variant: args.variant, capes: [] };
     }
   }
@@ -330,8 +330,8 @@ export async function skinLibraryCall(cmd: string, args: Record<string, any>): P
 
 /** The skin the active account wears after an Apply in the mock (devMock.ts `skin_texture`), or null. */
 export function appliedSkin(uuid: string): { dataUrl: string; model: "classic" | "slim" } | null {
-  const w = window as unknown as { __flintAppliedSkins?: { uuid: string; id: string; variant: "classic" | "slim" }[] };
-  const last = [...(w.__flintAppliedSkins ?? [])].reverse().find((a) => a.uuid === uuid);
+  const w = window as unknown as { __tggclientAppliedSkins?: { uuid: string; id: string; variant: "classic" | "slim" }[] };
+  const last = [...(w.__tggclientAppliedSkins ?? [])].reverse().find((a) => a.uuid === uuid);
   const png = last ? pngs.get(last.id) : null;
   return last && png ? { dataUrl: png, model: last.variant } : null;
 }

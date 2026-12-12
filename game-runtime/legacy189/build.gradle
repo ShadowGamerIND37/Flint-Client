@@ -1,12 +1,12 @@
 import groovy.json.JsonSlurper
 
-// Flint's game runtime for Minecraft 1.8.9 (Fabric Loader through Ornithe's intermediary). Its Minecraft-facing code is its
+// TGGClient's game runtime for Minecraft 1.8.9 (Fabric Loader through Ornithe's intermediary). Its Minecraft-facing code is its
 // own (src/main: the 26.x and 1.21.x runtimes are written against an engine ten years newer); the Minecraft-free part of the
 // shared sources (the mod model, stores, HUD placement, catalog: ../src/mc189/shared-sources.rules) is compiled in
 // unchanged through the shared-sources step (../build-logic/SharedSources), with a modern Gson relocated beside it. Runs
-// on Java 21, as the launcher gives Flint's 1.8.9 (app/src-tauri/src/runtime.rs JAVA_FOR_LINE). Reuses Flint's assets from
+// on Java 21, as the launcher gives TGGClient's 1.8.9 (app/src-tauri/src/runtime.rs JAVA_FOR_LINE). Reuses TGGClient's assets from
 // ../src/client/resources: the card pictures, the Font Awesome glyph font, the catalog and the licences.
-// The jar lands where the other lines put theirs: ../build/mc-1.8.9/libs/flint-game-runtime-<app>+1.8.9.jar.
+// The jar lands where the other lines put theirs: ../build/mc-1.8.9/libs/tgglauncher-game-runtime-<app>+1.8.9.jar.
 //   ./gradlew -p legacy189 build
 plugins {
 	id "net.fabricmc.fabric-loom-remap" version "${loom_version}"
@@ -37,7 +37,7 @@ loom {
 }
 
 configurations {
-	// Gson's published sources, compiled into this jar under Flint's own package (relocateGson).
+	// Gson's published sources, compiled into this jar under TGGClient's own package (relocateGson).
 	gsonSources {
 		canBeConsumed = false
 		transitive = false
@@ -62,7 +62,7 @@ dependencies {
 apply from: "../recap-deps.gradle"
 addRecapDependencies("compileOnly")
 
-// The tests run on the Java 1.8.9 players get: Mojang's Java 21 (java-runtime-delta), as Flint's launcher or the QA runner
+// The tests run on the Java 1.8.9 players get: Mojang's Java 21 (java-runtime-delta), as TGGClient's launcher or the QA runner
 // installed it on this computer (-Ptest_java=PATH names another java). Without one, on the build's own JDK.
 def mojangJava21 = {
 	if (project.hasProperty("test_java")) {
@@ -71,7 +71,7 @@ def mojangJava21 = {
 	def home = System.getProperty("user.home")
 	// TGGClient's data folder first; the older names remain as fallbacks for existing developer machines.
 	def bases = [System.getenv("APPDATA"), "${home}/Library/Application Support", "${home}/.local/share"].findAll { it != null }
-	def roots = bases.collectMany { base -> ["TGGClient", "Flint Client", "com.flintclient.desktop"].collect { "${base}/${it}" } } + ["${home}/TGGQA/mc-cache"]
+	def roots = bases.collectMany { base -> ["TGGClient"].collect { "${base}/${it}" } } + ["${home}/TGGQA/mc-cache"]
 	for (def root : roots.findAll { it != null }) {
 		def dir = new File(root, "runtimes/java-runtime-delta")
 		for (def platform : (dir.listFiles() ?: []).findAll { it.isDirectory() }) {
@@ -146,19 +146,19 @@ def relocateGson = tasks.register("relocateGson", Sync) {
 sourceSets.main.java.srcDir(adaptSharedSources)
 sourceSets.main.java.srcDir(relocateGson)
 sourceSets.test.java.srcDir(adaptSharedTests)
-// The shared tests read Flint's assets (the catalog, sound data, fonts) from the class path.
+// The shared tests read TGGClient's assets (the catalog, sound data, fonts) from the class path.
 sourceSets.test.resources.srcDir(new File(src, "client/resources"))
 // And the shared tests own files (the WebP decoder test files).
 sourceSets.test.resources.srcDir(new File(src, "test/resources"))
 
-// Flint's shared assets this runtime shows: the mod cards' pictures and line icons, the glyph font and its licence.
+// TGGClient's shared assets this runtime shows: the mod cards' pictures and line icons, the glyph font and its licence.
 def shared = file("../src/client/resources")
 
-// Flint's online services (Flint marks, daily rewards, short profile codes), from FLINT_SUPABASE_URL /
-// FLINT_SUPABASE_ANON_KEY at build time (as in ../ and ../legacy).
-apply from: "../flint-services.gradle"
+// TGGClient's online services (TGGClient marks, daily rewards, short profile codes), from TGGCLIENT_SUPABASE_URL /
+// TGGCLIENT_SUPABASE_ANON_KEY at build time (as in ../ and ../legacy).
+apply from: "../tggclient-services.gradle"
 
-def generatedResources = layout.buildDirectory.dir("generated/flint-resources")
+def generatedResources = layout.buildDirectory.dir("generated/tggclient-resources")
 
 // The launcher's release notes, bundled for the main menu's "What's new" card and page (as in the 26.x and 1.21.x builds).
 def generateTGGResources = tasks.register("generateTGGResources") {
@@ -170,11 +170,11 @@ def generateTGGResources = tasks.register("generateTGGResources") {
 	doLast {
 		def root = generatedResources.get().asFile
 		root.deleteDir()
-		def target = new File(root, "assets/flintclient/whats_new.json")
+		def target = new File(root, "assets/tgglauncher/whats_new.json")
 		target.parentFile.mkdirs()
 		target.text = notes.text
 		// The release covers the launcher carries (the owner's art, 480x270), for the "What's new" page; linear sampling.
-		def covers = new File(root, "assets/flintclient/textures/gui/whats_new")
+		def covers = new File(root, "assets/tgglauncher/textures/gui/whats_new")
 		covers.mkdirs()
 		(coverDir.listFiles() ?: new File[0]).sort { it.name }.each { png ->
 			def version = (png.name =~ /^tggclient-(\d+\.\d+\.\d+)-cover\.png$/)
@@ -194,54 +194,54 @@ processResources {
 	filesMatching("fabric.mod.json") {
 		expand "version": modVersion
 	}
-	// Flint's main menu: its artwork, its words (Flint's translations, the file every line ships) and the release notes.
-	from(new File(shared, "assets/flintclient/textures/gui")) {
+	// TGGClient's main menu: its artwork, its words (TGGClient's translations, the file every line ships) and the release notes.
+	from(new File(shared, "assets/tgglauncher/textures/gui")) {
 		include "menu_background.png"
 		include "menu_background.png.mcmeta"
-		into "assets/flintclient/textures/gui"
+		into "assets/tgglauncher/textures/gui"
 	}
-	from(new File(shared, "assets/flintclient")) {
+	from(new File(shared, "assets/tgglauncher")) {
 		include "tggclient-icon.png"
-		into "assets/flintclient"
+		into "assets/tgglauncher"
 	}
-	from(new File(shared, "assets/flintclient/lang")) {
+	from(new File(shared, "assets/tgglauncher/lang")) {
 		include "en_us.json"
-		into "assets/flintclient/lang"
+		into "assets/tgglauncher/lang"
 	}
 	// The shared Right Shift menu's cards: every picture (the legacy HUD's own names among them) and the line icons.
-	from(new File(shared, "assets/flintclient/textures/mods")) {
+	from(new File(shared, "assets/tgglauncher/textures/mods")) {
 		include "*.png"
-		into "assets/flintclient/textures/mods"
+		into "assets/tgglauncher/textures/mods"
 	}
-	from(new File(shared, "assets/flintclient/icons")) {
+	from(new File(shared, "assets/tgglauncher/icons")) {
 		include "cards.txt"
-		into "assets/flintclient/icons"
+		into "assets/tgglauncher/icons"
 	}
 	// Armor's warning sign (uku's Armor HUD, as on every line).
-	from(new File(shared, "assets/flintclient/textures/gui")) {
+	from(new File(shared, "assets/tgglauncher/textures/gui")) {
 		include "armor_warning.png"
-		// The Merit, Flint's daily-reward currency (the Rewards tab and the balance).
+		// The Merit, TGGClient's daily-reward currency (the Rewards tab and the balance).
 		include "merit.png"
-		into "assets/flintclient/textures/gui"
+		into "assets/tgglauncher/textures/gui"
 	}
-	// The Flint marks before Flint players' names (nametags and the player list).
-	from(new File(shared, "assets/flintclient/textures/font")) {
+	// The TGGClient marks before TGGClient players' names (nametags and the player list).
+	from(new File(shared, "assets/tgglauncher/textures/font")) {
 		include "tag_*.png"
-		into "assets/flintclient/textures/font"
+		into "assets/tgglauncher/textures/font"
 	}
-	// The icon font, and Flint's own typefaces for the font setting ("Flint Default" Nunito and "Gothic" Grenze Gotisch; platform/TrueTypeText draws them).
-	from(new File(shared, "assets/flintclient/font")) {
+	// The icon font, and TGGClient's own typefaces for the font setting ("TGGClient Default" Nunito and "Gothic" Grenze Gotisch; platform/TrueTypeText draws them).
+	from(new File(shared, "assets/tgglauncher/font")) {
 		include "fa-solid-900.ttf"
 		include "nunitosans-*.ttf"
 		include "outfit-bold.ttf"
 		include "inter-semibold.ttf"
 		include "grenzegotisch.ttf"
-		into "assets/flintclient/font"
+		into "assets/tgglauncher/font"
 	}
 	// The shared Right Shift catalog (cards, sections, rows), which the shared model in this jar reads.
-	from(new File(shared, "assets/flintclient/rshift")) {
+	from(new File(shared, "assets/tgglauncher/rshift")) {
 		include "catalog.json"
-		into "assets/flintclient/rshift"
+		into "assets/tgglauncher/rshift"
 	}
 	// Every licence of what the shared sources adapt (the glyph font's among them), and Gson's.
 	from(new File(shared, "META-INF/licenses")) {
@@ -252,7 +252,7 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach {
 	it.options.encoding = "UTF-8"
-	// Java 21: the shared sources are Java 21 code, and the launcher runs Flint's 1.8.9 on Mojang's Java 21.
+	// Java 21: the shared sources are Java 21 code, and the launcher runs TGGClient's 1.8.9 on Mojang's Java 21.
 	it.options.release = 21
 }
 
@@ -264,7 +264,7 @@ java {
 
 jar {
 	from("../../LICENSE") {
-		rename { "LICENSE_flintclient" }
+		rename { "LICENSE_tgglauncher" }
 	}
 }
 

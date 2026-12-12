@@ -8,7 +8,7 @@ export type NewsRelease = { version: string; date: string; title: string; summar
 
 const VERSION = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const RELEASES = "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v";
+const RELEASES = "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v";
 
 export function releasePage(note: { version: string }): string | null {
   return VERSION.test(note.version) ? `${RELEASES}${note.version}` : null;

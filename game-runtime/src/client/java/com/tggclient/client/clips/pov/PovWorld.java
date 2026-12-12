@@ -19,7 +19,7 @@ import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
 /**
- * A clip's world (the {@code .flintworld} sidecar): the chunks around the fight as they were when the clip was saved (each
+ * A clip's world (the {@code .tggclientworld} sidecar): the chunks around the fight as they were when the clip was saved (each
  * one the Minecraft line's own encoded chunk-with-light data, opaque here), and every block change in them since the clip
  * started. Rolling the changes back gives the world at the clip's first moment exactly; replaying them forward follows it.
  *

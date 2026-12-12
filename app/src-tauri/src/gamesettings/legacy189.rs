@@ -524,7 +524,7 @@ mod tests {
             ("key_key.swapOffhand", Val::Text("key.keyboard.f".into())),
             ("key_key.jump", Val::Text("key.keyboard.65".into())),
             ("key_key.jump", Val::Text("key.keyboard.world.1".into())),
-            ("key_key.flintclient.control_center", Val::Text("key.keyboard.right.shift".into())),
+            ("key_key.tgglauncher.control_center", Val::Text("key.keyboard.right.shift".into())),
             ("soundCategory_voice", Val::Num(0.5)),
             ("renderClouds", Val::Text("sometimes".into())),
             ("lang", Val::Text("EN-us".into())),

@@ -358,7 +358,7 @@ async fn signing_out_revokes_the_session_and_forgets_the_copy() {
 }
 
 #[tokio::test]
-async fn removing_an_account_from_flint_forgets_its_store_session() {
+async fn removing_an_account_from_tggclient_forgets_its_store_session() {
     let rig = rig().await;
     rig.sign_in(STEVE).await;
     rig.view(STEVE).await;
@@ -386,7 +386,7 @@ async fn a_browser_sign_in_is_approved_only_for_a_code_waiting_for_it() {
 }
 
 #[tokio::test]
-async fn a_code_from_another_store_is_refused_naming_the_store_this_flint_uses() {
+async fn a_code_from_another_store_is_refused_naming_the_store_this_tggclient_uses() {
     // The live Store and staging keep their codes in separate databases: a code the staging website shows waits only there,
     // so a launcher connected to the live Store can't approve it, and leaves it waiting.
     let live = rig().await;
@@ -520,7 +520,7 @@ fn the_game_handoff_names_the_store_and_carries_nothing_private() {
     let dir = TestDir::new();
     let state = AppState::for_tests(dir.0.clone());
     handoff::write(&state, "p1").unwrap();
-    let written: Value = read_json(&state.paths.profile_dir("p1").join(".flint-store.json"));
+    let written: Value = read_json(&state.paths.profile_dir("p1").join(".tggclient-store.json"));
     assert_eq!(
         written,
         json!({ "schema": 1, "contractVersion": 1, "storeBaseUrl": "https://tgglauncher.netlify.app", "publicCosmeticsUrl": "https://tgglauncher.netlify.app/api/v1/players/cosmetics/", "equipRevision": 0,
@@ -529,7 +529,7 @@ fn the_game_handoff_names_the_store_and_carries_nothing_private() {
     handoff::equip_changed(&state);
     assert!(state.store.equip_revision.load(Ordering::SeqCst) > 0);
     // Not running: its file isn't rewritten.
-    assert_eq!(read_json::<Value>(&state.paths.profile_dir("p1").join(".flint-store.json"))["equipRevision"], 0);
+    assert_eq!(read_json::<Value>(&state.paths.profile_dir("p1").join(".tggclient-store.json"))["equipRevision"], 0);
 }
 
 // ---------- against a real local Store ----------
@@ -584,13 +584,13 @@ async fn changed_since(state: &AppState, uuid: &str, since: i64) -> i64 {
 
 /// The launcher against a real local Store (`next dev`, PGlite test database, payment simulator on) with this test's fake
 /// Mojang as its `MOJANG_SESSION_SERVER`. Opt-in; see docs/STORE-INTEGRATION.md for the exact setup:
-/// `FLINT_E2E_STORE=http://localhost:3214 FLINT_E2E_MOJANG_PORT=3299 cargo test e2e_against_a_local_store -- --ignored`
+/// `TGGCLIENT_E2E_STORE=http://localhost:3214 TGGCLIENT_E2E_MOJANG_PORT=3299 cargo test e2e_against_a_local_store -- --ignored`
 #[tokio::test]
 #[ignore = "needs a local Store dev server: docs/STORE-INTEGRATION.md"]
 async fn e2e_against_a_local_store() {
-    let store = std::env::var("FLINT_E2E_STORE").ok().and_then(|s| store_origin(&s)).expect("FLINT_E2E_STORE: the local Store's address");
+    let store = std::env::var("TGGCLIENT_E2E_STORE").ok().and_then(|s| store_origin(&s)).expect("TGGCLIENT_E2E_STORE: the local Store's address");
     assert!(store.host_str().is_some_and(|h| h == "localhost" || h == "127.0.0.1"), "a local Store only");
-    let port: u16 = std::env::var("FLINT_E2E_MOJANG_PORT").ok().and_then(|p| p.parse().ok()).expect("FLINT_E2E_MOJANG_PORT");
+    let port: u16 = std::env::var("TGGCLIENT_E2E_MOJANG_PORT").ok().and_then(|p| p.parse().ok()).expect("TGGCLIENT_E2E_MOJANG_PORT");
     let mojang = Fake::start_on(port).await;
     let dir = TestDir::new();
     let mut state = AppState::for_tests(dir.0.clone());
@@ -692,7 +692,7 @@ async fn e2e_against_a_local_store() {
 
 /// A code shown by one Store, approved through a launcher connected to another, against two real local Stores (two
 /// `next dev` servers, each with its own PGlite database, as the live Store and staging each have their own database). Opt-in:
-/// `FLINT_E2E_STORE=http://localhost:3214 FLINT_E2E_OTHER_STORE=http://localhost:3215 FLINT_E2E_MOJANG_PORT=3299 cargo test --lib e2e_a_code_from_another_store -- --ignored`
+/// `TGGCLIENT_E2E_STORE=http://localhost:3214 TGGCLIENT_E2E_OTHER_STORE=http://localhost:3215 TGGCLIENT_E2E_MOJANG_PORT=3299 cargo test --lib e2e_a_code_from_another_store -- --ignored`
 #[tokio::test]
 #[ignore = "needs two local Store dev servers: docs/STORE-INTEGRATION.md"]
 async fn e2e_a_code_from_another_store_is_not_approved_there() {
@@ -701,9 +701,9 @@ async fn e2e_a_code_from_another_store_is_not_approved_there() {
         assert!(store.host_str().is_some_and(|h| h == "localhost" || h == "127.0.0.1"), "a local Store only");
         store
     };
-    let (first, second) = (local("FLINT_E2E_STORE"), local("FLINT_E2E_OTHER_STORE"));
+    let (first, second) = (local("TGGCLIENT_E2E_STORE"), local("TGGCLIENT_E2E_OTHER_STORE"));
     assert_ne!(first, second, "two different Stores");
-    let port: u16 = std::env::var("FLINT_E2E_MOJANG_PORT").ok().and_then(|p| p.parse().ok()).expect("FLINT_E2E_MOJANG_PORT");
+    let port: u16 = std::env::var("TGGCLIENT_E2E_MOJANG_PORT").ok().and_then(|p| p.parse().ok()).expect("TGGCLIENT_E2E_MOJANG_PORT");
     let mojang = Fake::start_on(port).await;
     let steve = e2e_uuid();
     let name = format!("E2eSteve{}", &steve[..4]);
@@ -741,7 +741,7 @@ async fn e2e_a_code_from_another_store_is_not_approved_there() {
 
 #[test]
 fn access_token_only_for_development_builds_pointed_away_from_production() {
-    let staging = Url::parse("https://flint-store-website-preview.example.workers.dev").unwrap();
+    let staging = Url::parse("https://tggclient-store-website-preview.example.workers.dev").unwrap();
     let production = Url::parse(PRODUCTION_STORE).unwrap();
     let both = || (Some("id.access".to_owned()), Some("s3cret".to_owned()));
     let (id, secret) = both();
@@ -760,7 +760,7 @@ fn access_token_only_for_development_builds_pointed_away_from_production() {
 // ---------- the Store in the game (game.rs) ----------
 
 #[tokio::test]
-async fn a_game_lists_wears_and_pictures_the_accounts_items_through_flint() {
+async fn a_game_lists_wears_and_pictures_the_accounts_items_through_tggclient() {
     let rig = rig().await;
     assert_eq!(game::cosmetics(&rig.state, STEVE).await.unwrap_err(), game::SIGN_IN_IN_APP, "no Store session: sign in in the app");
     rig.sign_in(STEVE).await;
@@ -1262,7 +1262,7 @@ async fn a_3d_cosmetics_files_are_used_only_when_they_match_the_stores_hash_and_
 #[tokio::test]
 async fn the_emote_wheel_is_the_stores_and_a_game_sees_it() {
     let rig = rig().await;
-    const DANCE: &[u8] = br#"{"format_version":"1.8.0","animations":{"animation.flint.dance":{"animation_length":2}}}"#;
+    const DANCE: &[u8] = br#"{"format_version":"1.8.0","animations":{"animation.tggclient.dance":{"animation_length":2}}}"#;
     let thumbnail = png(512, 512, "dance");
     let dance = rig.fake.with(|w| {
         w.v2 = true;
@@ -1327,7 +1327,7 @@ async fn a_3d_cosmetics_files_come_from_the_cdn_first_and_the_shared_cache() {
 // ---------- badges (`GET /me/` badges/badge, `PUT /me/badge/`) ----------
 
 #[tokio::test]
-async fn badges_today_s_store_has_none_the_flint_mark_only() {
+async fn badges_today_s_store_has_none_the_tggclient_mark_only() {
     let rig = rig().await;
     rig.sign_in(STEVE).await;
     let shown = badges::list(&rig.state, STEVE).await.unwrap();

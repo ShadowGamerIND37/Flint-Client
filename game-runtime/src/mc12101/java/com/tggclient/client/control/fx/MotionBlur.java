@@ -30,7 +30,7 @@ import org.lwjgl.system.MemoryStack;
 /**
  * Motion Blur on Minecraft 1.21.1, exactly as on the other lines: Smooth (AFKZ Motion Blur's trail, fading by time) and Natural
  * (Natural Motion Blur's velocity blur; the rules: {@link BlurRules} and {@link NmbTiming}), with the same settings. 1.21.1 has no
- * GPU pass objects, so the same shaders run as plain OpenGL programs ({@code assets/flintclient/shaders/gl}): each pass draws one
+ * GPU pass objects, so the same shaders run as plain OpenGL programs ({@code assets/tgglauncher/shaders/gl}): each pass draws one
  * screen-covering triangle into a texture of TGGClient's own (reading Minecraft's colour and depth textures, never drawing into a
  * texture it reads) and that texture is copied back onto the world image with one framebuffer blit.
  *

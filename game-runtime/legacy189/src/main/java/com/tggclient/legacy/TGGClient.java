@@ -195,7 +195,7 @@ public final class TGGClient {
 		} catch (RuntimeException | LinkageError e) {
 			LOG.warn("TGGClient: looking after the game's folders stopped", e);
 		}
-		// Resource packs the TGGClient app added while the game runs, shown at once (.flint-packs.json, looked at once a second).
+		// Resource packs the TGGClient app added while the game runs, shown at once (.tggclient-packs.json, looked at once a second).
 		LivePacks189.tick(mc);
 		// Instant Swap: nothing unless a swap is going on (the Library closed after a mod changed, or this is a standby game).
 		try {

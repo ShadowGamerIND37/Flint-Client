@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "flintqa",
+  "id": "tggclientqa",
   "version": "${version}",
   "name": "TGG Client QA Tour",
-  "description": "Dev-only QA driver: runs a scripted tour of TGG Client's screens and records screenshots. Inert unless -Dflintqa.script is set. Never shipped.",
+  "description": "Dev-only QA driver: runs a scripted tour of TGG Client's screens and records screenshots. Inert unless -Dtggclientqa.script is set. Never shipped.",
   "authors": [
     "TGGClient Team"
   ],
@@ -16,11 +16,11 @@
   },
   "mixins": [
     {
-      "config": "flintqa.mixins.json",
+      "config": "tggclientqa.mixins.json",
       "environment": "client"
     },
     {
-      "config": "flintqa.version.mixins.json",
+      "config": "tggclientqa.version.mixins.json",
       "environment": "client"
     }
   ],

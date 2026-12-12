@@ -45,7 +45,7 @@ class WaypointShareTest {
 	void theClickCommandCarriesEverything() {
 		WaypointShare.Found f = new WaypointShare.Found("My base", 1, 2, 3, null);
 		String command = WaypointShare.command(f, "minecraft:overworld", "x");
-		assertEquals("flintwaypoint add minecraft:overworld 1 2 3 My base", command);
+		assertEquals("tggclientwaypoint add minecraft:overworld 1 2 3 My base", command);
 		WaypointShare.Found back = WaypointShare.parseCommand("/" + command);
 		assertNotNull(back);
 		assertEquals("My base", back.name());

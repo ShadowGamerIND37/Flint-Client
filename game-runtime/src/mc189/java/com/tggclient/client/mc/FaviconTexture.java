@@ -16,7 +16,7 @@ public final class FaviconTexture implements AutoCloseable {
 
 	public static FaviconTexture forServer(TextureManager textures, String address) {
 		String safe = address.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9._-]", "_");
-		return new FaviconTexture(Identifier.fromNamespaceAndPath("flintclient", "servers/" + safe + "/" + Integer.toHexString(address.hashCode()) + "/icon"));
+		return new FaviconTexture(Identifier.fromNamespaceAndPath("tgglauncher", "servers/" + safe + "/" + Integer.toHexString(address.hashCode()) + "/icon"));
 	}
 
 	public void upload(NativeImage image) {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Makes the interface's JPEG and PNG pictures smaller without changing a single pixel, before they go into the app
-// (every picture in src/assets is embedded in flint-app.exe).
+// (every picture in src/assets is embedded in tggclient-app.exe).
 //
 //   node scripts/optimize-images.mjs src/assets/wallpapers/*.jpg src/assets/news/*.png …   (prints what it would save)
 //   node scripts/optimize-images.mjs --write <files>                                       (replaces them)

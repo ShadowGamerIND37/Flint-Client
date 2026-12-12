@@ -6,7 +6,7 @@ import { parseAnimation, poseAt } from "./bedrockAnimation.ts";
 const file = JSON.stringify({
   format_version: "1.8.0",
   animations: {
-    "animation.flint.pet.idle": {
+    "animation.tggclient.pet.idle": {
       loop: true,
       animation_length: 4,
       bones: {

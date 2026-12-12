@@ -76,8 +76,8 @@ public abstract class MultiplayerScreenMixin extends Screen {
 		} else {
 			tgg$problem = switch (ServerShortcuts.pin(server.name, server.ip)) {
 				case ADDED, ALREADY_PINNED -> null;
-				case FULL -> Component.translatable("flintclient.quickplay.full", QuickPlay.MAX).getString();
-				case INVALID -> Component.translatable("flintclient.quickplay.invalid").getString();
+				case FULL -> Component.translatable("tgglauncher.quickplay.full", QuickPlay.MAX).getString();
+				case INVALID -> Component.translatable("tgglauncher.quickplay.invalid").getString();
 			};
 			tgg$problemAt = System.currentTimeMillis();
 		}
@@ -117,7 +117,7 @@ public abstract class MultiplayerScreenMixin extends Screen {
 		tgg$problem = null;
 		boolean pinned = server != null && ServerShortcuts.pinned(server.ip);
 		boolean small = button.getWidth() < SHORT_BELOW;
-		button.message = Component.translatable(small ? (pinned ? "flintclient.quickplay.remove.short" : "flintclient.quickplay.add.short")
-			: pinned ? "flintclient.quickplay.remove" : "flintclient.quickplay.add").getString();
+		button.message = Component.translatable(small ? (pinned ? "tgglauncher.quickplay.remove.short" : "tgglauncher.quickplay.add.short")
+			: pinned ? "tgglauncher.quickplay.remove" : "tgglauncher.quickplay.add").getString();
 	}
 }

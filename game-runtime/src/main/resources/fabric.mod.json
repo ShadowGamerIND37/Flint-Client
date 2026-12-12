@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "flintclient",
+  "id": "tgglauncher",
   "version": "${version}",
   "name": "TGGClient",
-  "icon": "assets/flintclient/tggclient-icon.png",
+  "icon": "assets/tgglauncher/tggclient-icon.png",
   "description": "TGGClient's in-game runtime: the TGGClient main menu. Fast where it matters.",
   "authors": [
     "TGGClient Team"
@@ -23,20 +23,20 @@
   },
   "mixins": [
     {
-      "config": "flintclient.client.mixins.json",
+      "config": "tgglauncher.client.mixins.json",
       "environment": "client"
     },
     {
-      "config": "flintclient.version.mixins.json",
+      "config": "tgglauncher.version.mixins.json",
       "environment": "client"
     },
     {
-      "config": "flintclient.thirdparty.mixins.json",
+      "config": "tgglauncher.thirdparty.mixins.json",
       "environment": "client"
     }
   ],
   "custom": {
-    "flintclient:builtFor": "${builtFor}"
+    "tgglauncher:builtFor": "${builtFor}"
   },
   "depends": {
     "fabricloader": ">=0.19.5",

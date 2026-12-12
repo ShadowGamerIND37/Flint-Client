@@ -9,7 +9,7 @@ services; their availability and policies are controlled by those service operat
 ## Build downloads
 
 There is no published TGGClient release yet. For a Windows test installer, use the
-[Windows beta build workflow](https://github.com/ShadowGamerIND37/Flint-Client/actions/workflows/windows-beta.yml).
+[Windows beta build workflow](https://github.com/ShadowGamerIND37/TGGClient/actions/workflows/windows-beta.yml).
 After a successful run, download the `tggclient-windows-beta` artifact from the run summary. Test builds are unsigned and may
 show a Windows SmartScreen warning. If the build has no launch-attestation key, TGGClient-specific in-game features are disabled by
 the runtime's integrity check.

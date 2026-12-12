@@ -35,12 +35,12 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * One sound engine ("basic"): its scan settings and its parts (dimensions, regions, sound collections, sound categories,
- * block groups, features), read from {@code assets/flintclient/ambientsounds/<engine>/}, so a resource pack can add to or
+ * block groups, features), read from {@code assets/tgglauncher/ambientsounds/<engine>/}, so a resource pack can add to or
  * replace any of them as with the mod. Ticks the regions in and out and the sounds' fades. Adapted from AmbientSounds'
  * {@code AmbientEngine} (LGPL-3.0, CreativeMD).
  */
 final class AmbientEngine {
-	static final String NAMESPACE = "flintclient";
+	static final String NAMESPACE = "tgglauncher";
 	static final String ROOT = "ambientsounds";
 	static final Gson GSON = new GsonBuilder()
 		.registerTypeAdapter(Identifier.class, (JsonDeserializer<Identifier>) (json, type, context) -> Identifier.parse(json.getAsString()))

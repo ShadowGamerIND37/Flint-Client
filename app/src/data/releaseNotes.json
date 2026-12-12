@@ -1,8 +1,20 @@
 [
   {
+    "version": "1.0.16",
+    "date": "2026-12-07",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.16",
+    "title": "TGGClient has a new home",
+    "summary": "The launcher, game runtime, website and release pipeline now use TGGClient branding and the renamed public GitHub repository.",
+    "points": [
+      "Updated release, updater, website, security and download links to github.com/ShadowGamerIND37/TGGClient.",
+      "Standardized desktop bundle, keychain and profile-pack identifiers on TGGClient.",
+      "Removed Flint-specific local compatibility behavior; existing Flint install data is not migrated automatically."
+    ]
+  },
+  {
     "version": "1.0.15",
     "date": "2026-12-07",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.15",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.15",
     "title": "Official version artwork across the launcher",
     "summary": "The launcher now uses each Minecraft version's official artwork in version and profile side panels, with the separate thumbnail images removed. Runtime compatibility overlays and the lowercase mention test are also refreshed for the TGGClient rebrand.",
     "points": [
@@ -14,7 +26,7 @@
   {
     "version": "1.0.13",
     "date": "2026-12-07",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.13",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.13",
     "title": "Fix launcher self-updates",
     "summary": "Windows releases now publish the signed update package the launcher needs to check, download and install updates automatically.",
     "points": [
@@ -26,7 +38,7 @@
   {
     "version": "1.0.12",
     "date": "2026-12-07",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.12",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.12",
     "title": "Waypoints you can move and share",
     "summary": "A more reliable waypoint menu, brighter new waypoint beams and portable waypoint lists for moving places between worlds.",
     "points": [
@@ -38,7 +50,7 @@
   {
     "version": "1.0.11",
     "date": "2026-12-07",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.11",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.11",
     "title": "Free cosmetics and a refreshed screenshot gallery",
     "summary": "An original offline cosmetic collection, a more complete in-game screenshot gallery, Quick Play in Right Shift, and restored Recap capture.",
     "points": [
@@ -51,7 +63,7 @@
   {
     "version": "1.0.10",
     "date": "2026-12-07",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.10",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.10",
     "title": "Minecraft cosmetics restored",
     "summary": "The in-game Cosmetics window now loads the full wardrobe again, with the cape view preserved on older Minecraft versions.",
     "points": [
@@ -63,7 +75,7 @@
   {
     "version": "1.0.9",
     "date": "2026-12-07",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.9",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.9",
     "title": "TGGClient, without the Store",
     "summary": "The Store is retired. Keep using bundled free skins, your local skin library and free daily rewards without Store accounts or purchases.",
     "points": [
@@ -76,7 +88,7 @@
   {
     "version": "1.0.8",
     "date": "2026-12-07",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.8",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.8",
     "title": "Offline identity skins and Minecraft 26.4 artwork",
     "summary": "Use a local skin with an offline identity, see custom Minecraft 26.4 Deep Freeze artwork, and receive refreshed game-runtime mods.",
     "points": [
@@ -88,7 +100,7 @@
   {
     "version": "1.0.7",
     "date": "2026-12-07",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.7",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.7",
     "title": "Official Minecraft artwork for Home",
     "summary": "Home now follows the selected Minecraft version with official update artwork, alongside freshly built TGGClient runtimes for supported versions.",
     "points": [
@@ -99,7 +111,7 @@
   {
     "version": "1.0.6",
     "date": "2026-12-07",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.6",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.6",
     "title": "Fix TGGClient in-game menu activation",
     "summary": "Restores launch verification for TGGClient and updates the bundled runtime for supported Fabric profiles.",
     "points": [
@@ -110,7 +122,7 @@
   {
     "version": "1.0.5",
     "date": "2026-12-01",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.5",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.5",
     "title": "A new look, Vulkan, dozens of new mod features and the TGGClient Store",
     "summary": "The biggest TGGClient update so far: a calmer, cleaner launcher, the TGGClient Store in game and in the launcher, Minecraft’s own font in a sharper Right Shift menu, dozens of new mod features on every version from 1.8.9 to 26.3, Vulkan by default on 26.3 and 26.2, and a long list of fixes.",
     "points": [
@@ -201,7 +213,7 @@
   {
     "version": "1.0.4",
     "date": "2026-11-12",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.4",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.4",
     "title": "Install mods in game, Cosmetics v2, new themes and CurseForge",
     "summary": "Find and install mods, resource packs and shaders from inside the game, with no restart. Cosmetics get a new look with wings, hats, auras, pets, shields, gloves and emotes, six new themes arrive, and CurseForge, Minecraft 1.19, real-time Friends and smooth screen sharing join in.",
     "points": [
@@ -222,7 +234,7 @@
           "Settings, Minecraft: TGGClient FPS mods. On, new profiles start with Sodium, Lithium, FerriteCore, ImmediatelyFast, Entity Culling and Dynamic FPS where the version supports them. Off, new profiles start empty.",
           "A cleaner Update button: just the version and its name, then one click to update.",
           "A new sign-in card on Home, and News lists 1.0.3 and newer.",
-          "Discord: Rich Presence has a Website button, and the community invite is discord.gg/flintclient.",
+          "Discord: Rich Presence has a Website button, and the community invite is discord.gg/tggclient.",
           "A smaller download.",
           "Downloads: a Clear all button empties the download history (your files stay).",
           "On 1.8.9 the Library shows only mods made for TGGClient's 1.8.9 (Ornithe) and adds the libraries they need."
@@ -313,7 +325,7 @@
   {
     "version": "1.0.3",
     "date": "2026-11-07",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.3",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.3",
     "title": "Real elytra wings, smooth motion blur and instant cape changes",
     "summary": "Your TGGClient cape now covers Minecraft's own elytra wings, Motion Blur is rebuilt to be smooth and safe with shader packs, cape changes show the moment you pick them, and every part of the main menu can be made bigger or smaller. Esc and E always work right after the Right Shift menu, and Daily Rewards has a cleaner screen.",
     "points": [
@@ -421,7 +433,7 @@
   {
     "version": "1.0.2",
     "date": "2026-11-06",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.2",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.2",
     "title": "Your cape on your elytra, and smoother capes",
     "summary": "Your TGGClient Store cape now covers your elytra wings, animated with it, as the TGGClient Store previews it. Change what you wear from the Right Shift menu without leaving your server, Wavy Capes moves like a real cloak, and TGGClient tells you when another cape mod can hide your cape.",
     "points": [
@@ -436,7 +448,7 @@
   {
     "version": "1.0.1",
     "date": "2026-11-08",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.1",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.1",
     "title": "First public release",
     "summary": "The first general release: TGGClient Friends and TGGClient capes inside Minecraft on every version, a redesigned Store page, a smaller and faster launcher, and fixes for the bugs players told us about.",
     "points": [
@@ -519,7 +531,7 @@
   {
     "version": "0.9.1",
     "date": "2026-11-04",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v0.9.1",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v0.9.1",
     "title": "Friends",
     "summary": "Add your friends, see who's online and chat in TGGClient, now in 17 languages, plus profiles from other launchers, Update all and a calmer Music Player.",
     "points": [
@@ -541,7 +553,7 @@
   {
     "version": "0.5.5",
     "date": "2026-11-01",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v0.5.5",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v0.5.5",
     "title": "Your profiles, your icons",
     "summary": "Your profiles in the sidebar with icons of their own, any tile color, UHC Overlay items as rows of their own, and a TNT timer that stays above the TNT.",
     "points": [
@@ -558,7 +570,7 @@
   {
     "version": "0.5.3",
     "date": "2026-11-01",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v0.5.3",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v0.5.3",
     "title": "Any color, any item",
     "summary": "A full color picker for every color setting, UHC Overlay for any item, and the new TGGClient menu on every version.",
     "points": [
@@ -574,7 +586,7 @@
   {
     "version": "0.5.2",
     "date": "2026-10-18",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v0.5.2",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v0.5.2",
     "title": "A cleaner right-click",
     "summary": "Right-clicking in TGGClient no longer opens the browser menu.",
     "points": [
@@ -585,7 +597,7 @@
   {
     "version": "0.5.1",
     "date": "2026-10-17",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v0.5.1",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v0.5.1",
     "title": "TGGClient on Windows",
     "summary": "The first TGGClient build for Windows, plus artwork for every version.",
     "points": [
@@ -598,7 +610,7 @@
   {
     "version": "0.5.0",
     "date": "2026-10-16",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v0.5.0",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v0.5.0",
     "title": "TGGClient for Minecraft 26.3",
     "summary": "The first public TGGClient for Minecraft 26.3.",
     "points": [
@@ -611,7 +623,7 @@
   {
     "version": "0.4.0",
     "date": "2026-10-14",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v0.4.0",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v0.4.0",
     "title": "TGGClient, now inside Minecraft",
     "summary": "TGGClient's own menu, now in Minecraft 26.3.",
     "points": [
@@ -624,7 +636,7 @@
   {
     "version": "0.3.0",
     "date": "2026-10-12",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v0.3.0",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v0.3.0",
     "title": "A calmer, more complete TGGClient",
     "summary": "Home, Profiles and Skins rebuilt around real account and profile data.",
     "points": [
@@ -637,7 +649,7 @@
   {
     "version": "0.2.0",
     "date": "2026-10-11",
-    "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v0.2.0",
+    "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v0.2.0",
     "title": "A new TGGClient",
     "summary": "Guided first-run setup with Microsoft sign-in.",
     "points": [

@@ -17,7 +17,7 @@ group = project.maven_group
 
 // The Minecraft version the tour runs in: 26.3 by default, another with -Pminecraft_version=26.2 (as the runtime's own build).
 // The few version-specific pieces (keys: 26.3 is SDL, 26.2 GLFW) live in src/mc263 or src/mc262 (1.19.2: src/mc11902, which
-// 1.19's src/mc11900 builds on); other versions build in build/mc-<version> and name their jar flint-qa-1.0.0+<version>.jar.
+// 1.19's src/mc11900 builds on); other versions build in build/mc-<version> and name their jar tggclient-qa-1.0.0+<version>.jar.
 def mcVersion = project.minecraft_version
 def mainLine = mcVersion == "26.3"
 def mcLine = mcVersion.startsWith("26.1") ? "26.1" : mcVersion
@@ -91,7 +91,7 @@ if (obfuscated) {
 if (obfuscated) {
 	// 1.21.x and 1.19.x run under intermediary names, but the tour names Minecraft's classes and members as Mojang does
 	// (expect-screen ChatScreen, option fov, a handler's private method): every class, and the members of the classes it
-	// reaches by reflection, from Loom's mappings into flintqa-names.tsv (QaNames reads it). Entity and Player: QaElytra's
+	// reaches by reflection, from Loom's mappings into tggclientqa-names.tsv (QaNames reads it). Entity and Player: QaElytra's
 	// shared flag and skin-parts data; Minecraft: also 1.19.x's frame count and user API service.
 	def reflected = ["net/minecraft/client/Options", "net/minecraft/client/OptionInstance", "net/minecraft/client/MouseHandler",
 		"net/minecraft/client/KeyboardHandler", "net/minecraft/client/Minecraft", "net/minecraft/client/gui/components/ChatComponent",
@@ -121,7 +121,7 @@ if (obfuscated) {
 					out.append(p[1]).append('\t').append(owner).append('\t').append(p[3 + to]).append('\t').append(p[3 + from]).append('\n')
 				}
 			}
-			def file = namesDir.get().file("flintqa-names.tsv").asFile
+			def file = namesDir.get().file("tggclientqa-names.tsv").asFile
 			file.parentFile.mkdirs()
 			file.setText(out.toString(), "UTF-8")
 		}

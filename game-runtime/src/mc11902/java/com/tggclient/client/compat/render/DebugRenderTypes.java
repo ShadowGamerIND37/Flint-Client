@@ -13,9 +13,9 @@ import net.minecraft.client.renderer.RenderType;
  * composite render types do.
  */
 public final class DebugRenderTypes extends RenderType {
-	private static final RenderType DEBUG_QUADS = new DebugRenderTypes("flint_debug_quads", VertexFormat.Mode.QUADS,
+	private static final RenderType DEBUG_QUADS = new DebugRenderTypes("tggclient_debug_quads", VertexFormat.Mode.QUADS,
 		new RenderStateShard[] {POSITION_COLOR_SHADER, TRANSLUCENT_TRANSPARENCY, LEQUAL_DEPTH_TEST, NO_CULL, COLOR_DEPTH_WRITE});
-	private static final RenderType DEBUG_FILLED_BOX = new DebugRenderTypes("flint_debug_filled_box", VertexFormat.Mode.TRIANGLE_STRIP,
+	private static final RenderType DEBUG_FILLED_BOX = new DebugRenderTypes("tggclient_debug_filled_box", VertexFormat.Mode.TRIANGLE_STRIP,
 		new RenderStateShard[] {POSITION_COLOR_SHADER, TRANSLUCENT_TRANSPARENCY, LEQUAL_DEPTH_TEST, NO_CULL, VIEW_OFFSET_Z_LAYERING, COLOR_DEPTH_WRITE});
 
 	private DebugRenderTypes(String name, VertexFormat.Mode mode, RenderStateShard[] shards) {

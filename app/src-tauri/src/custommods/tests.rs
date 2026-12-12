@@ -156,8 +156,8 @@ fn files_that_arent_fabric_mods_are_refused_with_the_reason() {
         ("broken.jar", b"PK\x03\x04 truncated".to_vec(), "readable"),
         ("bad.jar", fabric("{ \"id\": "), "fabric.mod.json can't be read"),
         ("pack.zip", jar_bytes(&[("pack.mcmeta", b"{}")]), "Fabric mod .jar files, resource packs and shader packs"),
-        ("flint-runtime.jar", fabric(r#"{ "id": "flintclient" }"#), "TGGClient's own"),
-        ("sneaky.jar", fabric(r#"{ "id": "flintclient" }"#), "TGGClient's own"),
+        ("tggclient-runtime.jar", fabric(r#"{ "id": "tgglauncher" }"#), "TGGClient's own"),
+        ("sneaky.jar", fabric(r#"{ "id": "tgglauncher" }"#), "TGGClient's own"),
     ] {
         let r = add_one(&write(&src, name, &bytes), &place(&mods, &t, &[]));
         assert_eq!(r.status, "refused", "{name}");
@@ -174,12 +174,12 @@ fn nothing_the_player_had_is_deleted() {
     let mods = dir.0.join("mods");
     let src = dir.0.join("src");
     let t = target("26.3", "0.20.1");
-    // A hand-added file of the same name with other bytes: kept aside in .flint-replaced.
+    // A hand-added file of the same name with other bytes: kept aside in .tggclient-replaced.
     write(&mods, "zoom.jar", &fabric(r#"{ "id": "zoomold", "version": "1" }"#));
     let r = add_one(&write(&src, "zoom.jar", &fabric(r#"{ "id": "zoom", "version": "2" }"#)), &place(&mods, &t, &[]));
     assert_eq!(r.status, "added");
     assert!(mods.join(REPLACED).join("zoom.jar").is_file(), "the older one is kept");
-    assert!(r.notes.iter().any(|n| n.contains(".flint-replaced")), "{:?}", r.notes);
+    assert!(r.notes.iter().any(|n| n.contains(".tggclient-replaced")), "{:?}", r.notes);
     // A file TGGClient installed under the same name stays; the new one takes a free name.
     write(&mods, "sodium.jar", &fabric(r#"{ "id": "sodium", "version": "1" }"#));
     let tracked = vec!["sodium.jar".to_owned()];
@@ -251,8 +251,8 @@ fn play_names_the_players_jars_fabric_would_stop_at() {
     write(&mods, "quilt.jar", &jar_bytes(&[("quilt.mod.json", b"{}")]));
     write(&mods, "lib.jar", &jar_bytes(&[("x/Y.class", &class(21))]));
     write(&mods, "off.jar.disabled", &fabric(r#"{ "id": "off", "depends": { "minecraft": "1.20.1" } }"#));
-    write(&mods, "flint-installed.jar", &fabric(r#"{ "id": "fi", "depends": { "minecraft": "1.20.1" } }"#));
-    let tracked = ["flint-installed.jar".to_owned()];
+    write(&mods, "tggclient-installed.jar", &fabric(r#"{ "id": "fi", "depends": { "minecraft": "1.20.1" } }"#));
+    let tracked = ["tggclient-installed.jar".to_owned()];
     let off: Vec<String> = unloadable(&mods, &tracked).into_iter().map(|(f, _)| f).collect();
     assert_eq!(off, ["broken.jar"], "Repair switches off only what Fabric stops at whatever the profile");
     let lines = launch_problems(&mods, &tracked, &t);
@@ -266,7 +266,7 @@ fn play_names_the_players_jars_fabric_would_stop_at() {
 }
 
 #[test]
-fn the_next_run_of_flint_reads_only_hand_added_jars_that_changed() {
+fn the_next_run_of_tggclient_reads_only_hand_added_jars_that_changed() {
     let dir = TestDir::new();
     let mods = dir.0.join("mods");
     write(&mods, "hello.jar", &fabric(HELLO));
@@ -298,7 +298,7 @@ fn the_next_run_of_flint_reads_only_hand_added_jars_that_changed() {
     assert!(launch_problems(&mods, &[], &t).is_empty());
     // A record from another TGGClient version is ignored.
     let mut record: InspectRecord = read_json_opt(&mods.join(INSPECT_RECORD)).unwrap();
-    record.flint = "0.0.1".into();
+    record.tggclient = "0.0.1".into();
     for jar in &mut record.jars {
         jar.3 = Err(NotAMod::Unreadable);
     }

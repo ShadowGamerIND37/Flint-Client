@@ -37,7 +37,7 @@ abstract class PlayerCapeModelMixin extends RenderLayer<AbstractClientPlayer, Pl
 	private static final String MUL_POSE = "Lcom/mojang/blaze3d/vertex/PoseStack;mulPose(Lcom/mojang/math/Quaternion;)V";
 	/** Facing backwards, the cloth's only turn here (mulPose doesn't change the quaternion it is given). */
 	@Unique
-	private static final Quaternion FLINT$BACKWARDS = Vector3f.YP.rotationDegrees(180.0F);
+	private static final Quaternion TGGCLIENT$BACKWARDS = Vector3f.YP.rotationDegrees(180.0F);
 
 	/** Whether this cape is TGGClient's cloth (set as the layer begins, for the turns that follow). */
 	@Unique
@@ -74,6 +74,6 @@ abstract class PlayerCapeModelMixin extends RenderLayer<AbstractClientPlayer, Pl
 
 	@WrapOperation(method = RENDER, at = @At(value = "INVOKE", ordinal = 2, target = MUL_POSE))
 	private void tgg$backwards(PoseStack pose, Quaternion turn, Operation<Void> original) {
-		original.call(pose, tgg$cloth ? FLINT$BACKWARDS : turn);
+		original.call(pose, tgg$cloth ? TGGCLIENT$BACKWARDS : turn);
 	}
 }

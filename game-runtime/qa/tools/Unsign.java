@@ -4,7 +4,7 @@ import java.util.jar.*;
 import java.util.zip.*;
 
 /**
- * QA (run_qa_windows.mjs FLINTQA_AOT): a copy of a jar without its signature, as the launcher makes of Mojang's client jar for
+ * QA (run_qa_windows.mjs TGGCLIENTQA_AOT): a copy of a jar without its signature, as the launcher makes of Mojang's client jar for
  * Java's start-up cache (app/src-tauri/src/jvmcache.rs unsigned_client_jar): the signature files go, the manifest keeps its
  * main section, every other entry is copied as it is. Usage: java Unsign.java IN OUT
  */

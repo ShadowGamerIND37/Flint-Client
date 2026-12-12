@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * {@code mixin/cosmetics/PlayerModelEmoteMixin}), in third person (a first-person view switches to the back view while it
  * plays, and back after) and wherever your player is drawn (the Cosmetics window's doll too). Moving, jumping or sneaking
  * stops it, as does its end (a clip that doesn't loop). The wheel ({@link EmoteWheelScreen}, the "Emote wheel" key) offers
- * the 8 slots: what the Cosmetics window put there ({@link #wheel}), else the dev emotes ({@code -Dflint.cosmetics.dev}).
+ * the 8 slots: what the Cosmetics window put there ({@link #wheel}), else the dev emotes ({@code -Dtggclient.cosmetics.dev}).
  *
  * <p>Others don't see your emote yet: that needs the Friends live hub to relay "playing emote X" (contract phase 2).
  * {@link #RELAY} is the hook: it hears every emote you start and stop, and {@link #remote} is where an announced emote of

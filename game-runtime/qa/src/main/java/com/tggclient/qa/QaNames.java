@@ -15,7 +15,7 @@ import java.util.Map;
 
 /**
  * Minecraft's names as the tour writes them (Mojang's) for the game it runs in. 26.x keeps those names, so this is the
- * identity there; 1.21.x runs under intermediary names, and its QA build bundles the translation (flintqa-names.tsv, from
+ * identity there; 1.21.x runs under intermediary names, and its QA build bundles the translation (tggclientqa-names.tsv, from
  * Loom's mappings: every class, and the members of the classes the tour reaches by reflection).
  */
 final class QaNames {
@@ -25,7 +25,7 @@ final class QaNames {
 	private static final Map<String, List<String>> MEMBERS = new HashMap<>();
 
 	static {
-		try (InputStream in = QaNames.class.getResourceAsStream("/flintqa-names.tsv")) {
+		try (InputStream in = QaNames.class.getResourceAsStream("/tggclientqa-names.tsv")) {
 			if (in != null) {
 				BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
 				for (String line; (line = reader.readLine()) != null;) {

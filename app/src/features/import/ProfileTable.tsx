@@ -292,10 +292,10 @@ function Row({ profile: p, index, on, onToggle }: { profile: ImportSourceProfile
           {p.name}
         </span>
         {p.imported && (
-          <Tooltip label={t("import.table.row.inFlintTooltip", { name: p.imported.name })}>
+          <Tooltip label={t("import.table.row.inTGGClientTooltip", { name: p.imported.name })}>
             <Badge tone="success">
               <span className="imp-dot" aria-hidden />
-              {t("import.table.row.inFlint")}
+              {t("import.table.row.inTGGClient")}
             </Badge>
           </Tooltip>
         )}

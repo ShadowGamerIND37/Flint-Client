@@ -21,7 +21,7 @@ public final class Texture {
 	private boolean released;
 
 	/**
-	 * A picture bundled in TGGClient's jar at {@code assets/flintclient/<path>} (the "What's new" page's cover), decoded and uploaded
+	 * A picture bundled in TGGClient's jar at {@code assets/tgglauncher/<path>} (the "What's new" page's cover), decoded and uploaded
 	 * the first time it is asked for and kept (sampled smoothly, clamped at its edges); null when this jar doesn't carry it or it
 	 * can't be read. Render thread.
 	 */
@@ -31,7 +31,7 @@ public final class Texture {
 		if (known != null && !known.released) {
 			return known;
 		}
-		try (java.io.InputStream in = Texture.class.getResourceAsStream("/assets/flintclient/" + path)) {
+		try (java.io.InputStream in = Texture.class.getResourceAsStream("/assets/tgglauncher/" + path)) {
 			if (in == null) {
 				return null;
 			}

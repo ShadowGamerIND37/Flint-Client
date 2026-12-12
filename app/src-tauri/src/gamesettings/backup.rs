@@ -1,8 +1,8 @@
 //! Backups Auto Sync makes before it changes anything in a profile, and putting files back from them.
 //!
-//! Each backup is a folder `profiles/<id>/.flint-backup/sync/<yyyyMMdd-HHmmss>-<rand>/` (UTC time) holding a
+//! Each backup is a folder `profiles/<id>/.tggclient-backup/sync/<yyyyMMdd-HHmmss>-<rand>/` (UTC time) holding a
 //! copy of every file about to change, under `files/`, and a `manifest.json` listing each file's path,
-//! whether it existed, its size and SHA-256. The folder is assembled as `.<name>.flint-tmp`, flushed and
+//! whether it existed, its size and SHA-256. The folder is assembled as `.<name>.tggclient-tmp`, flushed and
 //! renamed into place, so a backup is complete or absent. Copies are copy-on-write clones where the file
 //! system allows (`packs::copy_file`), so backing up a large pack costs no space on APFS. A file that didn't
 //! exist is recorded as such, and undoing removes it again: the only file TGGClient ever deletes here, and only
@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 
-pub const DIR: &str = ".flint-backup/sync";
+pub const DIR: &str = ".tggclient-backup/sync";
 const SCHEMA: u32 = 1;
 const MANIFEST: &str = "manifest.json";
 const FILES: &str = "files";
@@ -80,9 +80,9 @@ pub fn allowed_path(rel: &str) -> bool {
     match parts.as_slice() {
         ["options.txt" | "servers.dat" | "hotbar.nbt" | "command_history.txt"] => true,
         ["resourcepacks" | "shaderpacks", name] => packs::safe_name(name),
-        ["config", "flintclient.json"] => true,
-        ["config", "flintclient", ..] => parts.len() > 2,
-        ["config", rest @ ..] => !rest.is_empty() && rel != "config/flint-performance.json" && !mods::sensitive(rel),
+        ["config", "tgglauncher.json"] => true,
+        ["config", "tgglauncher", ..] => parts.len() > 2,
+        ["config", rest @ ..] => !rest.is_empty() && rel != "config/tggclient-performance.json" && !mods::sensitive(rel),
         _ => false,
     }
 }
@@ -306,7 +306,7 @@ mod tests {
     const CLONE: packs::Copier = |a, b| std::fs::copy(a, b);
 
     fn files() -> Vec<String> {
-        vec!["options.txt".into(), "config/flintclient/layouts/pvp.json".into()]
+        vec!["options.txt".into(), "config/tgglauncher/layouts/pvp.json".into()]
     }
 
     fn make(dir: &Path, reason: &str) -> String {
@@ -324,7 +324,7 @@ mod tests {
         assert_eq!(manifest["schema"], 1);
         assert_eq!(manifest["reason"], "Auto Sync");
         assert_eq!(manifest["files"][0], serde_json::json!({ "path": "options.txt", "existed": true, "size": 21, "sha256": sha256(b"version:5023\nfov:0.0\n") }));
-        assert_eq!(manifest["files"][1], serde_json::json!({ "path": "config/flintclient/layouts/pvp.json", "existed": false, "size": 0 }));
+        assert_eq!(manifest["files"][1], serde_json::json!({ "path": "config/tgglauncher/layouts/pvp.json", "existed": false, "size": 0 }));
         let listed = list(&dir.0);
         assert_eq!(listed.len(), 1);
         assert!(listed[0].valid);
@@ -334,20 +334,20 @@ mod tests {
     #[test]
     fn only_files_auto_sync_manages_are_ever_backed_up_or_put_back() {
         assert!(allowed_path("options.txt"));
-        assert!(allowed_path("config/flintclient.json"));
-        assert!(allowed_path("config/flintclient/control-center.json"));
-        assert!(allowed_path("config/flintclient/layouts/author-pick.json"), "TGGClient's own files aren't judged by name");
+        assert!(allowed_path("config/tgglauncher.json"));
+        assert!(allowed_path("config/tgglauncher/control-center.json"));
+        assert!(allowed_path("config/tgglauncher/layouts/author-pick.json"), "TGGClient's own files aren't judged by name");
         assert!(allowed_path("config/sodium-options.json"));
         assert!(allowed_path("config/xaero/minimap.txt"));
         assert!(allowed_path("resourcepacks/Faithful 32x.zip"));
         assert!(allowed_path("shaderpacks/Complementary.zip"));
         assert!(!allowed_path("resourcepacks/sub/x.zip"));
         assert!(!allowed_path("resourcepacks/.x.zip"));
-        assert!(!allowed_path("config/flintclient/layouts/../../../saves/x.json"));
-        assert!(!allowed_path("config/flintclient"));
+        assert!(!allowed_path("config/tgglauncher/layouts/../../../saves/x.json"));
+        assert!(!allowed_path("config/tgglauncher"));
         assert!(!allowed_path("../options.txt"));
         assert!(!allowed_path("/etc/passwd"));
-        assert!(!allowed_path("config/flint-performance.json"));
+        assert!(!allowed_path("config/tggclient-performance.json"));
         assert!(!allowed_path("config/someauth/token.json"));
         assert!(!allowed_path("saves/World/level.dat"));
         // The game's lists Settings → Syncing shares, at the top of the profile only; never Minecraft's own backup
@@ -359,7 +359,7 @@ mod tests {
     }
 
     #[test]
-    fn a_backup_of_a_file_flint_doesn_t_manage_is_refused_whole() {
+    fn a_backup_of_a_file_tggclient_doesn_t_manage_is_refused_whole() {
         let dir = TestDir::new();
         std::fs::write(dir.0.join("options.txt"), b"version:5023\n").unwrap();
         let error = create(&dir.0, &["options.txt".into(), "saves/World/level.dat".into()], "Auto Sync", CLONE).unwrap_err();
@@ -386,12 +386,12 @@ mod tests {
     }
 
     #[test]
-    fn putting_back_restores_files_and_removes_ones_flint_created() {
+    fn putting_back_restores_files_and_removes_ones_tggclient_created() {
         let dir = TestDir::new();
         std::fs::write(dir.0.join("options.txt"), b"before").unwrap();
         let id = create(&dir.0, &files(), "Auto Sync", CLONE).unwrap();
         std::fs::write(dir.0.join("options.txt"), b"after").unwrap();
-        let layout = dir.0.join("config/flintclient/layouts/pvp.json");
+        let layout = dir.0.join("config/tgglauncher/layouts/pvp.json");
         std::fs::create_dir_all(layout.parent().unwrap()).unwrap();
         std::fs::write(&layout, b"{}").unwrap();
         for rel in files() {
@@ -399,7 +399,7 @@ mod tests {
         }
         assert_eq!(std::fs::read(dir.0.join("options.txt")).unwrap(), b"before");
         assert!(!layout.exists(), "the layout the sync created is gone again");
-        assert!(put_back(&dir.0, &id, "config/flintclient.json", CLONE).unwrap_err().contains("isn't in this backup"));
+        assert!(put_back(&dir.0, &id, "config/tgglauncher.json", CLONE).unwrap_err().contains("isn't in this backup"));
     }
 
     #[test]
@@ -414,7 +414,7 @@ mod tests {
         let other = make(&dir.0, "Manual copy");
         let damaged = dir.0.join(DIR).join("20200101-000000-abcdef");
         std::fs::create_dir_all(&damaged).unwrap();
-        let settings = dir.0.join(".flint-backup/settings/20200101-000000-abcdef");
+        let settings = dir.0.join(".tggclient-backup/settings/20200101-000000-abcdef");
         std::fs::create_dir_all(&settings).unwrap();
         assert_eq!(prune(&dir.0), 3);
         let left: Vec<String> = list(&dir.0).into_iter().filter(|b| b.reason.starts_with(REASON_PREFIX)).map(|b| b.id).collect();

@@ -94,7 +94,7 @@ public final class GameOptions {
 	public static final FloatSetting HUD_SCALE_STEP = new FloatSetting("hudScalingStep", "Scaling step",
 		"How much one wheel notch resizes a HUD mod", 0.25F, 0.05F, 1, 0.05F, "×");
 
-	public static final BoolSetting FLINT_BADGE = new BoolSetting("flintBadge", "TGGClient icon on nametags",
+	public static final BoolSetting TGGCLIENT_BADGE = new BoolSetting("tggclientBadge", "TGGClient icon on nametags",
 		"The TGGClient mark before the name of a player on TGGClient, on nametags and in the player list", true);
 	/** Whether TGGClient's servers are told you are on TGGClient (control/feature/TGGPresence), so other TGGClient players see your mark. */
 	public static final BoolSetting SHARE_PRESENCE = new BoolSetting("sharePresence", "Show I'm on TGGClient",
@@ -127,7 +127,7 @@ public final class GameOptions {
 	 * connecting and joining a world), as Feather Client brands them ({@code render/Watermark}). On by default; TGGClient's own
 	 * screens carry their own branding.
 	 */
-	public static final BoolSetting WATERMARK = new BoolSetting("flintWatermark", "TGGClient watermark",
+	public static final BoolSetting WATERMARK = new BoolSetting("tggclientWatermark", "TGGClient watermark",
 		"The TGGClient logo at the bottom right of the pause menu, inventories and the joining screens", true);
 
 	/**
@@ -168,7 +168,7 @@ public final class GameOptions {
 	/** Every option, in the order the file keeps them. */
 	public static final List<SettingDescriptor<?>> ALL = List.of(NO_HOTBAR_LOOPING, MINIMAL_BOBBING, CLOCK_24H, LEAVE_KEY, LEAVE_CONFIRM, MOD_KEYS,
 		INACTIVE_FPS, LIMIT_UNFOCUSED, LIMIT_IDLE, IDLE_MINUTES, IDLE_SECONDS, SMOOTH_SHARING, BORDERLESS_FULLSCREEN, HUD_SCALE_STEP, MENU_SCALE, MENU_SIZE, MENU_TRANSPARENCY, MENU_BLUR, MENU_SOUND,
-		FLINT_BADGE, SHARE_PRESENCE, STORE_CAPES, VANILLA_MAIN_MENU, VANILLA_PAUSE, WATERMARK, FRIEND_NOTICES, FRIEND_MESSAGE_NOTICES, CAPE_ELYTRA, MENU_SIZE_LOGO, MENU_SIZE_BUTTONS, MENU_SIZE_VERSION,
+		TGGCLIENT_BADGE, SHARE_PRESENCE, STORE_CAPES, VANILLA_MAIN_MENU, VANILLA_PAUSE, WATERMARK, FRIEND_NOTICES, FRIEND_MESSAGE_NOTICES, CAPE_ELYTRA, MENU_SIZE_LOGO, MENU_SIZE_BUTTONS, MENU_SIZE_VERSION,
 		MENU_SIZE_REWARDS, MENU_SIZE_NEWS, MENU_SIZE_SWITCH, MENU_SIZE_TOP_RIGHT, MENU_SIZE_DISCORD, MENU_SIZE_SHOWCASE, QUICK_LOADING_SCREEN);
 
 	/** A main-menu part's size: 50 % to 200 % in steps of 10, 100 % (its design size) by default. */

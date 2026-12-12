@@ -65,7 +65,7 @@ fn env(dir: &Path) -> Env {
         config: Some(dir.join("config")),
         documents: Some(dir.join("home").join("Documents")),
         temp: dir.join("tmp"),
-        flint_root: Some(dir.join("flint")),
+        tggclient_root: Some(dir.join("tggclient")),
         vars: HashMap::new(),
         fixed_places: false,
     }
@@ -84,8 +84,8 @@ impl World {
         let dir = TestDir::new();
         let root = dir.0.clone();
         let env = env(&root);
-        std::fs::create_dir_all(root.join("flint")).unwrap();
-        let state = AppState::for_tests(root.join("flint"));
+        std::fs::create_dir_all(root.join("tggclient")).unwrap();
+        let state = AppState::for_tests(root.join("tggclient"));
         Self { _dir: dir, root, env, state }
     }
 
@@ -141,7 +141,7 @@ fn game_folder(dir: &Path) {
     fabric_jar(dir, "mods/zoom.jar.disabled");
     jar(dir, "mods/forge-only.jar", &[("META-INF/mods.toml", "modLoader=\"javafml\"")]);
     write(dir, "mods/notes.txt", b"not a mod");
-    write(dir, "mods/flint-runtime.jar", b"flint's own");
+    write(dir, "mods/tggclient-runtime.jar", b"tggclient's own");
     write(dir, "config/sodium-options.json", b"{\"quality\":1}");
     write(dir, "config/deep/a/b/c.toml", b"x=1");
     write(dir, "config/authme.json", b"{\"token\":\"secret\"}");
@@ -236,13 +236,13 @@ fn finished(outcome: Outcome) -> ImportResult {
 
 fn staging_left(world: &World) -> Vec<String> {
     std::fs::read_dir(world.state.paths.root.join("profiles"))
-        .map(|d| d.flatten().map(|e| e.file_name().to_string_lossy().to_string()).filter(|n| n.ends_with(".flint-importing")).collect())
+        .map(|d| d.flatten().map(|e| e.file_name().to_string_lossy().to_string()).filter(|n| n.ends_with(".tggclient-importing")).collect())
         .unwrap_or_default()
 }
 
 /// Everything on the test computer outside TGG Client's data and the temporary folder: the launchers' side.
 fn launchers_side(world: &World) -> Vec<(String, String)> {
-    tree(&world.root).into_iter().filter(|(rel, _)| !rel.starts_with("flint") && !rel.starts_with("tmp")).collect()
+    tree(&world.root).into_iter().filter(|(rel, _)| !rel.starts_with("tggclient") && !rel.starts_with("tmp")).collect()
 }
 
 /// For adapter tests: finds `adapter`'s launcher on the test computer, previews and imports every profile TGG Client can
@@ -573,8 +573,8 @@ fn several_profiles_import_together_with_unique_names_and_are_known_by_key_after
 
     // Listed again: all three show as imported, matched by key.
     let again = world.list(&[&PRISMISH], &PRISMISH);
-    for (p, flint) in again.listing.profiles.iter().zip(&profiles[1..]) {
-        assert_eq!(p.imported, Some(ImportedAs { profile_id: flint.id.clone(), name: flint.name.clone() }));
+    for (p, tggclient) in again.listing.profiles.iter().zip(&profiles[1..]) {
+        assert_eq!(p.imported, Some(ImportedAs { profile_id: tggclient.id.clone(), name: tggclient.name.clone() }));
     }
     // Renaming in the other launcher doesn't change who it is; a new profile with an imported one's name isn't
     // imported (names never decide).
@@ -788,8 +788,8 @@ fn after_a_restart_an_imported_profile_loads_with_its_origin() {
     assert!(restarted.paths.profile_dir(&id).join("mods/sodium.jar").is_file());
     let again = list(&[&PRISMISH], LauncherId::Prism, None, &world.env, &file).unwrap();
     assert_eq!(again.listing.profiles[0].imported.as_ref().map(|i| i.profile_id.as_str()), Some(id.as_str()));
-    // A .flintpack of it doesn't carry the origin: its importer builds a fresh profile.
-    let pack = crate::flintpack::PackProfile { name: profile.name.clone(), game_version: profile.game_version.clone(), loader: profile.loader.clone(), loader_version: None, modpack: None };
+    // A .tggclientpack of it doesn't carry the origin: its importer builds a fresh profile.
+    let pack = crate::tggclientpack::PackProfile { name: profile.name.clone(), game_version: profile.game_version.clone(), loader: profile.loader.clone(), loader_version: None, modpack: None };
     assert!(!serde_json::to_string(&pack).unwrap().contains("origin"));
 }
 
@@ -827,9 +827,9 @@ fn links_are_never_followed_and_paths_never_leave_the_profile() {
     assert!(outside.join("secret-world/level.dat").is_file());
     // Destination paths: relative, no `..`, nothing Windows refuses.
     for bad in ["../x", "saves/../../x", "/abs", "C:/x", "a\\b", "saves/w/CON", "saves/w/x.", ""] {
-        assert_eq!(crate::flintpack::clean_path_within(bad, 65, 1024), None, "{bad:?}");
+        assert_eq!(crate::tggclientpack::clean_path_within(bad, 65, 1024), None, "{bad:?}");
     }
-    assert!(crate::flintpack::clean_path_within("d/".repeat(64).trim_end_matches('/'), 65, 1024).is_some(), "64 levels are fine");
+    assert!(crate::tggclientpack::clean_path_within("d/".repeat(64).trim_end_matches('/'), 65, 1024).is_some(), "64 levels are fine");
 }
 
 /// A folder link (a symbolic link, or a junction where Windows refuses those without Developer Mode; junctions need no
@@ -860,7 +860,7 @@ fn link_dir(target: &Path, link: &Path) -> bool {
 }
 
 #[test]
-fn a_chosen_plain_folder_is_imported_only_with_a_version_flint_can_tell() {
+fn a_chosen_plain_folder_is_imported_only_with_a_version_tggclient_can_tell() {
     let world = World::new();
     let folder = world.root.join("Games/My Minecraft");
     game_folder(&folder.join(".minecraft"));
@@ -948,8 +948,8 @@ fn iso_times_are_read_exactly() {
 #[ignore = "reads the launchers installed on this computer; run by hand"]
 fn import_real_scan() {
     let temp = TestDir::new();
-    let flint = dirs::data_dir().map(|d| d.join("TGGClient")).unwrap_or_else(|| temp.0.join("flint"));
-    let env = Env { temp: temp.0.clone(), ..Env::system(&flint) };
+    let tggclient = dirs::data_dir().map(|d| d.join("TGGClient")).unwrap_or_else(|| temp.0.join("tggclient"));
+    let env = Env { temp: temp.0.clone(), ..Env::system(&tggclient) };
     let none = ProfilesFile::default();
     let started = Instant::now();
     let found = discover_all(&adapters::all(), &env, &none);
@@ -981,7 +981,7 @@ fn import_real_scan() {
             continue;
         }
         let started = Instant::now();
-        let shown = preview(&listed, &none, &request(launcher.id, keys, false), &Limits::default(), free_space(&flint));
+        let shown = preview(&listed, &none, &request(launcher.id, keys, false), &Limits::default(), free_space(&tggclient));
         println!("  preview of the importable ones in {:?}: {} without worlds", started.elapsed(), scan::size_text(shown.bytes));
         for p in &shown.profiles {
             let parts: Vec<String> = p.parts.iter().map(|x| format!("{:?} {}{}", x.id, x.count, if x.status == PartStatus::Compatible { "" } else if x.status == PartStatus::Attention { "!" } else { "x" }).to_lowercase()).collect();
@@ -1044,12 +1044,12 @@ fn profiles_import_in_the_order_they_were_asked_for() {
 }
 
 #[test]
-fn flint_own_profiles_are_never_imported_back() {
+fn tggclient_own_profiles_are_never_imported_back() {
     let world = World::new();
     // Another launcher pointed at one of TGG Client's profile folders.
     std::fs::create_dir_all(world.state.paths.root.join("profiles/Mine-26.3/saves/World")).unwrap();
     write(&world.state.paths.root, "profiles/Mine-26.3/saves/World/level.dat", b"level");
-    world.profiles(&PRISMISH, serde_json::json!([{ "id": "x", "name": "Mine", "version": "26.3", "loader": "vanilla", "dir": "../../flint/profiles/Mine-26.3" }]));
+    world.profiles(&PRISMISH, serde_json::json!([{ "id": "x", "name": "Mine", "version": "26.3", "loader": "vanilla", "dir": "../../tggclient/profiles/Mine-26.3" }]));
     let listed = world.list(&[&PRISMISH], &PRISMISH);
     assert_eq!(listed.listing.profiles[0].support, ImportSupport::Unsupported);
     assert_eq!(listed.listing.profiles[0].support_note.as_deref(), Some("Its game folder is one of TGGClient's own profiles."));

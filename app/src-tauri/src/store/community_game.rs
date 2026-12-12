@@ -52,7 +52,7 @@ pub struct GameCommunity {
     pub enabled: bool,
     pub discord_enabled: bool,
     pub can_link: bool,
-    /// The Discord server to join: always TGGClient's own, discord.gg/flintclient.
+    /// The Discord server to join: always TGGClient's own, discord.gg/tggclient.
     pub invite: String,
     pub discord: Option<GameDiscord>,
     pub standing: Option<Standing>,
@@ -110,7 +110,7 @@ pub fn view(catalog: &Catalog, connections: &ConnectionsView, rewards: &RewardsV
             art: r.asset.version,
         })
         .collect();
-    // Always TGGClient's own server, discord.gg/flintclient (owner, 1.0.4): whatever invite the Store has stored, the card opens
+    // Always TGGClient's own server, discord.gg/tggclient (owner, 1.0.4): whatever invite the Store has stored, the card opens
     // the one TGGClient ships. Membership is checked through the linked Discord account, not the invite code.
     let invite = crate::data::DISCORD_INVITE.to_owned();
     let discord = account(connections.state)
@@ -210,7 +210,7 @@ mod tests {
             state,
             can_link: state == Avail::Ok,
             discord: member.map(|m| DiscordLink {
-                username: "flintfan".into(),
+                username: "tggclientfan".into(),
                 display_name: Some("TGGFan".into()),
                 avatar_url: None,
                 linked_at: Some("2026-11-01T00:00:00Z".into()),
@@ -247,13 +247,13 @@ mod tests {
         assert_eq!(shown.rewards[1].status, "locked");
         assert_eq!(shown.rewards[2].status, "locked", "not in the account's list: locked, never owned");
         assert!(shown.rewards[1].animated);
-        assert_eq!(shown.discord.as_ref().map(|d| (d.username.as_str(), d.member, d.guild.as_str())), Some(("flintfan", Some(true), "verified")));
+        assert_eq!(shown.discord.as_ref().map(|d| (d.username.as_str(), d.member, d.guild.as_str())), Some(("tggclientfan", Some(true), "verified")));
         assert!(shown.standing.as_ref().is_some_and(|s| s.member));
         assert_eq!(shown.invite, crate::data::DISCORD_INVITE, "nothing to join: TGGClient's own invite");
     }
 
     #[test]
-    fn a_player_who_hasnt_joined_gets_flints_invite() {
+    fn a_player_who_hasnt_joined_gets_tggclients_invite() {
         let shown = view(&catalog(), &connections(Avail::Ok, Some(false)), &rewards(Avail::Ok, false), NOW);
         assert_eq!(shown.invite, crate::data::DISCORD_INVITE, "TGGClient's own invite, not the one the Store stored");
         assert_eq!(shown.rewards[0].status, "locked");
@@ -268,11 +268,11 @@ mod tests {
     }
 
     #[test]
-    fn the_invite_is_always_flints_own() {
+    fn the_invite_is_always_tggclients_own() {
         let mut named = catalog();
         named.invite_url = Some("https://discord.gg/qRku77NA7R".into());
         let signed_out = RewardsView { uuid: "u".into(), state: Avail::SignedOut, discord: None, rewards: Vec::new(), problem: None };
-        // Neither the catalog's nor the account's stored invite: discord.gg/flintclient.
+        // Neither the catalog's nor the account's stored invite: discord.gg/tggclient.
         assert_eq!(view(&named, &connections(Avail::SignedOut, None), &signed_out, NOW).invite, crate::data::DISCORD_INVITE);
         assert_eq!(view(&named, &connections(Avail::Ok, Some(false)), &rewards(Avail::Ok, false), NOW).invite, crate::data::DISCORD_INVITE);
         assert_eq!(crate::data::DISCORD_INVITE, "https://discord.gg/flintclient");
@@ -303,7 +303,7 @@ mod tests {
     }
 
     #[test]
-    fn schedules_flint_cant_read_hide_the_reward() {
+    fn schedules_tggclient_cant_read_hide_the_reward() {
         let mut odd = catalog();
         odd.rewards[0].starts_at = Some("next week".into());
         odd.rewards[1].starts_at = Some("2099-01-01T00:00:00Z".into());

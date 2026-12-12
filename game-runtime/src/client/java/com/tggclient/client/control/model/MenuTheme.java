@@ -15,10 +15,10 @@ public record MenuTheme(Look look, Font font) {
 	/** The launcher's themes, colour for colour (app/src/styles/tokens.css). */
 	public enum Look implements Labelled {
 		/**
-		 * Shown as "Orange" (it was "Ember"). Its id stays {@code flint} so saved choices keep it; the older, near-identical Ember
+		 * Shown as "Orange" (it was "Ember"). Its id stays {@code tggclient} so saved choices keep it; the older, near-identical Ember
 		 * look was folded into it ({@link #byId} reads {@code ember} as this one).
 		 */
-		FLINT("Orange", "Slate black, white and orange", 0x0D0F12, 0x0A0C0E, 0x0F1215, 0x171B20, 0x1E2329, 0x2C3033, 0xEDEDED, 0xF97316, 0xFA8A3C,
+		TGGCLIENT("Orange", "Slate black, white and orange", 0x0D0F12, 0x0A0C0E, 0x0F1215, 0x171B20, 0x1E2329, 0x2C3033, 0xEDEDED, 0xF97316, 0xFA8A3C,
 			0xDB6410, 0xFFFFFF, 0xFB923C),
 		/**
 		 * The light theme (it replaced Obsidian, whose saved id {@code obsidian} reads as it): vanilla cream, cocoa text, a strawberry
@@ -45,7 +45,7 @@ public record MenuTheme(Look look, Font font) {
 		/** The id Obsidian was saved under; read as {@link #ICE_CREAM}, which replaced it. */
 		private static final String REMOVED_OBSIDIAN = "obsidian";
 
-		/** The id of the Ember look that was removed (it matched TGGClient's own); read as {@link #FLINT}. */
+		/** The id of the Ember look that was removed (it matched TGGClient's own); read as {@link #TGGCLIENT}. */
 		private static final String REMOVED_EMBER = "ember";
 
 		private final String label;
@@ -106,7 +106,7 @@ public record MenuTheme(Look look, Font font) {
 
 		/** The name the TGGClient app gives this theme (its Settings › Appearance; {@code ember} for TGGClient's own). */
 		public String launcherId() {
-			return this == FLINT ? REMOVED_EMBER : id();
+			return this == TGGCLIENT ? REMOVED_EMBER : id();
 		}
 
 		/**
@@ -126,7 +126,7 @@ public record MenuTheme(Look look, Font font) {
 
 		static @Nullable Look byId(@Nullable String id) {
 			if (REMOVED_EMBER.equals(id)) {
-				return FLINT;
+				return TGGCLIENT;
 			}
 			if (REMOVED_OBSIDIAN.equals(id)) {
 				return ICE_CREAM;
@@ -182,11 +182,11 @@ public record MenuTheme(Look look, Font font) {
 	}
 
 	/** TGGClient's own look: Dawn's slate black, white and orange. */
-	public static final MenuTheme FLINT = new MenuTheme(Look.FLINT, Font.DEFAULT);
+	public static final MenuTheme TGGCLIENT = new MenuTheme(Look.TGGCLIENT, Font.DEFAULT);
 
 	public MenuTheme {
 		if (look == null) {
-			look = Look.FLINT;
+			look = Look.TGGCLIENT;
 		}
 		if (font == null) {
 			font = Font.DEFAULT;
@@ -210,6 +210,6 @@ public record MenuTheme(Look look, Font font) {
 	public static MenuTheme read(@Nullable String lookId, @Nullable String fontId) {
 		Look look = Look.byId(lookId);
 		Font font = Font.byId(fontId);
-		return new MenuTheme(look == null ? FLINT.look : look, font == null ? FLINT.font : font);
+		return new MenuTheme(look == null ? TGGCLIENT.look : look, font == null ? TGGCLIENT.font : font);
 	}
 }

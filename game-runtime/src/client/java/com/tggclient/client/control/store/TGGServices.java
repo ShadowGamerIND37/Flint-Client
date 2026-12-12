@@ -11,8 +11,8 @@ import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Where TGGClient's online services are, as the build wrote it into the jar ({@code assets/flintclient/flint-services.json},
- * from the build's {@code FLINT_SUPABASE_URL} and {@code FLINT_SUPABASE_ANON_KEY}; never kept in the source). The key is
+ * Where TGGClient's online services are, as the build wrote it into the jar ({@code assets/tgglauncher/tggclient-services.json},
+ * from the build's {@code TGGCLIENT_SUPABASE_URL} and {@code TGGCLIENT_SUPABASE_ANON_KEY}; never kept in the source). The key is
  * the project's publishable one, which is public by design: everything behind it is limited by the server. A build
  * without them says {@code "configured": false}, and TGGClient then works without the services (profiles are shared as long
  * codes). Version-neutral.
@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
  * @param anonKey the publishable key
  */
 public record TGGServices(String baseUrl, String anonKey) {
-	public static final String RESOURCE = "/assets/flintclient/flint-services.json";
+	public static final String RESOURCE = "/assets/tgglauncher/tggclient-services.json";
 	private static final int MAX_FILE = 16 * 1024;
 	private static volatile @Nullable TGGServices bundled;
 	private static volatile boolean read;

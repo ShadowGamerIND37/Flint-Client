@@ -148,7 +148,7 @@ fn legacy_jar_sha1(game_root: &Path, jar: &Path) -> Option<String> {
     Some(sha)
 }
 
-/// The memos' copy on disk (`<game>/.flint-jar-info.json`): what each client jar's `version.json` says, or a 1.8.9
+/// The memos' copy on disk (`<game>/.tggclient-jar-info.json`): what each client jar's `version.json` says, or a 1.8.9
 /// jar's SHA-1, with the size and modification time the jar had. A new run of TGGClient then doesn't open a 40 MB jar
 /// (34,000 entries: a fifth of a second) to learn its version at the first Play.
 #[derive(Serialize, Deserialize, Default, Clone)]
@@ -169,7 +169,7 @@ struct Remembered {
 static REMEMBERED: Mutex<()> = Mutex::new(());
 
 impl Remembered {
-    const FILE: &'static str = ".flint-jar-info.json";
+    const FILE: &'static str = ".tggclient-jar-info.json";
 
     fn stamp(key: JarKey) -> Option<(u64, u128)> {
         Some((key.0, key.1?.duration_since(SystemTime::UNIX_EPOCH).ok()?.as_nanos()))
@@ -365,7 +365,7 @@ mod tests {
     }
 
     #[test]
-    fn versions_flint_doesn_t_list_are_unknown() {
+    fn versions_tggclient_doesn_t_list_are_unknown() {
         let dir = TestDir::new();
         assert_eq!(resolve(&dir.0, "1.20.1").level, SupportLevel::Unknown);
         assert_eq!(resolve(&dir.0, "../26.3").level, SupportLevel::Unknown);

@@ -287,44 +287,44 @@ public final class TGGTitleScreen extends TitleScreen {
 		// Discover: the servers and communities TGGClient partners with (the TGGClient app's partner feed), with how many servers.
 		// Partnered Servers: always there (its window says when there are none yet).
 		discoverShown = true;
-		MenuButton discover = addColumnButton(Component.translatable("flintclient.menu.discover"), Icon.STAR, MenuButton.Style.NEUTRAL,
+		MenuButton discover = addColumnButton(Component.translatable("tgglauncher.menu.discover"), Icon.STAR, MenuButton.Style.NEUTRAL,
 			() -> minecraft.gui.setScreen(new com.tggclient.client.control.rshift.TGGDiscoverScreen(this)));
-		discover.tooltip(Component.translatable("flintclient.menu.discover.tooltip"));
-		addColumnButton(Component.translatable("flintclient.menu.cosmetics"), Icon.GEM, MenuButton.Style.NEUTRAL,
+		discover.tooltip(Component.translatable("tgglauncher.menu.discover.tooltip"));
+		addColumnButton(Component.translatable("tgglauncher.menu.cosmetics"), Icon.GEM, MenuButton.Style.NEUTRAL,
 			() -> minecraft.gui.setScreen(new com.tggclient.client.control.rshift.TGGCosmeticsScreen(this)));
-		layout.quit = addRenderableWidget(new MenuButton(Component.translatable("flintclient.menu.quit"), null, MenuButton.Style.DANGER, minecraft::stop));
+		layout.quit = addRenderableWidget(new MenuButton(Component.translatable("tgglauncher.menu.quit"), null, MenuButton.Style.DANGER, minecraft::stop));
 
-		account = addRenderableWidget(new AccountPill(Component.translatable("flintclient.account.open", minecraft.getUser().getName()),
+		account = addRenderableWidget(new AccountPill(Component.translatable("tgglauncher.account.open", minecraft.getUser().getName()),
 			() -> accountOpen, this::toggleAccount));
-		account.tooltip(Component.translatable("flintclient.account.tooltip"));
-		menuSwitch = addRenderableWidget(new MenuToggle(Component.translatable("flintclient.menu.choice.open", Component.translatable("flintclient.menu.choice.flint")),
-			Component.translatable("flintclient.menu.choice.flint"), Component.translatable("flintclient.menu.choice.vanilla"), false, vanilla -> {
+		account.tooltip(Component.translatable("tgglauncher.account.tooltip"));
+		menuSwitch = addRenderableWidget(new MenuToggle(Component.translatable("tgglauncher.menu.choice.open", Component.translatable("tgglauncher.menu.choice.tggclient")),
+			Component.translatable("tgglauncher.menu.choice.tggclient"), Component.translatable("tgglauncher.menu.choice.vanilla"), false, vanilla -> {
 				if (vanilla) {
 					leaveForVanilla();
 				}
 			}));
-		menuSwitch.tooltip(Component.translatable("flintclient.menu.choice.tooltip"));
+		menuSwitch.tooltip(Component.translatable("tgglauncher.menu.choice.tooltip"));
 		layout.menuSwitch = menuSwitch;
 		// TGGClient Friends, with what's waiting counted (Minecraft's own friends list is on its own title screen, the Vanilla menu).
-		friends = addRenderableWidget(new IconButton(Component.translatable("flintclient.friends.open"), Icon.USERS, () -> friendRequests,
+		friends = addRenderableWidget(new IconButton(Component.translatable("tgglauncher.friends.open"), Icon.USERS, () -> friendRequests,
 			this::openFriends));
-		friends.tooltip(Component.translatable("flintclient.friends.tooltip"));
-		IconButton settings = addRenderableWidget(new IconButton(Component.translatable("flintclient.menu.settings"), Icon.GEAR,
+		friends.tooltip(Component.translatable("tgglauncher.friends.tooltip"));
+		IconButton settings = addRenderableWidget(new IconButton(Component.translatable("tgglauncher.menu.settings"), Icon.GEAR,
 			() -> minecraft.gui.setScreen(com.tggclient.client.compat.McCompat.optionsScreen(this, minecraft.options))));
-		settings.tooltip(Component.translatable("flintclient.menu.settings"));
-		IconButton utilities = addRenderableWidget(new IconButton(Component.translatable("flintclient.menu.utilities"), Icon.GRID,
+		settings.tooltip(Component.translatable("tgglauncher.menu.settings"));
+		IconButton utilities = addRenderableWidget(new IconButton(Component.translatable("tgglauncher.menu.utilities"), Icon.GRID,
 			() -> minecraft.gui.setScreen(new UtilitiesScreen(this))));
-		utilities.tooltip(Component.translatable("flintclient.menu.utilities"));
+		utilities.tooltip(Component.translatable("tgglauncher.menu.utilities"));
 		// Screenshots: an icon in this row (owner round 5), before Library and Utilities.
-		IconButton screenshots = addRenderableWidget(new IconButton(Component.translatable("flintclient.menu.screenshots"), Icon.CAMERA,
+		IconButton screenshots = addRenderableWidget(new IconButton(Component.translatable("tgglauncher.menu.screenshots"), Icon.CAMERA,
 			() -> minecraft.gui.setScreen(new ScreenshotsScreen(this))));
-		screenshots.tooltip(Component.translatable("flintclient.menu.screenshots"));
+		screenshots.tooltip(Component.translatable("tgglauncher.menu.screenshots"));
 		// The in-game Library (mods, resource packs and shaders for this profile, from the TGGClient app), where it is offered: its
 		// own icon just before Utilities (its only place: Utilities has no Library row).
 		if (com.tggclient.client.platform.MenuHost.libraryOffered()) {
-			IconButton library = addRenderableWidget(new IconButton(Component.translatable("flintclient.utilities.library"), Icon.LIBRARY,
+			IconButton library = addRenderableWidget(new IconButton(Component.translatable("tgglauncher.utilities.library"), Icon.LIBRARY,
 				() -> minecraft.gui.setScreen(new com.tggclient.client.control.rshift.TGGLibraryScreen(this))));
-			library.tooltip(Component.translatable("flintclient.utilities.library"));
+			library.tooltip(Component.translatable("tgglauncher.utilities.library"));
 			layout.topIcons = List.of(friends, settings, screenshots, library, utilities);
 			layout.topTail = 3;
 		} else {
@@ -360,7 +360,7 @@ public final class TGGTitleScreen extends TitleScreen {
 			layout.externals = List.of();
 		}
 
-		footer.set(Component.translatable("flintclient.menu.footer", TGGInfo.flintVersion(), TGGInfo.minecraftVersion(), TGGInfo.loader()).getString());
+		footer.set(Component.translatable("tgglauncher.menu.footer", TGGInfo.tggclientVersion(), TGGInfo.minecraftVersion(), TGGInfo.loader()).getString());
 		layout.account = account;
 		layout.wordmark = wordmark;
 		layout.footer = footer;
@@ -630,17 +630,17 @@ public final class TGGTitleScreen extends TitleScreen {
 		List<LauncherLink.Account> listed = reach == AccountSwitcher.Reach.READY ? AccountSwitcher.accounts() : List.of();
 		if (listed.stream().noneMatch(a -> a.uuid().equals(current))) {
 			CardRow.Trail trail = reach == AccountSwitcher.Reach.LOADING ? CardRow.Trail.SPINNER : CardRow.Trail.CHECK;
-			accountRows.add(CardRow.account(current, builtUser, text("flintclient.account.playing"), () -> trail, this::closeAccount));
+			accountRows.add(CardRow.account(current, builtUser, text("tgglauncher.account.playing"), () -> trail, this::closeAccount));
 		}
 		boolean removable = listed.size() > 1;
 		for (LauncherLink.Account entry : listed) {
 			boolean playing = entry.uuid().equals(current);
 			boolean target = entry.uuid().equals(switching);
 			String uuid = entry.uuid();
-			String detail = text(playing ? "flintclient.account.playing" : target ? "flintclient.account.switching"
-				: entry.offline() ? "flintclient.account.offline" : "flintclient.account.microsoft");
-			String ask = text("flintclient.account.remove.ask");
-			String removingText = text("flintclient.account.removing");
+			String detail = text(playing ? "tgglauncher.account.playing" : target ? "tgglauncher.account.switching"
+				: entry.offline() ? "tgglauncher.account.offline" : "tgglauncher.account.microsoft");
+			String ask = text("tgglauncher.account.remove.ask");
+			String removingText = text("tgglauncher.account.removing");
 			CardRow.Trail fixed = playing ? CardRow.Trail.CHECK : target ? CardRow.Trail.SPINNER : CardRow.Trail.NONE;
 			CardRow row = CardRow.account(uuid, entry.username(), detail,
 				() -> uuid.equals(AccountSwitcher.removing()) ? CardRow.Trail.SPINNER : fixed,
@@ -663,27 +663,27 @@ public final class TGGTitleScreen extends TitleScreen {
 		if (reach == AccountSwitcher.Reach.READY) {
 			CardRow signIn;
 			if (AccountSwitcher.adding()) {
-				signIn = CardRow.microsoft(Component.translatable("flintclient.account.adding.narration"), text("flintclient.account.adding"),
-					text("flintclient.account.adding.detail"), () -> CardRow.Trail.SPINNER, AccountSwitcher::openSignInPage);
-				String copy = text("flintclient.account.copyLink");
-				String copied = text("flintclient.account.copied");
+				signIn = CardRow.microsoft(Component.translatable("tgglauncher.account.adding.narration"), text("tgglauncher.account.adding"),
+					text("tgglauncher.account.adding.detail"), () -> CardRow.Trail.SPINNER, AccountSwitcher::openSignInPage);
+				String copy = text("tgglauncher.account.copyLink");
+				String copied = text("tgglauncher.account.copied");
 				CardChip copyChip = CardChip.label(CardChip.Kind.NEUTRAL, Icon.COPY, () -> AccountSwitcher.linkCopied() ? copied : copy,
 					AccountSwitcher::adding, AccountSwitcher::copySignInLink);
 				copyChip.active = AccountSwitcher.signInUrl() != null;
-				String cancel = text("flintclient.account.cancel");
+				String cancel = text("tgglauncher.account.cancel");
 				CardChip cancelChip = CardChip.label(CardChip.Kind.NEUTRAL, Icon.CLOSE, () -> cancel, AccountSwitcher::adding, AccountSwitcher::cancelAdd);
 				accountChips.add(new Chip(copyChip, signIn, ChipRole.COPY));
 				accountChips.add(new Chip(cancelChip, signIn, ChipRole.CANCEL));
 			} else {
 				// Microsoft's own sign-in button (its logo, its words, its dark style); with one account it says what it's for.
 				boolean first = listed.size() <= 1;
-				signIn = CardRow.microsoft(Component.translatable("flintclient.account.signIn.narration"), text("flintclient.account.signIn"),
-					first ? text("flintclient.account.signIn.first") : null, () -> CardRow.Trail.NONE, AccountSwitcher::add);
+				signIn = CardRow.microsoft(Component.translatable("tgglauncher.account.signIn.narration"), text("tgglauncher.account.signIn"),
+					first ? text("tgglauncher.account.signIn.first") : null, () -> CardRow.Trail.NONE, AccountSwitcher::add);
 				signIn.active = switching == null && AccountSwitcher.removing() == null;
 			}
 			accountRows.add(signIn);
 		}
-		accountRows.add(CardRow.action(Icon.USER, false, text("flintclient.account.skinLayers"), null, () -> CardRow.Trail.NONE,
+		accountRows.add(CardRow.action(Icon.USER, false, text("tgglauncher.account.skinLayers"), null, () -> CardRow.Trail.NONE,
 			() -> {
 				closeAccount();
 				minecraft.gui.setScreen(new SkinCustomizationScreen(this, minecraft.options));
@@ -703,8 +703,8 @@ public final class TGGTitleScreen extends TitleScreen {
 		String error = AccountSwitcher.error();
 		noteIsError = error != null;
 		accountNote = error != null ? new Paragraph(TGGFonts.SMALL, error)
-			: reach == AccountSwitcher.Reach.NO_APP ? new Paragraph(TGGFonts.SMALL, text("flintclient.account.noApp")) : null;
-		accountHeading.set(text("flintclient.account.heading"));
+			: reach == AccountSwitcher.Reach.NO_APP ? new Paragraph(TGGFonts.SMALL, text("tgglauncher.account.noApp")) : null;
+		accountHeading.set(text("tgglauncher.account.heading"));
 	}
 
 	/**
@@ -712,17 +712,17 @@ public final class TGGTitleScreen extends TitleScreen {
 	 * (Remove, Keep). The game's own account has the bin too, unavailable, its tooltip saying why.
 	 */
 	private void addRemoveChips(CardRow row, String uuid, String name, boolean playing) {
-		CardChip trash = CardChip.icon(Component.translatable("flintclient.account.remove.narration", name), Icon.TRASH, row,
+		CardChip trash = CardChip.icon(Component.translatable("tgglauncher.account.remove.narration", name), Icon.TRASH, row,
 			() -> !uuid.equals(AccountSwitcher.confirming()) && AccountSwitcher.removing() == null, () -> AccountSwitcher.confirmRemove(uuid));
 		trash.active = !playing;
-		trash.tooltip(Component.translatable(playing ? "flintclient.account.remove.playing" : "flintclient.account.remove.tooltip"));
+		trash.tooltip(Component.translatable(playing ? "tgglauncher.account.remove.playing" : "tgglauncher.account.remove.tooltip"));
 		accountChips.add(new Chip(trash, row, ChipRole.TRASH));
 		row.trailRoom(playing ? 9.0F + CardChip.ICON_SIZE : CardChip.ICON_SIZE + 1.0F);
 		if (playing) {
 			return;
 		}
-		String remove = text("flintclient.account.remove");
-		String keep = text("flintclient.account.keep");
+		String remove = text("tgglauncher.account.remove");
+		String keep = text("tgglauncher.account.keep");
 		CardChip removeChip = CardChip.label(CardChip.Kind.DANGER, null, () -> remove, () -> uuid.equals(AccountSwitcher.confirming()),
 			() -> AccountSwitcher.remove(uuid));
 		CardChip keepChip = CardChip.label(CardChip.Kind.NEUTRAL, null, () -> keep, () -> uuid.equals(AccountSwitcher.confirming()),
@@ -1100,7 +1100,7 @@ public final class TGGTitleScreen extends TitleScreen {
 	@Override
 	public void added() {
 		// Coming in through the blend, the blend is its entrance.
-		openedAt = MenuBlend.flintShown() < 1.0F ? Util.getMillis() - ENTRANCE_MILLIS : 0;
+		openedAt = MenuBlend.tggclientShown() < 1.0F ? Util.getMillis() - ENTRANCE_MILLIS : 0;
 		if (iconsKept) {
 			iconsKept = false;
 			freeIcons();
@@ -1120,7 +1120,7 @@ public final class TGGTitleScreen extends TitleScreen {
 		TGGFrame.begin(graphics);
 		Canvas c = Canvas.beginAtGuiScale(Frame.of(graphics), MenuScale.pixels());
 		try {
-			c.setOpacity(MenuBlend.flintShown());
+			c.setOpacity(MenuBlend.tggclientShown());
 			Backdrop.paint(c, width, height, Backdrop.MENU);
 		} finally {
 			c.end();
@@ -1153,7 +1153,7 @@ public final class TGGTitleScreen extends TitleScreen {
 		}
 		float entrance = Motion.reduced() ? 1.0F : Motion.easeOut((Util.getMillis() - openedAt) / (float) ENTRANCE_MILLIS);
 		// Coming in over Minecraft's title screen, everything but what both menus share fades in, settling from a little nearer.
-		float shown = MenuBlend.flintControlsShown();
+		float shown = MenuBlend.tggclientControlsShown();
 		paintContent(graphics, mouseX, mouseY, partialTick, entrance, shown, 1.0F + MenuBlend.DRIFT * (1.0F - shown), true);
 
 		boolean covered = accountOpen;

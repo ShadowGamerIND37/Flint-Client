@@ -26,7 +26,7 @@ public final class EssentialSlots {
 	 * {@link CosmeticKind#WORN} index, or -1 for a slot TGGClient leaves to Essential (its face items, ears, tails, shoes, trousers,
 	 * whole-body items, emotes and the nametag icon).
 	 */
-	public static int flintItemFor(@Nullable String slot) {
+	public static int tggclientItemFor(@Nullable String slot) {
 		if (slot == null) {
 			return -1;
 		}
@@ -74,22 +74,22 @@ public final class EssentialSlots {
 	}
 
 	/**
-	 * {@code cosmetics} (Essential's slot-to-item map for one player) without the slots whose TGGClient item {@code flintShows}; the
+	 * {@code cosmetics} (Essential's slot-to-item map for one player) without the slots whose TGGClient item {@code tggclientShows}; the
 	 * same map when nothing goes, so Essential sees no change (and does no work) from one tick to the next.
 	 */
-	public static <K, V> Map<K, V> without(Map<K, V> cosmetics, Predicate<Integer> flintShows) {
+	public static <K, V> Map<K, V> without(Map<K, V> cosmetics, Predicate<Integer> tggclientShows) {
 		int shown = 0;
 		int asked = 0;
 		boolean any = false;
 		for (K key : cosmetics.keySet()) {
-			int item = flintItemFor(slotId(key));
+			int item = tggclientItemFor(slotId(key));
 			if (item < 0 || item >= 32) {
 				continue;
 			}
 			int bit = 1 << item;
 			if ((asked & bit) == 0) {
 				asked |= bit;
-				if (flintShows.test(item)) {
+				if (tggclientShows.test(item)) {
 					shown |= bit;
 				}
 			}
@@ -100,7 +100,7 @@ public final class EssentialSlots {
 		}
 		Map<K, V> kept = new LinkedHashMap<>();
 		for (Map.Entry<K, V> e : cosmetics.entrySet()) {
-			int item = flintItemFor(slotId(e.getKey()));
+			int item = tggclientItemFor(slotId(e.getKey()));
 			if (item < 0 || item >= 32 || (shown & (1 << item)) == 0) {
 				kept.put(e.getKey(), e.getValue());
 			}

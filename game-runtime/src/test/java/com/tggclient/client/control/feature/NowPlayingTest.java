@@ -124,7 +124,7 @@ class NowPlayingTest {
 	}
 
 	@Test
-	void flintIsAskedOnceASecondAndOnlyWhileShown() {
+	void tggclientIsAskedOnceASecondAndOnlyWhileShown() {
 		frame();
 		assertEquals(1, app.asked);
 		for (int i = 0; i < 50; i++) {

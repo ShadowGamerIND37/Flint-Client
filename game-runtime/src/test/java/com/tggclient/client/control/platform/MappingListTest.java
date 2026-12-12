@@ -22,14 +22,14 @@ class MappingListTest {
 
 	private final Key forward = new Key("forward");
 	private final Key jump = new Key("jump");
-	private final Key open = new Key("flint.open");
-	private final Key editor = new Key("flint.editor");
-	private final Key[] flint = {open, editor};
+	private final Key open = new Key("tggclient.open");
+	private final Key editor = new Key("tggclient.editor");
+	private final Key[] tggclient = {open, editor};
 
 	@Test
 	void appendsTheMissingOnesAtTheEndInOrder() {
 		Key[] vanilla = {forward, jump};
-		Key[] merged = MappingList.appendMissing(vanilla, flint);
+		Key[] merged = MappingList.appendMissing(vanilla, tggclient);
 		assertArrayEquals(new Key[] {forward, jump, open, editor}, merged);
 		assertArrayEquals(new Key[] {forward, jump}, vanilla, "the original array is left alone");
 		assertEquals(Key[].class, merged.getClass(), "keeps the array type Minecraft expects");
@@ -37,35 +37,35 @@ class MappingListTest {
 
 	@Test
 	void runningAgainChangesNothing() {
-		Key[] once = MappingList.appendMissing(new Key[] {forward}, flint);
-		assertSame(once, MappingList.appendMissing(once, flint), "already there: the same array comes back");
+		Key[] once = MappingList.appendMissing(new Key[] {forward}, tggclient);
+		assertSame(once, MappingList.appendMissing(once, tggclient), "already there: the same array comes back");
 	}
 
 	@Test
 	void keepsOtherModsEntriesWhicheverRunsFirst() {
 		Key other = new Key("othermod.zoom");
 		// Fabric ran first: its entry is already on the end.
-		assertArrayEquals(new Key[] {forward, other, open, editor}, MappingList.appendMissing(new Key[] {forward, other}, flint));
+		assertArrayEquals(new Key[] {forward, other, open, editor}, MappingList.appendMissing(new Key[] {forward, other}, tggclient));
 		// TGGClient ran first, then Fabric appended its own after ours: nothing to add, nothing lost.
 		Key[] afterFabric = {forward, open, editor, other};
-		assertSame(afterFabric, MappingList.appendMissing(afterFabric, flint));
+		assertSame(afterFabric, MappingList.appendMissing(afterFabric, tggclient));
 	}
 
 	@Test
 	void addsOnlyWhatIsMissing() {
 		Key[] partial = {forward, editor};
-		assertArrayEquals(new Key[] {forward, editor, open}, MappingList.appendMissing(partial, flint));
+		assertArrayEquals(new Key[] {forward, editor, open}, MappingList.appendMissing(partial, tggclient));
 	}
 
 	@Test
 	void comparesByIdentityNotByName() {
-		Key lookalike = new Key("flint.open");
-		assertArrayEquals(new Key[] {lookalike, open, editor}, MappingList.appendMissing(new Key[] {lookalike}, flint));
+		Key lookalike = new Key("tggclient.open");
+		assertArrayEquals(new Key[] {lookalike, open, editor}, MappingList.appendMissing(new Key[] {lookalike}, tggclient));
 	}
 
 	@Test
 	void handlesEmptyLists() {
-		assertArrayEquals(flint, MappingList.appendMissing(new Key[0], flint));
+		assertArrayEquals(tggclient, MappingList.appendMissing(new Key[0], tggclient));
 		Key[] vanilla = {forward};
 		assertSame(vanilla, MappingList.appendMissing(vanilla, new Key[0]));
 	}

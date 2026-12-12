@@ -7,7 +7,7 @@
 use super::*;
 use crate::content::ContentEntry;
 use crate::jobs::{self, download_verified, Expected, Fetch};
-use crate::modpack::{extract_folders, flint_owned, relative_safe, MAX_OVERRIDES};
+use crate::modpack::{extract_folders, tggclient_owned, relative_safe, MAX_OVERRIDES};
 use futures_util::TryStreamExt;
 use std::io::Read;
 use std::path::PathBuf;
@@ -113,7 +113,7 @@ pub async fn run(app: &AppHandle, state: &AppState, job: &str, mod_id: u64, vers
     let hosts = state.curseforge.download_hosts();
 
     let id = random_hex(6);
-    let staging = state.paths.root.join("profiles").join(format!("{id}.flint-importing"));
+    let staging = state.paths.root.join("profiles").join(format!("{id}.tggclient-importing"));
     std::fs::create_dir_all(&staging).map_err(err("Could not prepare the new profile"))?;
     let result = async {
         let pack_path = staging.join(".pack.zip");
@@ -144,7 +144,7 @@ pub async fn run(app: &AppHandle, state: &AppState, job: &str, mod_id: u64, vers
             let m = mods.get(project_id);
             let title = m.and_then(|m| m["name"].as_str()).unwrap_or_else(|| found["displayName"].as_str().unwrap_or("A file")).to_owned();
             let Some((folder, kind)) = folder_for(m.and_then(|m| m["classId"].as_u64())) else {
-                eprintln!("[flint] the CurseForge modpack lists {title}, which isn't a mod, resource pack or shader pack; left out");
+                eprintln!("[tggclient] the CurseForge modpack lists {title}, which isn't a mod, resource pack or shader pack; left out");
                 continue;
             };
             let v = version_of(found);
@@ -153,10 +153,10 @@ pub async fn run(app: &AppHandle, state: &AppState, job: &str, mod_id: u64, vers
                 continue;
             };
             let name = found["fileName"].as_str().unwrap_or_default();
-            let rel = relative_safe(&format!("{folder}/{name}")).filter(|r| r.components().count() == 2 && !flint_owned(r)).ok_or("The modpack lists an unsafe file name.")?;
+            let rel = relative_safe(&format!("{folder}/{name}")).filter(|r| r.components().count() == 2 && !tggclient_owned(r)).ok_or("The modpack lists an unsafe file name.")?;
             let fits = if kind == "mod" { name.to_ascii_lowercase().ends_with(".jar") } else { name.to_ascii_lowercase().ends_with(".zip") };
             if !fits || !names.insert(rel.clone()) {
-                eprintln!("[flint] the CurseForge modpack lists {name} twice or as the wrong type; left out");
+                eprintln!("[tggclient] the CurseForge modpack lists {name} twice or as the wrong type; left out");
                 continue;
             }
             let sha1 = v["files"][0]["hashes"]["sha1"].as_str().ok_or("A modpack file has no published hash.")?.to_owned();
@@ -232,7 +232,7 @@ pub async fn run(app: &AppHandle, state: &AppState, job: &str, mod_id: u64, vers
         // TGGClient's records of what came from CurseForge: labelled in the profile, and checked for updates like any install.
         let entries: Vec<ContentEntry> = planned.into_iter().map(|p| p.entry).collect();
         let mod_count = entries.iter().filter(|e| e.kind == "mod").count();
-        write_json(&staging.join("flint-content.json"), &entries)?;
+        write_json(&staging.join("tggclient-content.json"), &entries)?;
         Ok::<(Manifest, usize), String>((manifest, mod_count))
     }
     .await;

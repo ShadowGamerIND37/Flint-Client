@@ -9,8 +9,8 @@ interval=${3:-1}
 before=$(pgrep -f "com.apple.WebKit" | sort)
 t0=$(date +%s.%N)
 open "$app"
-for i in {1..100}; do pgrep -x flint-app >/dev/null && break; sleep 0.05; done
-app_pid=$(pgrep -x flint-app | head -1)
+for i in {1..100}; do pgrep -x tggclient-app >/dev/null && break; sleep 0.05; done
+app_pid=$(pgrep -x tggclient-app | head -1)
 printf "process up after %.2fs (pid %s)\n" $(( $(date +%s.%N) - t0 )) "$app_pid"
 while true; do
   elapsed=$(( $(date +%s.%N) - t0 ))

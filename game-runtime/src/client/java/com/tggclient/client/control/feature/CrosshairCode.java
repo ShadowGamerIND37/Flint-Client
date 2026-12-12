@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  * newer code can't put anything odd in. Pure.
  */
 public final class CrosshairCode {
-	public static final String PREFIX = "FLINT-XH1-";
+	public static final String PREFIX = "TGGCLIENT-XH1-";
 	/** Longer than any real code (every setting changed is about 600 characters); a longer paste is not a code. */
 	private static final int MAX = 4000;
 

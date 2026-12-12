@@ -104,7 +104,7 @@ public final class Mc263ScreenshotClipboard {
 			if (!MAC) {
 				return copyAwt(image);
 			}
-			Path file = Files.createTempFile("flint-chat-", ".png");
+			Path file = Files.createTempFile("tggclient-chat-", ".png");
 			try {
 				javax.imageio.ImageIO.write(image, "png", file.toFile());
 				return copyMacFile(file);
@@ -166,7 +166,7 @@ public final class Mc263ScreenshotClipboard {
 
 	/** macOS: the PNG written to a temporary file and read onto the clipboard by AppleScript. */
 	private static boolean copyMac(NativeImage image) throws Exception {
-		Path file = Files.createTempFile("flint-screenshot-", ".png");
+		Path file = Files.createTempFile("tggclient-screenshot-", ".png");
 		try {
 			image.writeToFile(file);
 			return copyMacFile(file);

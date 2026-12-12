@@ -79,9 +79,9 @@ public final class RecapEngine implements ClipService, FrameIntake {
 	private long stallEncoded = -1;
 
 	private RecapEngine(Path gameDir, Path configDir, String minecraftVersion, Supplier<String> server) {
-		this.library = new ClipLibrary(gameDir.resolve("flint").resolve("clips"));
+		this.library = new ClipLibrary(gameDir.resolve("tggclient").resolve("clips"));
 		this.configFile = configDir.resolve("recap.json");
-		this.cacheDir = gameDir.resolve("flint").resolve("recap-natives");
+		this.cacheDir = gameDir.resolve("tggclient").resolve("recap-natives");
 		this.minecraftVersion = minecraftVersion;
 		this.server = server;
 		this.settings = readSettings(configFile);

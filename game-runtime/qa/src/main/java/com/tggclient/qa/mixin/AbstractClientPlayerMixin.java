@@ -14,16 +14,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(AbstractClientPlayer.class)
 abstract class AbstractClientPlayerMixin {
 	@Unique
-	private static boolean flintqa$broken;
+	private static boolean tggclientqa$broken;
 
 	@Inject(method = "getSkin", at = @At("RETURN"), cancellable = true)
-	private void flintqa$skin(CallbackInfoReturnable<PlayerSkin> callback) {
-		if (!flintqa$broken && (Object) this == Minecraft.getInstance().player) {
+	private void tggclientqa$skin(CallbackInfoReturnable<PlayerSkin> callback) {
+		if (!tggclientqa$broken && (Object) this == Minecraft.getInstance().player) {
 			try {
 				callback.setReturnValue(QaSkin.apply(callback.getReturnValue()));
 			} catch (LinkageError e) {
 				// A newer Minecraft than this QA build (a forward-compatibility run): the default skin.
-				flintqa$broken = true;
+				tggclientqa$broken = true;
 			}
 		}
 	}

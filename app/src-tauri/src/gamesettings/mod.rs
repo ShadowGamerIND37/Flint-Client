@@ -9,7 +9,7 @@
 //! - `plan`: whether a value fits another profile's version (key, key name, value, preset), with no I/O;
 //! - `legacy189`: Minecraft 1.8.9's options.txt (LWJGL 2 key codes, its own spellings) translated to and
 //!   from the modern form, key by key;
-//! - `flintfiles`: TGGClient's HUD layouts, Control Center preferences and server shortcuts;
+//! - `tggclientfiles`: TGGClient's HUD layouts, Control Center preferences and server shortcuts;
 //! - `backup` and `apply`: backups, transactional writes with read-back and roll-back, and the start-up
 //!   cleanup of interrupted writes.
 //!
@@ -20,7 +20,7 @@
 mod apply;
 pub mod autosync;
 mod backup;
-mod flintfiles;
+mod tggclientfiles;
 mod legacy189;
 mod options_txt;
 mod plan;

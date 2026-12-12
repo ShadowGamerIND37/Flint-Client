@@ -56,7 +56,7 @@ public final class Culling189 {
 	/** Set on the first error: the feature stays off for the rest of the session. */
 	private static volatile boolean faulted;
 
-	/** The TGGClient Performance Core module id for this feature, so {@code flint-performance.json}'s {@code modules} can force it
+	/** The TGGClient Performance Core module id for this feature, so {@code tggclient-performance.json}'s {@code modules} can force it
 	 *  on or off (an explicit override wins over Automatic Optimization). */
 	private static final String MODULE_ID = "entityCulling189";
 	/** Whether culling runs this launch (Automatic Optimization, unless the config overrides it): read once, then cached. */
@@ -64,7 +64,7 @@ public final class Culling189 {
 
 	/**
 	 * Whether smart entity culling is on for this launch. It follows the launcher's one performance switch, Automatic
-	 * Optimization (on by default), and {@code flint-performance.json}'s {@code modules.entityCulling189} override wins over
+	 * Optimization (on by default), and {@code tggclient-performance.json}'s {@code modules.entityCulling189} override wins over
 	 * it. Read once from the config the launcher wrote, then cached; a missing or unreadable file means on, the default.
 	 */
 	public static boolean enabled() {
@@ -78,7 +78,7 @@ public final class Culling189 {
 
 	private static boolean readEnabled() {
 		try {
-			Path file = FabricLoader.getInstance().getConfigDir().resolve("flint-performance.json");
+			Path file = FabricLoader.getInstance().getConfigDir().resolve("tggclient-performance.json");
 			if (!Files.isRegularFile(file)) {
 				return true;
 			}

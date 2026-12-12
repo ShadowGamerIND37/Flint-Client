@@ -39,13 +39,13 @@ public final class VanillaTitleExtras {
 		int width = Math.max(1, (int) (minecraft.getWindow().getWidth() / px));
 		int height = Math.max(1, (int) (minecraft.getWindow().getHeight() / px));
 
-		MenuToggle toggle = new MenuToggle(Component.translatable("flintclient.menu.choice.open", Component.translatable("flintclient.menu.choice.vanilla")),
-			Component.translatable("flintclient.menu.choice.flint"), Component.translatable("flintclient.menu.choice.vanilla"), true, vanilla -> {
+		MenuToggle toggle = new MenuToggle(Component.translatable("tgglauncher.menu.choice.open", Component.translatable("tgglauncher.menu.choice.vanilla")),
+			Component.translatable("tgglauncher.menu.choice.tggclient"), Component.translatable("tgglauncher.menu.choice.vanilla"), true, vanilla -> {
 				if (!vanilla) {
-					MenuBlend.toFlint(screen);
+					MenuBlend.toTGGClient(screen);
 				}
 			});
-		toggle.tooltip(Component.translatable("flintclient.menu.choice.tooltip"));
+		toggle.tooltip(Component.translatable("tgglauncher.menu.choice.tooltip"));
 		MenuScaled switcher = new MenuScaled(toggle, drawn);
 		MenuGeometry.Box spot = MenuLayout.switchSpot(toggle, width, height);
 		switcher.place(spot.x(), spot.y(), spot.w(), spot.h());

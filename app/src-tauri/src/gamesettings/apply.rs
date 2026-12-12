@@ -227,7 +227,7 @@ pub fn link_problem(dir: &Path, rel: &str) -> Option<String> {
     None
 }
 
-/// Folders (relative to a profile) where a write leaves a `.<name>.flint-tmp` if TGGClient stops mid-write;
+/// Folders (relative to a profile) where a write leaves a `.<name>.tggclient-tmp` if TGGClient stops mid-write;
 /// `config` is looked into a few levels deep (mod settings live in sub-folders).
 const WRITE_DIRS: &[&str] = &["", "resourcepacks", "shaderpacks"];
 const CONFIG_DEPTH: usize = 5;
@@ -236,7 +236,7 @@ fn leftover(name: &str) -> bool {
     name.len() > 1 + TMP_SUFFIX.len() && name.starts_with('.') && name.ends_with(TMP_SUFFIX)
 }
 
-/// Removes exactly-named leftovers (`.<name>.flint-tmp`, files or folders) directly in `dir`, and in its
+/// Removes exactly-named leftovers (`.<name>.tggclient-tmp`, files or folders) directly in `dir`, and in its
 /// sub-folders down to `depth` levels (links are never followed).
 fn sweep(dir: &Path, depth: usize) {
     let Ok(entries) = std::fs::read_dir(dir) else { return };
@@ -255,11 +255,11 @@ fn sweep(dir: &Path, depth: usize) {
 }
 
 /// Removes what an interrupted write left behind (a crash or forced quit between staging a file and
-/// moving it into place): files or folders named exactly `.<name>.flint-tmp` in each profile's folder,
+/// moving it into place): files or folders named exactly `.<name>.tggclient-tmp` in each profile's folder,
 /// its pack folders and its `config` folder, unfinished backup folders, and the same in Auto Sync's store.
 /// Run once at start-up, before anything else.
 ///
-/// Every write TGGClient makes into a profile creates its backup in `.flint-backup/sync` first, so a profile
+/// Every write TGGClient makes into a profile creates its backup in `.tggclient-backup/sync` first, so a profile
 /// without that folder has never been written by Auto Sync and is skipped without being looked into.
 pub fn clean_interrupted_writes(root: &Path) {
     sweep(&root.join(super::autosync::store::STORE_DIR), 6);
@@ -292,7 +292,7 @@ mod tests {
     }
 
     fn layout(dir: &Path) -> FileWrite {
-        FileWrite::bytes("config/flintclient/layouts/pvp.json", b"{}".to_vec(), current_sha(&dir.join("config/flintclient/layouts/pvp.json")))
+        FileWrite::bytes("config/tgglauncher/layouts/pvp.json", b"{}".to_vec(), current_sha(&dir.join("config/tgglauncher/layouts/pvp.json")))
     }
 
     #[test]
@@ -301,7 +301,7 @@ mod tests {
         std::fs::write(dir.0.join("options.txt"), b"version:5023\nfov:0.0\n").unwrap();
         let id = commit(&dir.0, &[options_write(&dir.0, "version:5023\nfov:0.5\n"), layout(&dir.0)], "Auto Sync", &Hooks::default()).unwrap();
         assert_eq!(std::fs::read(dir.0.join("options.txt")).unwrap(), b"version:5023\nfov:0.5\n");
-        assert_eq!(std::fs::read(dir.0.join("config/flintclient/layouts/pvp.json")).unwrap(), b"{}");
+        assert_eq!(std::fs::read(dir.0.join("config/tgglauncher/layouts/pvp.json")).unwrap(), b"{}");
         let backups = backup::list(&dir.0);
         assert_eq!(backups[0].id, id);
         assert!(backups[0].reason.starts_with("Auto Sync"));
@@ -317,8 +317,8 @@ mod tests {
         let error = commit(&dir.0, &writes, "Auto Sync", &hooks).unwrap_err();
         assert!(matches!(&error, TxnError::Failed(m) if m.contains("simulated failure") && m.contains("put this profile's files back")), "{error:?}");
         assert_eq!(std::fs::read(dir.0.join("options.txt")).unwrap(), b"version:5023\nfov:0.0\n");
-        assert!(!dir.0.join("config/flintclient/layouts/pvp.json").exists());
-        assert!(!dir.0.join(".options.txt.flint-tmp").exists() && !dir.0.join("config/flintclient/layouts/.pvp.json.flint-tmp").exists(), "no staged copy is left");
+        assert!(!dir.0.join("config/tgglauncher/layouts/pvp.json").exists());
+        assert!(!dir.0.join(".options.txt.tggclient-tmp").exists() && !dir.0.join("config/tgglauncher/layouts/.pvp.json.tggclient-tmp").exists(), "no staged copy is left");
         assert_eq!(backup::list(&dir.0).len(), 1, "the backup stays available");
     }
 
@@ -332,8 +332,8 @@ mod tests {
         let hooks = Hooks { after_stage: Some(&game_saved), ..Hooks::default() };
         assert_eq!(commit(&dir.0, &writes, "Auto Sync", &hooks), Err(TxnError::Conflict("options.txt".into())));
         assert_eq!(std::fs::read(&path).unwrap(), b"version:5023\nfov:1.0\n", "what the game saved stays");
-        assert!(!dir.0.join("config/flintclient/layouts/pvp.json").exists(), "nothing else was written either");
-        assert!(!dir.0.join("config/flintclient/layouts/.pvp.json.flint-tmp").exists());
+        assert!(!dir.0.join("config/tgglauncher/layouts/pvp.json").exists(), "nothing else was written either");
+        assert!(!dir.0.join("config/tgglauncher/layouts/.pvp.json.tggclient-tmp").exists());
     }
 
     #[test]
@@ -373,7 +373,7 @@ mod tests {
         let mine = dir.0.join(backup::DIR).join("kept by hand");
         std::fs::create_dir_all(&mine).unwrap();
         std::fs::write(mine.join("note.txt"), b"mine").unwrap();
-        let settings = dir.0.join(".flint-backup/settings/20200101-000000-abcdef/files");
+        let settings = dir.0.join(".tggclient-backup/settings/20200101-000000-abcdef/files");
         std::fs::create_dir_all(&settings).unwrap();
         for i in 0..14 {
             let write = FileWrite::bytes("options.txt", format!("version:5023\nfov:0.{i}\n").into_bytes(), current_sha(&dir.0.join("options.txt")));
@@ -397,46 +397,46 @@ mod tests {
             path
         };
         let gone = [
-            make(".options.txt.flint-tmp"),
-            make("config/.flintclient.json.flint-tmp"),
-            make("config/flintclient/.control-center.json.flint-tmp"),
-            make("config/flintclient/layouts/.pvp.json.flint-tmp"),
-            make("config/xaero/sub/.minimap.txt.flint-tmp"),
-            make("resourcepacks/.Pack.zip.flint-tmp"),
-            make("shaderpacks/.Folder.flint-tmp/shaders/a.fsh"),
+            make(".options.txt.tggclient-tmp"),
+            make("config/.tgglauncher.json.tggclient-tmp"),
+            make("config/tgglauncher/.control-center.json.tggclient-tmp"),
+            make("config/tgglauncher/layouts/.pvp.json.tggclient-tmp"),
+            make("config/xaero/sub/.minimap.txt.tggclient-tmp"),
+            make("resourcepacks/.Pack.zip.tggclient-tmp"),
+            make("shaderpacks/.Folder.tggclient-tmp/shaders/a.fsh"),
         ];
-        let staging = profile.join(backup::DIR).join(".20261015-101010-abcdef.flint-tmp");
+        let staging = profile.join(backup::DIR).join(".20261015-101010-abcdef.tggclient-tmp");
         std::fs::create_dir_all(staging.join("files")).unwrap();
-        let store_tmp = dir.0.join("sync/library/resourcepacks/abc/.Pack.zip.flint-tmp");
+        let store_tmp = dir.0.join("sync/library/resourcepacks/abc/.Pack.zip.tggclient-tmp");
         std::fs::create_dir_all(store_tmp.parent().unwrap()).unwrap();
         std::fs::write(&store_tmp, b"x").unwrap();
         let kept = [
             make("options.txt"),
-            make("notes.flint-tmp"),
-            make(".flint-tmp"),
-            make(".options.txt.flint-part"),
-            make("saves/World/.level.dat.flint-tmp"),
-            make("config/flintclient/layouts/pvp.json"),
+            make("notes.tggclient-tmp"),
+            make(".tggclient-tmp"),
+            make(".options.txt.tggclient-part"),
+            make("saves/World/.level.dat.tggclient-tmp"),
+            make("config/tgglauncher/layouts/pvp.json"),
             make("resourcepacks/Pack.zip"),
-            make(".flint-backup/sync/20261015-101010-abcdef/files/options.txt"),
+            make(".tggclient-backup/sync/20261015-101010-abcdef/files/options.txt"),
         ];
         // A profile Auto Sync never wrote (no backups) isn't looked into, whatever it holds.
         let untouched = dir.0.join("profiles/never-written");
         std::fs::create_dir_all(untouched.join("config")).unwrap();
-        std::fs::write(untouched.join(".options.txt.flint-tmp"), b"x").unwrap();
-        std::fs::write(untouched.join("config/.flintclient.json.flint-tmp"), b"x").unwrap();
+        std::fs::write(untouched.join(".options.txt.tggclient-tmp"), b"x").unwrap();
+        std::fs::write(untouched.join("config/.tgglauncher.json.tggclient-tmp"), b"x").unwrap();
         clean_interrupted_writes(&dir.0);
         for path in gone {
             assert!(!path.exists(), "{} should be removed", path.display());
         }
-        assert!(!profile.join("shaderpacks/.Folder.flint-tmp").exists());
+        assert!(!profile.join("shaderpacks/.Folder.tggclient-tmp").exists());
         assert!(!staging.exists());
         assert!(!store_tmp.exists());
         for path in kept {
             assert!(path.exists(), "{} must stay", path.display());
         }
-        assert!(untouched.join(".options.txt.flint-tmp").exists());
-        assert!(untouched.join("config/.flintclient.json.flint-tmp").exists());
+        assert!(untouched.join(".options.txt.tggclient-tmp").exists());
+        assert!(untouched.join("config/.tgglauncher.json.tggclient-tmp").exists());
     }
 
     #[cfg(unix)]
@@ -446,13 +446,13 @@ mod tests {
         let profile = dir.0.join("p");
         let shared = dir.0.join("shared");
         std::fs::create_dir_all(&profile).unwrap();
-        std::fs::create_dir_all(shared.join("flintclient")).unwrap();
+        std::fs::create_dir_all(shared.join("tgglauncher")).unwrap();
         std::fs::write(shared.join("options.txt"), b"version:5023\nfov:0.0\n").unwrap();
         std::os::unix::fs::symlink(shared.join("options.txt"), profile.join("options.txt")).unwrap();
         std::os::unix::fs::symlink(&shared, profile.join("config")).unwrap();
         assert!(link_problem(&profile, "options.txt").unwrap().contains("link to another file"));
-        assert!(link_problem(&profile, "config/flintclient.json").unwrap().contains("config in this profile is a link to another folder"));
-        assert_eq!(link_problem(&profile, "config/flintclient/layouts/pvp.json").map(|p| p.starts_with("config ")), Some(true));
+        assert!(link_problem(&profile, "config/tgglauncher.json").unwrap().contains("config in this profile is a link to another folder"));
+        assert_eq!(link_problem(&profile, "config/tgglauncher/layouts/pvp.json").map(|p| p.starts_with("config ")), Some(true));
         assert_eq!(link_problem(&dir.0.join("shared"), "options.txt"), None, "a plain file is fine");
         let write = FileWrite::bytes("options.txt", b"version:5023\nfov:0.5\n".to_vec(), current_sha(&profile.join("options.txt")));
         assert!(matches!(commit(&profile, &[write], "Auto Sync", &Hooks::default()), Err(TxnError::Refused(_))));
@@ -467,7 +467,7 @@ mod tests {
         std::fs::write(dir.0.join("options.txt"), b"version:5023\nfov:0.0\n").unwrap();
         // servers.dat, hotbar.nbt and command_history.txt are Auto Sync's (Settings → Syncing); Minecraft's own
         // backup of the server list, its account caches and worlds never are.
-        for rel in ["saves/World/level.dat", "servers.dat_old", "usercache.json", "launcher_accounts.json", "../escape.txt", "resourcepacks/../../x.zip", "config/flint-performance.json"] {
+        for rel in ["saves/World/level.dat", "servers.dat_old", "usercache.json", "launcher_accounts.json", "../escape.txt", "resourcepacks/../../x.zip", "config/tggclient-performance.json"] {
             let stray = FileWrite::bytes(rel, b"x".to_vec(), None);
             let result = commit(&dir.0, &[options_write(&dir.0, "version:5023\nfov:0.5\n"), stray], "Auto Sync", &Hooks::default());
             assert!(matches!(&result, Err(TxnError::Refused(m)) if m.contains(rel)), "{rel}: {result:?}");

@@ -8,7 +8,7 @@ package com.tggclient.client;
  */
 public final class TGGFeatures {
 	/**
-	 * Recap, the instant replay ({@code flint_clips}): the live buffer and the Save clip key (F8), the clip library and its
+	 * Recap, the instant replay ({@code tggclient_clips}): the live buffer and the Save clip key (F8), the clip library and its
 	 * Right Shift button, the player, POV/Inspect and export. Off in 1.0.5 (owner, 11-26); 1.0.6 turns it back on here and in
 	 * the launcher. While off, a saved layout's Recap settings are kept as they are in the file (not read, not removed).
 	 */

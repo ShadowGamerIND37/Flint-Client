@@ -123,7 +123,7 @@ public final class KeyBindsSearchScreen extends Screen {
 		return text == null ? "" : text.strip().toLowerCase(Locale.ROOT);
 	}
 
-	/** The mod a key mapping came from: the second word of its name ("key.flintclient.control_center"), or "minecraft". */
+	/** The mod a key mapping came from: the second word of its name ("key.tgglauncher.control_center"), or "minecraft". */
 	static String modOf(KeyMapping key) {
 		String name = key.getName() == null ? "" : key.getName().strip();
 		int first = name.indexOf('.');

@@ -3,7 +3,7 @@
 // window visible -> title screen usable -> a new world playable. The QA tour mod (in the profile's mods folder, its
 // script passed through Settings -> Extra Java arguments) logs the title and world times; a poller sees the window.
 //
-// usage: node game-runtime/qa/bench/launch-chain.mjs --exe <flint-app.exe> --data <dir> --tag <name>
+// usage: node game-runtime/qa/bench/launch-chain.mjs --exe <tggclient-app.exe> --data <dir> --tag <name>
 //        [--versions 26.3,26.2,26.1.2,1.21.11,1.21.10,1.21.1,1.8.9] [--warm 2] [--kinds first,cold,warm]
 // Per version: a first launch right after the install (it adds TGG Client's performance mods and records Java's start-up
 // cache, so it is reported apart as "first"), then a "cold" launch (the first with the start-up cache built; TGG Client has
@@ -36,12 +36,12 @@ const RUNS = path.join(os.homedir(), "TGGQA", "launch-runs", TAG);
 fs.mkdirSync(RUNS, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const line = (v) => (v.startsWith("26.1") ? "26.1" : v);
-const qaJar = (v) => (v === "26.3" ? path.join(QA, "build", "libs", "flint-qa-1.0.0.jar") : path.join(QA, "build", `mc-${line(v)}`, "libs", `flint-qa-1.0.0+${line(v)}.jar`));
+const qaJar = (v) => (v === "26.3" ? path.join(QA, "build", "libs", "tggclient-qa-1.0.0.jar") : path.join(QA, "build", `mc-${line(v)}`, "libs", `tggclient-qa-1.0.0+${line(v)}.jar`));
 
 // ---------- the app, over CDP ----------
 const stderrPath = path.join(RUNS, "launcher-stderr.log");
 const app = spawn(EXE, [], {
-	env: { ...process.env, FLINT_DATA_DIR: DATA, FLINT_QA: "1", WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` },
+	env: { ...process.env, TGGCLIENT_DATA_DIR: DATA, TGGCLIENT_QA: "1", WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` },
 	stdio: ["ignore", "ignore", fs.openSync(stderrPath, "w")],
 });
 let ws;
@@ -148,7 +148,7 @@ async function timedLaunch(profile, version, kind, n) {
 	fs.writeFileSync(script, ["wait-title 300", "create-world launchbench" + n, "wait-world 300 1", "quit"].join("\n") + "\n");
 	const settings = await invoke("settings_get");
 	// Silent and out of the way: no interface sounds, the launcher minimizes as the game starts, a normal-sized game window.
-	await invoke("settings_set", { settings: { ...settings, jvmArgs: `-Dflintqa.script=${script} -Dflintqa.out=${runDir}`, gameStartBehavior: "minimize", sounds: false, gameMaximized: false } });
+	await invoke("settings_set", { settings: { ...settings, jvmArgs: `-Dtggclientqa.script=${script} -Dtggclientqa.out=${runDir}`, gameStartBehavior: "minimize", sounds: false, gameMaximized: false } });
 	const windowFile = path.join(runDir, "window.txt");
 	endStrayGames();
 	const before = disturbers();
@@ -226,7 +226,7 @@ for (const version of VERSIONS) {
 	const fresh = (await invoke("profiles_list")).profiles.find((p) => p.id === profile.id);
 	const mods = path.join(DATA, "profiles", fresh.folder ?? fresh.id, "mods");
 	fs.mkdirSync(mods, { recursive: true });
-	fs.copyFileSync(qaJar(version), path.join(mods, "flint-qa.jar"));
+	fs.copyFileSync(qaJar(version), path.join(mods, "tggclient-qa.jar"));
 	// First launch: performance mods and Java's start-up cache recording (not timed as a normal launch).
 	if (KINDS.includes("first")) await timedLaunch(fresh, version, "first", 1);
 	if (KINDS.includes("cold")) await timedLaunch(fresh, version, "cold", 1);

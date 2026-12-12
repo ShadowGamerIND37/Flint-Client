@@ -41,7 +41,7 @@ class LayoutStoreTest {
 	}
 
 	private Path layouts() {
-		return config.resolve("flintclient").resolve("layouts");
+		return config.resolve("tgglauncher").resolve("layouts");
 	}
 
 	private void writeLayout(String id, String json) throws IOException {
@@ -83,7 +83,7 @@ class LayoutStoreTest {
 		LayoutInfo row = store.list().get(0);
 		assertEquals(-1, row.modifiedMillis());
 		assertTrue(row.active());
-		assertEquals(HudThemeId.FLINT, row.theme());
+		assertEquals(HudThemeId.TGGCLIENT, row.theme());
 	}
 
 	@Test
@@ -122,7 +122,7 @@ class LayoutStoreTest {
 		Layout balanced = store.get(preset.id());
 		assertEquals(6, balanced.enabledCount());
 		assertEquals(HudThemeId.MINIMAL, balanced.appearance().theme(), "the chosen style");
-		assertEquals(HudThemeId.FLINT, store.get(store.create("Plain", Preset.PVP, null).id()).appearance().theme(),
+		assertEquals(HudThemeId.TGGCLIENT, store.get(store.create("Plain", Preset.PVP, null).id()).appearance().theme(),
 			"the preset's own style when none is chosen");
 		assertEquals(HudThemeId.CLASSIC, store.get(store.create("Classic copy", null, HudThemeId.CLASSIC).id()).appearance().theme());
 	}

@@ -1,12 +1,12 @@
 //! Auto Sync's own data: the store in `<data>/sync/` (never inside a profile) and each profile's last-seen
-//! record in `profiles/<id>/.flint-sync.json`.
+//! record in `profiles/<id>/.tggclient-sync.json`.
 //!
 //! - `state.json` holds every synced entry ("<category>/<key>") with the value as its origin profile had
 //!   it, a revision number, the origin and when it changed, plus the notices for the Settings page. It is
 //!   written last in every operation (and atomically), so an interrupted run leaves the old state or the new
 //!   one; content it points at (pack files in `library/`, mod settings in `mods/`) is content-addressed and
 //!   written before it.
-//! - `.flint-sync.json` holds, per entry, what TGGClient last read in that profile or wrote there ("last-seen"),
+//! - `.tggclient-sync.json` holds, per entry, what TGGClient last read in that profile or wrote there ("last-seen"),
 //!   the revision the profile has caught up to, and the entries waiting until they fit there. A profile
 //!   changed an entry when its current value differs from last-seen; timestamps are never trusted.
 //! - `generation` ties the two together: a profile's record names the store generation it was written
@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 
 pub const STORE_DIR: &str = "sync";
 const STATE_FILE: &str = "state.json";
-pub const PROFILE_FILE: &str = ".flint-sync.json";
+pub const PROFILE_FILE: &str = ".tggclient-sync.json";
 const SCHEMA: u32 = 1;
 /// Notices kept for the Settings page at most (the newest first).
 const MAX_NOTICES: usize = 5;
@@ -191,7 +191,7 @@ pub fn load(data_root: &Path) -> Loaded {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Loaded::Missing,
         Err(_) => Loaded::Damaged,
         Ok(bytes) => match serde_json::from_slice::<State>(&bytes) {
-            Ok(state) if state.schema <= SCHEMA => Loaded::Ok(state),
+            Ok(state) if state.schema <= SCHEMA => Loaded::Ok(state)
             _ => Loaded::Damaged,
         },
     }
@@ -301,7 +301,7 @@ pub fn load_profile(profile_dir: &Path) -> Option<ProfileSync> {
         Ok(bytes) => bytes,
     };
     match serde_json::from_slice::<ProfileSync>(&bytes) {
-        Ok(sync) if sync.schema <= SCHEMA => Some(sync),
+        Ok(sync) if sync.schema <= SCHEMA => Some(sync)
         _ => Some(ProfileSync { pending_baseline: true, ..ProfileSync::new(0) }),
     }
 }

@@ -1,10 +1,12 @@
 {
   "schemaVersion": 1,
-  "id": "flintclient",
+  "id": "tgglauncher",
   "version": "0",
   "custom": {
     "loom:injected_interfaces": {
-      "net/minecraft/client/gui/Gui": ["com/tggclient/client/compat/GuiBridge"]
+      "net/minecraft/client/gui/Gui": [
+        "com/tggclient/client/compat/GuiBridge"
+      ]
     }
   }
 }

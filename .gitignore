@@ -33,7 +33,7 @@ logs/
 *.p12
 *.key
 # Local updater signing backups; never stage or commit them
-.flint-signing/
+.tggclient-signing/
 .tgg-signing/
 *.keystore
 

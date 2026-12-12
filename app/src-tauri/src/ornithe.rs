@@ -375,7 +375,7 @@ mod tests {
 
     #[test]
     fn a_modpack_s_mods_folder_is_checked_jar_by_jar() {
-        let dir = std::env::temp_dir().join(format!("flint-ornithe-{}-{}", std::process::id(), crate::core::now_secs()));
+        let dir = std::env::temp_dir().join(format!("tggclient-ornithe-{}-{}", std::process::id(), crate::core::now_secs()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("a-ornithe.jar"), jar(&[("fabric.mod.json", br#"{"id":"a"}"#), ("a.refmap.json", ORNITHE_REFMAP)])).unwrap();
         std::fs::write(dir.join("notes.txt"), b"not a mod").unwrap();
@@ -441,11 +441,11 @@ mod tests {
         assert!(!shared_library("fabric-api") && !shared_library("P7dR8mSH"), "Fabric API has no build for 1.8.9");
     }
 
-    /// Runs the check on real jars: `FLINT_ORNITHE_JARS=<folder> cargo test real_jars -- --ignored --nocapture`.
+    /// Runs the check on real jars: `TGGCLIENT_ORNITHE_JARS=<folder> cargo test real_jars -- --ignored --nocapture`.
     #[test]
     #[ignore]
     fn real_jars() {
-        let dir = std::env::var("FLINT_ORNITHE_JARS").expect("FLINT_ORNITHE_JARS");
+        let dir = std::env::var("TGGCLIENT_ORNITHE_JARS").expect("TGGCLIENT_ORNITHE_JARS");
         let mut names: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "jar")).collect();
         names.sort();
         for path in names {

@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Pack Organizer's folders: named groups the player sorts resource packs into, stored in TGGClient's own file
- * ({@code config/flintclient/pack-folders.json}). They are labels only: a pack's file is never moved, renamed or deleted,
+ * ({@code config/tgglauncher/pack-folders.json}). They are labels only: a pack's file is never moved, renamed or deleted,
  * and putting a pack in a folder never changes which packs are on or their order. A pack not in any folder is "Unsorted".
  * Packs that disappear keep their folder in the file (a pack moved out and back finds its place again). Version-neutral;
  * render thread; saved on every change (changes are clicks, never per frame).

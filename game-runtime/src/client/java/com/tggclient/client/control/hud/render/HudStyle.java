@@ -25,16 +25,16 @@ import org.jspecify.annotations.Nullable;
  */
 final class HudStyle {
 	/** TGGClient's panel and the Minimal panel (when a module turns it on): the rail colour of the kit. */
-	private static final int FLINT_PANEL = 0xFF0F0E0D;
+	private static final int TGGCLIENT_PANEL = 0xFF0F0E0D;
 	/** TGGClient's 1 px panel outline, white at about 6 %. */
-	private static final int FLINT_OUTLINE = 0x10FFFFFF;
+	private static final int TGGCLIENT_OUTLINE = 0x10FFFFFF;
 	private static final int CLASSIC_TEXT = 0xFFFFFFFF;
 	/** Minecraft's grey for secondary text (as in its options and the "FPS:"-style labels of debug text). */
 	private static final int CLASSIC_LABEL = 0xFFAAAAAA;
 	/** Minimal's shadow: black at 60 %. */
 	private static final int MINIMAL_SHADOW = 0x99000000;
 
-	HudThemeId theme = HudThemeId.FLINT;
+	HudThemeId theme = HudThemeId.TGGCLIENT;
 	int stepIndex = ScaleSteps.index(ScaleSteps.DEFAULT);
 	float step = ScaleSteps.DEFAULT;
 	/** Canvas pixels per GUI unit (the GUI scale on the HUD, the interface scale in previews). */
@@ -182,8 +182,8 @@ final class HudStyle {
 				text = color.isDefault() ? Tokens.TEXT : color.argb();
 				label = accentColor.isDefault() ? Palette.withAlpha(text, 0.72F) : accentColor.argb();
 				muted = Palette.withAlpha(text, 0.72F);
-				panel = Palette.withAlpha(FLINT_PANEL, alpha);
-				ink = FLINT_PANEL;
+				panel = Palette.withAlpha(TGGCLIENT_PANEL, alpha);
+				ink = TGGCLIENT_PANEL;
 				outline = 0;
 				// The spec's 1-pixel shadow: one physical pixel at every GUI scale.
 				shadowPx = 1;
@@ -195,9 +195,9 @@ final class HudStyle {
 				text = color.isDefault() ? Tokens.TEXT : color.argb();
 				label = accentColor.isDefault() ? Tokens.ACCENT_TEXT : accentColor.argb();
 				muted = Tokens.TEXT_DIM;
-				panel = Palette.withAlpha(FLINT_PANEL, alpha);
-				ink = FLINT_PANEL;
-				outline = FLINT_OUTLINE;
+				panel = Palette.withAlpha(TGGCLIENT_PANEL, alpha);
+				ink = TGGCLIENT_PANEL;
+				outline = TGGCLIENT_OUTLINE;
 				shadowPx = 0;
 			}
 		}

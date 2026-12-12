@@ -96,7 +96,7 @@ const P = {
     motif: "grid",
     hue: 28,
     summary: "Minecraft server hosting with instant setup, daily backups and Fabric in one click. Plans from small to huge.",
-    primary: { kind: "open_url", label: "Visit website", url: "https://cinderbloc.example/flint" },
+    primary: { kind: "open_url", label: "Visit website", url: "https://cinderbloc.example/tggclient" },
     links: { website: "https://cinderbloc.example/" },
   }),
   northwind: partner(5, "northwind", {
@@ -209,7 +209,7 @@ function websiteExample() {
   const [a, b, c, d] = ["a", "b", "c", "d"].map((x) => x.repeat(64));
   media[a] = { slug: "ember-smp", shape: "featured", hue: 14, motif: "volcano" };
   media[b] = { slug: "ember-smp", shape: "library", hue: 14, motif: "volcano" };
-  media[c] = { slug: "flint-builders", shape: "featured", hue: 250, motif: "forge" };
+  media[c] = { slug: "tggclient-builders", shape: "featured", hue: 250, motif: "forge" };
   media[d] = { slug: "blaze-hosting", shape: "featured", hue: 30, motif: "grid" };
   return {
     schema: 1,
@@ -228,7 +228,7 @@ function websiteExample() {
         updated_at: "2026-11-05T04:00:00.000Z",
       },
       {
-        id: builders, slug: "flint-builders", name: "TGG Client Builders", kind: "discord", label: "Partner",
+        id: builders, slug: "tggclient-builders", name: "TGG Client Builders", kind: "discord", label: "Partner",
         summary: "A community of builders who play on TGG Client.", in_library: true, sort: 20,
         primary: { kind: "open_url", label: "Join Discord", url: "https://discord.gg/flintbuild" },
         links: { discord: "https://discord.gg/flintbuild" },
@@ -239,7 +239,7 @@ function websiteExample() {
       {
         id: blaze, slug: "blaze-hosting", name: "Blaze Hosting", kind: "hosting", label: "Sponsored",
         summary: "Minecraft server hosting with TGG Client-ready setups.", in_library: true, sort: 30,
-        primary: { kind: "open_url", label: "Visit website", url: "https://blazehost.net/flint" },
+        primary: { kind: "open_url", label: "Visit website", url: "https://blazehost.net/tggclient" },
         links: { website: "https://blazehost.net/" },
         featured_image: { url: mediaUrl(blaze, d, "png", STAGING), width: 1600, height: 900, sha256: d },
         updated_at: "2026-11-05T02:00:00.000Z",

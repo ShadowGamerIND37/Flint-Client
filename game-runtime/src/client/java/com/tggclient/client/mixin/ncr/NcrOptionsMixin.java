@@ -29,7 +29,7 @@ abstract class NcrOptionsMixin {
 		}
 		if (tgg$secureChat == null) {
 			tgg$secureChat = new OptionInstance<>("options.onlyShowSecureChat",
-				OptionInstance.cachedConstantTooltip(Component.translatable("flintclient.ncr.gui.secure_chat")), OptionInstance.BOOLEAN_TO_STRING,
+				OptionInstance.cachedConstantTooltip(Component.translatable("tgglauncher.ncr.gui.secure_chat")), OptionInstance.BOOLEAN_TO_STRING,
 				new OptionInstance.Enum<>(ImmutableList.of(Boolean.FALSE), Codec.BOOL), false, value -> {
 				});
 		}

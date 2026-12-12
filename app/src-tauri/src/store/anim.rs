@@ -256,7 +256,7 @@ pub(crate) async fn verified_strip(state: &AppState, animation: &Animation, inde
         let check = |bytes: &[u8]| checked(animation, webp, bytes, true).map_err(str::to_owned);
         match super::asset_cache::fetch(state, &webp.sha256, webp.cdn_url.as_deref(), &webp.url, webp.bytes as usize, "animation", check).await {
             Ok(bytes) => return Ok(bytes),
-            Err(error) => eprintln!("[flint] animation: the WebP strip {index} didn't load ({error}); the PNG instead"),
+            Err(error) => eprintln!("[tggclient] animation: the WebP strip {index} didn't load ({error}); the PNG instead"),
         }
     }
     let check = |bytes: &[u8]| checked(animation, strip, bytes, false).map_err(str::to_owned);
@@ -280,6 +280,6 @@ pub async fn store_cape_strip(
     preview: Option<bool>,
     warm: Option<bool>,
 ) -> CmdResult<tauri::ipc::Response> {
-    let (uuid, _) = flint_account(&state, &uuid)?;
+    let (uuid, _) = tggclient_account(&state, &uuid)?;
     strip(&state, &uuid, &cosmetic_id, index, preview.unwrap_or(false)).await.map(|b| strip_response(b, warm))
 }

@@ -17,7 +17,7 @@ class CapeModsTest {
 
 	@Test
 	void aCapeModLoadedInTheGameIsNamed() {
-		assertEquals(List.of("Cosmetica"), loadedWith("fabricloader", "minecraft", "flintclient", "cosmetica"));
+		assertEquals(List.of("Cosmetica"), loadedWith("fabricloader", "minecraft", "tgglauncher", "cosmetica"));
 		assertEquals(List.of("MoreCosmetics"), loadedWith("morecosmetics"));
 		assertEquals(List.of("MinecraftCapes"), loadedWith("minecraftcapes"), "its 1.8.9 (Ornithe) build has the same id");
 	}
@@ -37,7 +37,7 @@ class CapeModsTest {
 	@Test
 	void modsThatOnlyAnimateTheCapeOrChangeDownloadedSkinsNeverCount() {
 		assertEquals(List.of(), loadedWith("waveycapes", "legacy-waveycapes", "elytra_physics", "skin_overrides", "customskinloader-bootstrap",
-			"fabrictailor", "capecommand", "sodium", "flintclient"));
+			"fabrictailor", "capecommand", "sodium", "tgglauncher"));
 		assertEquals(List.of(), loadedWith(), "a game without mods");
 		assertEquals(List.of(), loadedWith("capes-addon", "essentials"), "ids match whole");
 	}

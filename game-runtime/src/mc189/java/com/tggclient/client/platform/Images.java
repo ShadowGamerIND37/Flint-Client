@@ -19,14 +19,14 @@ public final class Images {
 	private Images() {
 	}
 
-	/** The PNG at {@code flintclient:<path>}, or null when there is none. */
+	/** The PNG at {@code tgglauncher:<path>}, or null when there is none. */
 	public static @Nullable Pixels read(String path) throws IOException {
 		InputStream in;
 		try {
-			in = Minecraft.getInstance().getResourceManager().getResource(new Identifier("flintclient", path)).asStream();
+			in = Minecraft.getInstance().getResourceManager().getResource(new Identifier("tgglauncher", path)).asStream();
 		} catch (FileNotFoundException notInPacks) {
 			// 1.8.9 has no resource pack for mods: TGGClient's own file, from its jar.
-			in = Images.class.getResourceAsStream("/assets/flintclient/" + path);
+			in = Images.class.getResourceAsStream("/assets/tgglauncher/" + path);
 			if (in == null) {
 				return null;
 			}

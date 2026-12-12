@@ -31,8 +31,8 @@ public final class RewardsCard extends TGGButton {
 	private final long shownAt = Clock.millis();
 
 	public RewardsCard(Runnable action) {
-		super(Component.translatable("flintclient.rewards.open"), action);
-		this.heading = new TextLine(TGGFonts.CAPS, Component.translatable("flintclient.rewards.heading").getString().toUpperCase(Locale.ROOT), 0.22F);
+		super(Component.translatable("tgglauncher.rewards.open"), action);
+		this.heading = new TextLine(TGGFonts.CAPS, Component.translatable("tgglauncher.rewards.heading").getString().toUpperCase(Locale.ROOT), 0.22F);
 	}
 
 	@Override

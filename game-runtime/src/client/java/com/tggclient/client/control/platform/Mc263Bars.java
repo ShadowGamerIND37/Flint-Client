@@ -335,10 +335,10 @@ public final class Mc263Bars {
 		}
 	}
 
-	private static final Identifier FULL_GREY = Identifier.fromNamespaceAndPath("flintclient", "hearts/full_grey");
-	private static final Identifier HALF_GREY = Identifier.fromNamespaceAndPath("flintclient", "hearts/half_grey");
-	private static final Identifier FULL_SHINE = Identifier.fromNamespaceAndPath("flintclient", "hearts/full_shine");
-	private static final Identifier HALF_SHINE = Identifier.fromNamespaceAndPath("flintclient", "hearts/half_shine");
+	private static final Identifier FULL_GREY = Identifier.fromNamespaceAndPath("tgglauncher", "hearts/full_grey");
+	private static final Identifier HALF_GREY = Identifier.fromNamespaceAndPath("tgglauncher", "hearts/half_grey");
+	private static final Identifier FULL_SHINE = Identifier.fromNamespaceAndPath("tgglauncher", "hearts/full_shine");
+	private static final Identifier HALF_SHINE = Identifier.fromNamespaceAndPath("tgglauncher", "hearts/half_shine");
 	private static boolean picturesTried;
 	private static boolean picturesMade;
 

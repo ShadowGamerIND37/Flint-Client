@@ -22,7 +22,7 @@ class ExportPathTest {
 	Path temp;
 
 	private Path defaults() {
-		return temp.resolve("flint").resolve("clips").resolve("exports");
+		return temp.resolve("tggclient").resolve("clips").resolve("exports");
 	}
 
 	@Test

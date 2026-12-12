@@ -639,7 +639,7 @@ where
     // instead would discard the new token and ask macOS again on every retry.
     if let Some(next) = token["refresh_token"].as_str().filter(|next| *next != refresh) {
         if let Err(error) = store_refresh_token(state, uuid, next) {
-            eprintln!("[flint] keeping the renewed sign-in in memory only: {error}");
+            eprintln!("[tggclient] keeping the renewed sign-in in memory only: {error}");
         }
     }
     Ok(token)
@@ -709,7 +709,7 @@ pub fn renew_ahead(app: &AppHandle) {
     tauri::async_runtime::spawn(async move {
         let state = app.state::<AppState>();
         if let Err(error) = minecraft_token(&app, &state, &uuid).await {
-            eprintln!("[flint] the sign-in wasn't renewed ahead of Play: {error}");
+            eprintln!("[tggclient] the sign-in wasn't renewed ahead of Play: {error}");
         }
     });
 }

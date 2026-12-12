@@ -82,17 +82,17 @@ public final class MenuSizesScreen extends Screen {
 		Row(Part part) {
 			this.part = part;
 			this.setting = GameOptions.MENU_SIZES.get(part.ordinal());
-			this.name = Component.translatable("flintclient.menuSizes.part." + PART_KEYS[part.ordinal()]);
+			this.name = Component.translatable("tgglauncher.menuSizes.part." + PART_KEYS[part.ordinal()]);
 			this.label = new TextLine(TGGFonts.LABEL, name.getString());
 		}
 	}
 
 	public MenuSizesScreen(Screen parent, @Nullable TGGTitleScreen menu) {
-		super(Component.translatable("flintclient.menuSizes.title"));
+		super(Component.translatable("tgglauncher.menuSizes.title"));
 		this.parent = parent;
 		this.menu = menu;
 		this.heading = new TextLine(TGGFonts.HEADING, getTitle().getString());
-		this.note = new TextLine(TGGFonts.SMALL, Component.translatable(menu != null ? "flintclient.menuSizes.note" : "flintclient.menuSizes.noteAlone").getString());
+		this.note = new TextLine(TGGFonts.SMALL, Component.translatable(menu != null ? "tgglauncher.menuSizes.note" : "tgglauncher.menuSizes.noteAlone").getString());
 	}
 
 	@Override
@@ -127,9 +127,9 @@ public final class MenuSizesScreen extends Screen {
 		for (Part part : Part.values()) {
 			Row row = new Row(part);
 			row.y = y;
-			row.smaller = addRenderableWidget(new IconButton(Component.translatable("flintclient.menuSizes.smaller", row.name), Icon.MINUS,
+			row.smaller = addRenderableWidget(new IconButton(Component.translatable("tgglauncher.menuSizes.smaller", row.name), Icon.MINUS,
 				() -> step(row, -1)));
-			row.larger = addRenderableWidget(new IconButton(Component.translatable("flintclient.menuSizes.larger", row.name), Icon.PLUS,
+			row.larger = addRenderableWidget(new IconButton(Component.translatable("tgglauncher.menuSizes.larger", row.name), Icon.PLUS,
 				() -> step(row, 1)));
 			int buttonY = y + (ROW_H - STEP) / 2;
 			row.larger.setRectangle(STEP, STEP, right - STEP, buttonY);
@@ -140,7 +140,7 @@ public final class MenuSizesScreen extends Screen {
 			}
 			y += ROW_H + ROW_GAP;
 		}
-		reset = addRenderableWidget(new MenuButton(Component.translatable("flintclient.menuSizes.reset"), Icon.RESET, MenuButton.Style.NEUTRAL,
+		reset = addRenderableWidget(new MenuButton(Component.translatable("tgglauncher.menuSizes.reset"), Icon.RESET, MenuButton.Style.NEUTRAL,
 			this::resetAll));
 		reset.setRectangle(right - left, RESET_H, left, y - ROW_GAP + 8);
 		refresh();

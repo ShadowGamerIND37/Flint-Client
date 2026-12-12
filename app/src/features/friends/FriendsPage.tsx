@@ -341,7 +341,7 @@ function SearchResults({ query, snapshot, onOpen }: { query: string; snapshot: S
         </div>
       ) : results.length === 0 ? (
         valid && query.trim().length < 2 ? null : (
-          <p className="friends-hint">{valid ? t("friends.search.notOnFlint", { name: query }) : t("friends.search.notAName")}</p>
+          <p className="friends-hint">{valid ? t("friends.search.notOnTGGClient", { name: query }) : t("friends.search.notAName")}</p>
         )
       ) : (
         <ul className="friend-rows">

@@ -24,9 +24,9 @@ abstract class PlayerSkinTGGFirstMixin {
 	protected abstract @Nullable PlayerInfo getPlayerInfo();
 
 	@WrapMethod(method = "getSkin")
-	private PlayerSkin tgg$flintCapeFirst(Operation<PlayerSkin> original) {
+	private PlayerSkin tgg$tggclientCapeFirst(Operation<PlayerSkin> original) {
 		PlayerSkin given = original.call();
-		PlayerSkin flint = TGGFirst.storeCapeSkin((AbstractClientPlayer) (Object) this, getPlayerInfo(), given);
-		return flint == null ? given : flint;
+		PlayerSkin tggclient = TGGFirst.storeCapeSkin((AbstractClientPlayer) (Object) this, getPlayerInfo(), given);
+		return tggclient == null ? given : tggclient;
 	}
 }

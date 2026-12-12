@@ -6,20 +6,20 @@ import net.minecraft.SharedConstants;
 
 /** Versions as the running game reports them, never hard-coded. */
 public final class TGGInfo {
-	private static String flintVersion;
+	private static String tggclientVersion;
 
 	private TGGInfo() {
 	}
 
 	/** The installed TGGClient version (this runtime is versioned with the TGGClient app). */
-	public static String flintVersion() {
-		if (flintVersion == null) {
-			flintVersion = FabricLoader.getInstance()
+	public static String tggclientVersion() {
+		if (tggclientVersion == null) {
+			tggclientVersion = FabricLoader.getInstance()
 				.getModContainer(TGGClient.MOD_ID)
 				.map(mod -> mod.getMetadata().getVersion().getFriendlyString())
 				.orElse("unknown");
 		}
-		return flintVersion;
+		return tggclientVersion;
 	}
 
 	public static String minecraftVersion() {

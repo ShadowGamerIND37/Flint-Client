@@ -56,15 +56,15 @@ class EssentialSlotsTest {
 
 	@Test
 	void eachTGGItemTakesTheSlotsInItsPlace() {
-		assertEquals(EssentialSlots.CAPE, EssentialSlots.flintItemFor("CAPE"));
-		assertEquals(kind(CosmeticKind.WINGS), EssentialSlots.flintItemFor("WINGS"));
-		assertEquals(kind(CosmeticKind.WINGS), EssentialSlots.flintItemFor("BACK"));
-		assertEquals(kind(CosmeticKind.HEADWEAR), EssentialSlots.flintItemFor("HAT"));
-		assertEquals(kind(CosmeticKind.PET), EssentialSlots.flintItemFor("PET"));
-		assertEquals(kind(CosmeticKind.PET), EssentialSlots.flintItemFor("SHOULDERS"));
-		assertEquals(kind(CosmeticKind.AURA), EssentialSlots.flintItemFor("EFFECT"));
+		assertEquals(EssentialSlots.CAPE, EssentialSlots.tggclientItemFor("CAPE"));
+		assertEquals(kind(CosmeticKind.WINGS), EssentialSlots.tggclientItemFor("WINGS"));
+		assertEquals(kind(CosmeticKind.WINGS), EssentialSlots.tggclientItemFor("BACK"));
+		assertEquals(kind(CosmeticKind.HEADWEAR), EssentialSlots.tggclientItemFor("HAT"));
+		assertEquals(kind(CosmeticKind.PET), EssentialSlots.tggclientItemFor("PET"));
+		assertEquals(kind(CosmeticKind.PET), EssentialSlots.tggclientItemFor("SHOULDERS"));
+		assertEquals(kind(CosmeticKind.AURA), EssentialSlots.tggclientItemFor("EFFECT"));
 		for (String essentialOnly : List.of("EMOTE", "ICON", "FACE", "EARS", "TAIL", "SHOES", "PANTS", "FULL_BODY", "SKIRT", "ACCESSORY")) {
-			assertEquals(-1, EssentialSlots.flintItemFor(essentialOnly), essentialOnly);
+			assertEquals(-1, EssentialSlots.tggclientItemFor(essentialOnly), essentialOnly);
 		}
 	}
 
@@ -84,7 +84,7 @@ class EssentialSlotsTest {
 	}
 
 	@Test
-	void flintWingsTakeTheWingsAndBackSlotsAndEachItemIsAskedAboutOnce() {
+	void tggclientWingsTakeTheWingsAndBackSlotsAndEachItemIsAskedAboutOnce() {
 		Map<Object, Object> m = outfit("WINGS", "BACK", "CAPE", "PET");
 		List<Integer> asked = new ArrayList<>();
 		Map<Object, Object> kept = EssentialSlots.without(m, item -> {

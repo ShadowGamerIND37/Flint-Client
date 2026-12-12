@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The local model-pack parser used by TGGClient's free collection and the developer/QA loader. Ordinary free packs live in the game
- * directory's {@code flint/cosmetics}; the developer-only {@code -Dflint.cosmetics.dev=FOLDER} option remains separate. Each
+ * directory's {@code tggclient/cosmetics}; the developer-only {@code -Dtggclient.cosmetics.dev=FOLDER} option remains separate. Each
  * subfolder is one item:
  *
  * <pre>
@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  * default), or on every player in view too (FPS checks with many wearers). The first item of a kind per slot wins. Pure Java.
  */
 public final class DevCosmetics {
-	public static final String PROPERTY = "flint.cosmetics.dev";
+	public static final String PROPERTY = "tggclient.cosmetics.dev";
 
 	/** One item: {@code everyone}: shown on every player in view, not only you. */
 	public record DevItem(ModelItem item, boolean everyone, String folder) {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "flintqa",
+  "id": "tggclientqa",
   "version": "1.0.0",
   "name": "TGG Client QA (1.8.9)",
   "description": "Dev-only scripted tours of TGG Client in Minecraft 1.8.9. Never shipped.",
@@ -13,7 +13,7 @@
   },
   "mixins": [
     {
-      "config": "flintqa.mixins.json",
+      "config": "tggclientqa.mixins.json",
       "environment": "client"
     }
   ],

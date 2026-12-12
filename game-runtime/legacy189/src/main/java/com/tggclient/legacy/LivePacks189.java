@@ -17,7 +17,7 @@ import net.minecraft.client.resource.pack.ResourcePacks;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Resource packs the TGGClient app put into this profile while 1.8.9 runs ({@link PackHandoff}: {@code .flint-packs.json}, looked
+ * Resource packs the TGGClient app put into this profile while 1.8.9 runs ({@link PackHandoff}: {@code .tggclient-packs.json}, looked
  * at once a second), shown in the game at once, as on every line. The pack list is read again (1.8.9's {@code ResourcePacks}),
  * so it shows in Options → Resource Packs; asked to turn it on, it goes on top of the selected packs, the options are saved and
  * resources reload, exactly what Done on that screen does. A pack of another pack format (1.8.9's is 1) stays listed but off.

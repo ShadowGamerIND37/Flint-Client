@@ -49,7 +49,7 @@ class MenuWallpaperTest {
 
 	@Test
 	void onlyALaunchTheAppNamedOneForShowsIt(@TempDir Path dir) throws Exception {
-		Path config = dir.resolve("flint-performance.json");
+		Path config = dir.resolve("tggclient-performance.json");
 		assertNull(MenuWallpaper.named(config), "no config");
 		Files.writeString(config, "{\"ui\":{\"theme\":\"ember\"}}", StandardCharsets.UTF_8);
 		assertNull(MenuWallpaper.named(config), "an older app");

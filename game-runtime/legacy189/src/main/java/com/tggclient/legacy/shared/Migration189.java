@@ -47,7 +47,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 /**
- * Carries TGGClient's 1.8.9 settings from before the shared settings ({@code config/flintclient/legacy189.json}, schema 1: each
+ * Carries TGGClient's 1.8.9 settings from before the shared settings ({@code config/tgglauncher/legacy189.json}, schema 1: each
  * mod's switch, settings, HUD placement and toggle key, the menu's favourites and view, the menu's size) over to the shared files,
  * once. Each 1.8.9 mod becomes its shared module ({@link #SHARED_IDS}); each of its settings goes to the shared setting that does
  * the same, converted (a colour with its alpha becomes a colour and an opacity, a label choice the shared label switches, a key
@@ -112,7 +112,7 @@ public final class Migration189 {
 	}
 
 	/**
-	 * Carries {@code configDir/flintclient/legacy189.json} into {@code layout} and {@code settings} when it exists; null when there
+	 * Carries {@code configDir/tgglauncher/legacy189.json} into {@code layout} and {@code settings} when it exists; null when there
 	 * is none, or it can't be read (it is then left alone, and logged).
 	 */
 	public static Result migrateFile(Path configDir, Layout layout, ControlSettings settings) {

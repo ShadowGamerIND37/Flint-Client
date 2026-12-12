@@ -245,7 +245,7 @@ export function useImportFlow({ resume = false }: { resume?: boolean } = {}) {
     else if (told.tone === "failed") sound.play("error");
   }, [job, screen, reloadProfiles]);
 
-  // The page opened while an import runs: show it. Both kinds of `.flintpack` and launcher imports are "import"
+  // The page opened while an import runs: show it. Both kinds of `.tggclientpack` and launcher imports are "import"
   // jobs; only a launcher import has progress rows.
   const running = useStoreSelect((s) =>
     s.jobs

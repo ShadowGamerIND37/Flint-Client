@@ -52,8 +52,8 @@ for (const [line, minecraft] of [["26.3", "26.3"], ["26.2", "26.2"], ["26.1", "2
   // The app embeds the jars of its own version (src-tauri/build.rs); without one the build would quietly ship
   // without TGG Client's in-game menu on that line, so a missing jar stops the release.
   const jar = main
-    ? `../game-runtime/build/libs/flint-game-runtime-${version}.jar`
-    : `../game-runtime/build/mc-${line}/libs/flint-game-runtime-${version}+${line}.jar`;
+    ? `../game-runtime/build/libs/tgglauncher-game-runtime-${version}.jar`
+    : `../game-runtime/build/mc-${line}/libs/tgglauncher-game-runtime-${version}+${line}.jar`;
   if (!existsSync(jar)) {
     console.error(`The in-game runtime ${version} for Minecraft ${line} is missing (${jar}).`);
     process.exit(1);
@@ -73,17 +73,17 @@ const extra = process.argv.slice(2);
 const bundles = extra.includes("--bundles") ? [] : ["--bundles", windows ? "nsis" : "app"];
 // The build number goes into the macOS bundle version (Windows installers take the marketing version).
 const config = windows ? [] : ["--config", JSON.stringify({ bundle: { macOS: { bundleVersion: build } } })];
-// A staging test build (FLINT_CHANNEL=staging; src-tauri/src/channel.rs) installs beside the real TGG Client as "TGGClient
-// Staging", with its own data folder, sign-ins and update channel (one nothing is published to), and no .flintpack files.
+// A staging test build (TGGCLIENT_CHANNEL=staging; src-tauri/src/channel.rs) installs beside the real TGG Client as "TGGClient
+// Staging", with its own data folder, sign-ins and update channel (one nothing is published to), and no .tggclientpack files.
 // build.rs refuses it without every staging address.
-if (process.env.FLINT_CHANNEL === "staging") {
-  console.log(`STAGING build: TGG Client's staging project and Store (${process.env.FLINT_STORE_URL ?? "no FLINT_STORE_URL"}), installed as "TGGClient Staging".`);
+if (process.env.TGGCLIENT_CHANNEL === "staging") {
+  console.log(`STAGING build: TGG Client's staging project and Store (${process.env.TGGCLIENT_STORE_URL ?? "no TGGCLIENT_STORE_URL"}), installed as "TGGClient Staging".`);
   config.push("--config", "src-tauri/tauri.staging.conf.json");
 }
 if (!signing) {
   // A file (relative, inside the ignored build folder) rather than inline JSON, which Windows' shell would mangle.
   mkdirSync("src-tauri/target.noindex", { recursive: true });
-  const unsigned = "src-tauri/target.noindex/flint-unsigned-build.json";
+  const unsigned = "src-tauri/target.noindex/tggclient-unsigned-build.json";
   writeFileSync(unsigned, JSON.stringify({ bundle: { createUpdaterArtifacts: false } }));
   config.push("--config", unsigned);
 }
@@ -97,8 +97,8 @@ const result = spawnSync(
     maxBuffer: windows ? 128 * 1024 * 1024 : undefined,
     env: {
       ...process.env,
-      FLINT_BUILD: build,
-      FLINT_COMMIT: commit,
+      TGGCLIENT_BUILD: build,
+      TGGCLIENT_COMMIT: commit,
       // Source paths compiled into the binary (panic locations of dependencies) name the build machine's home
       // folder; map it to "~" so a release never carries the builder's user name. Same on macOS and Windows.
       RUSTFLAGS: [process.env.RUSTFLAGS, `--remap-path-prefix=${homedir()}=~`].filter(Boolean).join(" "),

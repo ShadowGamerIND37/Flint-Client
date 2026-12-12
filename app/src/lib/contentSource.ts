@@ -16,7 +16,7 @@ export function sourceOf(id: string | null | undefined): ContentSource {
 
 export const isCurseForge = (id: string | null | undefined) => sourceOf(id) === "curseforge";
 
-const KEY = "flint-library-source";
+const KEY = "tggclient-library-source";
 
 /** The source picked earlier in this run of the app (Modrinth when none was). */
 export function sessionSource(storage: Pick<Storage, "getItem"> | null = safeSession()): ContentSource {

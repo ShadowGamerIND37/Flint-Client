@@ -54,7 +54,7 @@ abstract class NcrPlayerEntryMixin {
 			WidgetVisibility.set(reportButton, false);
 		} else if (Mc263ChatSafety.current().secure()) {
 			reportButton.active = false;
-			reportTooltip = minecraft.font.split(Component.translatable("flintclient.ncr.gui.no_reporting"), 150);
+			reportTooltip = minecraft.font.split(Component.translatable("tgglauncher.ncr.gui.no_reporting"), 150);
 		}
 	}
 }

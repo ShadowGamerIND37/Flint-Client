@@ -13,7 +13,7 @@ pub const SUPPORTED_VERSIONS: [&str; 12] =
     ["26.4", "26.3", "26.2", "26.1.2", "26.1.1", "26.1", "1.21.11", "1.21.10", "1.21.1", "1.19.2", "1.19", "1.8.9"];
 pub const DISCORD_INVITE: &str = "https://discord.gg/flintclient";
 /// Built-in address of TGGClient's AI gateway, the production Cloudflare Worker (Mojang-verified players
-/// only; no key or secret in the app). FLINT_AI_GATEWAY_URL (at run or build time) can point a build
+/// only; no key or secret in the app). TGGCLIENT_AI_GATEWAY_URL (at run or build time) can point a build
 /// elsewhere, e.g. at staging for tests; it is no longer a setting, so an address saved by an older TGGClient
 /// is ignored.
 const DEFAULT_AI_GATEWAY: Option<&str> = None;
@@ -63,18 +63,18 @@ pub async fn onboarding_get(state: State<'_, AppState>) -> CmdResult<Value> {
     Ok(read_json_opt(&state.paths.onboarding()).unwrap_or_else(|| json!({ "completed": false })))
 }
 
-/// Debug builds with an isolated data folder only: `FLINT_FAULT=boot-stall` delays a start-up
-/// request past the interface's timeout, and `FLINT_FAULT=boot-error-once` fails the first one,
+/// Debug builds with an isolated data folder only: `TGGCLIENT_FAULT=boot-stall` delays a start-up
+/// request past the interface's timeout, and `TGGCLIENT_FAULT=boot-error-once` fails the first one,
 /// so the start-up recovery screen can be tested. Release builds never read this.
 async fn startup_fault() -> CmdResult<()> {
-    if !cfg!(debug_assertions) || std::env::var_os("FLINT_DATA_DIR").is_none() {
+    if !cfg!(debug_assertions) || std::env::var_os("TGGCLIENT_DATA_DIR").is_none() {
         return Ok(());
     }
     static FAILED_ONCE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-    match std::env::var("FLINT_FAULT").as_deref() {
+    match std::env::var("TGGCLIENT_FAULT").as_deref() {
         Ok("boot-stall") => tokio::time::sleep(Duration::from_secs(40)).await,
         Ok("boot-error-once") if !FAILED_ONCE.swap(true, std::sync::atomic::Ordering::SeqCst) => {
-            return Err("Simulated start-up failure (FLINT_FAULT=boot-error-once)".into());
+            return Err("Simulated start-up failure (TGGCLIENT_FAULT=boot-error-once)".into());
         }
         _ => {}
     }
@@ -104,19 +104,19 @@ pub struct AppInfo {
     force_onboarding: bool,
     gateway_configured: bool,
     discord_url: Option<&'static str>,
-    /// QA only (`FLINT_QA_PAGE` with an isolated `FLINT_DATA_DIR`): the page to open first, as
+    /// QA only (`TGGCLIENT_QA_PAGE` with an isolated `TGGCLIENT_DATA_DIR`): the page to open first, as
     /// `page` or `page:param`, so packaged builds can be screenshotted page by page.
     qa_start_page: Option<String>,
-    /// Measurement builds only (`FLINT_PERF_RUN`): the scenario suite to run after start-up.
+    /// Measurement builds only (`TGGCLIENT_PERF_RUN`): the scenario suite to run after start-up.
     perf_run: Option<String>,
 }
 
 pub fn gateway_url() -> Option<String> {
     // The run-time override is for development and measurement builds; a release build uses the address it was built with.
     crate::channel::dev_overrides_allowed()
-        .then(|| std::env::var("FLINT_AI_GATEWAY_URL").ok())
+        .then(|| std::env::var("TGGCLIENT_AI_GATEWAY_URL").ok())
         .flatten()
-        .or_else(|| option_env!("FLINT_AI_GATEWAY_URL").map(str::to_owned))
+        .or_else(|| option_env!("TGGCLIENT_AI_GATEWAY_URL").map(str::to_owned))
         .or_else(|| DEFAULT_AI_GATEWAY.map(str::to_owned))
         .filter(|u| valid_gateway(u))
 }
@@ -135,21 +135,21 @@ fn valid_gateway(address: &str) -> bool {
 pub fn app_info(app: AppHandle, state: State<'_, AppState>) -> AppInfo {
     AppInfo {
         version: app.package_info().version.to_string(),
-        build: option_env!("FLINT_BUILD").filter(|b| !b.is_empty()),
-        commit: option_env!("FLINT_COMMIT").filter(|c| !c.is_empty()),
+        build: option_env!("TGGCLIENT_BUILD").filter(|b| !b.is_empty()),
+        commit: option_env!("TGGCLIENT_COMMIT").filter(|c| !c.is_empty()),
         platform: std::env::consts::OS,
         arch: std::env::consts::ARCH,
         data_dir: state.paths.root.display().to_string(),
         qa: state.qa,
         force_onboarding: state.force_onboarding,
         gateway_configured: gateway_url().is_some(),
-        discord_url: Some(option_env!("FLINT_DISCORD_URL").filter(|u| u.starts_with("https://")).unwrap_or(DISCORD_INVITE)),
+        discord_url: Some(option_env!("TGGCLIENT_DISCORD_URL").filter(|u| u.starts_with("https://")).unwrap_or(DISCORD_INVITE)),
         // Development builds, and measurement builds with isolated data; never a release build.
         qa_start_page: crate::channel::isolated_overrides_allowed(crate::channel::isolated())
-            .then(|| std::env::var("FLINT_QA_PAGE").ok())
+            .then(|| std::env::var("TGGCLIENT_QA_PAGE").ok())
             .flatten()
             .filter(|p| p.len() <= 64 && p.chars().all(|c| c.is_ascii_alphanumeric() || ":-_".contains(c))),
-        perf_run: if cfg!(feature = "perf") && state.qa { std::env::var("FLINT_PERF_RUN").ok() } else { None },
+        perf_run: if cfg!(feature = "perf") && state.qa { std::env::var("TGGCLIENT_PERF_RUN").ok() } else { None },
     }
 }
 
@@ -204,7 +204,8 @@ pub fn reveal_folder(app: AppHandle, state: State<'_, AppState>, which: String, 
                 return Err("Invalid profile".into());
             }
             find_profile(&state, &id)?;
-            let dir = state.paths.profile_dir(&id).join(".flint-backup");
+            let profile = state.paths.profile_dir(&id);
+            let dir = profile.join(".tggclient-backup");
             if !dir.is_dir() {
                 return Err("This profile has no backups.".into());
             }
@@ -280,7 +281,7 @@ pub struct Profile {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub folder: Option<String>,
     /// The other launcher's profile it was imported from (import/), so a later scan shows that one as already here.
-    /// Never copied by Duplicate or carried in a `.flintpack`: a copy isn't the import. Read leniently: a value this
+    /// Never copied by Duplicate or carried in a `.tggclientpack`: a copy isn't the import. Read leniently: a value this
     /// TGGClient can't read is dropped instead of making profiles.json unreadable.
     #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "lenient_origin")]
     pub origin: Option<crate::import::ImportOrigin>,
@@ -492,7 +493,7 @@ fn copy_tree(from: &std::path::Path, to: &std::path::Path, depth: u32) -> std::i
     for entry in std::fs::read_dir(from)?.flatten() {
         let name = entry.file_name();
         let text = name.to_string_lossy();
-        if depth == 0 && (text == "logs" || text == "crash-reports" || text.starts_with(".flint-")) {
+        if depth == 0 && (text == "logs" || text == "crash-reports" || text.starts_with(".tggclient-")) {
             continue;
         }
         let meta = entry.metadata()?;
@@ -535,7 +536,7 @@ pub async fn profiles_duplicate(state: State<'_, AppState>, id: String, name: St
     let name = clean_name(&name)?;
     let new_id = random_hex(6);
     let from = state.paths.profile_dir(&id);
-    let staging = state.paths.root.join("profiles").join(format!("{new_id}.flint-importing"));
+    let staging = state.paths.root.join("profiles").join(format!("{new_id}.tggclient-importing"));
     let (from_c, staging_c) = (from.clone(), staging.clone());
     let copied = tokio::task::spawn_blocking(move || copy_tree(&from_c, &staging_c, 0)).await.map_err(|e| e.to_string())?;
     if let Err(e) = copied {
@@ -672,8 +673,8 @@ pub async fn diagnostics_summary(app: &AppHandle, state: &AppState) -> String {
         format!(
             "TGGClient {}{}{}",
             app.package_info().version,
-            option_env!("FLINT_BUILD").filter(|b| !b.is_empty()).map(|b| format!(" build {b}")).unwrap_or_default(),
-            option_env!("FLINT_COMMIT").filter(|c| !c.is_empty()).map(|c| format!(" ({c})")).unwrap_or_default()
+            option_env!("TGGCLIENT_BUILD").filter(|b| !b.is_empty()).map(|b| format!(" build {b}")).unwrap_or_default(),
+            option_env!("TGGCLIENT_COMMIT").filter(|c| !c.is_empty()).map(|c| format!(" ({c})")).unwrap_or_default()
         ),
         format!("System: {} {}, {} CPU threads", std::env::consts::OS, std::env::consts::ARCH, std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1)),
     ];
@@ -1068,7 +1069,7 @@ pub fn forget_skin(state: &AppState, uuid: &str) {
 /// release time and promote-update.yml copies it to the fixed `site-data` release. Home's news reads it so a new TGGClient
 /// release shows before this copy of TGGClient has updated; the notes
 /// bundled with this build stay the fallback. Minecraft's own patch notes are not shown (owner, 1.0.1).
-const RELEASE_FEED: &str = "https://github.com/ShadowGamerIND37/Flint-Client/releases/download/site-data/release-notes.json";
+const RELEASE_FEED: &str = "https://github.com/ShadowGamerIND37/TGGClient/releases/download/site-data/release-notes.json";
 
 /// How many feed releases Home is given; it shows the newest three of these and its bundled notes together.
 const FEED_RELEASES: usize = 6;
@@ -1131,7 +1132,7 @@ pub fn feed_releases(feed: &Value) -> Vec<Value> {
                         Value::String(s) if s.trim().is_empty() => String::new(),
                         other => feed_text(other, 400)?,
                     };
-                    let page = format!("https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v{version}");
+                    let page = format!("https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v{version}");
                     let page_url = (entry["page_url"].as_str() == Some(page.as_str())).then_some(page);
                     let image = Value::Null;
                     Some((order, json!({ "version": version, "date": date, "title": title, "summary": summary, "page_url": page_url, "image": image })))
@@ -1148,7 +1149,7 @@ pub fn feed_releases(feed: &Value) -> Vec<Value> {
 pub async fn news_feed(state: State<'_, AppState>) -> CmdResult<Value> {
     // Earlier builds kept Minecraft's patch notes in this file: a cache that isn't TGGClient's own feed is never shown.
     let cache_path = state.paths.cache().join("news.json");
-    let cached = || read_json_opt::<Value>(&cache_path).filter(|c| c["source"] == "flint");
+    let cached = || read_json_opt::<Value>(&cache_path).filter(|c| c["source"] == "tggclient");
     let offline = |error: String| match cached() {
         Some(mut cache) => {
             cache["offline"] = json!(true);
@@ -1163,7 +1164,7 @@ pub async fn news_feed(state: State<'_, AppState>) -> CmdResult<Value> {
                 // A feed with nothing usable never replaces a good saved one.
                 return offline("TGGClient news: the release feed had no usable releases".to_string());
             }
-            let out = json!({ "source": "flint", "entries": entries, "offline": false });
+            let out = json!({ "source": "tggclient", "entries": entries, "offline": false });
             let _ = write_json(&cache_path, &out);
             Ok(out)
         }
@@ -1180,7 +1181,7 @@ pub fn session_summary(state: State<'_, AppState>) -> Value {
 }
 
 pub fn app_data_root(app: &AppHandle) -> std::path::PathBuf {
-    if let Ok(dir) = std::env::var("FLINT_DATA_DIR") {
+    if let Ok(dir) = std::env::var("TGGCLIENT_DATA_DIR") {
         let path = std::path::PathBuf::from(dir);
         if path.is_absolute() {
             return path;
@@ -1196,11 +1197,11 @@ mod tests {
     use super::*;
 
     /// Live (network): TGGClient's own skin lookup against Mojang, timed. `cargo test -- --ignored skin_lookup_live`;
-    /// FLINT_SKIN_TEST_UUID picks the player (default: Notch).
+    /// TGGCLIENT_SKIN_TEST_UUID picks the player (default: Notch).
     #[tokio::test]
     #[ignore]
     async fn skin_lookup_live() {
-        let uuid = std::env::var("FLINT_SKIN_TEST_UUID").unwrap_or_else(|_| "069a79f444e94726a5befca90e38aaf5".to_owned());
+        let uuid = std::env::var("TGGCLIENT_SKIN_TEST_UUID").unwrap_or_else(|_| "069a79f444e94726a5befca90e38aaf5".to_owned());
         let (http, _) = crate::core::build_clients();
         let started = std::time::Instant::now();
         let result = fetch_skin(&http, &uuid).await;
@@ -1210,7 +1211,7 @@ mod tests {
 
     #[test]
     fn a_refreshed_skin_tells_the_window_only_when_something_changed() {
-        let dir = std::env::temp_dir().join(format!("flint-skin-test-{}", crate::core::random_hex(6)));
+        let dir = std::env::temp_dir().join(format!("tggclient-skin-test-{}", crate::core::random_hex(6)));
         let uuid = "069a79f444e94726a5befca90e38aaf5";
         let skin = b"\x89PNG skin one";
         assert!(store_skin(&dir, uuid, skin, "classic", None), "the first skin is new");
@@ -1229,7 +1230,7 @@ mod tests {
     }
 
     fn release(version: &str, date: &str) -> Value {
-        json!({ "version": version, "date": date, "title": "Title", "summary": "Summary.", "points": ["A point"], "release_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.1", "page_url": format!("https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v{version}") })
+        json!({ "version": version, "date": date, "title": "Title", "summary": "Summary.", "points": ["A point"], "release_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.1", "page_url": format!("https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v{version}") })
     }
 
     #[test]
@@ -1237,7 +1238,7 @@ mod tests {
         let shown = feed_releases(&feed(json!([release("0.9.1", "2026-11-04"), release("1.0.1", "2026-11-08"), release("0.10.0", "2026-11-06"), release("1.0.1", "2026-11-08")])));
         let versions: Vec<&str> = shown.iter().map(|r| r["version"].as_str().unwrap()).collect();
         assert_eq!(versions, ["1.0.1", "0.10.0", "0.9.1"], "by version number, not text, one per version");
-        assert_eq!(shown[0], json!({ "version": "1.0.1", "date": "2026-11-08", "title": "Title", "summary": "Summary.", "page_url": "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.1", "image": null }), "only what Home shows");
+        assert_eq!(shown[0], json!({ "version": "1.0.1", "date": "2026-11-08", "title": "Title", "summary": "Summary.", "page_url": "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.1", "image": null }), "only what Home shows");
         let many: Vec<Value> = (0..20).map(|n| release(&format!("1.0.{n}"), "2026-11-08")).collect();
         assert_eq!(feed_releases(&feed(json!(many))).len(), FEED_RELEASES);
     }
@@ -1280,11 +1281,11 @@ mod tests {
     #[test]
     fn news_opens_only_the_versions_own_page() {
         for (page, kept) in [
-            (json!("https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.1"), true),
-            (json!("https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v0.9.1"), false),
-            (json!("https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.1/"), false),
-            (json!("http://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.1"), false),
-            (json!("https://github.com.evil.example/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.1"), false),
+            (json!("https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.1"), true),
+            (json!("https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v0.9.1"), false),
+            (json!("https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.1/"), false),
+            (json!("http://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.1"), false),
+            (json!("https://github.com.evil.example/ShadowGamerIND37/TGGClient/releases/tag/v1.0.1"), false),
             (Value::Null, false),
         ] {
             let mut entry = release("1.0.1", "2026-11-08");
@@ -1297,10 +1298,10 @@ mod tests {
 
     #[test]
     fn ai_gateway_must_be_https_or_this_computer() {
-        assert!(valid_gateway("https://flint-ai-gateway.example.workers.dev"));
+        assert!(valid_gateway("https://tggclient-ai-gateway.example.workers.dev"));
         assert!(valid_gateway("http://127.0.0.1:8787"));
         assert!(valid_gateway("http://localhost:8787/"));
-        assert!(!valid_gateway("http://flint-ai-gateway.example.workers.dev"));
+        assert!(!valid_gateway("http://tggclient-ai-gateway.example.workers.dev"));
         assert!(!valid_gateway("http://localhost.example.com"), "a look-alike host is not this computer");
         assert!(!valid_gateway("https://user:pass@example.com"));
         assert!(!valid_gateway("ftp://example.com"));

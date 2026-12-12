@@ -80,7 +80,7 @@ public final class HudDev {
 		return "reset " + module.id();
 	}
 
-	/** The layout's shared style: flint, classic or minimal. */
+	/** The layout's shared style: tggclient, classic or minimal. */
 	public static String style(Object theme) {
 		Layout layout = ControlState.layout();
 		layout.setAppearance(layout.appearance().withTheme(HudThemeId.valueOf(String.valueOf(theme).toUpperCase(Locale.ROOT))));

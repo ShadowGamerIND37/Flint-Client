@@ -18,8 +18,8 @@ import org.junit.jupiter.api.Test;
  * sound's id, and only those two files get the generated samples. Nothing here touches OpenAL.
  */
 class UiSoundsTest {
-	private static final Identifier OPEN_FILE = Identifier.fromNamespaceAndPath("flintclient", "sounds/ui/open.ogg");
-	private static final Identifier CLOSE_FILE = Identifier.fromNamespaceAndPath("flintclient", "sounds/ui/close.ogg");
+	private static final Identifier OPEN_FILE = Identifier.fromNamespaceAndPath("tgglauncher", "sounds/ui/open.ogg");
+	private static final Identifier CLOSE_FILE = Identifier.fromNamespaceAndPath("tgglauncher", "sounds/ui/close.ogg");
 
 	@Test
 	void theEngineAsksForTheFilesTheMixinAnswers() {
@@ -46,14 +46,14 @@ class UiSoundsTest {
 	}
 
 	@Test
-	void aReadyBufferForFlintsFiles() {
+	void aReadyBufferForTGGClientsFiles() {
 		assertTrue(UiSounds.buffer(OPEN_FILE).isDone());
 		assertNotNull(UiSounds.buffer(CLOSE_FILE).join());
 	}
 
 	@Test
 	void otherFilesAreLeftToMinecraft() {
-		assertNull(UiSounds.buffer(Identifier.fromNamespaceAndPath("flintclient", "sounds/ui/other.ogg")));
+		assertNull(UiSounds.buffer(Identifier.fromNamespaceAndPath("tgglauncher", "sounds/ui/other.ogg")));
 		assertNull(UiSounds.buffer(Identifier.fromNamespaceAndPath("minecraft", "sounds/ui/open.ogg")), "same path, other namespace");
 		assertNull(UiSounds.buffer(UiSounds.OPEN), "the sound's id, not its file");
 		assertNull(UiSounds.samples(Identifier.fromNamespaceAndPath("minecraft", "sounds/random/click.ogg")));

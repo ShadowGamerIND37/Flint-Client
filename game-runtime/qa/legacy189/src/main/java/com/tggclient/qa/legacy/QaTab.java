@@ -29,7 +29,7 @@ public final class QaTab {
 
 	public static String pings() {
 		Minecraft mc = Minecraft.getInstance();
-		Map<UUID, PlayerInfo> players = ((ClientPlayNetworkHandlerAccessor) mc.getNetworkHandler()).flintqa$onlinePlayers();
+		Map<UUID, PlayerInfo> players = ((ClientPlayNetworkHandlerAccessor) mc.getNetworkHandler()).tggclientqa$onlinePlayers();
 		int i = 0;
 		StringBuilder out = new StringBuilder();
 		for (Map.Entry<UUID, PlayerInfo> e : players.entrySet()) {
@@ -42,7 +42,7 @@ public final class QaTab {
 
 	public static String texts() {
 		Minecraft mc = Minecraft.getInstance();
-		mc.gui.getPlayerTabOverlay().setHeader(new LiteralText("§6§lFlint QA Network\n§7play.example.test"));
+		mc.gui.getPlayerTabOverlay().setHeader(new LiteralText("§6§lTGGClient QA Network\n§7play.example.test"));
 		mc.gui.getPlayerTabOverlay().setFooter(new LiteralText("§bStore: store.example.test"));
 		return "header and footer set";
 	}

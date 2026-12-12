@@ -18,7 +18,7 @@ public final class ScreenFrame {
 	private ScreenFrame() {
 	}
 
-	public static boolean flintScreen(Screen screen) {
+	public static boolean tggclientScreen(Screen screen) {
 		return screen.getClass().getName().startsWith("com.tggclient.");
 	}
 
@@ -27,7 +27,7 @@ public final class ScreenFrame {
 		mouseX = x;
 		mouseY = y;
 		partialTick = tick;
-		if (flintScreen(screen)) {
+		if (tggclientScreen(screen)) {
 			screen.renderBackground(pose);
 		}
 	}

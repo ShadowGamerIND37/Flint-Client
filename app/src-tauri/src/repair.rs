@@ -2,7 +2,7 @@
 //!
 //! Diagnose: the last start's own words (TGGClient's launch log, which holds the game's console, Minecraft's latest.log, the
 //! newest crash report, and the message Home showed), read for Fabric Loader's dependency messages (the format of its
-//! `Messages.properties`: "Mod 'TGGClient' (flintclient) 1.0.4 requires version 0.19.5 or later of fabricloader, but
+//! `Messages.properties`: "Mod 'TGGClient' (tgglauncher) 1.0.4 requires version 0.19.5 or later of fabricloader, but
 //! only the wrong version is present: 0.19.2!"), Mixin and crash-report names of a mod, and Java, memory and damaged-file
 //! errors; and a quick check of every mod's `fabric.mod.json` (`depends`, `breaks`) against the loader, Minecraft, the
 //! other mods and TGGClient's own runtime. Both become actions ([plan]): change the loader version (the same switch as Edit
@@ -65,7 +65,7 @@ fn fabric_line(line: &str) -> Option<Clue> {
         (None, Some(b)) => (&line[..b], &line[b + " is incompatible with ".len()..], true),
         _ => return None,
     };
-    // "Mod 'TGGClient' (flintclient) 1.0.4": the name, the id, and the version after them.
+    // "Mod 'TGGClient' (tgglauncher) 1.0.4": the name, the id, and the version after them.
     let (mod_name, mod_id) = if subject.trim_start().starts_with("Mod '") {
         let (name, id) = mod_ref(subject);
         (name, id)
@@ -91,7 +91,7 @@ fn fabric_line(line: &str) -> Option<Clue> {
 
 /// The mod ids a Mixin failure or a crash report names (not Minecraft, Java, Fabric Loader or TGGClient's runtime).
 fn crash_mods(text: &str) -> Vec<String> {
-    const NOT_A_MOD: [&str; 6] = ["minecraft", "java", "fabricloader", "flintclient", "mixinextras", "none"];
+    const NOT_A_MOD: [&str; 6] = ["minecraft", "java", "fabricloader", "tgglauncher", "mixinextras", "none"];
     let id_at = |s: &str| -> Option<String> {
         let id: String = s.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-').collect();
         (!id.is_empty() && !NOT_A_MOD.contains(&id.to_ascii_lowercase().as_str())).then_some(id)
@@ -205,7 +205,7 @@ fn last_start_text(state: &AppState, id: &str) -> (String, Option<(String, Strin
             }
         }
     }
-    let launch_log = dir.join("logs").join("flint-launch.log");
+    let launch_log = dir.join("logs").join("tggclient-launch.log");
     for log in [launch_log.clone(), dir.join("logs").join("latest.log")] {
         if let Ok(t) = crate::diagnostics::read_tail(&log, 512 * 1024) {
             text.push_str(&crate::diagnostics::render_log4j(&t));
@@ -234,11 +234,11 @@ pub struct Input {
     /// The loader versions the game version can have, newest first (empty when the meta couldn't be reached).
     pub loader_list: Vec<(String, bool)>,
     /// What TGGClient's runtime asks of the loader.
-    pub flint: Option<Value>,
+    pub tggclient: Option<Value>,
     /// The mods Fabric would load, TGGClient's runtime left out.
     pub mods: Vec<ModJar>,
     /// Mods TGGClient added as its performance set (file names): the first to go in a clash with the player's own.
-    pub flint_added: Vec<String>,
+    pub tggclient_added: Vec<String>,
     pub clues: Vec<Clue>,
     /// The heap the game starts with, the profile's own setting, the most this computer allows and the suggested size.
     pub memory_mb: u64,
@@ -378,8 +378,8 @@ pub fn plan(input: &Input) -> (Vec<Action>, Vec<String>) {
             continue;
         }
         let needed = |m: &ModJar| mods.iter().any(|x| x.file != m.file && ids(m).any(|i| x.requires.contains_key(i)));
-        let flint_added = |m: &ModJar| input.flint_added.contains(&m.file);
-        let drop_other = flint_added(o) && !flint_added(d) || (!flint_added(d) && needed(d) && !needed(o));
+        let tggclient_added = |m: &ModJar| input.tggclient_added.contains(&m.file);
+        let drop_other = tggclient_added(o) && !tggclient_added(d) || (!tggclient_added(d) && needed(d) && !needed(o));
         let (drop, keep) = if drop_other { (o, d) } else { (d, o) };
         push_disable(&mut actions, &mut gone, &drop.file, &drop.name, format!("doesn't work with {}", keep.name));
     }
@@ -431,7 +431,7 @@ pub fn plan(input: &Input) -> (Vec<Action>, Vec<String>) {
                     let what = if dep == "minecraft" { "Minecraft" } else { "Java" };
                     let wanted = wants.as_ref().map(|w| fabricver::describe(&json!(w))).unwrap_or_else(|| "another version".into());
                     update(&mut actions, m, format!("made for {what} {wanted}"), Some((m.file.clone(), m.name.clone())));
-                } else if mod_id.as_deref() == Some("flintclient") || mod_name == loader::FLINT {
+                } else if matches!(mod_id.as_deref(), Some("tgglauncher")) || mod_name == loader::TGGCLIENT {
                     unresolved.push(format!("TGGClient's in-game menu needs {} {}. Turn off “TGGClient main menu in Minecraft” in Settings → Minecraft, or use another Minecraft version.", if dep == "java" { "Java" } else { "Minecraft" }, wants.as_deref().unwrap_or("another version")));
                 }
             }
@@ -446,11 +446,11 @@ pub fn plan(input: &Input) -> (Vec<Action>, Vec<String>) {
 
     // 4. The loader: every requirement (TGGClient's runtime, the mods that stay, and Fabric's own message) must hold.
     let staying: Vec<ModJar> = mods.iter().filter(|m| !gone.contains(&m.file) && !updating.contains(&m.file)).cloned().collect();
-    let mut reqs: Vec<Requirement> = loader::requirements_from(input.flint.clone(), &staying);
+    let mut reqs: Vec<Requirement> = loader::requirements_from(input.tggclient.clone(), &staying);
     for clue in &input.clues {
         if let Clue::Requires { mod_name, dep, wants: Some(w), .. } = clue {
             if (dep == "fabricloader" || dep == "fabric-loader") && !reqs.iter().any(|r| r.by == *mod_name) {
-                reqs.push(Requirement { by: mod_name.clone(), flint: mod_name == loader::FLINT, predicate: json!(w), breaks: false });
+                reqs.push(Requirement { by: mod_name.clone(), tggclient: mod_name == loader::TGGCLIENT, predicate: json!(w), breaks: false });
             }
         }
     }
@@ -469,7 +469,7 @@ pub fn plan(input: &Input) -> (Vec<Action>, Vec<String>) {
     let mut missing: Vec<(String, Vec<String>)> = crate::perfcore::missing_dependencies(&present).into_iter().map(|m| (m.id, m.needed_by)).collect();
     for clue in &input.clues {
         if let Clue::Requires { mod_name, dep, present: None, .. } = clue {
-            let fabric = BUILT_IN.contains(&dep.as_str()) || dep == "flintclient";
+            let fabric = BUILT_IN.contains(&dep.as_str()) || dep == "tgglauncher";
             if !fabric && provider(&present, dep).is_none() && !present.iter().any(|m| m.nested.iter().any(|n| n == dep)) && !missing.iter().any(|(id, _)| id == dep) {
                 missing.push((dep.clone(), vec![mod_name.clone()]));
             }
@@ -532,14 +532,14 @@ fn gather(state: &AppState, profile: &Profile, loader_list: Vec<(String, bool)>,
     let mods: Vec<ModJar> = crate::perfcore::scan_mods(&mods_dir).into_iter().filter(|m| m.file != crate::runtime::FILE_NAME).collect();
     let settings = load_settings(state);
     let limits = crate::data::memory_limits(crate::data::memory());
-    let flint_added = crate::content::load(state, &profile.id).into_iter().filter(|e| e.kind == "mod" && e.source == "performance").map(|e| e.file_name).collect();
+    let tggclient_added = crate::content::load(state, &profile.id).into_iter().filter(|e| e.kind == "mod" && e.source == "performance").map(|e| e.file_name).collect();
     Input {
         game: profile.game_version.clone(),
         loader: profile.loader_version.clone(),
         loader_list,
-        flint: crate::runtime::requirement(state, profile, "fabricloader"),
+        tggclient: crate::runtime::requirement(state, profile, "fabricloader"),
         mods,
-        flint_added,
+        tggclient_added,
         clues,
         memory_mb: crate::data::launch_memory_mb(profile, settings["memoryMb"].as_u64(), crate::data::DEFAULT_HEAP_MB, limits.max_mb),
         max_memory_mb: limits.max_mb,
@@ -580,9 +580,9 @@ async fn repair(app: &AppHandle, id: &str) -> CmdResult<Value> {
     let list = if fabric { crate::game::loader_versions(&state, &profile.game_version).await.unwrap_or_default() } else { Vec::new() };
     let input = gather(&state, &profile, list.clone(), clues.clone());
     // Vanilla has no mods or loader: only Java, memory and the game's files apply.
-    let input = if fabric { input } else { Input { mods: Vec::new(), loader: None, flint: None, ..input } };
+    let input = if fabric { input } else { Input { mods: Vec::new(), loader: None, tggclient: None, ..input } };
     let (actions, mut remaining) = plan(&input);
-    eprintln!("[flint] repair {}: {} clue(s), {} action(s)", profile.game_version, clues.len(), actions.len());
+    eprintln!("[tggclient] repair {}: {} clue(s), {} action(s)", profile.game_version, clues.len(), actions.len());
 
     step(app, id, "fix");
     let mut fixed: Vec<Fix> = Vec::new();
@@ -645,7 +645,7 @@ async fn repair(app: &AppHandle, id: &str) -> CmdResult<Value> {
         let (updated, added) = match crate::content::updates::update_for_repair(app, &state, &fresh, &files).await {
             Ok(u) => u,
             Err(e) => {
-                eprintln!("[flint] repair: updates couldn't be checked: {e}");
+                eprintln!("[tggclient] repair: updates couldn't be checked: {e}");
                 Default::default()
             }
         };
@@ -700,7 +700,7 @@ async fn repair(app: &AppHandle, id: &str) -> CmdResult<Value> {
         }
         if !wanted.is_empty() {
             let got = crate::content::install_for_repair(app, &state, id, &wanted).await.unwrap_or_else(|e| {
-                eprintln!("[flint] repair: install failed: {e}");
+                eprintln!("[tggclient] repair: install failed: {e}");
                 Vec::new()
             });
             for (dep, by) in &wanted {
@@ -750,7 +750,7 @@ async fn repair(app: &AppHandle, id: &str) -> CmdResult<Value> {
         "fixed": fixed,
         "remaining": remaining,
         "logSays": log_says,
-        "logFile": crash.as_ref().map(|c| json!({ "folder": "crash-reports", "name": c.0 })).unwrap_or_else(|| json!({ "folder": "logs", "name": "flint-launch.log" })),
+        "logFile": crash.as_ref().map(|c| json!({ "folder": "crash-reports", "name": c.0 })).unwrap_or_else(|| json!({ "folder": "logs", "name": "tggclient-launch.log" })),
         "details": crate::diagnostics::details(&text, crash.as_ref().map(|(n, t)| (n.as_str(), t.as_str()))),
     }))
 }
@@ -790,16 +790,16 @@ mod tests {
 
     /// The owner's case: a 1.21.11 profile on Fabric Loader 0.19.2, word for word as Fabric 0.19.2 logged it in TGGClient's QA
     /// run (TGGQA/repair-105, 2026-11-14).
-    const OWNER_LOG: &str = "[13:44:02] [main/INFO]: Immediate reason: [HARD_DEP_NO_CANDIDATE flintclient 1.0.4 {depends fabricloader @ [>=0.19.5]}, ROOT_FORCELOAD_SINGLE flintclient 1.0.4]
-[13:44:02] [main/INFO]: Reason: [HARD_DEP flintclient 1.0.4 {depends fabricloader @ [>=0.19.5]}]
-[13:44:02] [main/INFO]: Fix: add [], remove [], replace [[flintclient 1.0.4] -> add:flintclient 1 ([(-∞,∞)])]
+    const OWNER_LOG: &str = "[13:44:02] [main/INFO]: Immediate reason: [HARD_DEP_NO_CANDIDATE tgglauncher 1.0.4 {depends fabricloader @ [>=0.19.5]}, ROOT_FORCELOAD_SINGLE tgglauncher 1.0.4]
+[13:44:02] [main/INFO]: Reason: [HARD_DEP tgglauncher 1.0.4 {depends fabricloader @ [>=0.19.5]}]
+[13:44:02] [main/INFO]: Fix: add [], remove [], replace [[tgglauncher 1.0.4] -> add:tgglauncher 1 ([(-∞,∞)])]
 [13:44:02] [main/ERROR]: Incompatible mods found!
 net.fabricmc.loader.impl.FormattedException: Some of your mods are incompatible with the game or each other!
 A potential solution has been determined, this may resolve your problem:
-	 - Replace mod 'TGGClient' (flintclient) 1.0.4 with any version that is compatible with:
+	 - Replace mod 'TGGClient' (tgglauncher) 1.0.4 with any version that is compatible with:
 		 - fabricloader 0.19.2
 More details:
-	 - Mod 'TGGClient' (flintclient) 1.0.4 requires version 0.19.5 or later of mod 'Fabric Loader' (fabricloader), but only the wrong version is present: 0.19.2!
+	 - Mod 'TGGClient' (tgglauncher) 1.0.4 requires version 0.19.5 or later of mod 'Fabric Loader' (fabricloader), but only the wrong version is present: 0.19.2!
 	at net.fabricmc.loader.impl.FormattedException.ofLocalized(FormattedException.java:51)
 ";
 
@@ -820,7 +820,7 @@ More details:
     }
 
     fn profile(mods: Vec<ModJar>, clues: Vec<Clue>) -> Input {
-        Input { game: "1.21.11".into(), loader: Some("0.19.2".into()), loader_list: meta(), flint: Some(json!(">=0.19.5")), mods, clues, memory_mb: 4096, max_memory_mb: 12288, recommended_mb: 4096, ..Default::default() }
+        Input { game: "1.21.11".into(), loader: Some("0.19.2".into()), loader_list: meta(), tggclient: Some(json!(">=0.19.5")), mods, clues, memory_mb: 4096, max_memory_mb: 12288, recommended_mb: 4096, ..Default::default() }
     }
 
     #[test]
@@ -828,7 +828,7 @@ More details:
         let clues = read_clues(OWNER_LOG);
         assert_eq!(
             clues,
-            [Clue::Requires { mod_name: "TGGClient".into(), mod_id: Some("flintclient".into()), dep: "fabricloader".into(), wants: Some(">=0.19.5".into()), present: Some("0.19.2".into()) }]
+            [Clue::Requires { mod_name: "TGGClient".into(), mod_id: Some("tgglauncher".into()), dep: "fabricloader".into(), wants: Some(">=0.19.5".into()), present: Some("0.19.2".into()) }]
         );
         // As Home showed it (diagnostics::summarize) and as the owner quoted it.
         let home = "Fabric couldn't start this profile: TGGClient requires version 0.19.5 or later of fabricloader, but only the wrong version is present: 0.19.2.";
@@ -846,7 +846,7 @@ More details:
         assert!(matches!(&actions[0], Action::SetLoader { to, .. } if to == "0.19.5"));
         // And 1.8.9 (Ornithe, TGGClient needs 0.20.1): no listed version fits, so nothing is guessed.
         let mut old = profile(vec![], vec![]);
-        old.flint = Some(json!(">=0.20.1"));
+        old.tggclient = Some(json!(">=0.20.1"));
         let (actions, left) = plan(&old);
         assert!(actions.is_empty() && left[0].contains("no Fabric Loader"), "{left:?}");
     }
@@ -930,7 +930,7 @@ More details:
         ];
         let mut p = profile(mods, vec![]);
         p.loader = Some("0.19.5".into());
-        p.flint_added = vec!["sodium.jar".into()];
+        p.tggclient_added = vec!["sodium.jar".into()];
         let (actions, _) = plan(&p);
         // Sodium came with TGGClient's performance set and clashes with the player's OptiFabric: Sodium goes, and then nothing
         // asks Sodium Extra's question any more but its missing Sodium, which an install would bring back, so the
@@ -979,7 +979,7 @@ Caused by: java.lang.NoClassDefFoundError: net/fabricmc/mapping/reader/v2/TinyVi
         let mut p = profile(vec![nec, jar("sodium.jar", "sodium", "0.4.2+build.16", json!({}))], read_clues(log));
         p.game = "1.19".into();
         p.loader = Some("0.14.8".into());
-        p.flint = Some(json!(">=0.19.5"));
+        p.tggclient = Some(json!(">=0.19.5"));
         let (actions, _) = plan(&p);
         let off: Vec<_> = actions.iter().filter(|a| matches!(a, Action::Disable { .. } | Action::Update { .. })).collect();
         assert_eq!(off.len(), 1, "{actions:?}");

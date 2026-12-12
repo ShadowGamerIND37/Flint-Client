@@ -145,6 +145,6 @@ pub async fn download(http: &reqwest::Client, url: &url::Url) -> Result<Vec<u8>,
 /// The slide's picture, checked. The window keeps it for the session, so each picture is fetched about once a run.
 pub async fn load(http: &reqwest::Client, slide: &Slide) -> Result<Vec<u8>, Rejected> {
     let bytes = download(http, &slide.image).await?;
-    check(&bytes, slide).inspect_err(|why| eprintln!("[flint] a showcase picture was left out ({why:?})"))?;
+    check(&bytes, slide).inspect_err(|why| eprintln!("[tggclient] a showcase picture was left out ({why:?})"))?;
     Ok(bytes)
 }

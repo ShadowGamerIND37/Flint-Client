@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * What the Right Shift menu lists, in the reference menu's structure: its categories, its mods in its order, each mod's
  * sections and rows by the reference's names, and the five settings tabs (General, Social, Graphics, Performance,
- * Cosmetic). It comes from {@code assets/flintclient/rshift/catalog.json}; each row there names the TGGClient setting that
+ * Cosmetic). It comes from {@code assets/tgglauncher/rshift/catalog.json}; each row there names the TGGClient setting that
  * does the same thing, and is resolved here against {@link ModuleRegistry} and {@link ControlSettings}. A row without
  * one is something TGGClient doesn't have yet: the menu shows it, marked, with no control.
  *
@@ -42,7 +42,7 @@ import org.jspecify.annotations.Nullable;
  * Read once; no Minecraft classes, so it is unit-tested as it is.
  */
 public final class Catalog {
-	static final String RESOURCE = "/assets/flintclient/rshift/catalog.json";
+	static final String RESOURCE = "/assets/tgglauncher/rshift/catalog.json";
 	/** Where a TGGClient module's leftover settings go on its mod's page. */
 	static final String MORE = "More in TGGClient";
 
@@ -97,7 +97,7 @@ public final class Catalog {
 			this(label, kind, module, setting, global, look, unavailable, null);
 		}
 
-		public boolean inFlint() {
+		public boolean inTGGClient() {
 			return module != null || global || look;
 		}
 
@@ -299,7 +299,7 @@ public final class Catalog {
 		GameOptions.LEAVE_CONFIRM, GameOptions.MOD_KEYS, GameOptions.INACTIVE_FPS, GameOptions.LIMIT_UNFOCUSED, GameOptions.LIMIT_IDLE,
 		GameOptions.IDLE_MINUTES, GameOptions.IDLE_SECONDS, GameOptions.SMOOTH_SHARING, GameOptions.BORDERLESS_FULLSCREEN, GameOptions.HUD_SCALE_STEP, GameOptions.MENU_SIZE, GameOptions.MENU_TRANSPARENCY,
 		GameOptions.MENU_BLUR,
-		GameOptions.MENU_SOUND, GameOptions.FLINT_BADGE, GameOptions.SHARE_PRESENCE,
+		GameOptions.MENU_SOUND, GameOptions.TGGCLIENT_BADGE, GameOptions.SHARE_PRESENCE,
 		GameOptions.VANILLA_MAIN_MENU, GameOptions.VANILLA_PAUSE, GameOptions.WATERMARK, GameOptions.FRIEND_MESSAGE_NOTICES, GameOptions.FRIEND_NOTICES,
 		GameOptions.QUICK_LOADING_SCREEN);
 
@@ -334,7 +334,7 @@ public final class Catalog {
 				}
 				categories.add(category);
 			}
-			ModuleDescriptor module = o.has("flint") ? ModuleRegistry.get(o.get("flint").getAsString()) : null;
+			ModuleDescriptor module = o.has("tggclient") ? ModuleRegistry.get(o.get("tggclient").getAsString()) : null;
 			String unavailable = o.has("unavailable") ? o.get("unavailable").getAsString() : null;
 			String description = o.get("description").getAsString();
 			mods.add(new Mod(o.get("key").getAsString(), o.get("name").getAsString(), description.isEmpty() && module != null ? module.description()
@@ -535,7 +535,7 @@ public final class Catalog {
 			clientRows.addAll(0, menuKey);
 			// The TGGClient mark on nametags (and showing yours to others) is one of TGGClient's own touches: in plain view, not in the folded extras.
 			List<Row> nametags = new ArrayList<>();
-			clientRows.removeIf(row -> (row.setting() == GameOptions.FLINT_BADGE || row.setting() == GameOptions.SHARE_PRESENCE) && nametags.add(row));
+			clientRows.removeIf(row -> (row.setting() == GameOptions.TGGCLIENT_BADGE || row.setting() == GameOptions.SHARE_PRESENCE) && nametags.add(row));
 			if (!nametags.isEmpty()) {
 				sections.add(new Section("Nametags", nametags));
 			}
@@ -597,7 +597,7 @@ public final class Catalog {
 	private static List<Section> working(List<Section> sections) {
 		List<Section> out = new ArrayList<>(sections.size());
 		for (Section s : sections) {
-			List<Row> rows = s.rows().stream().filter(Row::inFlint).toList();
+			List<Row> rows = s.rows().stream().filter(Row::inTGGClient).toList();
 			if (!rows.isEmpty()) {
 				out.add(rows.size() == s.rows().size() ? s : new Section(s.title(), rows));
 			}
@@ -638,7 +638,7 @@ public final class Catalog {
 		for (Section s : mod.sections()) {
 			List<Row> rows = new ArrayList<>(s.rows().size());
 			for (Row r : s.rows()) {
-				rows.add(r.inFlint() ? new Row(r.label(), r.kind(), null, null, false, false, r.unavailable()) : r);
+				rows.add(r.inTGGClient() ? new Row(r.label(), r.kind(), null, null, false, false, r.unavailable()) : r);
 			}
 			sections.add(new Section(s.title(), rows));
 		}

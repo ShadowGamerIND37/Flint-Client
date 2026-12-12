@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class ElytraSwayMixin {
 	/** Each wearer's sway now, before, and the tick it was stepped on. */
 	@Unique
-	private static final Map<LivingEntity, float[]> FLINT$SWAY = new WeakHashMap<>();
+	private static final Map<LivingEntity, float[]> TGGCLIENT$SWAY = new WeakHashMap<>();
 
 	@Shadow
 	@Final
@@ -39,10 +39,10 @@ abstract class ElytraSwayMixin {
 	private void tgg$sway(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch,
 		CallbackInfo callback) {
 		if (!Mc263MoreMods.elytraPhysics() || entity.isFallFlying()) {
-			FLINT$SWAY.remove(entity);
+			TGGCLIENT$SWAY.remove(entity);
 			return;
 		}
-		float[] sway = FLINT$SWAY.computeIfAbsent(entity, e -> new float[] {0, 0, e.tickCount});
+		float[] sway = TGGCLIENT$SWAY.computeIfAbsent(entity, e -> new float[] {0, 0, e.tickCount});
 		if (sway[2] != entity.tickCount) {
 			sway[2] = entity.tickCount;
 			sway[1] = sway[0];

@@ -14,8 +14,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Control Center's saved state: the global settings ({@code config/flintclient/control-center.json}) and
- * the layout profiles ({@code config/flintclient/layouts}), read once when the client starts and written only
+ * The Control Center's saved state: the global settings ({@code config/tgglauncher/control-center.json}) and
+ * the layout profiles ({@code config/tgglauncher/layouts}), read once when the client starts and written only
  * when something changed, at the moments the screens choose (closing, Save, layout actions). The same on every
  * Minecraft line; the questions about the game itself are each engine's ({@code GameState} on 26.x). Render thread only.
  */

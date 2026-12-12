@@ -13,7 +13,7 @@
 //! Discord treat them as one game instead of two competing activities, and lets Discord itself drop
 //! the activity if that process disappears.
 //!
-//! If TGGClient quits while a game runs, a tiny headless copy of this binary (`--flint-discord-keeper`,
+//! If TGGClient quits while a game runs, a tiny headless copy of this binary (`--tggclient-discord-keeper`,
 //! no window and no web view) keeps the presence until that game exits, then clears it and exits.
 //! The next TGGClient start stops the keeper and takes its sessions back, so only one connection ever
 //! publishes.
@@ -39,19 +39,19 @@ const RETRY_SECS: [u64; 5] = [5, 15, 30, 60, 120];
 const HEARTBEAT: Duration = Duration::from_secs(30);
 #[cfg_attr(not(unix), allow(dead_code))] // Windows pipes are opened as files, which have no timeouts
 const IO_TIMEOUT: Duration = Duration::from_secs(3);
-const KEEPER_FLAG: &str = "--flint-discord-keeper";
+const KEEPER_FLAG: &str = "--tggclient-discord-keeper";
 const KEEPER_FILE: &str = "discord-keeper.json";
 /// A keeper never outlives this, whatever happens to the game it watches.
 const KEEPER_MAX: Duration = Duration::from_secs(48 * 3600);
 /// What the game reports about the player (written by TGGClient's Discord mod while it's on), in the game's folder.
-const REPORT_FILE: &str = "flint-presence.json";
+const REPORT_FILE: &str = "tggclient-presence.json";
 /// How often a shown game's report is read again. Discord takes five updates per 20 seconds; this stays under that.
 const REPORT_POLL: Duration = Duration::from_secs(5);
 /// Discord cuts an activity's details and state at this many characters.
 const LINE_MAX: usize = 128;
 /// The button every TGGClient activity carries, so anyone looking at the profile can find TGGClient.
 const WEBSITE_LABEL: &str = "GitHub";
-const WEBSITE_URL: &str = "https://github.com/ShadowGamerIND37/Flint-Client";
+const WEBSITE_URL: &str = "https://github.com/ShadowGamerIND37/TGGClient";
 
 /// One running game, as Discord shows it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -534,7 +534,7 @@ impl Presence {
         // A keeper left from a previous run hands its sessions back to this one.
         let adopted = take_over_keeper(root);
         let worker = shared.clone();
-        let _ = std::thread::Builder::new().name("flint-discord".into()).spawn(move || run(rx, worker, adopted, on_status));
+        let _ = std::thread::Builder::new().name("tggclient-discord".into()).spawn(move || run(rx, worker, adopted, on_status));
         Presence { tx: Mutex::new(tx), shared, root: root.to_owned(), handed_off: std::sync::atomic::AtomicBool::new(false) }
     }
 
@@ -778,7 +778,7 @@ mod tests {
 
     #[test]
     fn the_games_report_says_where_the_player_is() {
-        let dir = std::env::temp_dir().join(format!("flint-presence-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tggclient-presence-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut s = session("p", "26.3", "fabric", 1);
         s.game_dir = Some(dir.clone());
@@ -824,7 +824,7 @@ mod tests {
 
     #[test]
     fn every_activity_carries_the_website_button() {
-        let website = json!({"label":"GitHub","url":"https://github.com/ShadowGamerIND37/Flint-Client"});
+        let website = json!({"label":"GitHub","url":"https://github.com/ShadowGamerIND37/TGGClient"});
         // Launcher idling, details on and off.
         assert_eq!(idle_activity(1, true)["buttons"], json!([website.clone()]));
         assert_eq!(idle_activity(1, false)["buttons"], json!([website.clone()]));
@@ -835,22 +835,22 @@ mod tests {
         let own = json!([{"label":"Join us","url":"https://example.com"},{"label":"Shop","url":"https://shop.example.com"}]);
         assert_eq!(with_website(Some(own)), json!([{"label":"Join us","url":"https://example.com"}, website.clone()]));
         // A player button that already opens the website isn't shown twice.
-        let dup = json!([{"label":"TGGClient","url":"https://github.com/ShadowGamerIND37/Flint-Client"},{"label":"Join us","url":"https://example.com"}]);
+        let dup = json!([{"label":"TGGClient","url":"https://github.com/ShadowGamerIND37/TGGClient"},{"label":"Join us","url":"https://example.com"}]);
         assert_eq!(with_website(Some(dup)), json!([{"label":"Join us","url":"https://example.com"}, website.clone()]));
         assert_eq!(with_website(None).as_array().unwrap().len(), 1);
     }
 
     #[test]
     fn a_games_report_keeps_the_website_button_with_its_own() {
-        let dir = std::env::temp_dir().join(format!("flint-presence-buttons-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tggclient-presence-buttons-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut s = session("p", "26.3", "fabric", 1);
         s.game_dir = Some(dir.clone());
         std::fs::write(dir.join(REPORT_FILE), r#"{"state":"Singleplayer","buttons":[{"label":"Join us","url":"https://example.com"}]}"#).unwrap();
         let a = activity(&s, true);
-        assert_eq!(a["buttons"], json!([{"label":"Join us","url":"https://example.com"},{"label":"GitHub","url":"https://github.com/ShadowGamerIND37/Flint-Client"}]));
+        assert_eq!(a["buttons"], json!([{"label":"Join us","url":"https://example.com"},{"label":"GitHub","url":"https://github.com/ShadowGamerIND37/TGGClient"}]));
         // Details off: the report (and the player's own buttons) stay private; GitHub still shows.
-        assert_eq!(activity(&s, false)["buttons"], json!([{"label":"GitHub","url":"https://github.com/ShadowGamerIND37/Flint-Client"}]));
+        assert_eq!(activity(&s, false)["buttons"], json!([{"label":"GitHub","url":"https://github.com/ShadowGamerIND37/TGGClient"}]));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -873,7 +873,7 @@ mod tests {
     }
 
     #[test]
-    fn flint_idles_while_no_game_runs() {
+    fn tggclient_idles_while_no_game_runs() {
         let a = idle_activity(1_792_000_000, true);
         assert_eq!(a["details"], "In the launcher");
         assert_eq!(a["state"], "Idling");

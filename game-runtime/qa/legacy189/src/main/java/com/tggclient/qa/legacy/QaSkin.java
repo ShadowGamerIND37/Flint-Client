@@ -11,7 +11,7 @@ import net.minecraft.resource.Identifier;
  * an offline QA player. {@code call com.tggclient.qa.legacy.QaSkin.wear on|off [slim]}. Drawn here, pixel by pixel. Dev-only.
  */
 public final class QaSkin {
-	private static final Identifier SKIN = new Identifier("flintqa", "layered_skin");
+	private static final Identifier SKIN = new Identifier("tggclientqa", "layered_skin");
 	private static volatile boolean on;
 	private static volatile boolean slim;
 	private static boolean registered;

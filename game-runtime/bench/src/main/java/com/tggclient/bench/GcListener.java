@@ -42,7 +42,7 @@ final class GcListener {
 				}, null, null);
 			} catch (Throwable t) {
 				// jdk.management missing or a bean that refuses listeners: run without GC events.
-				TGGBench.LOGGER.warn("[flintbench] can't listen to {} notifications", bean.getName(), t);
+				TGGBench.LOGGER.warn("[tggclientbench] can't listen to {} notifications", bean.getName(), t);
 			}
 		}
 		return names;

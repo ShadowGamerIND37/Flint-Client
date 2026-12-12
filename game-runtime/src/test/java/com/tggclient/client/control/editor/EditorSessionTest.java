@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 
 class EditorSessionTest {
 	private static Layout layout() {
-		return Preset.PVP.create("pvp", "PvP", HudThemeId.FLINT);
+		return Preset.PVP.create("pvp", "PvP", HudThemeId.TGGCLIENT);
 	}
 
 	@Test

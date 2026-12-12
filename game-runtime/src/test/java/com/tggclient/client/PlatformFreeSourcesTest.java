@@ -40,7 +40,7 @@ import org.junit.jupiter.api.Test;
  */
 class PlatformFreeSourcesTest {
 	private static final Pattern PLATFORM = Pattern.compile("\\b(net\\.minecraft|com\\.mojang|org\\.joml|org\\.lwjgl)\\.");
-	private static final Pattern SHARED_NAME = Pattern.compile("\\bcom\\.flintclient\\.client((?:\\.[A-Za-z_][A-Za-z0-9_]*)+)(\\.\\*)?");
+	private static final Pattern SHARED_NAME = Pattern.compile("\\bcom\\.tgglauncher\\.client((?:\\.[A-Za-z_][A-Za-z0-9_]*)+)(\\.\\*)?");
 	/** What javac doesn't resolve as code: text blocks, strings, chars and comments (matched left to right, so a quote in a comment or slashes in a string stay theirs). */
 	private static final Pattern NOT_CODE = Pattern.compile("\"\"\".*?\"\"\"|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])+'|/\\*.*?\\*/|//[^\\n]*",
 		Pattern.DOTALL);

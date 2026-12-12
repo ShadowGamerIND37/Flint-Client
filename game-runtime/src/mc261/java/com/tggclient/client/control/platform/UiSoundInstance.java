@@ -13,12 +13,12 @@ import net.minecraft.util.RandomSource;
  * listener, no distance falloff, resolved to TGGClient's own generated sound (see {@link UiSounds}). Minecraft 26.1 resolves a sound with resolve.
  */
 final class UiSoundInstance extends AbstractSoundInstance {
-	private final Sound flintSound;
+	private final Sound tggclientSound;
 	private final WeighedSoundEvents event;
 
 	UiSoundInstance(Sound sound, WeighedSoundEvents event, float volume, RandomSource random) {
 		super(sound.getLocation(), SoundSource.UI, random);
-		this.flintSound = sound;
+		this.tggclientSound = sound;
 		this.event = event;
 		this.volume = volume;
 		this.attenuation = SoundInstance.Attenuation.NONE;
@@ -27,7 +27,7 @@ final class UiSoundInstance extends AbstractSoundInstance {
 
 	@Override
 	public WeighedSoundEvents resolve(SoundManager soundManager) {
-		sound = flintSound;
+		sound = tggclientSound;
 		return event;
 	}
 }

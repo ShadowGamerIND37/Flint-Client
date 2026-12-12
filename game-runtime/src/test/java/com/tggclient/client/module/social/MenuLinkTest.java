@@ -86,7 +86,7 @@ class MenuLinkTest {
 	void theCommunityViewSaysWhatTheStoreSaid() {
 		Community c = MenuLink.readCommunity(json("""
 			{"ok":true,"state":"ok","enabled":true,"discordEnabled":true,"canLink":true,"invite":"https://discord.gg/flintclient",
-			 "discord":{"username":"flintqa","displayName":"TGGClient QA","member":true,"booster":false,"guild":"verified"},
+			 "discord":{"username":"tggclientqa","displayName":"TGGClient QA","member":true,"booster":false,"guild":"verified"},
 			 "standing":{"linked":true,"member":true,"booster":false,"pending":false,"state":"verified"},
 			 "rewards":[{"id":"%s","kind":"cape","name":"Discord Member Cape","requirement":"discord_member","label":"Member",
 			   "permanence":"conditional","status":"eligible","animated":false,"art":3},

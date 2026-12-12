@@ -13,13 +13,13 @@ import org.junit.jupiter.api.Test;
 class BuiltInResourcesTest {
 	@Test
 	void neededWithoutFabricApi() {
-		assertTrue(BuiltInResources.needsPack(Set.of("flintclient", "fabricloader", "minecraft", "java")::contains));
+		assertTrue(BuiltInResources.needsPack(Set.of("tgglauncher", "fabricloader", "minecraft", "java")::contains));
 	}
 
 	@Test
 	void notNeededWithEitherResourceLoader() {
-		assertFalse(BuiltInResources.needsPack(Set.of("flintclient", "fabric-resource-loader-v1")::contains), "Fabric API 0.163, Sodium's bundled copy");
-		assertFalse(BuiltInResources.needsPack(Set.of("flintclient", "fabric-resource-loader-v0")::contains), "the older module name");
+		assertFalse(BuiltInResources.needsPack(Set.of("tgglauncher", "fabric-resource-loader-v1")::contains), "Fabric API 0.163, Sodium's bundled copy");
+		assertFalse(BuiltInResources.needsPack(Set.of("tgglauncher", "fabric-resource-loader-v0")::contains), "the older module name");
 		assertFalse(BuiltInResources.needsPack(Set.of("fabric-resource-loader-v0", "fabric-resource-loader-v1")::contains));
 	}
 

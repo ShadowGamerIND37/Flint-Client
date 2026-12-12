@@ -12,7 +12,7 @@ import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One of the Right Shift menu's quick tiles (the row under EDIT FLINT MODS and HUDS): a dark square with a lone icon, its name
+ * One of the Right Shift menu's quick tiles (the row under EDIT TGGCLIENT MODS and HUDS): a dark square with a lone icon, its name
  * under it. Every tile is drawn here, so a new one is only an {@link Entry} in {@code HudPage}'s list.
  *
  * <p>The icon sits in the tile's optical middle ({@link Glyph#drawCentred}), light grey at rest. Under the pointer the tile

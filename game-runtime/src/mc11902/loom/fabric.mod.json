@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "flintclient",
+  "id": "tgglauncher",
   "version": "0",
   "custom": {
     "loom:injected_interfaces": {

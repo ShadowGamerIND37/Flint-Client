@@ -15,7 +15,7 @@ use std::path::PathBuf;
 /// The move in progress (in TGGClient's data folder, next to profiles.json).
 const JOURNAL: &str = "profile-folder-move.json";
 /// Folders `jobs::clean_partials` deletes at start-up: a profile's name must never end so.
-const IMPORTING: &str = ".flint-importing";
+const IMPORTING: &str = ".tggclient-importing";
 
 #[derive(Serialize, Deserialize)]
 struct Move {
@@ -227,7 +227,7 @@ fn recover(state: &AppState, file: &mut ProfilesFile) {
 }
 
 fn log(line: &str) {
-    eprintln!("[flint] profile folders: {line}");
+    eprintln!("[tggclient] profile folders: {line}");
 }
 
 
@@ -277,9 +277,9 @@ mod tests {
         assert_eq!(wanted(".hidden.", "26.3"), "hidden-26.3", "no dot at either end");
         assert_eq!(wanted("nul.1.8.9", "1.8.9"), "Profile nul.1.8.9-1.8.9", "Windows keeps NUL for a device");
         assert_eq!(wanted("COM1", "26.3"), "COM1-26.3");
-        assert_eq!(wanted("1.8.9 x.flint-importing", "1.8.9"), "1.8.9 x.flint-importing profile", "never named like a staging folder");
-        assert_eq!(wanted("26.3 Hardcore.flint-part", "26.3"), "26.3 Hardcore.flint-part profile");
-        assert_eq!(wanted("x.FLINT-TMP", "26.3"), "x.FLINT-TMP-26.3", "the version already changes the ending");
+        assert_eq!(wanted("1.8.9 x.tggclient-importing", "1.8.9"), "1.8.9 x.tggclient-importing profile", "never named like a staging folder");
+        assert_eq!(wanted("26.3 Hardcore.tggclient-part", "26.3"), "26.3 Hardcore.tggclient-part profile");
+        assert_eq!(wanted("x.TGGCLIENT-TMP", "26.3"), "x.TGGCLIENT-TMP-26.3", "the version already changes the ending");
         assert!(wanted(&"x".repeat(40), "1.21.11").len() <= 48 + 8);
     }
 

@@ -11,12 +11,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Minecraft.class)
 public abstract class UpdateDisplayMixin {
 	@Inject(method = "updateDisplay", at = @At("HEAD"))
-	private void flintqa$beforePresent(CallbackInfo ci) {
+	private void tggclientqa$beforePresent(CallbackInfo ci) {
 		LegacyStamp.beforePresent();
 	}
 
 	@Inject(method = "updateDisplay", at = @At("TAIL"))
-	private void flintqa$afterPresent(CallbackInfo ci) {
+	private void tggclientqa$afterPresent(CallbackInfo ci) {
 		LegacyStamp.afterPresent();
 	}
 }

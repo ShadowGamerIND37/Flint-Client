@@ -38,7 +38,7 @@ final class ThemePage extends Node {
 
 	ThemePage(Host host) {
 		// Back to TGGClient's own look.
-		reset = add(new TextButton("Reset", Glyph.RESET, PageControls.Look.PLAIN, () -> set(theme().withLook(MenuTheme.FLINT.look()))));
+		reset = add(new TextButton("Reset", Glyph.RESET, PageControls.Look.PLAIN, () -> set(theme().withLook(MenuTheme.TGGCLIENT.look()))));
 		for (MenuTheme.Look look : MenuTheme.Look.values()) {
 			themes.add(add(new ThemeCard(look)));
 		}

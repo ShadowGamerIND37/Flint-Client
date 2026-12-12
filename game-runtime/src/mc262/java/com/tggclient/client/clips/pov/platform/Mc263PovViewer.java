@@ -303,9 +303,9 @@ public final class Mc263PovViewer {
 		return "open " + key + " -> " + PovViewer.open(f, key, seconds, t -> TGGClient.LOGGER.info("TGGClient: POV back at {} s", t));
 	}
 
-	/** QA: opens the newest saved clip (in Recap's library, {@code <game>/flint/clips}) that carries POV data. */
+	/** QA: opens the newest saved clip (in Recap's library, {@code <game>/tggclient/clips}) that carries POV data. */
 	public static String qaOpenLatest(String who, int seconds) {
-		Path clips = Minecraft.getInstance().gameDirectory.toPath().resolve("flint").resolve("clips");
+		Path clips = Minecraft.getInstance().gameDirectory.toPath().resolve("tggclient").resolve("clips");
 		try (var list = java.nio.file.Files.list(clips)) {
 			Path newest = list.filter(PovViewer::has).max(java.util.Comparator.comparingLong(p -> p.resolve(PovViewer.WORLD).toFile().lastModified()))
 				.orElse(null);

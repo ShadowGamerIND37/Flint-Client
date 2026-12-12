@@ -2,7 +2,7 @@
 // Writes the update manifest (latest.json) that installed copies of TGG Client read to find a newer version.
 //
 //   node scripts/updater-manifest.mjs --version 0.5.1 --notes-file notes.md --out latest.json \
-//     --platform darwin-aarch64=https://…/Flint_Client_0.5.1_aarch64.app.tar.gz,path/to/TGG Client\ Client.app.tar.gz.sig
+//     --platform darwin-aarch64=https://…/TGGClient_0.5.1_aarch64.app.tar.gz,path/to/TGG Client\ Client.app.tar.gz.sig
 //
 // Each --platform names a Tauri target (darwin-aarch64, darwin-x86_64, windows-x86_64), the HTTPS URL its
 // update archive will be downloaded from, and the .sig file the build wrote for that archive. Only platforms

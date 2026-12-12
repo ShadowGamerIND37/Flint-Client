@@ -21,7 +21,7 @@ import net.minecraft.server.packs.repository.PackRepository;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Packs the TGGClient app put into this profile while the game runs ({@link PackHandoff}: {@code .flint-packs.json}, looked at once
+ * Packs the TGGClient app put into this profile while the game runs ({@link PackHandoff}: {@code .tggclient-packs.json}, looked at once
  * a second), shown in the game at once, on the game's thread and only when it is safe: never while resources reload or a world
  * loads (the change waits until it's done).
  *

@@ -15,7 +15,7 @@ public final class FontRef {
 	public static final FontRef MINECRAFT = new FontRef(null, 0, 1);
 	private static final Map<String, FontRef> BUNDLED = new HashMap<>();
 
-	/** The bundled file ({@code assets/flintclient/font/<file>}), or null for Minecraft's font. */
+	/** The bundled file ({@code assets/tgglauncher/font/<file>}), or null for Minecraft's font. */
 	final @Nullable String file;
 	/** The em in pixels it is rasterised at: its size in GUI units times {@link #oversample}. */
 	final float pixelSize;

@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Color Saturation's grading on Minecraft 1.21.1 and 1.19: these have no GPU post passes of the newer kind (1.21.5), so the
- * grading runs as a post chain of their own kind ({@code shaders/post/flint_color_grade.json}: the grade into a swap target,
+ * grading runs as a post chain of their own kind ({@code shaders/post/tggclient_color_grade.json}: the grade into a swap target,
  * then back onto the main target), the same maths as the newer versions' pass. Called once per world frame from
  * {@code mixin/fx/ColorGradeMixin}, after the world and before the GUI, so menus and HUD keep their colours. Nothing runs (and
  * the chain is let go) while every setting is at its neutral value. If a step throws, the grading is off for the session.
@@ -79,7 +79,7 @@ public final class ColorGrade {
 		PostChain effect = chain;
 		if (effect == null) {
 			effect = new PostChain(mc.getTextureManager(), mc.getResourceManager(), main,
-				net.minecraft.resources.ResourceLocation.tryParse("minecraft:shaders/post/flint_color_grade.json"));
+				net.minecraft.resources.ResourceLocation.tryParse("minecraft:shaders/post/tggclient_color_grade.json"));
 			chain = effect;
 			chainWidth = -1;
 		}

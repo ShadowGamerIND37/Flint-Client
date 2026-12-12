@@ -445,7 +445,7 @@ public final class Mc263MoreMods {
 	public static void droppedScale(PoseStack pose, ItemEntityRenderState state) {
 		float scale = ((DroppedItemState) state).tgg$scale();
 		// TGGClient's own poses scale about the item's centre themselves (Mc263Items.turn).
-		if (scale != 1 && !Mc263Items.scaledByFlint(state)) {
+		if (scale != 1 && !Mc263Items.scaledByTGGClient(state)) {
 			pose.scale(scale, scale, scale);
 		}
 	}
@@ -733,7 +733,7 @@ public final class Mc263MoreMods {
 			return;
 		}
 		nextPresence = now + 5_000;
-		Path file = mc.gameDirectory.toPath().resolve("flint-presence.json");
+		Path file = mc.gameDirectory.toPath().resolve("tggclient-presence.json");
 		if (!Mods.on(DISCORD)) {
 			if (!lastPresence.isEmpty()) {
 				lastPresence = "";
@@ -804,7 +804,7 @@ public final class Mc263MoreMods {
 		}
 		net.minecraft.util.Util.ioPool().execute(() -> {
 			try {
-				Path partial = file.resolveSibling("flint-presence.json.part");
+				Path partial = file.resolveSibling("tggclient-presence.json.part");
 				Files.writeString(partial, json, StandardCharsets.UTF_8);
 				Files.move(partial, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
 			} catch (IOException ignored) {

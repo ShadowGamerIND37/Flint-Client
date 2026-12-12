@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
  * under one name. Render thread.
  */
 public final class OwnSkin189 {
-	private static final Identifier ID = new Identifier("flintclient", "own_skin");
+	private static final Identifier ID = new Identifier("tgglauncher", "own_skin");
 	private static volatile @Nullable UUID wearer;
 	private static volatile boolean slim;
 	private static @Nullable Object worldAt;

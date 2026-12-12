@@ -1,12 +1,12 @@
 //! Instant Swap's still window (swap.rs): while the old game hands over to the new one, the player sees the old game's last
 //! frame exactly where its window was, never a desktop, a menu, a loading screen or a black window. The old game writes that
-//! frame (`.flint-swap-frame.png` in the profile folder) just before it leaves; the launcher shows it in a borderless window
+//! frame (`.tggclient-swap-frame.png` in the profile folder) just before it leaves; the launcher shows it in a borderless window
 //! on top that takes no focus, has no taskbar entry and shows nothing else. It closes as soon as the new game is in front (or
 //! the swap is given up, or after two minutes at most).
 //!
 //! Windows: a native layered window whose picture is set before it is shown (`UpdateLayeredWindow`), so its very first
 //! frame on screen is the game's frame, placed over the old game's client area in physical pixels. Elsewhere: a webview page
-//! from the launcher itself (the `flint-still` scheme) that is built hidden and shows itself only once it has decoded the
+//! from the launcher itself (the `tggclient-still` scheme) that is built hidden and shows itself only once it has decoded the
 //! frame (it then asks for `shown`). Either way nothing shows when there is no frame: the old game's window still holds it.
 
 use serde_json::Value;
@@ -14,10 +14,10 @@ use std::sync::Mutex;
 use std::time::Duration;
 use tauri::{AppHandle, Manager};
 
-pub const SCHEME: &str = "flint-still";
+pub const SCHEME: &str = "tggclient-still";
 pub const LABEL: &str = "swap-still";
 /// The old game's frame file in the profile folder (game-runtime InstantSwap.FRAME_FILE).
-pub const FRAME_FILE: &str = ".flint-swap-frame.png";
+pub const FRAME_FILE: &str = ".tggclient-swap-frame.png";
 const MAX_FRAME: u64 = 64 * 1024 * 1024;
 const LONGEST: Duration = Duration::from_secs(120);
 
@@ -156,7 +156,7 @@ pub fn show(app: &AppHandle, profile_dir: &std::path::Path, window: &Value) -> t
                 });
             }
             Err(error) => {
-                eprintln!("[flint] instant swap: no still window: {error}");
+                eprintln!("[tggclient] instant swap: no still window: {error}");
                 *FRAME.lock().unwrap() = None;
                 SHOWN.lock().unwrap().take();
             }
@@ -204,7 +204,7 @@ mod native {
 
     pub fn show(pixels: Vec<u8>, w: u32, h: u32, pid: Option<u32>, fallback: (i32, i32)) {
         std::thread::Builder::new()
-            .name("flint still".into())
+            .name("tggclient still".into())
             .spawn(move || run(pixels, w, h, pid, fallback))
             .ok();
     }

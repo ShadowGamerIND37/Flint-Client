@@ -23,7 +23,7 @@ import net.minecraft.world.biome.Biome;
 
 /**
  * Discord on 1.8.9, the shared module's backend, as on every line (26.x's {@code Mc263MoreMods} Discord): every 5 seconds, what
- * you're doing goes to {@code flint-presence.json} in the game's folder, which TGGClient's app shows on your Discord profile (with
+ * you're doing goes to {@code tggclient-presence.json} in the game's folder, which TGGClient's app shows on your Discord profile (with
  * Settings › Discord on in the app); off, the file goes and the app keeps its plain activity. The same report: the version,
  * menus / Singleplayer (and the world's name) / Multiplayer (only a well-known public server's name, never an address), the
  * dimension, biome, what you ride, and Simple Discord Rich Presence's status (a screen from its list opening, or the dimension
@@ -31,7 +31,7 @@ import net.minecraft.world.biome.Biome;
  * screen list's newer Minecraft names match 1.8.9's title, multiplayer and world screens ({@link #screenListed}).
  */
 public final class Discord extends Module {
-	private static final String FILE = "flint-presence.json";
+	private static final String FILE = "tggclient-presence.json";
 
 	public final Setting.Bool version = bool(MoreMods.Discord.VERSION);
 	public final Setting.Bool world = bool(MoreMods.Discord.WORLD);

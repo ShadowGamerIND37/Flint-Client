@@ -1,5 +1,5 @@
 //! Content changed while the profile's Minecraft runs: which kinds can go in live, how a file is placed so the running game
-//! never sees half of it or loses one it has open, and the launcher → game handoff that tells the game (`.flint-packs.json`).
+//! never sees half of it or loses one it has open, and the launcher → game handoff that tells the game (`.tggclient-packs.json`).
 //!
 //! Resource packs, shader packs and data packs can be added and removed while the game runs: the game picks them up without
 //! a restart (resource packs and shader packs at once, data packs at the next `/reload` or world load). Mods, and anything
@@ -24,7 +24,7 @@ use crate::core::*;
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
-pub const FILE: &str = ".flint-packs.json";
+pub const FILE: &str = ".tggclient-packs.json";
 /// The layout of the file. A game that doesn't know it ignores the file.
 pub const SCHEMA: u32 = 1;
 /// The most changes the file keeps (newest last).
@@ -33,7 +33,7 @@ const KEEP: usize = 16;
 const MAX_TITLE: usize = 120;
 /// Ending of the temporary file a live install writes beside its target before renaming it into place. Neither Minecraft
 /// nor Iris lists it: it isn't a `.zip` and its name starts with a dot.
-const TMP_SUFFIX: &str = ".flint-tmp";
+const TMP_SUFFIX: &str = ".tggclient-tmp";
 
 /// Why `kind` can't be changed while the profile's game runs, or None when it can go in live.
 pub fn blocked_while_running(kind: &str) -> Option<&'static str> {
@@ -400,7 +400,7 @@ mod tests {
         std::fs::create_dir_all(packs.join("Folder Pack")).unwrap();
         assert_eq!(free_name(&packs, "Folder Pack"), "Folder Pack (2)");
 
-        let staging = dir.0.join(".flint-staging-x");
+        let staging = dir.0.join(".tggclient-staging-x");
         std::fs::create_dir_all(&staging).unwrap();
         std::fs::write(staging.join("Dirt Tint.zip"), b"new").unwrap();
         let name = free_name(&packs, "Dirt Tint.zip");
@@ -415,7 +415,7 @@ mod tests {
         std::fs::write(staging.join("again.zip"), b"again").unwrap();
         assert!(place(&staging.join("again.zip"), &packs, "Dirt Tint.zip").is_err());
         assert_eq!(std::fs::read(packs.join("Dirt Tint.zip")).unwrap(), b"in use");
-        assert!(!packs.join(".Dirt Tint.zip.flint-tmp").exists());
+        assert!(!packs.join(".Dirt Tint.zip.tggclient-tmp").exists());
     }
 
     #[test]

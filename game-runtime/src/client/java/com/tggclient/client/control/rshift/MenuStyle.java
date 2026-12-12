@@ -180,7 +180,7 @@ final class MenuStyle {
 
 	// ---------- theme ----------
 
-	private static MenuTheme theme = MenuTheme.FLINT;
+	private static MenuTheme theme = MenuTheme.TGGCLIENT;
 	private static boolean applied;
 	/** Every colour above, for the blend from one theme to the next (the static, non-final int fields in capitals). */
 	private static final java.lang.reflect.Field[] COLORS = colorFields();
@@ -284,7 +284,7 @@ final class MenuStyle {
 
 	/** Dawn's own tokens for TGGClient's look; another look's, made the same way from its colours. */
 	private static int[] tokens(MenuTheme.Look l) {
-		if (l == MenuTheme.Look.FLINT) {
+		if (l == MenuTheme.Look.TGGCLIENT) {
 			// Lift near-black surfaces enough to separate cards and controls at a glance, without washing out the game behind them.
 			return new int[] {0xFF11151A, 0xFF151A20, 0xFF252C34, 0xFF101419, 0xFF485562, 0xFFF2F4F6, 0xFFF97316};
 		}
@@ -316,7 +316,7 @@ final class MenuStyle {
 		int bg = BG;
 		int text = TEXT;
 		java.util.function.DoubleFunction<Integer> ink = k -> Palette.lerp(bg, text, (float) k);
-		NEUTRAL = l == MenuTheme.Look.FLINT ? 0xFF828282 : ink.apply(l.light() ? 0.66 : 0.52);
+		NEUTRAL = l == MenuTheme.Look.TGGCLIENT ? 0xFF828282 : ink.apply(l.light() ? 0.66 : 0.52);
 		// Over a see-through fill the grey text keeps its bar (lightened as needed).
 		NEUTRAL = readableGrey(NEUTRAL, TEXT, BG, seeThrough);
 		boolean light = l.light();
@@ -330,7 +330,7 @@ final class MenuStyle {
 		ACCENT_PRESS = Palette.lerp(a, 0xFF000000, 0.12F);
 		// Text on an accent fill: white on TGGClient's orange (Dawn's), each other theme's own ink, as the TGGClient app draws it (dark on
 		// Ice Cream's strawberry, Mint, Passion Fruit and Blueberry; light on Cherry's crimson).
-		ON_ACCENT = l == MenuTheme.Look.FLINT ? TEXT : solid(l.accentInk);
+		ON_ACCENT = l == MenuTheme.Look.TGGCLIENT ? TEXT : solid(l.accentInk);
 		SOFT = Palette.withAlpha(TEXT, 0.05F);
 		SOFT_ON_BLOCK = Palette.withAlpha(TEXT, 0.10F);
 		SOFT_EDGE = Palette.withAlpha(TEXT, 0.15F);
@@ -462,7 +462,7 @@ final class MenuStyle {
 		PILL_NOTE(TGGFonts.UI_SEMI, 14),
 		/** The open tab's name: 16, black, upper case. */
 		TAB(TGGFonts.UI_BLACK, 16),
-		/** The opener's big buttons (EDIT FLINT MODS, HUDS). */
+		/** The opener's big buttons (EDIT TGGCLIENT MODS, HUDS). */
 		HUB_BUTTON(TGGFonts.UI_HEAVY, 16),
 		/** A default button's label. */
 		BUTTON(TGGFonts.UI_BOLD, 14),
@@ -801,7 +801,7 @@ final class MenuStyle {
 
 	/** Dawn's tooltip: the panel colour (#2C3033), 8 design pixels round (in the kit's units before {@link #tooltipScale}), white title, grey text. */
 	static com.tggclient.client.ui.kit.KitScreen.TooltipLook tooltipLook() {
-		int panel = theme.look() == MenuTheme.Look.FLINT ? 0xFF2C3033 : Palette.lerp(BG, TEXT, 0.13F);
+		int panel = theme.look() == MenuTheme.Look.TGGCLIENT ? 0xFF2C3033 : Palette.lerp(BG, TEXT, 0.13F);
 		return new com.tggclient.client.ui.kit.KitScreen.TooltipLook(panel, 0, d(8) / tooltipScale(), TEXT, NEUTRAL);
 	}
 

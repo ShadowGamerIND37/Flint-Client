@@ -25,8 +25,8 @@ public final class NewsCard extends TGGButton {
 	private int fittedFor = -1;
 
 	public NewsCard(WhatsNew.Note note, Runnable action) {
-		super(Component.translatable("flintclient.news.open", "TGGClient " + note.version()), action);
-		this.heading = new TextLine(TGGFonts.CAPS, Component.translatable("flintclient.news.heading").getString().toUpperCase(Locale.ROOT), 0.22F);
+		super(Component.translatable("tgglauncher.news.open", "TGGClient " + note.version()), action);
+		this.heading = new TextLine(TGGFonts.CAPS, Component.translatable("tgglauncher.news.heading").getString().toUpperCase(Locale.ROOT), 0.22F);
 		this.fullTitle = "TGGClient " + note.version();
 		String summary = note.summary().isEmpty() && !note.points().isEmpty() ? note.points().getFirst() : note.summary();
 		this.fullSummary = note.title().isEmpty() ? summary : note.title();

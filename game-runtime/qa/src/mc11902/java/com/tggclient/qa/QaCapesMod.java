@@ -89,7 +89,7 @@ public final class QaCapesMod {
 		String cape = loaded().startsWith("the") ? giveCape(profile) : "no Capes mod";
 		ClientPacketListenerAccessor connection = (ClientPacketListenerAccessor) mc.getConnection();
 		PlayerInfo info = QaChat.playerInfo(mc, profile);
-		connection.flintqa$playerInfoMap().put(id, info);
+		connection.tggclientqa$playerInfoMap().put(id, info);
 		RemotePlayer bot = new RemotePlayer(level, profile, null);
 		int entityId = nextId++;
 		bot.setId(entityId);

@@ -1,12 +1,12 @@
 package com.tggclient.legacy;
 
 /**
- * Dev-only ({@code -Dflint.hudTiming=true}): how long TGGClient's HUD takes to draw each frame (the shared HUD, Armor and the
+ * Dev-only ({@code -Dtggclient.hudTiming=true}): how long TGGClient's HUD takes to draw each frame (the shared HUD, Armor and the
  * scoreboard), averaged and logged every 5 seconds, for comparing builds on a machine whose frame rate wanders. Off, it is one
  * constant check per call.
  */
 public final class HudTiming {
-	public static final boolean ON = Boolean.getBoolean("flint.hudTiming");
+	public static final boolean ON = Boolean.getBoolean("tggclient.hudTiming");
 	private static long nanos;
 	private static long frames;
 	private static long lastFrame = -1;

@@ -1,5 +1,5 @@
 // Dev-only: Java 25's start-up cache for a QA launch, as the TGG Client app uses it (app/src-tauri/src/jvmcache.rs), for both QA
-// runners (FLINTQA_AOT=DIR): the client jar becomes an unsigned copy (qa/tools/Unsign.java, as the app's
+// runners (TGGCLIENTQA_AOT=DIR): the client jar becomes an unsigned copy (qa/tools/Unsign.java, as the app's
 // unsigned_client_jar); without a cache for this Minecraft the launch records the classes it loads, and the cache is built
 // after the game exits cleanly; with one, the launch starts from it. One cache per Minecraft version in DIR (the QA runs
 // keep the same Java and options, which the app's key covers).
@@ -17,14 +17,14 @@ export function aotPlan(dir, mc, javaArgs, clientJar) {
 	const cp = javaArgs.indexOf("-cp");
 	const unsigned = path.join(dir, path.basename(clientJar, ".jar") + "-unsigned.jar");
 	if (!fs.existsSync(unsigned)) {
-		const jdk = process.env.FLINTQA_JDK ?? "java";
+		const jdk = process.env.TGGCLIENTQA_JDK ?? "java";
 		const made = spawnSync(jdk, [path.join(HERE, "tools", "Unsign.java"), clientJar, unsigned], { stdio: "inherit" });
 		if (made.status !== 0) throw new Error("couldn't make the unsigned client jar");
 	}
 	const args = [...javaArgs];
 	args[cp + 1] = javaArgs[cp + 1].split(";").map((jar) => (jar === clientJar ? unsigned : jar)).join(";");
 	const main = args.findIndex((a, i) => i > cp + 1 && !a.startsWith("-"));
-	const jvmOnly = args.slice(0, main).filter((a) => !a.startsWith("-Dflintqa."));
+	const jvmOnly = args.slice(0, main).filter((a) => !a.startsWith("-Dtggclientqa."));
 	const name = mc.replace(/[^\w.]/g, "_");
 	const cache = path.join(dir, name + ".aot");
 	const config = path.join(dir, name + ".aotconf");

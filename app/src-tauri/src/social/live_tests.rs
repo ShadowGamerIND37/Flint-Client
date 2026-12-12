@@ -897,16 +897,16 @@ async fn hub_message(from: &HubPlayer, to: &HubPlayer, body: &str) -> Duration {
 }
 
 /// Measures this client against the website's local Store hub and Supabase (the demo backend with Backend 7800 and a
-/// Store preview). `FLINT_HUB_PHASE=up` measures the push; `down` (the Store stopped) measures the fallback.
+/// Store preview). `TGGCLIENT_HUB_PHASE=up` measures the push; `down` (the Store stopped) measures the fallback.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "needs the website's local demo backend and Store: FLINT_HUB_SUPABASE, FLINT_HUB_KEY, FLINT_HUB_STORE, FLINT_HUB_A, FLINT_HUB_B, FLINT_HUB_PHASE"]
+#[ignore = "needs the website's local demo backend and Store: TGGCLIENT_HUB_SUPABASE, TGGCLIENT_HUB_KEY, TGGCLIENT_HUB_STORE, TGGCLIENT_HUB_A, TGGCLIENT_HUB_B, TGGCLIENT_HUB_PHASE"]
 async fn measure_local_hub() {
     let var = |name: &str| std::env::var(name).unwrap_or_else(|_| panic!("{name} is needed"));
-    let (supabase, key, store) = (var("FLINT_HUB_SUPABASE"), var("FLINT_HUB_KEY"), var("FLINT_HUB_STORE"));
-    let up = var("FLINT_HUB_PHASE") == "up";
-    let n: usize = std::env::var("FLINT_HUB_N").ok().and_then(|v| v.parse().ok()).unwrap_or(30);
-    let mut steve = HubPlayer::new(&var("FLINT_HUB_A"), &supabase, &key, &store);
-    let mut alex = HubPlayer::new(&var("FLINT_HUB_B"), &supabase, &key, &store);
+    let (supabase, key, store) = (var("TGGCLIENT_HUB_SUPABASE"), var("TGGCLIENT_HUB_KEY"), var("TGGCLIENT_HUB_STORE"));
+    let up = var("TGGCLIENT_HUB_PHASE") == "up";
+    let n: usize = std::env::var("TGGCLIENT_HUB_N").ok().and_then(|v| v.parse().ok()).unwrap_or(30);
+    let mut steve = HubPlayer::new(&var("TGGCLIENT_HUB_A"), &supabase, &key, &store);
+    let mut alex = HubPlayer::new(&var("TGGCLIENT_HUB_B"), &supabase, &key, &store);
     let (s, a) = (steve.social.clone(), alex.social.clone());
     steve.start();
     alex.start();

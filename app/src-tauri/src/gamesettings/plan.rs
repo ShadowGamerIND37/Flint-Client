@@ -14,7 +14,7 @@
 //!   at the next start. A copied preset other than "custom" says which options Minecraft sets from it, and
 //!   isn't copied when the person left one of those out (Minecraft would reset it at every start).
 
-use super::flintfiles::{self, TGGDocs};
+use super::tggclientfiles::{self, TGGDocs};
 use super::options_txt::{Codec, OptionsDoc, Val};
 use super::registry::{self, check_key, Bind, Category, KeyCheck, Repr, Setting, SyncCategory, KEY_PREFIX, UNBOUND};
 use super::tables::{FamilyData, FAMILIES};
@@ -105,7 +105,7 @@ pub struct ProfileDocs {
     pub game_version: String,
     pub support: VersionSupport,
     pub options: OptionsFile,
-    pub flint: TGGDocs,
+    pub tggclient: TGGDocs,
     /// TGGClient's in-game menu is installed for this profile, so TGGClient's key lines are used there.
     pub runtime: bool,
 }
@@ -276,20 +276,20 @@ pub fn plan_target(source: &ProfileDocs, target: &ProfileDocs, running: Option<&
             untouched.push(if new_file { "No options.txt is created.".to_owned() } else { "options.txt is left exactly as it is.".to_owned() });
         }
     }
-    let flint = flintfiles::plan(&source.flint, &source.name, &target.flint, categories, excluded);
-    if flint.writes.iter().any(|w| w.rel == flintfiles::CONTROL_CENTER) {
+    let tggclient = tggclientfiles::plan(&source.tggclient, &source.name, &target.tggclient, categories, excluded);
+    if tggclient.writes.iter().any(|w| w.rel == tggclientfiles::CONTROL_CENTER) {
         untouched.push("Other Control Center settings are kept (TGGClient saves that file with its settings in alphabetical order).".into());
     }
-    if categories.contains(&SyncCategory::HudLayouts) && !target.flint.layouts.is_empty() {
+    if categories.contains(&SyncCategory::HudLayouts) && !target.tggclient.layouts.is_empty() {
         untouched.push("Layouts only this profile has are kept.".into());
     }
-    if !flint.writes.is_empty() && !target.runtime {
+    if !tggclient.writes.is_empty() && !target.runtime {
         untouched.push("TGGClient's in-game menu isn't installed in this profile, so its files take effect once it is.".into());
     }
-    plan.changes.extend(flint.changes);
-    plan.skipped.extend(flint.skipped);
-    plan.unchanged_count += flint.unchanged;
-    writes.extend(flint.writes);
+    plan.changes.extend(tggclient.changes);
+    plan.skipped.extend(tggclient.skipped);
+    plan.unchanged_count += tggclient.unchanged;
+    writes.extend(tggclient.writes);
     plan.untouched = untouched.join(" ");
     TargetWork { plan, writes }
 }
@@ -382,7 +382,7 @@ impl Minecraft<'_> {
             .filter_map(|key| key.strip_prefix(KEY_PREFIX))
             // A mapping any verified Minecraft has is Minecraft's, even where this version lacks it.
             .filter(|mapping| !FAMILIES.iter().any(|f| f.key_mappings.iter().any(|(m, _)| m == mapping)))
-            .filter(|mapping| !registry::FLINT_BINDS.iter().any(|(m, ..)| m == mapping))
+            .filter(|mapping| !registry::TGGCLIENT_BINDS.iter().any(|(m, ..)| m == mapping))
             .filter(|mapping| seen.insert(mapping.to_string()))
             .map(|mapping| Setting::bind(mapping, Bind::Mod, None))
             .collect()
@@ -546,7 +546,7 @@ impl Minecraft<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::gamesettings::flintfiles::{JsonFile, JsonFileOrMissing};
+    use crate::gamesettings::tggclientfiles::{JsonFile, JsonFileOrMissing};
     use crate::gamesettings::testkit::FIXTURE_26_3;
     use crate::gamesettings::versions::SupportLevel;
 
@@ -577,7 +577,7 @@ mod tests {
             game_version: version.into(),
             support: support(version),
             options: OptionsFile::Ok(OptionsDoc::parse(options.as_bytes()).unwrap()),
-            flint: TGGDocs::default(),
+            tggclient: TGGDocs::default(),
             runtime: false,
         }
     }
@@ -666,10 +666,10 @@ mod tests {
     fn categories_are_independent() {
         let source = profile("a", "26.3", &edited(&bench(), &[("graphicsPreset", "\"custom\""), ("renderDistance", "8"), ("key_key.jump", "key.keyboard.v"), ("soundCategory_master", "0.5")]));
         let mut target = profile("b", "26.3", &bench());
-        target.flint.shortcuts = JsonFileOrMissing(JsonFile::Missing);
-        let mut source_with_flint = source.clone();
-        source_with_flint.flint.shortcuts = JsonFileOrMissing(JsonFile::parse(br#"{"shortcuts":[{"name":"Hub","address":"hub.example.net"}]}"#.to_vec()));
-        let work = run(&source_with_flint, &target, &[SyncCategory::Video]);
+        target.tggclient.shortcuts = JsonFileOrMissing(JsonFile::Missing);
+        let mut source_with_tggclient = source.clone();
+        source_with_tggclient.tggclient.shortcuts = JsonFileOrMissing(JsonFile::parse(br#"{"shortcuts":[{"name":"Hub","address":"hub.example.net"}]}"#.to_vec()));
+        let work = run(&source_with_tggclient, &target, &[SyncCategory::Video]);
         assert!(work.plan.changes.iter().all(|c| c.category == SyncCategory::Video), "{:?}", work.plan.changes);
         assert!(change(&work, "video.renderDistance").is_some());
         assert_eq!(work.writes.len(), 1, "only options.txt");
@@ -677,12 +677,12 @@ mod tests {
         assert_eq!(doc.get("key_key.jump"), Some("key.keyboard.space"), "key binds untouched");
         assert_eq!(doc.get("soundCategory_master"), Some("1.0"), "audio untouched");
         // And TGGClient's files only with their own categories.
-        let shortcuts = run(&source_with_flint, &target, &[SyncCategory::ServerShortcuts]);
-        assert!(shortcuts.writes.iter().all(|w| w.rel == flintfiles::SHORTCUTS));
+        let shortcuts = run(&source_with_tggclient, &target, &[SyncCategory::ServerShortcuts]);
+        assert!(shortcuts.writes.iter().all(|w| w.rel == tggclientfiles::SHORTCUTS));
         assert_eq!(shortcuts.plan.untouched, "options.txt isn't touched. TGGClient's in-game menu isn't installed in this profile, so its files take effect once it is.");
         let mut with_runtime = target.clone();
         with_runtime.runtime = true;
-        assert_eq!(run(&source_with_flint, &with_runtime, &[SyncCategory::ServerShortcuts]).plan.untouched, "options.txt isn't touched.");
+        assert_eq!(run(&source_with_tggclient, &with_runtime, &[SyncCategory::ServerShortcuts]).plan.untouched, "options.txt isn't touched.");
     }
 
     #[test]
@@ -878,15 +878,15 @@ mod tests {
     }
 
     #[test]
-    fn flint_keys_go_where_flint_s_menu_is_installed() {
-        let source = profile("a", "26.3", &(bench() + "key_key.flintclient.hud_editor:key.keyboard.h\n"));
+    fn tggclient_keys_go_where_tggclient_s_menu_is_installed() {
+        let source = profile("a", "26.3", &(bench() + "key_key.tgglauncher.hud_editor:key.keyboard.h\n"));
         let without = profile("b", "26.3", &bench());
         let work = run(&source, &without, &[SyncCategory::Keybinds]);
-        assert!(skipped(&work, "keybind.key.flintclient.hud_editor").unwrap().reason.contains("isn't installed"));
+        assert!(skipped(&work, "keybind.key.tgglauncher.hud_editor").unwrap().reason.contains("isn't installed"));
         let mut with = without.clone();
         with.runtime = true;
         let work = run(&source, &with, &[SyncCategory::Keybinds]);
-        let editor = change(&work, "keybind.key.flintclient.hud_editor").unwrap();
+        let editor = change(&work, "keybind.key.tgglauncher.hud_editor").unwrap();
         assert_eq!((editor.label.as_str(), editor.kind), ("Open HUD editor", ChangeKind::Add));
     }
 
@@ -902,11 +902,11 @@ mod tests {
     }
 
     #[test]
-    fn a_flint_only_sync_never_writes_into_an_unverified_or_unknown_version() {
+    fn a_tggclient_only_sync_never_writes_into_an_unverified_or_unknown_version() {
         let mut source = profile("a", "26.3", &bench());
-        source.flint.shortcuts = JsonFileOrMissing(JsonFile::parse(br#"{"shortcuts":[{"name":"Hub","address":"hub.example.net"}]}"#.to_vec()));
-        source.flint.layouts = vec![("pvp".into(), JsonFile::parse(br#"{"schema":1,"id":"pvp"}"#.to_vec()))];
-        let flint = [SyncCategory::HudLayouts, SyncCategory::ControlCenter, SyncCategory::ServerShortcuts];
+        source.tggclient.shortcuts = JsonFileOrMissing(JsonFile::parse(br#"{"shortcuts":[{"name":"Hub","address":"hub.example.net"}]}"#.to_vec()));
+        source.tggclient.layouts = vec![("pvp".into(), JsonFile::parse(br#"{"schema":1,"id":"pvp"}"#.to_vec()))];
+        let tggclient = [SyncCategory::HudLayouts, SyncCategory::ControlCenter, SyncCategory::ServerShortcuts];
         let unverified = profile("b", "1.20.1", "version:3465\n");
         let mut unknown = profile("c", "26.2", "");
         unknown.options = OptionsFile::Missing;
@@ -918,14 +918,14 @@ mod tests {
             reason: Some("Minecraft 26.2 isn't installed yet, so TGGClient can't confirm its settings format. Install or play this profile once first.".into()),
         };
         for target in [&unverified, &unknown] {
-            let work = run(&source, target, &flint);
+            let work = run(&source, target, &tggclient);
             let reason = work.plan.blocked.as_deref().unwrap_or_else(|| panic!("{} must be blocked", target.game_version));
             assert!(reason.ends_with("TGGClient only changes settings for versions it has checked."), "{reason}");
             assert!(work.writes.is_empty() && work.plan.changes.is_empty() && work.plan.skipped.is_empty());
         }
         // A verified destination gets them.
         let verified = profile("d", "26.3", &bench());
-        assert_eq!(run(&source, &verified, &flint).writes.len(), 2, "the layout and the shortcuts");
+        assert_eq!(run(&source, &verified, &tggclient).writes.len(), 2, "the layout and the shortcuts");
     }
 
     #[test]

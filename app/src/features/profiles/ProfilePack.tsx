@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api, errorText, type Job, type PackPreview, type PackSection, type PackSectionInfo, type Profile } from "../../lib/api";
-import { PACK_SECTIONS } from "../../lib/flintpack";
+import { PACK_SECTIONS } from "../../lib/tggclientpack";
 import { bytes } from "../../lib/format";
 import { useT, type MessageKey, type Translate } from "../../lib/i18n";
 import { useStoreSelect } from "../../lib/store";
@@ -16,7 +16,7 @@ const SECTION_TEXT: Record<PackSection, { name: MessageKey; note: MessageKey }> 
   shaderpacks: { name: "profiles.pack.sections.shaderpacks.name", note: "profiles.pack.sections.shaderpacks.note" },
   config: { name: "profiles.pack.sections.config.name", note: "profiles.pack.sections.config.note" },
   options: { name: "profiles.pack.sections.options.name", note: "profiles.pack.sections.options.note" },
-  flint: { name: "profiles.pack.sections.flint.name", note: "profiles.pack.sections.flint.note" },
+  tggclient: { name: "profiles.pack.sections.tggclient.name", note: "profiles.pack.sections.tggclient.note" },
   worlds: { name: "profiles.pack.sections.worlds.name", note: "profiles.pack.sections.worlds.note" },
 };
 
@@ -54,7 +54,7 @@ function JobProgress({ job }: { job: Job | null }) {
 const useJob = (id: string | null) => useStoreSelect((s) => (id ? s.jobs.find((j) => j.id === id) ?? null : null));
 
 /**
- * Export: pick what goes into the `.flintpack` (only what this profile actually has), then where to save
+ * Export: pick what goes into the `.tggclientpack` (only what this profile actually has), then where to save
  * it. The export runs as a job, so the dialog can be closed while it works; when it finishes, a toast
  * offers "Show in folder" (Shell's JobsTray).
  */
@@ -170,7 +170,7 @@ export function ExportProfile({ profile, onClose }: { profile: Profile | null; o
             <JobProgress job={job} />
           ) : (
             <>
-              <p className="muted modal-copy">{t.rich("profiles.pack.exportIntro", { file: <strong>.flintpack</strong> })}</p>
+              <p className="muted modal-copy">{t.rich("profiles.pack.exportIntro", { file: <strong>.tggclientpack</strong> })}</p>
               {failed && (
                 <Callout tone="danger" live>
                   {failed}
@@ -218,7 +218,7 @@ export function ExportProfile({ profile, onClose }: { profile: Profile | null; o
 }
 
 /**
- * Import: a preview of a `.flintpack` (name, version, what's inside) with the new profile's name, then a
+ * Import: a preview of a `.tggclientpack` (name, version, what's inside) with the new profile's name, then a
  * job that unpacks it, downloads and verifies its Modrinth files, creates the profile and starts
  * installing its Minecraft version and loader.
  */

@@ -26,7 +26,7 @@ class ShareCodesTest {
 	}
 
 	@Test
-	void aCodeMakesTheSameProfileOnAnotherFlint() {
+	void aCodeMakesTheSameProfileOnAnotherTGGClient() {
 		LayoutStore mine = store();
 		Layout pvp = mine.active();
 		pvp.setName("PvP");
@@ -72,7 +72,7 @@ class ShareCodesTest {
 	void brokenCodesAreRefusedAndNothingIsMade() {
 		LayoutStore store = store();
 		String code = store.shareCode(store.activeId());
-		for (String text : new String[] {"FLINT-", "FLINT-@@@@", "FLINT-AAAA", code.substring(0, code.length() / 2), "FLINT-" + "A".repeat(200)}) {
+		for (String text : new String[] {"TGGCLIENT-", "TGGCLIENT-@@@@", "TGGCLIENT-AAAA", code.substring(0, code.length() / 2), "TGGCLIENT-" + "A".repeat(200)}) {
 			assertNull(ShareCodes.decode(text), text);
 			assertFalse(store.importCode(text).succeeded(), text);
 		}

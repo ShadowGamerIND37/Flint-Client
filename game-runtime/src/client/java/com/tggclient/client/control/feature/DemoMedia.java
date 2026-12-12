@@ -3,11 +3,11 @@ package com.tggclient.client.control.feature;
 import com.tggclient.client.module.account.LauncherLink;
 
 /**
- * A music app in memory, for QA only: with {@code -Dflintqa.media=demo} Music Player reads this instead of the TGGClient app, so
+ * A music app in memory, for QA only: with {@code -Dtggclientqa.media=demo} Music Player reads this instead of the TGGClient app, so
  * the HUD can be tried and photographed in a game started without the app. Three songs (the second with a title long enough
  * to scroll) that play in real time, move on at their end, and answer every button; each has album art drawn here.
- * {@code -Dflintqa.media.track=N} starts at song N (0 to 2), {@code -Dflintqa.media.paused=true} paused, and
- * {@code -Dflintqa.media.idle=true} with nothing playing. Never used without the property. Version-neutral.
+ * {@code -Dtggclientqa.media.track=N} starts at song N (0 to 2), {@code -Dtggclientqa.media.paused=true} paused, and
+ * {@code -Dtggclientqa.media.idle=true} with nothing playing. Never used without the property. Version-neutral.
  */
 final class DemoMedia implements NowPlaying.Source {
 	private record Song(String title, String artist, String album, long lengthMs, int from, int to) {
@@ -29,15 +29,15 @@ final class DemoMedia implements NowPlaying.Source {
 	private int artVersion = 1;
 
 	DemoMedia() {
-		song = Math.floorMod(Integer.getInteger("flintqa.media.track", 0), SONGS.length);
-		playing = !Boolean.getBoolean("flintqa.media.paused");
-		idle = Boolean.getBoolean("flintqa.media.idle");
+		song = Math.floorMod(Integer.getInteger("tggclientqa.media.track", 0), SONGS.length);
+		playing = !Boolean.getBoolean("tggclientqa.media.paused");
+		idle = Boolean.getBoolean("tggclientqa.media.idle");
 		at = 42_000;
 		since = System.currentTimeMillis();
 	}
 
 	static boolean on() {
-		return "demo".equals(System.getProperty("flintqa.media"));
+		return "demo".equals(System.getProperty("tggclientqa.media"));
 	}
 
 	private long position(long now) {

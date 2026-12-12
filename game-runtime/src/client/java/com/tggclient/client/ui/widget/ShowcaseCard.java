@@ -34,7 +34,7 @@ public final class ShowcaseCard extends TGGButton {
 	private @Nullable String tooltipFor;
 
 	public ShowcaseCard(MenuFeeds feeds, Consumer<String> open) {
-		super(Component.translatable("flintclient.showcase.open"), () -> {
+		super(Component.translatable("tgglauncher.showcase.open"), () -> {
 		});
 		this.feeds = feeds;
 		this.open = open;

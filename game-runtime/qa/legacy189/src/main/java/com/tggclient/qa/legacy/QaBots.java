@@ -39,7 +39,7 @@ public final class QaBots {
 		UUID id = UUID.fromString(uuid);
 		GameProfile profile = new GameProfile(id, name);
 		if (!mode.equals("noinfo")) {
-			((ClientPlayNetworkHandlerAccessor) mc.getNetworkHandler()).flintqa$onlinePlayers().put(id, new PlayerInfo(profile));
+			((ClientPlayNetworkHandlerAccessor) mc.getNetworkHandler()).tggclientqa$onlinePlayers().put(id, new PlayerInfo(profile));
 		}
 		RemoteClientPlayerEntity bot = new RemoteClientPlayerEntity(mc.world, profile);
 		double x = Math.floor(mc.player.x) + 0.5 + dx;
@@ -61,7 +61,7 @@ public final class QaBots {
 				mc.world.removeEntity(bot.getValue());
 			}
 			if (mc.getNetworkHandler() != null) {
-				((ClientPlayNetworkHandlerAccessor) mc.getNetworkHandler()).flintqa$onlinePlayers().remove(bot.getKey());
+				((ClientPlayNetworkHandlerAccessor) mc.getNetworkHandler()).tggclientqa$onlinePlayers().remove(bot.getKey());
 			}
 			gone.add(bot.getKey().toString());
 		}
@@ -107,7 +107,7 @@ public final class QaBots {
 	/** TGGClient's "TGGClient icon on nametags" option, on or off, as the menu sets it. */
 	public static String badge(String on) throws ReflectiveOperationException {
 		Object settings = Class.forName("com.tggclient.client.control.ControlState").getMethod("settings").invoke(null);
-		Object option = Class.forName("com.tggclient.client.control.model.GameOptions").getField("FLINT_BADGE").get(null);
+		Object option = Class.forName("com.tggclient.client.control.model.GameOptions").getField("TGGCLIENT_BADGE").get(null);
 		Class<?> descriptor = Class.forName("com.tggclient.client.control.model.SettingDescriptor");
 		Object changed = settings.getClass().getMethod("setGame", descriptor, Object.class).invoke(settings, option, Boolean.valueOf(on.equals("on")));
 		return "TGGClient icon on nametags " + on + " (changed: " + changed + ")";

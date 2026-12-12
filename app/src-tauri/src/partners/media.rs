@@ -1,5 +1,5 @@
 //! Partner pictures, fetched by the launcher so the window never loads a listing's address itself. The page asks for
-//! `flint-partner://localhost/<sha256>` (`http://flint-partner.localhost/<sha256>` on Windows); only a checksum listed in
+//! `tggclient-partner://localhost/<sha256>` (`http://tggclient-partner.localhost/<sha256>` on Windows); only a checksum listed in
 //! the current feed is served. A picture is downloaded once per checksum from the address the feed gave it (Partners API
 //! v1: `partner-media/partners/<listing id>/<sha256>.<png|jpg|webp>` in an allowed Supabase project), at most 2 MB, must
 //! hash to its checksum and be a PNG, JPEG or WebP, and is then kept in a small disk cache (`cache/partners/media`).
@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 use url::Url;
 
-pub const SCHEME: &str = "flint-partner";
+pub const SCHEME: &str = "tggclient-partner";
 const MAX_IMAGE: usize = 2 * 1024 * 1024;
 /// The disk cache stays under this; pictures the current feed doesn't use go first, oldest first.
 const MAX_CACHE: u64 = 48 * 1024 * 1024;
@@ -102,12 +102,12 @@ pub async fn fetch(http: &reqwest::Client, cache: &Path, sha: &str, url: &Url) -
     }
     let bytes = crate::store::read_capped(response, MAX_IMAGE).await.ok()?;
     if sha_hex(&bytes) != sha {
-        eprintln!("[flint] a partner picture didn't match its checksum, so TGGClient didn't show it");
+        eprintln!("[tggclient] a partner picture didn't match its checksum, so TGGClient didn't show it");
         return None;
     }
     let kind = content_type(&bytes)?;
     if let Err(error) = write_atomic(&path, &bytes) {
-        eprintln!("[flint] couldn't keep a partner picture: {error}");
+        eprintln!("[tggclient] couldn't keep a partner picture: {error}");
     }
     Some((bytes, kind))
 }

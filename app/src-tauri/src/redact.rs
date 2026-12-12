@@ -533,7 +533,7 @@ mod tests {
         );
         check(r#"{"accessToken": "abc.def", "refreshToken" : "ghi"}"#, &["abc.def", "ghi"], &[r#""accessToken": "[hidden]""#]);
         check(r#"body: {\"xuid\":\"2535412345678901\",\"gamertag\":\"Iconic\"}"#, &["2535412345678901"], &[r#"\"gamertag\":\"Iconic\""#]);
-        check("FLINT_STORE_SESSION_TOKEN=st_live_abcdef api_key=k-123", &["st_live_abcdef", "k-123"], &["FLINT_STORE_SESSION_TOKEN=[hidden]"]);
+        check("TGGCLIENT_STORE_SESSION_TOKEN=st_live_abcdef api_key=k-123", &["st_live_abcdef", "k-123"], &["TGGCLIENT_STORE_SESSION_TOKEN=[hidden]"]);
     }
 
     #[test]
@@ -560,15 +560,15 @@ mod tests {
     #[test]
     fn home_folders_and_the_user_name_become_tilde() {
         check(
-            r"Loading C:\Users\jordan\AppData\Roaming\Flint Client\profiles\PvP-26.2\mods\sodium.jar",
+            r"Loading C:\Users\jordan\AppData\Roaming\TGG Launcher\profiles\PvP-26.2\mods\sodium.jar",
             &["jordan"],
-            &[r"~\AppData\Roaming\Flint Client\profiles\PvP-26.2\mods\sodium.jar"],
+            &[r"~\AppData\Roaming\TGG Launcher\profiles\PvP-26.2\mods\sodium.jar"],
         );
         check(r#"{"javaPath":"C:\\Users\\JORDAN\\Java\\bin\\java.exe"}"#, &["JORDAN"], &[r#""javaPath":"~\\Java\\bin\\java.exe""#]);
         check("cwd C:/Users/jordan/Desktop", &["jordan"], &["cwd ~/Desktop"]);
         check(r"Opened D:\Users\Someone Else\Downloads\pack.zip", &["Someone Else"], &[r"Opened ~\Downloads\pack.zip"]);
-        check("/Users/steve/Library/Application Support/Flint Client/minecraft", &["steve"], &["~/Library/Application Support/Flint Client/minecraft"]);
-        check("--gameDir /home/alex/.local/share/Flint Client/profiles/x", &["alex"], &["--gameDir ~/.local/share/Flint Client/profiles/x"]);
+        check("/Users/steve/Library/Application Support/TGG Launcher/minecraft", &["steve"], &["~/Library/Application Support/TGG Launcher/minecraft"]);
+        check("--gameDir /home/alex/.local/share/TGG Launcher/profiles/x", &["alex"], &["--gameDir ~/.local/share/TGG Launcher/profiles/x"]);
         check(r"C:\Users\Public\Documents and /Users/Shared/x stay", &[], &[r"C:\Users\Public\Documents", "/Users/Shared/x"]);
         check("Computer user: jordan, launcher by jordanmills", &[], &["Computer user: [user], launcher by jordanmills"]);
     }

@@ -40,6 +40,6 @@ class NetworkConfigTest {
 	void aWrongTypeMeansDefaults() throws IOException {
 		PerfConfig config = load("{\"dev\": {\"network\": \"yes\"}}");
 		assertFalse(config.network());
-		assertEquals("defaults (flint-performance.json unusable)", config.source());
+		assertEquals("defaults (tggclient-performance.json unusable)", config.source());
 	}
 }

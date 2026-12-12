@@ -22,8 +22,8 @@ public final class ControlKeys {
 	public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(TGGClient.MOD_ID, "main"));
 	static final ControlKeys INSTANCE = new ControlKeys();
 
-	private final KeyMapping controlCenter = new KeyMapping("key.flintclient.control_center", com.tggclient.client.compat.McCompat.KEYBOARD, InputConstants.KEY_RSHIFT, CATEGORY);
-	private final KeyMapping hudEditor = new KeyMapping("key.flintclient.hud_editor", com.tggclient.client.compat.McCompat.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY);
+	private final KeyMapping controlCenter = new KeyMapping("key.tgglauncher.control_center", com.tggclient.client.compat.McCompat.KEYBOARD, InputConstants.KEY_RSHIFT, CATEGORY);
+	private final KeyMapping hudEditor = new KeyMapping("key.tgglauncher.hud_editor", com.tggclient.client.compat.McCompat.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY);
 	private final KeyMapping[] all = {controlCenter, hudEditor};
 
 	private ControlKeys() {

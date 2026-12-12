@@ -99,8 +99,8 @@ pub fn ranges(size: u64) -> Vec<(u64, u64)> {
     (0..parts).map(|i| (i * step, ((i + 1) * step).min(size) - 1)).filter(|(s, e)| s <= e).collect()
 }
 
-/// The partial file of range `index` of a ranged download whose whole partial file is `part` (`.x.jar.flint-part` →
-/// `.x.jar.r2.flint-part`: still a partial file to `jobs::clean_partials`).
+/// The partial file of range `index` of a ranged download whose whole partial file is `part` (`.x.jar.tggclient-part` →
+/// `.x.jar.r2.tggclient-part`: still a partial file to `jobs::clean_partials`).
 pub fn range_part(part: &Path, index: usize) -> std::path::PathBuf {
     let name = part.file_name().and_then(|n| n.to_str()).unwrap_or("file");
     let stem = name.strip_suffix(crate::jobs::PART_SUFFIX).unwrap_or(name);
@@ -333,7 +333,7 @@ mod tests {
 
     #[test]
     fn seeding_reads_exactly_the_kept_bytes() {
-        let dir = std::env::temp_dir().join(format!("flint-resume-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tggclient-resume-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let part = dir.join("x.part");
         std::fs::write(&part, b"hello world").unwrap();
@@ -346,15 +346,15 @@ mod tests {
 
     #[test]
     fn each_range_has_its_own_partial_file() {
-        let part = Path::new("/mc/versions/26.3/.26.3.jar.flint-part");
-        assert_eq!(range_part(part, 0), Path::new("/mc/versions/26.3/.26.3.jar.r0.flint-part"));
-        assert_eq!(range_part(part, 3), Path::new("/mc/versions/26.3/.26.3.jar.r3.flint-part"));
+        let part = Path::new("/mc/versions/26.3/.26.3.jar.tggclient-part");
+        assert_eq!(range_part(part, 0), Path::new("/mc/versions/26.3/.26.3.jar.r0.tggclient-part"));
+        assert_eq!(range_part(part, 3), Path::new("/mc/versions/26.3/.26.3.jar.r3.tggclient-part"));
         assert!(range_part(part, 1).to_string_lossy().ends_with(crate::jobs::PART_SUFFIX), "cleaned up as a partial file");
     }
 
     #[tokio::test]
     async fn one_download_at_a_time_writes_a_target() {
-        let target = std::env::temp_dir().join(format!("flint-claim-{}", std::process::id())).join("same.jar");
+        let target = std::env::temp_dir().join(format!("tggclient-claim-{}", std::process::id())).join("same.jar");
         let first = claim(&target).await;
         let order = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
         let second = {

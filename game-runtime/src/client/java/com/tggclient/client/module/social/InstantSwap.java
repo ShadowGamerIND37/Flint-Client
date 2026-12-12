@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class InstantSwap {
 	/** The launcher's mark on a standby game (swap.rs ENV_STANDBY): "1", or "urgent" when the old game has already ended. */
-	public static final String ENV_STANDBY = "FLINT_SWAP_STANDBY";
+	public static final String ENV_STANDBY = "TGGCLIENT_SWAP_STANDBY";
 	private static final String ENGINE = "com.tggclient.client.control.platform.Mc263SwapEngine";
 	private static final long POLL_MILLIS = 1000;
 	private static final long TAKEN_POLL_MILLIS = 100;
@@ -183,7 +183,7 @@ public final class InstantSwap {
 	private static volatile boolean readySent;
 	private static long nextPoll;
 	/** The last frame, written for the launcher's still window over the handover. */
-	public static final String FRAME_FILE = ".flint-swap-frame.png";
+	public static final String FRAME_FILE = ".tggclient-swap-frame.png";
 	private static final long CAPTURE_LIMIT_MILLIS = 700;
 	private static volatile boolean captured;
 	private static boolean capturing;

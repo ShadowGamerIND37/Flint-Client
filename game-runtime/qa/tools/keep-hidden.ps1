@@ -2,9 +2,9 @@
 # Windows' window events (shown, brought to front, moved), so it acts within milliseconds instead of polling:
 # - a Minecraft window (a java/javaw window whose title starts with "Minecraft") is moved past the right edge of every
 #   screen, where it keeps rendering (it isn't minimised: Minecraft can't draw into a minimised window);
-# - a test launcher (flint-0.5.5-perf, flint-0.6.0-perf, any flint-*-perf process) is minimised without activating it;
+# - a test launcher (tggclient-0.5.5-perf, tggclient-0.6.0-perf, any tggclient-*-perf process) is minimised without activating it;
 # - the window that was in front before is given the front back.
-# The owner's installed TGG Client (flint-app.exe) is never touched. Runs until killed or for -Hours.
+# The owner's installed TGG Client (tggclient-app.exe) is never touched. Runs until killed or for -Hours.
 # usage: powershell -NoProfile -ExecutionPolicy Bypass -File keep-hidden.ps1 [-Hours 8]
 param([double]$Hours = 8)
 
@@ -51,7 +51,7 @@ public static class KeepHidden {
 			using (var search = new System.Management.ManagementObjectSearcher("SELECT CommandLine FROM Win32_Process WHERE ProcessId=" + pid)) {
 				foreach (System.Management.ManagementObject p in search.Get()) {
 					string line = ((p["CommandLine"] as string) ?? "").Replace('/', '\\').ToLowerInvariant();
-					found = line.Contains("\\flintqa\\games\\") || line.Contains("\\flintqa\\launcher-bench");
+					found = line.Contains("\\tggclientqa\\games\\") || line.Contains("\\tggclientqa\\launcher-bench");
 				}
 			}
 		} catch { }
@@ -64,7 +64,7 @@ public static class KeepHidden {
 		IntPtr top = GetAncestor(hwnd, 2);
 		if (top != hwnd) return;
 		string name = ProcessName(hwnd);
-		bool launcher = name.StartsWith("flint-") && name.EndsWith("-perf");
+		bool launcher = name.StartsWith("tggclient-") && name.EndsWith("-perf");
 		bool game = false;
 		if (name == "java" || name == "javaw") {
 			StringBuilder title = new StringBuilder(256);

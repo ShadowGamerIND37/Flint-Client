@@ -48,9 +48,9 @@ public final class DiscordCard extends TGGButton {
 	private final long shownAt = Clock.millis();
 
 	public DiscordCard(Supplier<@Nullable Community> community, Runnable action) {
-		super(Component.translatable("flintclient.discord.open"), action);
+		super(Component.translatable("tgglauncher.discord.open"), action);
 		this.community = community;
-		tooltip(Component.translatable("flintclient.discord.tooltip"));
+		tooltip(Component.translatable("tgglauncher.discord.tooltip"));
 	}
 
 	/**

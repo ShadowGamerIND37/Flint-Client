@@ -18,6 +18,6 @@
 
 [[redirects]]
   from = "/download"
-  to = "https://github.com/ShadowGamerIND37/Flint-Client/releases/latest"
+  to = "https://github.com/ShadowGamerIND37/TGGClient/releases/latest"
   status = 302
   force = true

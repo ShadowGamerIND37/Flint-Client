@@ -55,7 +55,7 @@ final class Presence {
 				connectionSeen = connection;
 				server = connection == null ? 0 : server + 1;
 			}
-			boolean show = Shared.settings().gameBool(GameOptions.FLINT_BADGE);
+			boolean show = Shared.settings().gameBool(GameOptions.TGGCLIENT_BADGE);
 			LocalClientPlayerEntity player = mc.player;
 			TARGETS.begin(PresenceClient.get().asksAnyone(), id, player == null ? null : player.getUuid());
 			if (show && connection != null) {

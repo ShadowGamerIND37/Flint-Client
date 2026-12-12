@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(targets = "gg.essential.cosmetics.PlayerWearableManager", remap = false)
 abstract class EssentialCosmeticsMixin {
 	@ModifyVariable(method = "updateCosmetics", at = @At("STORE"), ordinal = 0, require = 0, remap = false)
-	private Map<Object, Object> tgg$flintSlotsFirst(Map<Object, Object> cosmetics, @Local(argsOnly = true) AbstractClientPlayer player) {
+	private Map<Object, Object> tgg$tggclientSlotsFirst(Map<Object, Object> cosmetics, @Local(argsOnly = true) AbstractClientPlayer player) {
 		return TGGFirst.essentialCosmetics(player, cosmetics);
 	}
 }

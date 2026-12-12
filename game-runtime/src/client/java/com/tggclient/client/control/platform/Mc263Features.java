@@ -836,14 +836,14 @@ public final class Mc263Features {
 			return 0;
 		}
 		// Fade-in: Minecraft's menus only; TGGClient's own screens have their own entrance (and ask whether the blur is on).
-		if (flintScreen(screen)) {
+		if (tggclientScreen(screen)) {
 			return amount;
 		}
 		float share = com.tggclient.client.control.feature.MenuBlurScreens.fade(state, System.currentTimeMillis(), 0);
 		return share >= 1 ? amount : Math.round(amount * share);
 	}
 
-	private static boolean flintScreen(net.minecraft.client.gui.screens.Screen screen) {
+	private static boolean tggclientScreen(net.minecraft.client.gui.screens.Screen screen) {
 		return screen.getClass().getName().startsWith("com.tggclient.");
 	}
 
@@ -869,7 +869,7 @@ public final class Mc263Features {
 	 * a TGGClient screen, the Right Shift menu showing).
 	 */
 	public static int @Nullable [] menuBlurGradient(net.minecraft.client.gui.screens.Screen screen) {
-		if (!Mods.on(MENU_BLUR) || com.tggclient.client.control.ControlState.menuBlurOverride() >= 0 || flintScreen(screen)) {
+		if (!Mods.on(MENU_BLUR) || com.tggclient.client.control.ControlState.menuBlurOverride() >= 0 || tggclientScreen(screen)) {
 			return null;
 		}
 		ModuleState state = Mods.state(MENU_BLUR);

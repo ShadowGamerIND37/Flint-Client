@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Minecraft.class)
 abstract class FrameStampMixin {
 	@Inject(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;blitToScreen()V"))
-	private void flintqa$stamp(boolean advanceGameTime, CallbackInfo ci) {
+	private void tggclientqa$stamp(boolean advanceGameTime, CallbackInfo ci) {
 		if (!QaStamp.active()) {
 			return;
 		}
@@ -32,13 +32,13 @@ abstract class FrameStampMixin {
 
 	@Inject(method = "renderFrame", at = @At(value = "INVOKE",
 		target = "Lcom/mojang/blaze3d/systems/RenderSystem;flipFrame(Lcom/mojang/blaze3d/TracyFrameCapture;)V"))
-	private void flintqa$beforePresent(boolean advanceGameTime, CallbackInfo ci) {
+	private void tggclientqa$beforePresent(boolean advanceGameTime, CallbackInfo ci) {
 		QaStamp.beforePresent();
 	}
 
 	@Inject(method = "renderFrame", at = @At(value = "INVOKE",
 		target = "Lcom/mojang/blaze3d/systems/RenderSystem;flipFrame(Lcom/mojang/blaze3d/TracyFrameCapture;)V", shift = At.Shift.AFTER))
-	private void flintqa$afterPresent(boolean advanceGameTime, CallbackInfo ci) {
+	private void tggclientqa$afterPresent(boolean advanceGameTime, CallbackInfo ci) {
 		QaStamp.afterPresent();
 	}
 }

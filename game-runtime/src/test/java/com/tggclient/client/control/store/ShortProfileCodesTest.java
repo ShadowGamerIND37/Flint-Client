@@ -106,9 +106,9 @@ class ShortProfileCodesTest {
 		assertEquals("K7QX3M", ShortCodes.parse("K7QX3M"));
 		assertEquals("K7QX3M", ShortCodes.parse("k7qx3m"), "case doesn't matter");
 		assertEquals("K7QX3M", ShortCodes.parse("  K7Q X3M\n"), "spaces from a chat are ignored");
-		assertEquals("K7QX3M", ShortCodes.parse("FLINT-K7QX3M"));
+		assertEquals("K7QX3M", ShortCodes.parse("TGGCLIENT-K7QX3M"));
 		for (String text : new String[] {null, "", "K7QX3", "K7QX3MM", "K7QX3-", "K7QX30", "K7QX3O", "K7QX31", "K7QX3I", "K7QX3L",
-			"FLINT-AAAAAAAA", "K7QX3Ü", "x".repeat(100)}) {
+			"TGGCLIENT-AAAAAAAA", "K7QX3Ü", "x".repeat(100)}) {
 			assertNull(ShortCodes.parse(text), String.valueOf(text));
 		}
 		assertEquals(31, ShortCodes.ALPHABET.length());
@@ -292,7 +292,7 @@ class ShortProfileCodesTest {
 			assertEquals(c[2], result.status(), c[0] + " " + c[1]);
 		}
 		FakeTransport transport = FakeTransport.replying(200, "{}");
-		assertEquals(Status.NOT_FOUND, done(new ProfileShareClient(SERVICES, transport).fetch("FLINT-ABCDEFGHIJ")).status());
+		assertEquals(Status.NOT_FOUND, done(new ProfileShareClient(SERVICES, transport).fetch("TGGCLIENT-ABCDEFGHIJ")).status());
 		assertEquals(Status.NOT_FOUND, done(new ProfileShareClient(SERVICES, transport).fetch("K7QX3O")).status());
 		assertTrue(transport.bodies.isEmpty(), "a text that isn't a code is never sent");
 	}

@@ -45,7 +45,7 @@ pub(crate) mod switches;
 mod tests;
 
 use super::apply::{self, Content, FileWrite, Hooks, TxnError};
-use super::flintfiles::{self, TGGDocs, JsonFile, JsonFileOrMissing, Schema};
+use super::tggclientfiles::{self, TGGDocs, JsonFile, JsonFileOrMissing, Schema};
 use super::legacy189;
 use super::options_txt::OptionsDoc;
 use super::plan::{self, OptionsFile, ProfileDocs};
@@ -78,10 +78,10 @@ pub fn hold() -> std::sync::MutexGuard<'static, ()> {
 
 const MAX_OPTIONS: u64 = 4 * 1024 * 1024;
 const OPTIONS: &str = "options/";
-const FLINT: &str = "flint/";
-const FLINT_LAYOUT: &str = "flint/layout/";
-const FLINT_CC: &str = "flint/cc/";
-const FLINT_SHORTCUTS: &str = "flint/shortcuts";
+const TGGCLIENT: &str = "tggclient/";
+const TGGCLIENT_LAYOUT: &str = "tggclient/layout/";
+const TGGCLIENT_CC: &str = "tggclient/cc/";
+const TGGCLIENT_SHORTCUTS: &str = "tggclient/shortcuts";
 const MODS: &str = "mods/";
 const SELECTION: &str = "selection";
 const RESOURCE_PACKS_KEY: &str = "resourcePacks";
@@ -109,12 +109,12 @@ pub fn setting_enabled(state: &AppState) -> bool {
 }
 
 fn log(message: &str) {
-    eprintln!("[flint] auto sync: {message}");
+    eprintln!("[tggclient] auto sync: {message}");
 }
 
-/// `FLINT_DEV_SYNC=1` adds a line per entry (entry keys and reasons; never values or paths).
+/// `TGGCLIENT_DEV_SYNC=1` adds a line per entry (entry keys and reasons; never values or paths).
 fn detail(message: impl FnOnce() -> String) {
-    if std::env::var("FLINT_DEV_SYNC").is_ok_and(|v| v == "1") {
+    if std::env::var("TGGCLIENT_DEV_SYNC").is_ok_and(|v| v == "1") {
         log(&message());
     }
 }
@@ -188,7 +188,7 @@ impl View {
             family: support.family(),
             resource_format: versions::resource_format(&state.paths.game(), &profile.game_version),
             mods: mods::installed(&dir),
-            runtime: dir.join("mods").join(crate::runtime::FILE_NAME).is_file() || dir.join("config/flintclient").is_dir(),
+            runtime: dir.join("mods").join(crate::runtime::FILE_NAME).is_file() || dir.join("config/tgglauncher").is_dir(),
             id: profile.id.clone(),
             name: profile.name.clone(),
             game_version: profile.game_version.clone(),
@@ -214,7 +214,7 @@ impl View {
     /// TGGClient's own files (HUD layouts, Control Center preferences, server shortcuts) are brought into 26.x
     /// profiles, as they always were; Auto Sync carries Minecraft's own settings to 1.21.x and 1.8.9, not the
     /// TGGClient menu's.
-    fn takes_flint_files(&self) -> bool {
+    fn takes_tggclient_files(&self) -> bool {
         self.family.is_some_and(|f| !f.id.starts_with("1."))
     }
 
@@ -399,8 +399,8 @@ fn option_items(doc: &OptionsDoc, family: Option<&'static FamilyData>, out: &mut
     for key in doc.keys() {
         let Some(mapping) = key.strip_prefix(KEY_PREFIX) else { continue };
         let vanilla = FAMILIES.iter().any(|f| f.key_mappings.iter().any(|(m, _)| *m == mapping));
-        let flint = registry::FLINT_BINDS.iter().any(|(m, ..)| *m == mapping);
-        if vanilla || flint || !seen.insert(key.to_owned()) {
+        let tggclient = registry::TGGCLIENT_BINDS.iter().any(|(m, ..)| *m == mapping);
+        if vanilla || tggclient || !seen.insert(key.to_owned()) {
             continue;
         }
         if let Some(raw) = doc.get(key) {
@@ -414,21 +414,21 @@ fn json_fp(value: &Json) -> String {
     sha(value.to_string().as_bytes())
 }
 
-fn flint_items(dir: &Path, out: &mut BTreeMap<String, Item>) {
-    let (docs, _) = flintfiles::load(dir);
+fn tggclient_items(dir: &Path, out: &mut BTreeMap<String, Item>) {
+    let (docs, _) = tggclientfiles::load(dir);
     for (id, file) in &docs.layouts {
         let JsonFile::Ok { root, bytes } = file else { continue };
-        if !matches!(flintfiles::schema_of(root), Schema::Known(_)) {
+        if !matches!(tggclientfiles::schema_of(root), Schema::Known(_)) {
             continue;
         }
         let Ok(text) = String::from_utf8(bytes.clone()) else { continue };
-        out.insert(format!("{FLINT_LAYOUT}{id}"), Item::plain(text, json_fp(&Json::Object(root.clone()))));
+        out.insert(format!("{TGGCLIENT_LAYOUT}{id}"), Item::plain(text, json_fp(&Json::Object(root.clone()))));
     }
     if let JsonFile::Ok { root, .. } = &docs.control_center.0 {
-        if let Schema::Known(schema) = flintfiles::schema_of(root) {
+        if let Schema::Known(schema) = tggclientfiles::schema_of(root) {
             let mut add = |name: &str, value: Option<&Json>| {
                 if let Some(value) = value.filter(|v| !v.is_null()) {
-                    out.insert(format!("{FLINT_CC}{name}"), Item::plain(json!({ "schema": schema, "value": value }).to_string(), json_fp(value)));
+                    out.insert(format!("{TGGCLIENT_CC}{name}"), Item::plain(json!({ "schema": schema, "value": value }).to_string(), json_fp(value)));
                 }
             };
             for section in CC_SECTIONS {
@@ -436,12 +436,12 @@ fn flint_items(dir: &Path, out: &mut BTreeMap<String, Item>) {
             }
             add("library.favorites", root.get("library").and_then(|l| l.get("favorites")).filter(|v| v.is_array()));
             add("onboarding.completed", root.get("onboarding").and_then(|o| o.get("completed")).filter(|v| v.is_boolean()));
-            add("activeLayout", root.get("activeLayout").filter(|v| v.as_str().is_some_and(flintfiles::valid_layout_id)));
+            add("activeLayout", root.get("activeLayout").filter(|v| v.as_str().is_some_and(tggclientfiles::valid_layout_id)));
         }
     }
     if let JsonFile::Ok { root, .. } = &docs.shortcuts.0 {
         if let Some(list) = root.get("shortcuts").filter(|l| l.is_array()) {
-            out.insert(FLINT_SHORTCUTS.into(), Item::plain(json!({ "shortcuts": list }).to_string(), json_fp(list)));
+            out.insert(TGGCLIENT_SHORTCUTS.into(), Item::plain(json!({ "shortcuts": list }).to_string(), json_fp(list)));
         }
     }
 }
@@ -534,7 +534,7 @@ fn snapshot(view: &View, cache: &mut BTreeMap<String, store::CachedPack>, strict
             }
         }
     }
-    flint_items(&view.dir, &mut items);
+    tggclient_items(&view.dir, &mut items);
     let lists = read_lists(view, strict, &mut items);
     for (rel, (mod_id, _class)) in mods::files(&view.dir, &view.mods) {
         let Some(bytes) = read_capped(&view.dir.join("config").join(&rel), mods::MAX_CONFIG) else { continue };
@@ -772,7 +772,7 @@ fn apply_options(view: &View, options: &OptionsFile, entries: &[(&String, &Entry
             game_version: origin.versions[0].0.into(),
             support: support_for(origin),
             options: OptionsFile::Ok(doc),
-            flint: TGGDocs::default(),
+            tggclient: TGGDocs::default(),
             runtime: true,
         };
         let target = ProfileDocs {
@@ -781,7 +781,7 @@ fn apply_options(view: &View, options: &OptionsFile, entries: &[(&String, &Entry
             game_version: view.game_version.clone(),
             support: view.support.clone(),
             options: current.clone(),
-            flint: TGGDocs::default(),
+            tggclient: TGGDocs::default(),
             runtime: view.runtime,
         };
         let planned = plan::plan_target(&source, &target, None, &ALL_MINECRAFT, &HashSet::new());
@@ -1015,20 +1015,20 @@ fn apply_shader_selection(st: &State, view: &View, snap: &Snap, work: &mut Work,
     work.applied.insert(key.to_owned());
 }
 
-/// Brings TGGClient's own settings in with `flintfiles`' rules (never over a newer or damaged file; Control
+/// Brings TGGClient's own settings in with `tggclientfiles`' rules (never over a newer or damaged file; Control
 /// Center keys TGGClient doesn't sync are kept; the active layout only when that layout is there).
-fn apply_flint(view: &View, entries: &[(&String, &Entry)], work: &mut Work) {
+fn apply_tggclient(view: &View, entries: &[(&String, &Entry)], work: &mut Work) {
     if !view.runtime {
         for (key, _) in entries {
             work.deferred.insert((*key).clone(), "TGGClient's in-game menu isn't in this profile".into());
         }
         return;
     }
-    let (target, seen) = flintfiles::load(&view.dir);
+    let (target, seen) = tggclientfiles::load(&view.dir);
     let mut source = TGGDocs::default();
     let mut categories = Vec::new();
     let mut cc_schema: Option<i64> = match &target.control_center.0 {
-        JsonFile::Ok { root, .. } => match flintfiles::schema_of(root) {
+        JsonFile::Ok { root, .. } => match tggclientfiles::schema_of(root) {
             Schema::Known(s) => Some(s),
             Schema::Unrecognised => None,
         },
@@ -1036,9 +1036,9 @@ fn apply_flint(view: &View, entries: &[(&String, &Entry)], work: &mut Work) {
     };
     let mut cc = serde_json::Map::new();
     for (key, entry) in entries {
-        if let Some(id) = key.strip_prefix(FLINT_LAYOUT) {
+        if let Some(id) = key.strip_prefix(TGGCLIENT_LAYOUT) {
             source.layouts.push((id.to_owned(), JsonFile::parse(entry.value.clone().into_bytes())));
-        } else if let Some(name) = key.strip_prefix(FLINT_CC) {
+        } else if let Some(name) = key.strip_prefix(TGGCLIENT_CC) {
             let Ok(parsed) = serde_json::from_str::<Json>(&entry.value) else { continue };
             let schema = parsed["schema"].as_i64().unwrap_or(1);
             if *cc_schema.get_or_insert(schema) != schema {
@@ -1057,7 +1057,7 @@ fn apply_flint(view: &View, entries: &[(&String, &Entry)], work: &mut Work) {
                     cc.insert(name.to_owned(), value);
                 }
             }
-        } else if *key == FLINT_SHORTCUTS {
+        } else if *key == TGGCLIENT_SHORTCUTS {
             source.shortcuts = JsonFileOrMissing(JsonFile::parse(entry.value.clone().into_bytes()));
             categories.push(SyncCategory::ServerShortcuts);
         }
@@ -1072,7 +1072,7 @@ fn apply_flint(view: &View, entries: &[(&String, &Entry)], work: &mut Work) {
         cc.insert("schema".into(), json!(cc_schema.unwrap_or(1)));
         source.control_center = JsonFileOrMissing(JsonFile::parse(Json::Object(cc).to_string().into_bytes()));
     }
-    let planned = flintfiles::plan(&source, "Auto Sync", &target, &categories, &HashSet::new());
+    let planned = tggclientfiles::plan(&source, "Auto Sync", &target, &categories, &HashSet::new());
     let expect_of = |rel: &str| seen.iter().find(|(r, _)| r == rel).and_then(|(_, b)| b.as_deref().map(sha));
     let after = |rel: &str| -> Option<Vec<u8>> {
         planned.writes.iter().find(|w| w.rel == rel).map(|w| w.bytes.clone()).or_else(|| seen.iter().find(|(r, _)| r == rel).and_then(|(_, b)| b.clone()))
@@ -1085,10 +1085,10 @@ fn apply_flint(view: &View, entries: &[(&String, &Entry)], work: &mut Work) {
         if work.deferred.contains_key(*key) {
             continue;
         }
-        let fits = if let Some(id) = key.strip_prefix(FLINT_LAYOUT) {
-            after(&flintfiles::layout_path(id)).and_then(|b| serde_json::from_slice::<Json>(&b).ok()).map(|v| json_fp(&v)) == Some(entry.fp.clone())
-        } else if let Some(name) = key.strip_prefix(FLINT_CC) {
-            let root = after(flintfiles::CONTROL_CENTER).and_then(|b| serde_json::from_slice::<Json>(&b).ok());
+        let fits = if let Some(id) = key.strip_prefix(TGGCLIENT_LAYOUT) {
+            after(&tggclientfiles::layout_path(id)).and_then(|b| serde_json::from_slice::<Json>(&b).ok()).map(|v| json_fp(&v)) == Some(entry.fp.clone())
+        } else if let Some(name) = key.strip_prefix(TGGCLIENT_CC) {
+            let root = after(tggclientfiles::CONTROL_CENTER).and_then(|b| serde_json::from_slice::<Json>(&b).ok());
             let value = root.as_ref().and_then(|r| match name.split_once('.') {
                 Some((section, field)) => r.get(section).and_then(|s| s.get(field)),
                 None => r.get(name),
@@ -1101,7 +1101,7 @@ fn apply_flint(view: &View, entries: &[(&String, &Entry)], work: &mut Work) {
                 (None, _) => false,
             }
         } else {
-            after(flintfiles::SHORTCUTS).and_then(|b| serde_json::from_slice::<Json>(&b).ok()).and_then(|r| r.get("shortcuts").map(json_fp)) == Some(entry.fp.clone())
+            after(tggclientfiles::SHORTCUTS).and_then(|b| serde_json::from_slice::<Json>(&b).ok()).and_then(|r| r.get("shortcuts").map(json_fp)) == Some(entry.fp.clone())
         };
         if fits {
             work.applied.insert((*key).clone());
@@ -1349,7 +1349,7 @@ fn apply(ctx: &Ctx, st: &State, library: &Library, here: &Here, captured: &BTree
         // What this profile doesn't take part in isn't offered to it at all (see `View`; 1.8.9 keeps no hotbars
         // or command history), nor what its switches leave out (`Gate`).
         .filter(|(key, _)| !(view.legacy && (key.starts_with("packs/") || key.starts_with("hotbars/") || key.starts_with("commands/"))))
-        .filter(|(key, _)| view.takes_flint_files() || !key.starts_with(FLINT))
+        .filter(|(key, _)| view.takes_tggclient_files() || !key.starts_with(TGGCLIENT))
         .filter(|(key, entry)| gate.offers(key, entry, first_contact))
         .collect();
     let mut work = Work::default();
@@ -1399,7 +1399,7 @@ fn apply(ctx: &Ctx, st: &State, library: &Library, here: &Here, captured: &BTree
     if list.iter().any(|(k, _)| **k == shader_key) {
         apply_shader_selection(st, view, snap, &mut work, &mut pending, &shader_key);
     }
-    apply_flint(view, &of(FLINT), &mut work);
+    apply_tggclient(view, &of(TGGCLIENT), &mut work);
     apply_servers(ctx, st, view, snap, &of(SERVERS), &mut work);
     for (key, rel) in [(HOTBARS_KEY, HOTBAR_FILE), (COMMANDS_KEY, COMMANDS_FILE)] {
         if let Some((_, entry)) = list.iter().find(|(k, _)| k.as_str() == key) {
@@ -1983,7 +1983,7 @@ pub(crate) fn take_as_is(state: &AppState, id: &str) {
     record.rejoined = Some(st.head());
     let generation = record.generation.min(st.generation);
     if let Err(e) = store::save_profile(&dir, &mut record, generation) {
-        eprintln!("[flint] auto sync: couldn't record an imported profile to be taken as it is: {e}");
+        eprintln!("[tggclient] auto sync: couldn't record an imported profile to be taken as it is: {e}");
     }
 }
 

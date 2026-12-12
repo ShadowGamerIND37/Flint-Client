@@ -174,10 +174,10 @@ function useRows(): RowDef[] {
       },
       {
         section: "general",
-        title: t("settings.general.flintAssist.title"),
-        desc: t("settings.general.flintAssist.desc"),
-        keywords: "settings.general.flintAssist.keywords",
-        render: () => <Switch label={t("settings.general.flintAssist.title")} checked={settings.flintAssist} onChange={(v) => update({ flintAssist: v })} />,
+        title: t("settings.general.tggclientAssist.title"),
+        desc: t("settings.general.tggclientAssist.desc"),
+        keywords: "settings.general.tggclientAssist.keywords",
+        render: () => <Switch label={t("settings.general.tggclientAssist.title")} checked={settings.tggclientAssist} onChange={(v) => update({ tggclientAssist: v })} />,
       },
       {
         section: "general",

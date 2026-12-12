@@ -44,7 +44,7 @@ const MAX_ATTEMPTS: u32 = 3;
 /// A recording nothing built (TGG Client closed with the game) waits this long for a launch of its version to build it.
 const STALE_RECORDING: std::time::Duration = std::time::Duration::from_secs(14 * 24 * 3600);
 /// Changes when the way TGG Client launches with the cache changes, so older caches are rebuilt rather than trusted.
-const FORMAT: &str = "flint-java-start-cache 1";
+const FORMAT: &str = "tggclient-java-start-cache 1";
 
 /// Keys being recorded or built by this TGG Client, so two games of one version don't write the same record and a game never
 /// starts on a cache that is still being written.
@@ -265,7 +265,7 @@ pub fn plan(paths: &Paths, java: &Path, jvm_args: &[String]) -> Plan {
                 Ok(()) => {
                     let _ = std::fs::remove_file(dir.join(format!("{key}.attempts")));
                 }
-                Err(error) => eprintln!("[flint] Java's start-up cache wasn't built from the last recording: {error}"),
+                Err(error) => eprintln!("[tggclient] Java's start-up cache wasn't built from the last recording: {error}"),
             }
             BUSY.lock().unwrap_or_else(|e| e.into_inner()).remove(&key);
             prune(&dir, KEEP);
@@ -314,7 +314,7 @@ pub async fn after_exit(dir: PathBuf, plan: Plan, java: PathBuf, jvm_args: Vec<S
             let _ = std::fs::remove_file(dir.join(format!("{}.attempts", plan.key)));
             prune(&dir, KEEP);
         }
-        Err(error) => eprintln!("[flint] Java's start-up cache wasn't built: {error}"),
+        Err(error) => eprintln!("[tggclient] Java's start-up cache wasn't built: {error}"),
     }
     // Dropping the plan frees the key.
 }
@@ -665,8 +665,8 @@ mod tests {
         let dir = TestDir::new();
         let live_java = dir.0.join("java.exe");
         std::fs::write(&live_java, b"").unwrap();
-        // The data folder moved ("com.flintclient.desktop" to "TGGClient"): the old key's Java path no longer exists.
-        let old_java = dir.0.join("com.flintclient.desktop").join("runtimes").join("bin").join("javaw.exe");
+        // A cache from another install is obsolete because its Java executable is no longer present.
+        let old_java = dir.0.join("obsolete-install").join("runtimes").join("bin").join("javaw.exe");
         for (key, java) in [("oldkey", &old_java), ("newkey", &live_java), ("olderkey", &old_java)] {
             remember_java(&dir.0, key, java);
         }
@@ -739,8 +739,8 @@ mod tests {
 
 /// End to end with a real Java 25, which the normal test run doesn't have: records, builds and checks, then uses a cache
 /// for a small program, all under a folder named "TGGClient" (a space in every path the options name). Run by hand with
-/// `cargo test --lib real_java -- --ignored --nocapture`, with FLINT_TEST_HELLO_JAR (a jar whose `Hello` class has a main
-/// method) and FLINT_TEST_JAVA25 (the path of a Java 25 `java` binary).
+/// `cargo test --lib real_java -- --ignored --nocapture`, with TGGCLIENT_TEST_HELLO_JAR (a jar whose `Hello` class has a main
+/// method) and TGGCLIENT_TEST_JAVA25 (the path of a Java 25 `java` binary).
 #[cfg(test)]
 mod real_java {
     use super::*;
@@ -748,12 +748,12 @@ mod real_java {
     #[tokio::test]
     #[ignore]
     async fn java_25_records_builds_and_uses_an_aot_cache() {
-        let java = PathBuf::from(std::env::var("FLINT_TEST_JAVA25").unwrap());
+        let java = PathBuf::from(std::env::var("TGGCLIENT_TEST_JAVA25").unwrap());
         let dir = crate::core::TestDir::new();
         let paths = Paths::new(dir.0.join("TGGClient"));
         let jar = paths.root.join("lib with space").join("hello.jar");
         std::fs::create_dir_all(jar.parent().unwrap()).unwrap();
-        std::fs::copy(std::env::var("FLINT_TEST_HELLO_JAR").unwrap(), &jar).unwrap();
+        std::fs::copy(std::env::var("TGGCLIENT_TEST_HELLO_JAR").unwrap(), &jar).unwrap();
         let args = vec!["-Xmx256M".to_owned(), "-XX:+UseG1GC".to_owned(), "-cp".to_owned(), jar.display().to_string()];
         for round in 0..2 {
             let plan = plan(&paths, &java, &args);

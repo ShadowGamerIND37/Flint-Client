@@ -133,11 +133,11 @@ pub fn image_url(raw: &str, projects: &[String], demo: Option<&Url>) -> Option<U
     if !path.starts_with(BUCKET) || path.len() <= BUCKET.len() || !safe_path(path) {
         return None;
     }
-    let flints = url.scheme() == "https"
+    let tggclients = url.scheme() == "https"
         && url.port().is_none()
         && url.host_str().and_then(|h| h.strip_suffix(".supabase.co")).is_some_and(|project| projects.iter().any(|p| p == project));
     let local = demo.is_some_and(|d| url.scheme() == d.scheme() && url.host_str() == d.host_str() && url.port_or_known_default() == d.port_or_known_default());
-    (flints || local).then_some(url)
+    (tggclients || local).then_some(url)
 }
 
 fn id_ok(id: &str) -> bool {
@@ -402,7 +402,7 @@ mod tests {
     }
 
     #[test]
-    fn pictures_come_only_from_flints_showcase_bucket() {
+    fn pictures_come_only_from_tggclients_showcase_bucket() {
         let p = projects();
         assert!(image_url(&picture("a.png"), &p, None).is_some());
         assert!(image_url(&picture("2026/winter-banner_v2.webp"), &p, None).is_some());

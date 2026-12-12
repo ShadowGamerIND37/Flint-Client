@@ -160,7 +160,7 @@ final class ModMenuWindow extends Node implements Host {
 		}
 		for (Catalog.Section s : p.sections()) {
 			for (Catalog.Row r : s.rows()) {
-				if (r.inFlint()) {
+				if (r.inTGGClient()) {
 					return null;
 				}
 			}

@@ -16,7 +16,7 @@ import java.util.zip.Inflater;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Profile codes: a profile as one line of text to send to a friend ({@code FLINT-…}), which their TGGClient turns back into
+ * Profile codes: a profile as one line of text to send to a friend ({@code TGGCLIENT-…}), which their TGGClient turns back into
  * the same profile. A code holds only what differs from a new profile (the rest is a new profile's anyway), compressed;
  * it starts with a few random bytes, so sharing the same profile twice gives two different codes. Nothing is uploaded:
  * the code is the profile. Share uses a 6-character code instead when TGGClient's servers are there ({@link ShortCodes},
@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  * Version-neutral.
  */
 public final class ShareCodes {
-	public static final String PREFIX = "FLINT-";
+	public static final String PREFIX = "TGGCLIENT-";
 	/** The longest code read (a profile with every setting changed is well under it). */
 	public static final int MAX_CODE_CHARS = 100_000;
 	/** The most a code may grow to when unpacked. */

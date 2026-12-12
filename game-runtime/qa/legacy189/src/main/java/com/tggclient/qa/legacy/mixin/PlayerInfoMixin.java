@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(PlayerInfo.class)
 public abstract class PlayerInfoMixin {
 	@Inject(method = "getCapeTexture", at = @At("RETURN"), cancellable = true)
-	private void flintqa$minecraftCape(CallbackInfoReturnable<Identifier> callback) {
+	private void tggclientqa$minecraftCape(CallbackInfoReturnable<Identifier> callback) {
 		Identifier cape = QaCape.minecraft((PlayerInfo) (Object) this, callback.getReturnValue());
 		if (cape != callback.getReturnValue()) {
 			callback.setReturnValue(cape);

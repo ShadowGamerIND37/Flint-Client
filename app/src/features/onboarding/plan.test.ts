@@ -131,7 +131,7 @@ test("the finished screen groups what the profile really has", () => {
   const installed = (title: string, source: string, missing = false) => ({ title, source, missing, kind: "mod", fileName: `${title}.jar`, size: 1, enabled: true, tracked: true, requires: [] }) as unknown as InstalledItem;
   const g = installedGroups([
     installed("Sodium", "assistant"),
-    installed("FerriteCore", "flint"),
+    installed("FerriteCore", "tggclient"),
     installed("Cloth Config API", "dependency"),
     installed("Mod Menu", "optional"),
     installed("Gone", "user", true),

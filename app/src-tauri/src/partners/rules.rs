@@ -11,10 +11,10 @@ pub const DEFAULT_PORT: u16 = 25565;
 /// Top-level names that only mean something on a local network (or nowhere).
 const LOCAL_TLDS: &[&str] = &["localhost", "local", "localdomain", "internal", "intranet", "lan", "home", "corp", "private", "arpa", "onion", "invalid"];
 
-/// Development builds only, for testing the Play flow against a server on this computer: `FLINT_PARTNERS_ALLOW_LOOPBACK=1`
+/// Development builds only, for testing the Play flow against a server on this computer: `TGGCLIENT_PARTNERS_ALLOW_LOOPBACK=1`
 /// lets a listing name `localhost` or a loopback address. Release builds never accept one.
 pub fn allow_loopback() -> bool {
-    cfg!(debug_assertions) && std::env::var("FLINT_PARTNERS_ALLOW_LOOPBACK").is_ok_and(|v| v == "1")
+    cfg!(debug_assertions) && std::env::var("TGGCLIENT_PARTNERS_ALLOW_LOOPBACK").is_ok_and(|v| v == "1")
 }
 
 pub fn public_ipv4(ip: Ipv4Addr) -> bool {

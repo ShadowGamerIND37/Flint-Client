@@ -163,7 +163,7 @@ pub fn remove_old(cache_root: &Path) {
         for child in children.flatten() {
             let assets = child.path().join("assets");
             if assets.is_dir() && std::fs::remove_dir_all(&assets).is_ok() {
-                eprintln!("[flint] asset cache: removed the old cache {}", assets.display());
+                eprintln!("[tggclient] asset cache: removed the old cache {}", assets.display());
             }
         }
     }
@@ -223,7 +223,7 @@ pub(crate) async fn fetch(
             }
             Err(error) => {
                 CDN_FALLBACKS.fetch_add(1, Ordering::Relaxed);
-                eprintln!("[flint] asset cache: the CDN didn't give {} ({error}); using the Store's address", &sha256[..sha256.len().min(12)]);
+                eprintln!("[tggclient] asset cache: the CDN didn't give {} ({error}); using the Store's address", &sha256[..sha256.len().min(12)]);
             }
         }
     }
@@ -237,7 +237,7 @@ fn keep(dir: &Path, sha256: &str, bytes: &[u8], noun: &str, source: &str) {
     let n = DOWNLOADS.fetch_add(1, Ordering::Relaxed) + 1;
     let total = DOWNLOADED_BYTES.fetch_add(bytes.len() as u64, Ordering::Relaxed) + bytes.len() as u64;
     eprintln!(
-        "[flint] asset cache: downloaded {noun} {} ({} KiB, {source}); this session {n} downloads ({} KiB), {} read from the cache ({} KiB), {} CDN fallbacks",
+        "[tggclient] asset cache: downloaded {noun} {} ({} KiB, {source}); this session {n} downloads ({} KiB), {} read from the cache ({} KiB), {} CDN fallbacks",
         &sha256[..sha256.len().min(12)],
         bytes.len() / 1024,
         total / 1024,
@@ -246,6 +246,6 @@ fn keep(dir: &Path, sha256: &str, bytes: &[u8], noun: &str, source: &str) {
         CDN_FALLBACKS.load(Ordering::Relaxed)
     );
     if let Err(error) = put(dir, sha256, bytes) {
-        eprintln!("[flint] couldn't keep a Store {noun}: {error}");
+        eprintln!("[tggclient] couldn't keep a Store {noun}: {error}");
     }
 }

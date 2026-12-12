@@ -1,8 +1,8 @@
-// Dev-only (Windows): runs one scripted QA tour of Flint inside a real Minecraft 1.8.9, in an isolated game folder: the
-// 1.8.9 counterpart of run_qa_windows.mjs. It launches the way the Flint app does for 1.8.9: Mojang's own 1.8.9 (its
+// Dev-only (Windows): runs one scripted QA tour of TGGClient inside a real Minecraft 1.8.9, in an isolated game folder: the
+// 1.8.9 counterpart of run_qa_windows.mjs. It launches the way the TGGClient app does for 1.8.9: Mojang's own 1.8.9 (its
 // libraries, LWJGL 2 natives, assets and Java 8, jre-legacy) with the official Fabric Loader from Ornithe's meta (its
 // launcher profile for 1.8.9: Calamus intermediary gen 2 and Fabric's libraries, which win over vanilla's of the same key).
-// Like the app, it runs Flint's 1.8.9 on Mojang's Java 21 (java-runtime-delta); --java 8 runs Mojang's Java 8 (jre-legacy),
+// Like the app, it runs TGGClient's 1.8.9 on Mojang's Java 21 (java-runtime-delta); --java 8 runs Mojang's Java 8 (jre-legacy),
 // as --no-runtime baselines do by default.
 //
 // usage: node qa/run_qa_189.mjs SCRIPT RUN [--game NAME] [--reuse] [--size WxH] [--gui N] [--timeout S] [--front]
@@ -12,7 +12,7 @@
 // - Game folders and results live in %USERPROFILE%\TGGQA (games\<game>, runs\<run>), never in the owner's profiles; the
 //   game's files come from %USERPROFILE%\TGGQA\mc-cache, every one checked against its publisher's sha1 (Mojang's version
 //   file and manifest; Fabric's and Ornithe's mavens publish a .sha1 beside each jar the profile lists without one).
-// - Mods: Flint's 1.8.9 runtime (build/mc-1.8.9/libs) and the QA tour (qa/build/mc-1.8.9/libs); --no-runtime leaves Flint
+// - Mods: TGGClient's 1.8.9 runtime (build/mc-1.8.9/libs) and the QA tour (qa/build/mc-1.8.9/libs); --no-runtime leaves TGGClient
 //   out (the baseline for FPS comparisons); --mods adds every jar in DIR.
 // - Only one game runs at a time on this machine: the runner creates %USERPROFILE%\TGGQA\game.lock exclusively before
 //   launching and deletes it when the game exits. A lock younger than 15 minutes means another game is running: wait and
@@ -31,7 +31,7 @@ import { cachedJavaRuntime, fetchBytes, download, resolve, rulesAllow, mavenPath
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "..", "..");
 // TGGClient's data folder first; the older names remain as QA fallbacks for existing test machines.
-const APP_DATA = ["TGGClient", "Flint Client", "com.flintclient.desktop"].map((name) => path.join(process.env.APPDATA, name)).find((dir) => fs.existsSync(dir))
+const APP_DATA = ["TGGClient"].map((name) => path.join(process.env.APPDATA, name)).find((dir) => fs.existsSync(dir))
 	?? path.join(process.env.APPDATA, "TGGClient");
 const GAME_ROOT = path.join(APP_DATA, "minecraft");
 const QA_ROOT = path.join(os.homedir(), "TGGQA");
@@ -45,8 +45,8 @@ const MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.jso
 const ORNITHE_PROFILE = `https://meta.ornithemc.net/v3/versions/fabric-loader/${MC}/${LOADER}/profile/json`;
 const ORNITHE_LIBRARIES = `https://meta.ornithemc.net/v3/versions/libraries/${MC}`;
 const ASSETS = "https://resources.download.minecraft.net";
-const RUNTIME_JAR = path.join(REPO, "game-runtime", "build", `mc-${MC}`, "libs", `flint-game-runtime-${VERSION}+${MC}.jar`);
-const QA_JAR = path.join(HERE, "build", `mc-${MC}`, "libs", `flint-qa-1.0.0+${MC}.jar`);
+const RUNTIME_JAR = path.join(REPO, "game-runtime", "build", `mc-${MC}`, "libs", `tgglauncher-game-runtime-${VERSION}+${MC}.jar`);
+const QA_JAR = path.join(HERE, "build", `mc-${MC}`, "libs", `tggclient-qa-1.0.0+${MC}.jar`);
 const BACKGROUND = path.join(HERE, "tools", "background.ps1");
 const TAR = path.join(process.env.SystemRoot, "System32", "tar.exe");
 // 1.8.9's options.txt keys. 260 frames is "Unlimited"; the master volume 0 mutes the game.
@@ -140,7 +140,7 @@ async function librarySha1(lib, url, cached) {
 	}
 }
 
-// Mojang's Java runtimes by major version: the app gives Flint's 1.8.9 Java 21 (app/src-tauri/src/runtime.rs JAVA_FOR_LINE).
+// Mojang's Java runtimes by major version: the app gives TGGClient's 1.8.9 Java 21 (app/src-tauri/src/runtime.rs JAVA_FOR_LINE).
 const JAVA_COMPONENTS = { 8: "jre-legacy", 21: "java-runtime-delta", 25: "java-runtime-epsilon" };
 
 async function gameFiles(javaMajor) {
@@ -241,11 +241,11 @@ function prepare(game, args, files) {
 	if (!fresh && !args.reuse) throw new Error(`game folder exists: ${game} (use --reuse)`);
 	const mods = path.join(game, "mods");
 	fs.mkdirSync(mods, { recursive: true });
-	// FLINTQA_KEEP_MODS=1: the folder as it is (Instant Swap's standby game, swap-link.mjs: the first game runs from it, its
+	// TGGCLIENTQA_KEEP_MODS=1: the folder as it is (Instant Swap's standby game, swap-link.mjs: the first game runs from it, its
 	// natives loaded and its mods in use, and the Library added mods to it).
-	if (process.env.FLINTQA_KEEP_MODS === "1") return path.join(game, "natives");
+	if (process.env.TGGCLIENTQA_KEEP_MODS === "1") return path.join(game, "natives");
 	for (const f of fs.readdirSync(mods)) fs.rmSync(path.join(mods, f));
-	const jars = args.noRuntime ? [[QA_JAR, "flint-qa.jar"]] : [[RUNTIME_JAR, "flint-runtime.jar"], [QA_JAR, "flint-qa.jar"]];
+	const jars = args.noRuntime ? [[QA_JAR, "tggclient-qa.jar"]] : [[RUNTIME_JAR, "tggclient-runtime.jar"], [QA_JAR, "tggclient-qa.jar"]];
 	if (args.mods) {
 		for (const f of fs.readdirSync(args.mods)) if (f.endsWith(".jar")) jars.push([path.join(args.mods, f), f]);
 	}
@@ -272,11 +272,11 @@ function prepare(game, args, files) {
 
 function argv(game, natives, out, script, args, files) {
 	const { vanilla, fabric } = files;
-	const jvm = ["-Xmx2G", "-Xms512M", `-Djava.library.path=${natives}`, "-Dminecraft.launcher.brand=flint-qa", ...(fabric.arguments?.jvm ?? []),
-		...(process.env.FLINTQA_JVM ? process.env.FLINTQA_JVM.split(" ").filter(Boolean) : []),
-		`-Dflintqa.script=${script}`, `-Dflintqa.out=${out}`,
-		// FLINTQA_CP: extra jars on the class path (the launcher-provisioned Recap encoder, say), ";"-separated (as run_qa_windows.mjs).
-		"-cp", [...files.jars, ...(process.env.FLINTQA_CP ? process.env.FLINTQA_CP.split(";").filter(Boolean) : [])].join(";")];
+	const jvm = ["-Xmx2G", "-Xms512M", `-Djava.library.path=${natives}`, "-Dminecraft.launcher.brand=tggclient-qa", ...(fabric.arguments?.jvm ?? []),
+		...(process.env.TGGCLIENTQA_JVM ? process.env.TGGCLIENTQA_JVM.split(" ").filter(Boolean) : []),
+		`-Dtggclientqa.script=${script}`, `-Dtggclientqa.out=${out}`,
+		// TGGCLIENTQA_CP: extra jars on the class path (the launcher-provisioned Recap encoder, say), ";"-separated (as run_qa_windows.mjs).
+		"-cp", [...files.jars, ...(process.env.TGGCLIENTQA_CP ? process.env.TGGCLIENTQA_CP.split(";").filter(Boolean) : [])].join(";")];
 	const game_ = ["--username", "TGGQA", "--version", fabric.id, "--gameDir", game, "--assetsDir", files.assetsDir,
 		"--assetIndex", vanilla.assetIndex.id, "--uuid", "f1e7a00000004000800000000000f1a7", "--accessToken", "0", "--userProperties", "{}",
 		"--userType", "legacy"];
@@ -301,26 +301,26 @@ async function main() {
 	const script = path.resolve(scriptArg);
 	fs.copyFileSync(script, path.join(out, "script.txt"));
 	let [java, javaArgs] = argv(game, natives, out, script, args, files);
-	// FLINTQA_AOT=DIR (Java 25): the start-up cache, as in run_qa_windows.mjs.
-	const aot = process.env.FLINTQA_AOT ? aotPlan(process.env.FLINTQA_AOT, MC, javaArgs, files.clientJar) : null;
+	// TGGCLIENTQA_AOT=DIR (Java 25): the start-up cache, as in run_qa_windows.mjs.
+	const aot = process.env.TGGCLIENTQA_AOT ? aotPlan(process.env.TGGCLIENTQA_AOT, MC, javaArgs, files.clientJar) : null;
 	if (aot) {
 		javaArgs = aot.args;
 		log("start-up cache: " + aot.note);
 	}
 	const logPath = path.join(out, "game.log");
-	// FLINTQA_NO_LOCK=1: a second game beside the first (Instant Swap's standby game, started by swap-link.mjs).
-	if (process.env.FLINTQA_NO_LOCK !== "1") await acquireLock(run);
+	// TGGCLIENTQA_NO_LOCK=1: a second game beside the first (Instant Swap's standby game, started by swap-link.mjs).
+	if (process.env.TGGCLIENTQA_NO_LOCK !== "1") await acquireLock(run);
 	for (const signal of ["SIGINT", "SIGTERM", "SIGBREAK"]) process.on(signal, () => (releaseLock(), process.exit(130)));
 	process.on("exit", releaseLock);
 	const logFd = fs.openSync(logPath, "w");
 	log(`launching ${run} in ${game}`);
-	// A genuine Flint launch (signed right after the lock: a signature is only accepted for 10 minutes); FLINTQA_ATTEST=off: foreign.
+	// A genuine TGGClient launch (signed right after the lock: a signature is only accepted for 10 minutes); TGGCLIENTQA_ATTEST=off: foreign.
 	const env = attestEnv(game, "1.8.9");
 	const proc = spawn(java, javaArgs, { cwd: game, env, stdio: ["ignore", logFd, logFd], windowsHide: false });
 	let exited = null;
 	proc.on("exit", (code) => (exited = code));
-	// FLINTQA_PRIORITY=idle: a standby game's priority, below normal as the launcher now starts one (swap.rs; idle starved it).
-	if (process.env.FLINTQA_PRIORITY === "idle") {
+	// TGGCLIENTQA_PRIORITY=idle: a standby game's priority, below normal as the launcher now starts one (swap.rs; idle starved it).
+	if (process.env.TGGCLIENTQA_PRIORITY === "idle") {
 		spawnSync("powershell", ["-NoProfile", "-Command", `(Get-Process -Id ${proc.pid}).PriorityClass = "BelowNormal"`], { windowsHide: true });
 	}
 	if (!args.front) {

@@ -97,7 +97,7 @@ class WaypointsTest {
 
 	@Test
 	void anOld189FileIsCarriedOverOnce() throws Exception {
-		File old = new File(dir.toFile(), "flint/waypoints-1.8.9/sp-old_world.json");
+		File old = new File(dir.toFile(), "tggclient/waypoints-1.8.9/sp-old_world.json");
 		old.getParentFile().mkdirs();
 		Files.write(old.toPath(), ("{\"schema\":1,\"waypoints\":[{\"name\":\"Mine\",\"x\":1,\"y\":12,\"z\":3,\"dimension\":0,\"color\":\"#21D85B\","
 			+ "\"visible\":true},{\"name\":\"Hub\",\"x\":0,\"y\":80,\"z\":0,\"dimension\":1,\"color\":\"#FFFFFF\",\"visible\":false}]}")

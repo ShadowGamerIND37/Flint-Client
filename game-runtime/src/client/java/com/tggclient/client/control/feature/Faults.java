@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Faults {
 	/** Under the QA tour (dev only): guards can be armed again after a failure, so a sweep finds every failure, not the first. */
-	public static final boolean QA = System.getProperty("flintqa.script") != null;
+	public static final boolean QA = System.getProperty("tggclientqa.script") != null;
 	private static final boolean[] OFF = new boolean[ModuleRegistry.size()];
 	private static final ArrayDeque<String> NOTICES = new ArrayDeque<>();
 	private static final List<Record> RECORDS = new ArrayList<>();

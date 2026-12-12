@@ -1,6 +1,6 @@
 Falling Leaves in TGGClient is adapted from Falling Leaves 2.0.8 (https://github.com/RandomMcSomethin/fallingleaves) by
 RandomMcSomethin, Fourmisain and BrekiTomasson, MIT licence (below): its leaf, conifer and snowflake textures
-(assets/flintclient/textures/particle/falling_*.png), its leaf particle, wind and spawning (control/platform/Mc263FallingLeaves.java,
+(assets/tgglauncher/textures/particle/falling_*.png), its leaf particle, wind and spawning (control/platform/Mc263FallingLeaves.java,
 control/platform/FallingLeafParticle.java).
 
 The MIT License (MIT)

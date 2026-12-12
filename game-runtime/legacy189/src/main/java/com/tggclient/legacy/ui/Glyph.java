@@ -76,7 +76,7 @@ public enum Glyph {
 			synchronized (Glyph.class) {
 				f = font;
 				if (f == null) {
-					try (InputStream in = Glyph.class.getResourceAsStream("/assets/flintclient/font/fa-solid-900.ttf")) {
+					try (InputStream in = Glyph.class.getResourceAsStream("/assets/tgglauncher/font/fa-solid-900.ttf")) {
 						f = Font.createFont(Font.TRUETYPE_FONT, in);
 					} catch (Exception e) {
 						LogManager.getLogger("TGGClient").error("TGGClient couldn't read its icon font", e);

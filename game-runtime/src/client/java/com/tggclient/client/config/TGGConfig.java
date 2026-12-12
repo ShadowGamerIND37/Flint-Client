@@ -19,7 +19,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import org.jspecify.annotations.Nullable;
 
 /**
- * TGGClient's in-game settings, in {@code config/flintclient.json} inside the profile. Read once; written only when the
+ * TGGClient's in-game settings, in {@code config/tgglauncher.json} inside the profile. Read once; written only when the
  * player changes something (atomically, via a temporary file).
  *
  * <p>It holds the Quick Play pins ({@code "quickPlay"}: name and address of each, in order; no account data). A file
@@ -41,7 +41,7 @@ public final class TGGConfig {
 
 	public static TGGConfig get() {
 		if (instance == null) {
-			instance = new TGGConfig(FabricLoader.getInstance().getConfigDir().resolve("flintclient.json"));
+			instance = new TGGConfig(FabricLoader.getInstance().getConfigDir().resolve("tgglauncher.json"));
 			instance.load();
 		}
 		return instance;

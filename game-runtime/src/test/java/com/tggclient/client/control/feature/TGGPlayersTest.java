@@ -105,7 +105,7 @@ class TGGPlayersTest {
 
 	@Test
 	void eachTagsGlyphIsItsPictureInTheBadgeFont() throws Exception {
-		try (InputStream in = TGGPlayersTest.class.getResourceAsStream("/assets/flintclient/font/badge.json")) {
+		try (InputStream in = TGGPlayersTest.class.getResourceAsStream("/assets/tgglauncher/font/badge.json")) {
 			assertNotNull(in, "the badge font ships");
 			JsonObject font = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
 			JsonArray providers = font.getAsJsonArray("providers");
@@ -113,9 +113,9 @@ class TGGPlayersTest {
 			for (TGGPlayers.Tag tag : TGGPlayers.Tag.values()) {
 				JsonObject provider = providers.get(tag.ordinal()).getAsJsonObject();
 				assertEquals(String.valueOf(tag.glyph()), provider.getAsJsonArray("chars").get(0).getAsString());
-				String file = "flintclient:font/tag_" + tag.name().toLowerCase(Locale.ROOT) + ".png";
+				String file = "tgglauncher:font/tag_" + tag.name().toLowerCase(Locale.ROOT) + ".png";
 				assertEquals(file, provider.get("file").getAsString());
-				assertNotNull(TGGPlayersTest.class.getResource("/assets/flintclient/textures/font/tag_" + tag.name().toLowerCase(Locale.ROOT) + ".png"),
+				assertNotNull(TGGPlayersTest.class.getResource("/assets/tgglauncher/textures/font/tag_" + tag.name().toLowerCase(Locale.ROOT) + ".png"),
 					tag + "'s picture ships");
 			}
 		}

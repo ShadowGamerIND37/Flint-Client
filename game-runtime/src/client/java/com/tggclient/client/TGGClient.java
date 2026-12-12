@@ -6,7 +6,7 @@ import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 
 public final class TGGClient implements ClientModInitializer {
-	public static final String MOD_ID = "flintclient";
+	public static final String MOD_ID = "tgglauncher";
 	public static final String NAME = "TGGClient";
 	public static final Logger LOGGER = TGGLog.LOGGER;
 

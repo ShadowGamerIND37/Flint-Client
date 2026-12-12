@@ -88,7 +88,7 @@ export type Settings = {
   /** TGGClient Performance Core picks Java settings per Minecraft version and runs the in-game runtime's optimization modules; off uses TGGClient 0.4.0's Java flags and turns those modules off. */
   automaticOptimization: boolean;
   /** TGGClient Assist: TGGClient's AI features (TGGClient AI in the Library and profiles, AI mod suggestions). */
-  flintAssist: boolean;
+  tggclientAssist: boolean;
   /** Install TGGClient's in-game main menu into supported profiles (Fabric on Minecraft 26.3). */
   inGameMenu: boolean;
   /** Show "Playing TGGClient" on Discord while a game launched through TGGClient runs. */
@@ -140,7 +140,7 @@ export const DEFAULT_SETTINGS: Settings = {
   memoryCleaner: DEFAULT_MEMORY_CLEANER,
   performanceMods: true,
   automaticOptimization: true,
-  flintAssist: true,
+  tggclientAssist: true,
   inGameMenu: true,
   discordPresence: true,
   discordDetails: true,

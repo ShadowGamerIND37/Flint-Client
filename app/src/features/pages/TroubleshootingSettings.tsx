@@ -21,7 +21,7 @@ export function EnvironmentCard() {
   const { info } = store;
   const processor = env ? [env.cpu, t("settings.troubleshooting.env.threads", { count: env.threads })].filter(Boolean).join(" · ") : "…";
   const rows: { id: string; term: string; value: string; mono?: boolean }[] = [
-    { id: "flint", term: "TGGClient", value: releaseLabel(info) },
+    { id: "tggclient", term: "TGGClient", value: releaseLabel(info) },
     { id: "system", term: t("settings.troubleshooting.env.system"), value: env ? `${env.os} · ${env.arch}` : `${info.platform} · ${info.arch}` },
     { id: "processor", term: t("settings.troubleshooting.env.processor"), value: processor },
     {

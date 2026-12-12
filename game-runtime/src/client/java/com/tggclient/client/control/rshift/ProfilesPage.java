@@ -37,9 +37,9 @@ import org.jspecify.annotations.Nullable;
  * bottom its main action (Use, or the green In use) with Share, Clone, Rename and Delete as one row of icon buttons
  * (Rename edits the name in place: Save · Cancel; Delete asks on the card first; the one in use can't be deleted). The
  * last card makes a new profile. Share copies a new 6-character code ({@code K7QX3M}, kept 30 days by TGGClient's servers) to the
- * clipboard to send to a friend, and says it; without the servers it copies the long code ({@code FLINT-...}, the profile
+ * clipboard to send to a friend, and says it; without the servers it copies the long code ({@code TGGCLIENT-...}, the profile
  * itself) and says why. Typed or pasted under Import, either makes the same profile on their TGGClient and switches to it. A
- * profile is TGGClient's layout, in {@code config/flintclient/layouts/<id>.json}.
+ * profile is TGGClient's layout, in {@code config/tgglauncher/layouts/<id>.json}.
  */
 final class ProfilesPage extends Node {
 	private static final float PAD = 40;
@@ -197,7 +197,7 @@ final class ProfilesPage extends Node {
 	private void fetch(String shortCode) {
 		ProfileShareClient client = ProfileShareClient.get();
 		if (!client.configured()) {
-			say("This TGGClient can't read short codes (it has no connection to TGGClient's servers). Ask for a long FLINT- code.", true);
+			say("This TGGClient can't read short codes (it has no connection to TGGClient's servers). Ask for a long TGGCLIENT- code.", true);
 			return;
 		}
 		int ticket = ++importTicket;

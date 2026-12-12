@@ -32,12 +32,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class SkullBlockRendererMixin {
 	/** The player-head render types already handed to Mc263Skins (weakly, as Mc263Skins keeps them). */
 	@Unique
-	private static final Set<RenderType> FLINT$SEEN = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+	private static final Set<RenderType> TGGCLIENT$SEEN = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
 	@Inject(method = "getRenderType", at = @At("RETURN"))
 	private static void tgg$skin(SkullBlock.Type type, @Nullable GameProfile profile, CallbackInfoReturnable<RenderType> callback) {
 		RenderType renderType = callback.getReturnValue();
-		if (type == SkullBlock.Types.PLAYER && profile != null && FLINT$SEEN.add(renderType)) {
+		if (type == SkullBlock.Types.PLAYER && profile != null && TGGCLIENT$SEEN.add(renderType)) {
 			Mc263Skins.headSkin(renderType, Minecraft.getInstance().getSkinManager().getInsecureSkinLocation(profile));
 		}
 	}

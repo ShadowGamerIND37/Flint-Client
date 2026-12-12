@@ -1,4 +1,4 @@
-//! The layout of the packed game runtime jars (`flint-runtimes.br`), shared by build.rs (which writes it and unpacks it
+//! The layout of the packed game runtime jars (`tggclient-runtimes.br`), shared by build.rs (which writes it and unpacks it
 //! again to check it) and runtime.rs (which unpacks a line at launch). No dependencies beyond std: the brotli decoder is
 //! handed in as a reader.
 //!

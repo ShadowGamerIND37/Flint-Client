@@ -29,7 +29,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ServerSelectionList.OnlineServerEntry.class)
 abstract class NcrOnlineServerEntryMixin {
 	@Unique
-	private static final ResourceLocation VERIFIED = new ResourceLocation("flintclient", "textures/gui/sprites/no_chat_reports/verified_server.png");
+	private static final ResourceLocation VERIFIED = new ResourceLocation("tgglauncher", "textures/gui/sprites/no_chat_reports/verified_server.png");
 	@Shadow
 	@Final
 	private Minecraft minecraft;

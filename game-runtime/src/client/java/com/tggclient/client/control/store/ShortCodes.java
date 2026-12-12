@@ -6,7 +6,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Short profile codes: 6 characters such as {@code K7QX3M}, from an alphabet without the look-alikes 0/O and 1/I/L, so a
  * code read out loud or typed from a screenshot comes out right. The profile itself is kept by TGGClient's servers
- * ({@link ProfileShareClient}); the long {@code FLINT-...} codes ({@link ShareCodes}) hold the whole profile and keep
+ * ({@link ProfileShareClient}); the long {@code TGGCLIENT-...} codes ({@link ShareCodes}) hold the whole profile and keep
  * working. Version-neutral.
  */
 public final class ShortCodes {
@@ -19,7 +19,7 @@ public final class ShortCodes {
 
 	/**
 	 * {@code text} as a short code (upper case), or null when it isn't one. Case doesn't matter, and spaces and line
-	 * breaks (from a chat) are ignored, as is a {@code FLINT-} in front: a long code is always longer than six characters.
+	 * breaks (from a chat) are ignored, as is a {@code TGGCLIENT-} in front: a long code is always longer than six characters.
 	 */
 	public static @Nullable String parse(@Nullable String text) {
 		if (text == null || text.length() > 64) {

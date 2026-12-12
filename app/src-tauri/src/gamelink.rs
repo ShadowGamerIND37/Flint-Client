@@ -88,8 +88,8 @@ use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{TcpListener, TcpStream};
 
 /// The environment variables a game started by TGGClient finds the link in.
-pub const ENV_ADDRESS: &str = "FLINT_LAUNCHER_LINK";
-pub const ENV_SECRET: &str = "FLINT_LAUNCHER_LINK_SECRET";
+pub const ENV_ADDRESS: &str = "TGGCLIENT_LAUNCHER_LINK";
+pub const ENV_SECRET: &str = "TGGCLIENT_LAUNCHER_LINK_SECRET";
 /// The protocol version a request must name.
 pub const PROTOCOL: u64 = 1;
 const MAX_REQUEST: u64 = 16 * 1024;
@@ -387,7 +387,7 @@ fn handover(world: Option<String>, server: Option<String>, window: Option<Value>
             "height": number(&w, "height", 240, 16_384)?,
             "maximized": w["maximized"].as_bool().unwrap_or(false),
             "fullscreen": w["fullscreen"].as_bool().unwrap_or(false),
-            // The old game wrote its last frame (`.flint-swap-frame.png`) for the launcher's still window.
+            // The old game wrote its last frame (`.tggclient-swap-frame.png`) for the launcher's still window.
             "frame": w["frame"].as_bool().unwrap_or(false),
             // The old game's process: the still goes exactly over its window.
             // The old game's GUI scale (the new one sets it again once its window has the real size).
@@ -1822,7 +1822,7 @@ mod tests {
                 }
                 match action {
                     GameAction::Send { body, .. } => Ok(json!({ "message": { "id": 7, "body": body } })),
-                    GameAction::Request { name } if name == "nobody" => Err("not_on_flint".into()),
+                    GameAction::Request { name } if name == "nobody" => Err("not_on_tggclient".into()),
                     _ => Ok(json!({})),
                 }
             }
@@ -2194,7 +2194,7 @@ mod tests {
         .await;
         assert_eq!(sent, json!({ "ok": true, "message": { "id": 7, "body": "gg" } }));
         let refused = ask(address, &secret, json!({ "op": "friendsAction", "playing": PLAYING, "action": { "kind": "request", "name": "nobody" } })).await;
-        assert_eq!(refused, json!({ "ok": false, "error": "not_on_flint" }));
+        assert_eq!(refused, json!({ "ok": false, "error": "not_on_tggclient" }));
         assert_eq!(
             ask(address, &secret, json!({ "op": "friendsAction", "playing": PLAYING, "action": { "kind": "respond", "id": 12, "accept": true } })).await,
             json!({ "ok": true })
@@ -2481,8 +2481,8 @@ mod tests {
             json!({ "op": "librarySearch", "source": "modrinth", "kind": "mod", "offset": 50_000 }),
             json!({ "op": "libraryInstall", "kind": "datapack", "id": "abc" }),
             json!({ "op": "libraryInstall", "kind": "mod", "id": "../../x" }),
-            json!({ "op": "libraryRemove", "kind": "mod", "file": "../flint-content.json" }),
-            json!({ "op": "libraryRemove", "kind": "mod", "file": ".flint-pending-removal.json" }),
+            json!({ "op": "libraryRemove", "kind": "mod", "file": "../tggclient-content.json" }),
+            json!({ "op": "libraryRemove", "kind": "mod", "file": ".tggclient-pending-removal.json" }),
             json!({ "op": "libraryRemove", "kind": "resourcepack", "file": "saves\\World" }),
             json!({ "op": "libraryArt", "url": "https://127.0.0.1:4810/icon.png" }),
             json!({ "op": "libraryArt", "url": "http://cdn.modrinth.com/icon.png" }),

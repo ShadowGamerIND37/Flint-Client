@@ -179,9 +179,9 @@ export function previewUpdate(next: UpdateState): void {
   if (!isTauri()) set(next);
 }
 
-// Browser dev only: lets the preview harness drive the update panel (e.g. `__flintPreviewUpdate({ phase: "available", … })`).
+// Browser dev only: lets the preview harness drive the update panel (e.g. `__tggclientPreviewUpdate({ phase: "available", … })`).
 if (import.meta.env?.DEV && !isTauri() && typeof window !== "undefined") {
-  (window as unknown as { __flintPreviewUpdate?: typeof previewUpdate }).__flintPreviewUpdate = previewUpdate;
+  (window as unknown as { __tggclientPreviewUpdate?: typeof previewUpdate }).__tggclientPreviewUpdate = previewUpdate;
 }
 
 /** A discovered update starts downloading automatically. */

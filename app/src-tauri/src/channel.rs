@@ -1,14 +1,14 @@
-//! Which service endpoints this build talks to, fixed when it is built (`FLINT_CHANNEL`, checked by build.rs).
+//! Which service endpoints this build talks to, fixed when it is built (`TGGCLIENT_CHANNEL`, checked by build.rs).
 //!
 //! - Production (the default): the production project and Store endpoints.
-//! - Staging (`FLINT_CHANNEL=staging`): a private test build. It talks to staging project (`FLINT_SUPABASE_URL`)
-//!   and Store (`FLINT_STORE_URL`) endpoints, both baked in, and installs beside the real app as "TGGClient Staging"
+//! - Staging (`TGGCLIENT_CHANNEL=staging`): a private test build. It talks to staging project (`TGGCLIENT_SUPABASE_URL`)
+//!   and Store (`TGGCLIENT_STORE_URL`) endpoints, both baked in, and installs beside the real app as "TGGClient Staging"
 //!   (tauri.staging.conf.json, applied by scripts/release-build.mjs) with its own data folder and saved sign-ins, so
 //!   it never touches the real app's data. build.rs refuses a staging build missing any staging address or given a
 //!   production one, so it can't fall back to production.
 
 /// A staging test build.
-pub const STAGING: bool = match option_env!("FLINT_CHANNEL") {
+pub const STAGING: bool = match option_env!("TGGCLIENT_CHANNEL") {
     Some(channel) => same(channel, "staging"),
     None => false,
 };
@@ -30,7 +30,7 @@ const fn same(a: &str, b: &str) -> bool {
 }
 
 /// The staging Store's origin (staging builds only; empty otherwise).
-pub const STAGING_STORE: &str = match option_env!("FLINT_STORE_URL") {
+pub const STAGING_STORE: &str = match option_env!("TGGCLIENT_STORE_URL") {
     Some(url) if STAGING => url,
     _ => "",
 };
@@ -39,17 +39,17 @@ pub const STAGING_STORE: &str = match option_env!("FLINT_STORE_URL") {
 pub const DATA_FOLDER: &str = if STAGING { "TGGClient Staging" } else { "TGGClient" };
 
 /// The system keychain's service for saved sign-ins: the staging build keeps its own.
-pub const KEYRING_SERVICE: &str = if STAGING { "com.flintclient.desktop.staging" } else { "com.flintclient.desktop" };
+pub const KEYRING_SERVICE: &str = if STAGING { "com.tggclient.desktop.staging" } else { "com.tggclient.desktop" };
 
 /// Run-time overrides by environment variable (another Store, Supabase project, CurseForge proxy, Mojang endpoints, AI
 /// gateway or its access key, attestation key, forced onboarding, the QA start page): development and measurement (`perf`)
-/// builds only. A release build reads none of them, whatever is set; an isolated `FLINT_DATA_DIR` still gives it its own data
+/// builds only. A release build reads none of them, whatever is set; an isolated `TGGCLIENT_DATA_DIR` still gives it its own data
 /// folder but unlocks nothing else. The addresses build.rs bakes in (`option_env!`) are unaffected.
 pub const fn dev_overrides_allowed() -> bool {
     overrides_allowed(cfg!(debug_assertions), cfg!(feature = "perf"))
 }
 
-/// The overrides that also need an isolated data folder (`FLINT_DATA_DIR`) outside development builds: a measurement build
+/// The overrides that also need an isolated data folder (`TGGCLIENT_DATA_DIR`) outside development builds: a measurement build
 /// takes them only with isolated data; a release build never.
 pub const fn isolated_overrides_allowed(isolated: bool) -> bool {
     isolated_allowed(cfg!(debug_assertions), cfg!(feature = "perf"), isolated)
@@ -63,9 +63,9 @@ const fn isolated_allowed(debug: bool, perf: bool, isolated: bool) -> bool {
     debug || (perf && isolated)
 }
 
-/// `FLINT_DATA_DIR` is set (an isolated data folder).
+/// `TGGCLIENT_DATA_DIR` is set (an isolated data folder).
 pub fn isolated() -> bool {
-    std::env::var_os("FLINT_DATA_DIR").is_some()
+    std::env::var_os("TGGCLIENT_DATA_DIR").is_some()
 }
 
 #[cfg(test)]

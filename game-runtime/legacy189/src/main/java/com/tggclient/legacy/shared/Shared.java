@@ -12,8 +12,8 @@ import org.apache.logging.log4j.Logger;
 
 /**
  * TGGClient's shared settings on 1.8.9: the same files as on every other Minecraft line, in the profile's config folder:
- * {@code config/flintclient/control-center.json} (TGGClient's client settings, favourites, the active profile) and
- * {@code config/flintclient/layouts/*.json} (each profile's mods: on or off, settings, HUD placements, look). The 1.8.9 mods
+ * {@code config/tgglauncher/control-center.json} (TGGClient's client settings, favourites, the active profile) and
+ * {@code config/tgglauncher/layouts/*.json} (each profile's mods: on or off, settings, HUD placements, look). The 1.8.9 mods
  * are their backends: they read and write the active layout's module states. An older 1.8.9 settings file
  * ({@code legacy189.json}) is carried over once, first ({@link Migration189}).
  */

@@ -21,7 +21,7 @@ public final class TGGLegacy implements ClientModInitializer {
 		TGGClient.init(FabricLoader.getInstance().getConfigDir());
 		// Recap (instant replay clips): the shared engine, as on every line; its encoder loads only when the buffer first starts.
 		if (com.tggclient.client.TGGFeatures.RECAP) {
-			com.tggclient.legacy.recap.Recap189.install(FabricLoader.getInstance().getGameDir(), FabricLoader.getInstance().getConfigDir().resolve("flintclient"));
+			com.tggclient.legacy.recap.Recap189.install(FabricLoader.getInstance().getGameDir(), FabricLoader.getInstance().getConfigDir().resolve("tgglauncher"));
 		}
 		Glyph.preload();
 		// The menu shape atlas finds shapes without allocating and adds new ones into free space, uploaded once per frame part

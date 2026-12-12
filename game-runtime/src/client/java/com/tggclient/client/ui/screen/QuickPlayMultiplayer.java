@@ -52,8 +52,8 @@ public final class QuickPlayMultiplayer {
 
 	public static Component label(@Nullable ServerData server, boolean small) {
 		boolean pinned = server != null && ServerShortcuts.pinned(server.ip);
-		return Component.translatable(small ? (pinned ? "flintclient.quickplay.remove.short" : "flintclient.quickplay.add.short")
-			: pinned ? "flintclient.quickplay.remove" : "flintclient.quickplay.add");
+		return Component.translatable(small ? (pinned ? "tgglauncher.quickplay.remove.short" : "tgglauncher.quickplay.add.short")
+			: pinned ? "tgglauncher.quickplay.remove" : "tgglauncher.quickplay.add");
 	}
 
 	/** Label, state and tooltip for the selected entry: only a saved server can be pinned. */
@@ -61,8 +61,8 @@ public final class QuickPlayMultiplayer {
 		ServerData server = saved(entry);
 		button.setMessage(label(server, button.getWidth() < SHORT_BELOW));
 		button.active = server != null;
-		button.setTooltip(Tooltip.create(server == null ? Component.translatable("flintclient.quickplay.button.none")
-			: Component.translatable("flintclient.quickplay.button.tooltip", QuickPlay.MAX)));
+		button.setTooltip(Tooltip.create(server == null ? Component.translatable("tgglauncher.quickplay.button.none")
+			: Component.translatable("tgglauncher.quickplay.button.tooltip", QuickPlay.MAX)));
 	}
 
 	/**
@@ -80,8 +80,8 @@ public final class QuickPlayMultiplayer {
 		}
 		Component problem = switch (ServerShortcuts.pin(server.name, server.ip)) {
 			case ADDED, ALREADY_PINNED -> null;
-			case FULL -> Component.translatable("flintclient.quickplay.full", QuickPlay.MAX);
-			case INVALID -> Component.translatable("flintclient.quickplay.invalid");
+			case FULL -> Component.translatable("tgglauncher.quickplay.full", QuickPlay.MAX);
+			case INVALID -> Component.translatable("tgglauncher.quickplay.invalid");
 		};
 		if (problem != null) {
 			notice(problem);
@@ -100,7 +100,7 @@ public final class QuickPlayMultiplayer {
 
 	private static void notice(Component message) {
 		// TGGClient's own notice (one style for every TGGClient notification): "Quick Play · <what happened>".
-		com.tggclient.client.control.platform.Mc263NoticeToast.show(Component.translatable("flintclient.quickplay.toast.title").getString() + " · "
+		com.tggclient.client.control.platform.Mc263NoticeToast.show(Component.translatable("tgglauncher.quickplay.toast.title").getString() + " · "
 			+ message.getString());
 	}
 }

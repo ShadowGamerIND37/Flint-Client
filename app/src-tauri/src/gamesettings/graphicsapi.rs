@@ -6,7 +6,7 @@
 //! TGGClient's game settings or in the game) is never changed, and when Minecraft itself switches Vulkan back to Default
 //! after a start that didn't finish (a driver without Vulkan), TGGClient leaves it there instead of trying again.
 //!
-//! What TGGClient last chose is kept beside options.txt in `.flint-graphics` ("vulkan" or "opengl-shaders"), so its own
+//! What TGGClient last chose is kept beside options.txt in `.tggclient-graphics` ("vulkan" or "opengl-shaders"), so its own
 //! choices can be told apart from the player's.
 
 use super::options_txt::OptionsDoc;
@@ -14,7 +14,7 @@ use crate::core::AppState;
 use std::path::Path;
 
 const KEY: &str = "preferredGraphicsBackend";
-const MARKER: &str = ".flint-graphics";
+const MARKER: &str = ".tggclient-graphics";
 const FIRST_VERSION: &str = "26.2";
 
 /// What TGGClient writes now, if anything: `current` is options.txt's value without quotes (None when absent),

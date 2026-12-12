@@ -284,8 +284,8 @@ final class MusicPlayerView extends ModuleView {
 		} else {
 			// A new song, or the theme or size just chosen (so a change shows the whole player first), opens it for a while.
 			int look = state.option(MusicPlayer.THEME) * 8 + size;
-			if (!title.text(HudThemeId.FLINT).equals(openedFor) || look != openedLook) {
-				openedFor = title.text(HudThemeId.FLINT);
+			if (!title.text(HudThemeId.TGGCLIENT).equals(openedFor) || look != openedLook) {
+				openedFor = title.text(HudThemeId.TGGCLIENT);
 				openedLook = look;
 				openUntil = now + state.integer(MusicPlayer.OPEN_FOR) * 1_000_000_000L;
 			}

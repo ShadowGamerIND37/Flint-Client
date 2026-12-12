@@ -155,13 +155,13 @@ fn text_must_be_plain_and_short() {
 #[test]
 fn links_must_be_https_on_a_public_host_or_the_slide_isnt_clickable() {
     let link = |l: Value| accepted(&with("link_url", l)).expect("the slide itself stays").link.map(|u| u.to_string());
-    assert_eq!(link(json!("https://example.com/promo?ref=flint")).as_deref(), Some("https://example.com/promo?ref=flint"));
+    assert_eq!(link(json!("https://example.com/promo?ref=tggclient")).as_deref(), Some("https://example.com/promo?ref=tggclient"));
     assert_eq!(link(Value::Null), None);
     for bad in [
         "http://example.com/",
         "javascript:alert(1)",
         "file:///C:/Windows",
-        "flint://x",
+        "tggclient://x",
         "https://user:pass@example.com/",
         "https://127.0.0.1/",
         "https://[::1]/",

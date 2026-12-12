@@ -35,7 +35,7 @@ const CACHE_ENTRIES: [(&str, &str); 5] = [
     ("library-art", "In-game Library icons"),
 ];
 
-/// The kinds of content whose earlier versions TGGClient keeps in `<profile>/.flint-backup/<kind>/` (content.rs `backup_dir`).
+/// The kinds of content whose earlier versions TGGClient keeps in `<profile>/.tggclient-backup/<kind>/` (content.rs `backup_dir`).
 const ROLLBACK_KINDS: [&str; 4] = ["mod", "resourcepack", "shader", "datapack"];
 
 /// A temporary file or folder modified this recently may belong to something running right now, so it is left alone.
@@ -118,11 +118,11 @@ fn shared_identity(_: &std::fs::Metadata) -> Option<(u64, u64)> {
 /// Why something is temporary.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 enum Leftover {
-    /// `.<name>.flint-part`: a download that never finished.
+    /// `.<name>.tggclient-part`: a download that never finished.
     Download,
-    /// `.flint-staging-<job>` in a profile, `<id>.flint-importing` in `profiles/`: an install or import that never finished.
+    /// `.tggclient-staging-<job>` in a profile, `<id>.tggclient-importing` in `profiles/`: an install or import that never finished.
     Install,
-    /// `.<name>.flint-tmp`, `<name>.json.tmp`: a save that never finished.
+    /// `.<name>.tggclient-tmp`, `<name>.json.tmp`: a save that never finished.
     Save,
     /// `<key>.aot.part`, `client/<jar>.part`: a Java start-up cache that never finished building.
     JavaCache,
@@ -141,15 +141,15 @@ impl Leftover {
     /// What a name is, if it is something TGGClient left unfinished. Names only TGGClient uses count anywhere; `<name>.json.tmp`
     /// (`core::write_json`) only where TGGClient keeps its own files, or named as TGGClient's; `.part` only in the cache.
     fn of(name: &str, is_dir: bool, zone: Zone) -> Option<Leftover> {
-        let flint_json = zone != Zone::Others || name.starts_with("flint-") || name.starts_with(".flint-");
-        // TGGClient's partial downloads and unfinished writes are always hidden (`.<name>.flint-part`, `.<name>.flint-tmp`):
+        let tggclient_json = zone != Zone::Others || name.starts_with("tggclient-") || name.starts_with(".tggclient-");
+        // TGGClient's partial downloads and unfinished writes are always hidden (`.<name>.tggclient-part`, `.<name>.tggclient-tmp`):
         // a visible name ending that way is a player's, never TGGClient's leftover.
         let hidden = name.starts_with('.');
         if hidden && name.ends_with(crate::jobs::PART_SUFFIX) {
             Some(Leftover::Download)
-        } else if (hidden && name.ends_with(TMP_SUFFIX)) || (!is_dir && flint_json && name.ends_with(".json.tmp")) {
+        } else if (hidden && name.ends_with(TMP_SUFFIX)) || (!is_dir && tggclient_json && name.ends_with(".json.tmp")) {
             Some(Leftover::Save)
-        } else if is_dir && (name.starts_with(".flint-staging-") || crate::jobs::is_staging_name(name)) {
+        } else if is_dir && (name.starts_with(".tggclient-staging-") || crate::jobs::is_staging_name(name)) {
             Some(Leftover::Install)
         } else if zone == Zone::Cache && !is_dir && (name.ends_with(".aot.part") || name.ends_with(".jar.part")) {
             Some(Leftover::JavaCache)
@@ -351,7 +351,7 @@ impl Walk {
             }
             let path = entry.path();
             let name = entry.file_name().to_string_lossy().into_owned();
-            if name == ".flint-backup" && meta.is_dir() {
+            if name == ".tggclient-backup" && meta.is_dir() {
                 self.backups(&path, &mut use_);
             } else if let Some(kind) = Leftover::of(&name, meta.is_dir(), Zone::Others) {
                 self.temp(kind, path);
@@ -365,7 +365,7 @@ impl Walk {
         use_
     }
 
-    /// `.flint-backup/`: Auto Sync's backups (`sync/`), the earlier versions of updated content (one folder per kind), and
+    /// `.tggclient-backup/`: Auto Sync's backups (`sync/`), the earlier versions of updated content (one folder per kind), and
     /// anything else, which stays the profile's own.
     fn backups(&mut self, dir: &Path, use_: &mut FolderUse) {
         for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
@@ -889,7 +889,7 @@ fn prune_empty(mut dir: Option<&Path>, stop: &Path) {
     }
 }
 
-/// Where emptied folders stop being removed after `path` went: a rollback copy's `.flint-backup`, a library's
+/// Where emptied folders stop being removed after `path` went: a rollback copy's `.tggclient-backup`, a library's
 /// `libraries`, a sound's `assets/objects`. Whole folders (versions, Java, the cache) leave nothing to tidy.
 fn prune_stop(root: &Path, kind: Kind, path: &Path) -> Option<PathBuf> {
     match kind {
@@ -1113,11 +1113,11 @@ mod tests {
             write(&dir.join("options.txt"), 50);
         }
         let p1 = root.join("profiles/p1-26.3");
-        write(&p1.join(".flint-backup/mod/sodium-0.6.jar"), 280);
-        write(&p1.join(".flint-backup/sync/20261101-101010-abcdef/files/options.txt"), 50);
-        write(&p1.join("mods/.lithium.jar.flint-part"), 70);
-        write(&p1.join(".flint-staging-jabc/iris.jar"), 90);
-        write(&root.join("profiles/0123456789ab.flint-importing/mods/x.jar"), 40);
+        write(&p1.join(".tggclient-backup/mod/sodium-0.6.jar"), 280);
+        write(&p1.join(".tggclient-backup/sync/20261101-101010-abcdef/files/options.txt"), 50);
+        write(&p1.join("mods/.lithium.jar.tggclient-part"), 70);
+        write(&p1.join(".tggclient-staging-jabc/iris.jar"), 90);
+        write(&root.join("profiles/0123456789ab.tggclient-importing/mods/x.jar"), 40);
         write(&root.join("cache/skins/u.png"), 30);
         write(&root.join("cache/news.json"), 20);
         write(&root.join("cache/java-start/k.aot"), 600);
@@ -1128,7 +1128,7 @@ mod tests {
         write(&root.join("accounts.json"), 10);
         write(&root.join("EBWebView/Default/x"), 100);
         // Old enough to count as left over.
-        for path in [p1.join("mods/.lithium.jar.flint-part"), p1.join(".flint-staging-jabc/iris.jar"), root.join("profiles/0123456789ab.flint-importing/mods/x.jar"), root.join("cache/java-start/k2.aot.part")] {
+        for path in [p1.join("mods/.lithium.jar.tggclient-part"), p1.join(".tggclient-staging-jabc/iris.jar"), root.join("profiles/0123456789ab.tggclient-importing/mods/x.jar"), root.join("cache/java-start/k2.aot.part")] {
             age(&path, 3600);
         }
         profiles
@@ -1148,16 +1148,16 @@ mod tests {
     }
 
     #[test]
-    fn only_flints_own_unfinished_saves_are_temporary() {
+    fn only_tggclients_own_unfinished_saves_are_temporary() {
         let dir = TestDir::new();
         let profiles = data_folder(&dir.0);
         let p1 = dir.0.join("profiles/p1-26.3");
         // TGGClient's own (core::write_json, core::write_atomic) are; a mod's or the window's file of the same shape is not.
-        for (path, flints) in [
+        for (path, tggclients) in [
             (dir.0.join("settings.json.tmp"), true),
             (dir.0.join("cache/catalog.json.tmp"), true),
-            (p1.join("flint-content.json.tmp"), true),
-            (p1.join("config/.flintclient.json.flint-tmp"), true),
+            (p1.join("tggclient-content.json.tmp"), true),
+            (p1.join("config/.tgglauncher.json.tggclient-tmp"), true),
             (p1.join("config/xaero/minimap.json.tmp"), false),
             (p1.join("usercache.json.tmp"), false),
             (dir.0.join("EBWebView/Default/Preferences.json.tmp"), false),
@@ -1167,7 +1167,7 @@ mod tests {
             age(&path, 3600);
             let survey = Survey::take(&dir.0, profiles.clone(), None, SystemTime::now());
             let listed = survey.plan(Kind::Temporary).groups.iter().flat_map(|g| &g.targets).any(|t| t.path == path);
-            assert_eq!(listed, flints, "{}", path.display());
+            assert_eq!(listed, tggclients, "{}", path.display());
             std::fs::remove_file(&path).unwrap();
         }
     }
@@ -1279,7 +1279,7 @@ mod tests {
         let dir = TestDir::new();
         let profiles = data_folder(&dir.0);
         // Players can name profiles anything; these folders are theirs, worlds and all.
-        for folder in ["26.3 Hardcore.flint-part", "Ideas.flint-tmp", "x.flint-importing", "abc.flint-importing"] {
+        for folder in ["26.3 Hardcore.tggclient-part", "Ideas.tggclient-tmp", "x.tggclient-importing", "abc.tggclient-importing"] {
             let world = dir.0.join("profiles").join(folder).join("saves/World/level.dat");
             write(&world, 10);
             age(&world, 3600);
@@ -1287,10 +1287,10 @@ mod tests {
         let survey = Survey::take(&dir.0, profiles, None, SystemTime::now());
         execute(&dir.0, survey.plan(Kind::Temporary));
         crate::jobs::clean_partials(&dir.0);
-        for folder in ["26.3 Hardcore.flint-part", "Ideas.flint-tmp", "x.flint-importing", "abc.flint-importing"] {
+        for folder in ["26.3 Hardcore.tggclient-part", "Ideas.tggclient-tmp", "x.tggclient-importing", "abc.tggclient-importing"] {
             assert!(dir.0.join("profiles").join(folder).join("saves/World/level.dat").exists(), "{folder} kept");
         }
-        assert!(!crate::jobs::is_staging_name("x.flint-importing") && crate::jobs::is_staging_name("0123456789ab.flint-importing"));
+        assert!(!crate::jobs::is_staging_name("x.tggclient-importing") && crate::jobs::is_staging_name("0123456789ab.tggclient-importing"));
     }
 
     #[test]
@@ -1298,8 +1298,8 @@ mod tests {
         let dir = TestDir::new();
         let profiles = data_folder(&dir.0);
         // An install running right now: its staging folder and partial download were written a moment ago.
-        write(&dir.0.join("profiles/p2-26.2/.flint-staging-jnow/fresh.jar"), 33);
-        write(&dir.0.join("minecraft/libraries/new/.b.jar.flint-part"), 44);
+        write(&dir.0.join("profiles/p2-26.2/.tggclient-staging-jnow/fresh.jar"), 33);
+        write(&dir.0.join("minecraft/libraries/new/.b.jar.tggclient-part"), 44);
         let survey = Survey::take(&dir.0, profiles, None, SystemTime::now());
         let plan = survey.plan(Kind::Temporary);
         assert_eq!(plan.size().bytes, 70 + 90 + 40 + 60);
@@ -1307,12 +1307,12 @@ mod tests {
         let labels: Vec<&str> = plan.groups.iter().map(|g| g.label.as_str()).collect();
         assert_eq!(labels, ["Unfinished downloads", "Unfinished installs and imports", "Unfinished Java start-up caches"]);
         execute(&dir.0, plan);
-        assert!(!dir.0.join("profiles/p1-26.3/mods/.lithium.jar.flint-part").exists());
-        assert!(!dir.0.join("profiles/p1-26.3/.flint-staging-jabc").exists());
-        assert!(!dir.0.join("profiles/0123456789ab.flint-importing").exists());
+        assert!(!dir.0.join("profiles/p1-26.3/mods/.lithium.jar.tggclient-part").exists());
+        assert!(!dir.0.join("profiles/p1-26.3/.tggclient-staging-jabc").exists());
+        assert!(!dir.0.join("profiles/0123456789ab.tggclient-importing").exists());
         assert!(!dir.0.join("cache/java-start/k2.aot.part").exists());
-        assert!(dir.0.join("profiles/p2-26.2/.flint-staging-jnow/fresh.jar").exists(), "in use: kept");
-        assert!(dir.0.join("minecraft/libraries/new/.b.jar.flint-part").exists(), "in use: kept");
+        assert!(dir.0.join("profiles/p2-26.2/.tggclient-staging-jnow/fresh.jar").exists(), "in use: kept");
+        assert!(dir.0.join("minecraft/libraries/new/.b.jar.tggclient-part").exists(), "in use: kept");
         assert!(dir.0.join("cache/java-start/k.aot").exists(), "a finished cache isn't temporary");
         assert!(dir.0.join("profiles/p1-26.3/mods/sodium.jar").exists());
     }
@@ -1347,7 +1347,7 @@ mod tests {
         assert!(game.join("versions/26.3/26.3.jar").exists() && game.join("versions/26.2/26.2.jar").exists() && game.join("versions/fabric-loader-0.20.1-26.3").exists());
         assert!(dir.0.join("runtimes/java-runtime-epsilon").exists() && dir.0.join("runtimes/index.json").exists());
         assert!(!dir.0.join("runtimes/java-runtime-delta").exists() && !dir.0.join("runtimes/java-runtime-gamma").exists());
-        for kept in ["profiles/p1-26.3/saves/World/level.dat", "profiles/p1-26.3/mods/sodium.jar", "profiles/p1-26.3/.flint-backup/mod/sodium-0.6.jar"] {
+        for kept in ["profiles/p1-26.3/saves/World/level.dat", "profiles/p1-26.3/mods/sodium.jar", "profiles/p1-26.3/.tggclient-backup/mod/sodium-0.6.jar"] {
             assert!(dir.0.join(kept).exists(), "{kept}");
         }
     }
@@ -1387,8 +1387,8 @@ mod tests {
         assert_eq!(plan.groups[0].label, "Profile p1: 1 earlier version");
         execute(&dir.0, plan);
         let p1 = dir.0.join("profiles/p1-26.3");
-        assert!(!p1.join(".flint-backup/mod").exists());
-        assert!(p1.join(".flint-backup/sync/20261101-101010-abcdef/files/options.txt").exists(), "Auto Sync's backups stay");
+        assert!(!p1.join(".tggclient-backup/mod").exists());
+        assert!(p1.join(".tggclient-backup/sync/20261101-101010-abcdef/files/options.txt").exists(), "Auto Sync's backups stay");
         assert!(p1.join("mods/sodium.jar").exists() && p1.join("saves/World/level.dat").exists() && p1.join("config/sodium.json").exists());
         // No other cleanup ever names a rollback copy, a world, a mod, a config or an account.
         let dir = TestDir::new();
@@ -1397,7 +1397,7 @@ mod tests {
         for kind in [Kind::Cache, Kind::Temporary, Kind::UnusedGame] {
             for target in survey.plan(kind).groups.iter().flat_map(|g| &g.targets) {
                 let path = target.path.display().to_string().replace('\\', "/");
-                for never in [".flint-backup", "/saves", "/mods/sodium.jar", "/config", "accounts.json", "settings.json", "sync/state.json"] {
+                for never in [".tggclient-backup", "/saves", "/mods/sodium.jar", "/config", "accounts.json", "settings.json", "sync/state.json"] {
                     assert!(!path.contains(never), "{kind:?} would remove {path}");
                 }
             }

@@ -1,0 +1,28 @@
+{
+  "armor_breaking": {
+    "category": "player",
+    "subtitle": "tgglauncher.subtitle.armor_breaking",
+    "sounds": [
+      "tgglauncher:armor_breaking"
+    ]
+  },
+  "loot_beams.drop": {
+    "sounds": [
+      {
+        "name": "tgglauncher:lootbeams/drop_01",
+        "stream": true,
+        "weight": 1
+      },
+      {
+        "name": "tgglauncher:lootbeams/drop_02",
+        "stream": true,
+        "weight": 1
+      },
+      {
+        "name": "tgglauncher:lootbeams/drop_03",
+        "stream": true,
+        "weight": 1
+      }
+    ]
+  }
+}

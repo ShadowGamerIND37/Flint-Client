@@ -101,7 +101,7 @@ class LayoutCodecTest {
 	@Test
 	void aNewLayoutLeavesThePanelToItsStyle() {
 		JsonObject json = LayoutCodec.toJson(new Layout("plain", "Plain"));
-		assertEquals(JsonParser.parseString("{\"theme\": \"flint\", \"textColor\": \"default\", \"padding\": 3}"), json.get("appearance"),
+		assertEquals(JsonParser.parseString("{\"theme\": \"tggclient\", \"textColor\": \"default\", \"padding\": 3}"), json.get("appearance"),
 			"no background or opacity until one is chosen");
 		Layout classic = LayoutCodec.read(LayoutCodec.toJson(Preset.BALANCED.create("b", "B", HudThemeId.CLASSIC)), "b");
 		ModuleState fps = classic.module(ModuleId.FPS);
@@ -121,7 +121,7 @@ class LayoutCodecTest {
 			             "hud": {"anchor": "right", "x": 4, "y": 0, "scale": 1, "appearance": {"theme": "glass", "padding": 99}}}}}
 			""").getAsJsonObject();
 		Layout layout = LayoutCodec.read(json, "x");
-		assertEquals(HudThemeId.FLINT, layout.appearance().theme(), "an unknown style reads as the default");
+		assertEquals(HudThemeId.TGGCLIENT, layout.appearance().theme(), "an unknown style reads as the default");
 		assertEquals(70, layout.appearance().backgroundOpacity(), "snapped to the 5 % steps");
 		ModuleState armor = layout.module(ModuleId.ARMOR);
 		assertEquals(0, armor.option(ModuleSettings.Armor.DURABILITY), "an unknown option reads as the default");
@@ -157,7 +157,7 @@ class LayoutCodecTest {
 	void unknownKeysEverywhereSurviveAWrite() {
 		JsonObject json = JsonParser.parseString("""
 			{"schema": 1, "id": "x", "name": "X", "exportedBy": "TGGClient 9",
-			 "appearance": {"theme": "flint", "font": "serif"},
+			 "appearance": {"theme": "tggclient", "font": "serif"},
 			 "modules": {
 			   "teleporter": {"enabled": true, "zoom": 3},
 			   "fps": {"enabled": true, "pinned": true,
@@ -200,7 +200,7 @@ class LayoutCodecTest {
 		assertEquals("my-file", layout.id(), "the file name wins");
 		assertEquals("my-file", layout.name(), "no usable name: the id");
 		Appearance shared = layout.appearance();
-		assertEquals(HudThemeId.FLINT, shared.theme());
+		assertEquals(HudThemeId.TGGCLIENT, shared.theme());
 		assertEquals(HudColor.EMBER, shared.textColor());
 		assertNull(shared.background(), "unusable: the style decides");
 		assertEquals(100, shared.backgroundOpacity(), "clamped");

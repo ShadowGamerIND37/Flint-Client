@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import downloadWindows from "./download-windows.mjs";
 
-const fallback = "https://github.com/ShadowGamerIND37/Flint-Client/releases/download/v1.0.10/TGGClient_1.0.10_x64-setup.exe";
+const fallback = "https://github.com/ShadowGamerIND37/TGGClient/releases/download/v1.0.16/TGGClient_1.0.16_x64-setup.exe";
 const originalFetch = globalThis.fetch;
 
 async function withRelease(release, run) {
@@ -15,7 +15,7 @@ async function withRelease(release, run) {
 }
 
 test("redirects to the latest stable, version-matched Windows installer", async () => {
-  const url = "https://github.com/ShadowGamerIND37/Flint-Client/releases/download/v1.0.8/TGGClient_1.0.8_x64-setup.exe";
+  const url = "https://github.com/ShadowGamerIND37/TGGClient/releases/download/v1.0.8/TGGClient_1.0.8_x64-setup.exe";
   await withRelease({
     tag_name: "v1.0.8",
     draft: false,

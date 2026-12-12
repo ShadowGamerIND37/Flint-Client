@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class HudFontTest {
 	@Test
 	void everyStyleHasItsOwnSlotInTheSettingsFace() {
-		FontFace ui = HudFaces.face(HudFaces.ui(HudThemeId.FLINT));
+		FontFace ui = HudFaces.face(HudFaces.ui(HudThemeId.TGGCLIENT));
 		for (HudThemeId theme : HudThemeId.values()) {
 			int index = HudFaces.ui(theme);
 			assertTrue(index >= HudFaces.COUNT && index < HudFaces.TOTAL);

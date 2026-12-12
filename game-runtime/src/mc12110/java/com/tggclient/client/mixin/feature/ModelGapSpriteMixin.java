@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(TextureAtlasSprite.class)
 abstract class ModelGapSpriteMixin {
 	@org.spongepowered.asm.mixin.Unique
-	private static final ResourceLocation FLINT_BLOCK_ATLAS = ResourceLocation.withDefaultNamespace("textures/atlas/blocks.png");
+	private static final ResourceLocation TGGCLIENT_BLOCK_ATLAS = ResourceLocation.withDefaultNamespace("textures/atlas/blocks.png");
 
 	@Shadow
 	private float atlasSize() {
@@ -37,7 +37,7 @@ abstract class ModelGapSpriteMixin {
 			return;
 		}
 		float vanilla = 4.0F / atlasSize();
-		if (atlasLocation().equals(FLINT_BLOCK_ATLAS) && vanilla == callback.getReturnValueF()) {
+		if (atlasLocation().equals(TGGCLIENT_BLOCK_ATLAS) && vanilla == callback.getReturnValueF()) {
 			callback.setReturnValue((float) (vanilla * p.shrink()));
 		}
 	}

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "flintbench",
+  "id": "tggclientbench",
   "version": "${version}",
   "name": "TGG Client Bench Probe",
-  "description": "Dev-only benchmark probe: records frame, tick, memory and GC timings and drives a scripted scenario. Inert unless -Dflintbench.out is set.",
+  "description": "Dev-only benchmark probe: records frame, tick, memory and GC timings and drives a scripted scenario. Inert unless -Dtggclientbench.out is set.",
   "authors": [
     "TGGClient Team"
   ],
@@ -16,7 +16,7 @@
   },
   "mixins": [
     {
-      "config": "flintbench.mixins.json",
+      "config": "tggclientbench.mixins.json",
       "environment": "client"
     }
   ],

@@ -2,7 +2,7 @@
 //!
 //! The app never holds a CurseForge API key: every call goes to TGGClient's Store proxy (`{base}/v1/...` mirrors
 //! `api.curseforge.com/v1/...`; the Store adds the key), and files download straight from CurseForge's CDN, which needs
-//! none. Development and isolated QA builds may point at another proxy with `FLINT_CURSEFORGE_URL` (an https address, or
+//! none. Development and isolated QA builds may point at another proxy with `TGGCLIENT_CURSEFORGE_URL` (an https address, or
 //! http on this computer), such as `app/scripts/mock-curseforge.mjs`.
 //!
 //! CurseForge's answers are turned into the shapes TGGClient already uses for Modrinth (a project, a version with `files`,
@@ -89,7 +89,7 @@ pub fn platform_name(id: &str) -> &'static str {
 
 // ---------- the proxy ----------
 
-/// The proxy address from `FLINT_CURSEFORGE_URL`: https, or http on this computer; no credentials, query or fragment.
+/// The proxy address from `TGGCLIENT_CURSEFORGE_URL`: https, or http on this computer; no credentials, query or fragment.
 pub fn proxy_base(address: &str) -> Option<String> {
     let url = url::Url::parse(address.trim()).ok()?;
     let local = matches!(url.host_str(), Some("127.0.0.1" | "localhost" | "[::1]"));
@@ -172,9 +172,9 @@ impl CurseForge {
         Self::at(PRODUCTION.to_owned())
     }
 
-    /// Release builds always use TGGClient's proxy; development and isolated builds may name another (`FLINT_CURSEFORGE_URL`).
+    /// Release builds always use TGGClient's proxy; development and isolated builds may name another (`TGGCLIENT_CURSEFORGE_URL`).
     pub fn from_env(development: bool) -> Self {
-        let custom = development.then(|| std::env::var("FLINT_CURSEFORGE_URL").ok()).flatten().and_then(|a| proxy_base(&a));
+        let custom = development.then(|| std::env::var("TGGCLIENT_CURSEFORGE_URL").ok()).flatten().and_then(|a| proxy_base(&a));
         custom.map(Self::at).unwrap_or_else(Self::production)
     }
 
@@ -256,7 +256,7 @@ impl CurseForge {
                 }
                 _ => {
                     if status == 400 {
-                        eprintln!("[flint] the CurseForge proxy refused a request ({path})");
+                        eprintln!("[tggclient] the CurseForge proxy refused a request ({path})");
                     }
                     return Err(failure);
                 }
@@ -891,7 +891,7 @@ mod tests {
     }
 
     #[test]
-    fn files_become_versions_flint_can_plan_with() {
+    fn files_become_versions_tggclient_can_plan_with() {
         let v = version_of(&file(5, "2026-10-01T00:00:00Z", 1, &["1.21.1", "Fabric", "Client", "Java 21"], Some("https://edge.forgecdn.net/files/5/5/mod-5.jar")));
         assert_eq!(v["id"], "cf:5");
         assert_eq!(v["project_id"], "cf:100");

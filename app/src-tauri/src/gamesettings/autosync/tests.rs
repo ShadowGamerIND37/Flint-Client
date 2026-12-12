@@ -717,7 +717,7 @@ fn an_interrupted_write_is_rolled_back_with_no_partial_file() {
     assert_eq!(report.skipped, Some("failed"));
     assert_eq!(std::fs::read(dir(&state, "old").join("options.txt")).unwrap(), before, "put back");
     assert_eq!(files_in(&dir(&state, "old").join("resourcepacks")), Vec::<String>::new(), "no partial or staged file");
-    assert!(!files_in(&dir(&state, "old")).iter().any(|n| n.ends_with(".flint-tmp")));
+    assert!(!files_in(&dir(&state, "old")).iter().any(|n| n.ends_with(".tggclient-tmp")));
     assert_eq!(status(&state).notice.unwrap().text, "Auto Sync couldn't update ‘Profile old’, so its files were left as they were.");
     launch(&state, "old");
     assert_eq!(options(&state, "old").get("fov"), Some("0.5"), "the next launch succeeds");
@@ -823,48 +823,48 @@ fn the_library_keeps_one_copy_per_content_and_copies_still_work_when_cloning_fai
 }
 
 #[test]
-fn flint_s_own_settings_follow_where_its_menu_is_and_a_newer_layout_is_never_replaced() {
+fn tggclient_s_own_settings_follow_where_its_menu_is_and_a_newer_layout_is_never_replaced() {
     let (_dir, state) = setup();
     profile(&state, "new", "26.3", Some(FIXTURE_26_3), Some(2_000));
     profile(&state, "old", "26.2", Some(&options_26_2()), Some(1_000));
-    profile(&state, "flint2", "26.3", Some(FIXTURE_26_3), Some(10));
-    for id in ["new", "flint2"] {
+    profile(&state, "tggclient2", "26.3", Some(FIXTURE_26_3), Some(10));
+    for id in ["new", "tggclient2"] {
         std::fs::create_dir_all(dir(&state, id).join("mods")).unwrap();
         std::fs::write(dir(&state, id).join("mods").join(crate::runtime::FILE_NAME), b"jar").unwrap();
-        std::fs::create_dir_all(dir(&state, id).join("config/flintclient/layouts")).unwrap();
+        std::fs::create_dir_all(dir(&state, id).join("config/tgglauncher/layouts")).unwrap();
     }
     let config = |id: &str| dir(&state, id).join("config");
     let newer = b"{\"schema\":2,\"id\":\"mine\",\"name\":\"Mine\"}".to_vec();
-    std::fs::write(config("flint2").join("flintclient/layouts/mine.json"), &newer).unwrap();
-    std::fs::write(config("flint2").join("flintclient/control-center.json"), b"{\"schema\":1,\"library\":{\"recents\":[\"x\"]},\"sounds\":{\"volume\":0.2}}").unwrap();
-    std::fs::write(config("new").join("flintclient/layouts/mine.json"), b"{\"schema\":1,\"id\":\"mine\",\"name\":\"Older\"}").unwrap();
-    std::fs::write(config("new").join("flintclient/control-center.json"), b"{\"schema\":1,\"sounds\":{\"enabled\":true},\"library\":{\"favorites\":[],\"recents\":[\"y\"]}}").unwrap();
-    std::fs::write(config("new").join("flintclient.json"), b"{\"shortcuts\":[]}").unwrap();
+    std::fs::write(config("tggclient2").join("tgglauncher/layouts/mine.json"), &newer).unwrap();
+    std::fs::write(config("tggclient2").join("tgglauncher/control-center.json"), b"{\"schema\":1,\"library\":{\"recents\":[\"x\"]},\"sounds\":{\"volume\":0.2}}").unwrap();
+    std::fs::write(config("new").join("tgglauncher/layouts/mine.json"), b"{\"schema\":1,\"id\":\"mine\",\"name\":\"Older\"}").unwrap();
+    std::fs::write(config("new").join("tgglauncher/control-center.json"), b"{\"schema\":1,\"sounds\":{\"enabled\":true},\"library\":{\"favorites\":[],\"recents\":[\"y\"]}}").unwrap();
+    std::fs::write(config("new").join("tgglauncher.json"), b"{\"shortcuts\":[]}").unwrap();
     switch(&state, true);
-    for id in ["new", "old", "flint2"] {
+    for id in ["new", "old", "tggclient2"] {
         launch(&state, id);
         exit(&state, id);
     }
     // In 26.3 the player makes a layout, edits another, and changes Control Center preferences and shortcuts.
-    std::fs::write(config("new").join("flintclient/layouts/pvp.json"), b"{\"schema\":1,\"id\":\"pvp\",\"name\":\"PvP\"}").unwrap();
-    std::fs::write(config("new").join("flintclient/layouts/mine.json"), b"{\"schema\":1,\"id\":\"mine\",\"name\":\"Older 2\"}").unwrap();
-    std::fs::write(config("new").join("flintclient/control-center.json"), b"{\"schema\":1,\"activeLayout\":\"pvp\",\"sounds\":{\"enabled\":false},\"library\":{\"favorites\":[\"fps\"],\"recents\":[\"y\"]}}").unwrap();
-    std::fs::write(config("new").join("flintclient.json"), b"{\"shortcuts\":[{\"name\":\"Hub\",\"address\":\"hub.example.invalid\"}]}").unwrap();
+    std::fs::write(config("new").join("tgglauncher/layouts/pvp.json"), b"{\"schema\":1,\"id\":\"pvp\",\"name\":\"PvP\"}").unwrap();
+    std::fs::write(config("new").join("tgglauncher/layouts/mine.json"), b"{\"schema\":1,\"id\":\"mine\",\"name\":\"Older 2\"}").unwrap();
+    std::fs::write(config("new").join("tgglauncher/control-center.json"), b"{\"schema\":1,\"activeLayout\":\"pvp\",\"sounds\":{\"enabled\":false},\"library\":{\"favorites\":[\"fps\"],\"recents\":[\"y\"]}}").unwrap();
+    std::fs::write(config("new").join("tgglauncher.json"), b"{\"shortcuts\":[{\"name\":\"Hub\",\"address\":\"hub.example.invalid\"}]}").unwrap();
     exit(&state, "new");
-    let report = launch(&state, "flint2");
-    let dst = config("flint2");
-    assert_eq!(std::fs::read(dst.join("flintclient/layouts/pvp.json")).unwrap(), b"{\"schema\":1,\"id\":\"pvp\",\"name\":\"PvP\"}");
-    assert_eq!(std::fs::read(dst.join("flintclient/layouts/mine.json")).unwrap(), newer, "a newer layout stays");
-    assert!(report.deferred.contains_key("flint/layout/mine"), "{report:?}");
-    let cc: Json = serde_json::from_slice(&std::fs::read(dst.join("flintclient/control-center.json")).unwrap()).unwrap();
+    let report = launch(&state, "tggclient2");
+    let dst = config("tggclient2");
+    assert_eq!(std::fs::read(dst.join("tgglauncher/layouts/pvp.json")).unwrap(), b"{\"schema\":1,\"id\":\"pvp\",\"name\":\"PvP\"}");
+    assert_eq!(std::fs::read(dst.join("tgglauncher/layouts/mine.json")).unwrap(), newer, "a newer layout stays");
+    assert!(report.deferred.contains_key("tggclient/layout/mine"), "{report:?}");
+    let cc: Json = serde_json::from_slice(&std::fs::read(dst.join("tgglauncher/control-center.json")).unwrap()).unwrap();
     assert_eq!((cc["activeLayout"].clone(), cc["sounds"]["enabled"].clone(), cc["sounds"]["volume"].clone()), (json!("pvp"), json!(false), json!(0.2)));
     assert_eq!((cc["library"]["favorites"].clone(), cc["library"]["recents"].clone()), (json!(["fps"]), json!(["x"])), "recents are this profile's own");
-    let shortcuts: Json = serde_json::from_slice(&std::fs::read(dst.join("flintclient.json")).unwrap()).unwrap();
+    let shortcuts: Json = serde_json::from_slice(&std::fs::read(dst.join("tgglauncher.json")).unwrap()).unwrap();
     assert_eq!(shortcuts["shortcuts"][0]["name"], "Hub");
     // Without TGGClient's menu (26.2 here) the files wait instead of cluttering the profile.
     let report = launch(&state, "old");
-    assert!(!dir(&state, "old").join("config/flintclient").exists());
-    assert!(report.deferred.contains_key("flint/layout/pvp"));
+    assert!(!dir(&state, "old").join("config/tgglauncher").exists());
+    assert!(report.deferred.contains_key("tggclient/layout/pvp"));
 }
 
 #[test]
@@ -1315,7 +1315,7 @@ fn a_failed_write_puts_the_server_list_back_and_leaves_no_hotbar_behind() {
     let report = launch_with(&state, "other", &Hooks { fail_rename: Some(1), ..Hooks::default() });
     assert_eq!(report.skipped, Some("failed"));
     assert_eq!(std::fs::read(dir(&state, "other").join("servers.dat")).unwrap(), own, "put back");
-    assert!(!dir(&state, "other").join("hotbar.nbt").exists() && !files_in(&dir(&state, "other")).iter().any(|n| n.ends_with(".flint-tmp")));
+    assert!(!dir(&state, "other").join("hotbar.nbt").exists() && !files_in(&dir(&state, "other")).iter().any(|n| n.ends_with(".tggclient-tmp")));
     let backup = crate::gamesettings::backup::list(&dir(&state, "other")).into_iter().next().unwrap();
     assert!(backup.files.iter().any(|f| f.path == "servers.dat" && f.existed) && backup.files.iter().any(|f| f.path == "hotbar.nbt" && !f.existed));
     // The next launch succeeds.

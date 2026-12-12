@@ -793,7 +793,7 @@
   transition: none;
 }
 
-/* ---------- Export and import (.flintpack) ---------- */
+/* ---------- Export and import (.tggclientpack) ---------- */
 .pack-dialog {
   display: flex;
   flex-direction: column;

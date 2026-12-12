@@ -4,7 +4,7 @@
 //! An update is offered only for a build made for the profile's Minecraft version and loader, at least as
 //! stable as the installed one, and newer. Updating is one transaction: everything is planned and checked
 //! first, every new file is downloaded and verified into staging, and only then are files swapped. The file
-//! being replaced goes to `.flint-backup` as the item's `previous` (what `content_rollback` restores), and an
+//! being replaced goes to `.tggclient-backup` as the item's `previous` (what `content_rollback` restores), and an
 //! item whose swap fails gets its old file back, so no item is ever left without a version that worked.
 
 use super::*;
@@ -897,7 +897,7 @@ async fn apply(state: &AppState, io: &(impl Catalog + Transfer), profile_id: &st
     }
 
     // 3. Download every new file into staging, each checked against its published hash.
-    let staging = Staging(state.paths.profile_dir(profile_id).join(format!(".flint-staging-update-{}", random_hex(4))));
+    let staging = Staging(state.paths.profile_dir(profile_id).join(format!(".tggclient-staging-update-{}", random_hex(4))));
     std::fs::create_dir_all(&staging.0).map_err(err("Could not prepare the download"))?;
     let wanted = |swaps: &[Swap], added: &Added| added.for_swaps.iter().any(|&i| swaps[i].failed.is_none());
     let count = swaps.iter().filter(|s| s.failed.is_none()).count() + adds.iter().filter(|a| wanted(&swaps, a)).count();
@@ -1106,7 +1106,7 @@ fn swap_in(io: &impl Transfer, dir: &Path, backups: &Path, manifest: &[ContentEn
     io.place(&original, &backup).map_err(err("Couldn't move the current file aside"))?;
     let restore = |reason: String| match io.place(&backup, &original) {
         Ok(()) => reason,
-        Err(e) => format!("{reason}. The current file couldn't be put back ({e}); it's kept in the profile's .flint-backup folder."),
+        Err(e) => format!("{reason}. The current file couldn't be put back ({e}); it's kept in the profile's .tggclient-backup folder."),
     };
     let target = dir.join(if disabled { format!("{}{DISABLED}", new.file_name) } else { new.file_name.clone() });
     let mut aside = None;
@@ -1512,7 +1512,7 @@ mod tests {
     }
 
     fn no_staging_left(state: &AppState) -> bool {
-        std::fs::read_dir(state.paths.profile_dir(PROFILE)).unwrap().flatten().all(|e| !e.file_name().to_string_lossy().starts_with(".flint-staging"))
+        std::fs::read_dir(state.paths.profile_dir(PROFILE)).unwrap().flatten().all(|e| !e.file_name().to_string_lossy().starts_with(".tggclient-staging"))
     }
 
     #[test]
@@ -1915,7 +1915,7 @@ mod tests {
         // Data packs of two worlds share one backup folder; their records are only saved after both are swapped.
         let dir = TestDir::new();
         let fake = catalog();
-        let backups = dir.0.join(".flint-backup/datapack");
+        let backups = dir.0.join(".tggclient-backup/datapack");
         let mut kept = HashSet::new();
         let mut swap_in_world = |world: &str, old: &[u8]| {
             let packs = dir.0.join("saves").join(world).join("datapacks");
@@ -1950,11 +1950,11 @@ mod tests {
         assert!(result["updated"].as_array().unwrap().is_empty(), "{result}");
         assert_eq!(std::fs::read(mods.join(file_of(&fake, "F1"))).unwrap(), b"mine", "the hand-added jar is back in place");
         assert_eq!(std::fs::read(mods.join(file_of(&fake, "Z1"))).unwrap(), b"Z1");
-        assert!(!mods.join(".flint-replaced").join(file_of(&fake, "F1")).exists());
+        assert!(!mods.join(".tggclient-replaced").join(file_of(&fake, "F1")).exists());
     }
 
     #[test]
-    fn pins_are_kept_for_flints_files_and_hand_added_ones() {
+    fn pins_are_kept_for_tggclients_files_and_hand_added_ones() {
         let dir = TestDir::new();
         let fake = catalog();
         let (state, _) = profile_with_mods(&dir, &fake);

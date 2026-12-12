@@ -25,7 +25,7 @@ class HudStyleTest {
 	private static final List<Appearance> MODULES = List.of(Appearance.INHERIT, Appearance.INHERIT.withTheme(HudThemeId.MINIMAL),
 		Appearance.INHERIT.withTheme(HudThemeId.CLASSIC).withBackgroundOpacity(85), Appearance.INHERIT.withBackground(true),
 		Appearance.INHERIT.withBackground(false).withPadding(8), Appearance.INHERIT.withTextColor(HudColor.ROSE).withShowLabel(false),
-		Appearance.INHERIT.withTextColor(HudColor.DEFAULT).withTheme(HudThemeId.FLINT), Appearance.INHERIT.withAccentColor(HudColor.SKY),
+		Appearance.INHERIT.withTextColor(HudColor.DEFAULT).withTheme(HudThemeId.TGGCLIENT), Appearance.INHERIT.withAccentColor(HudColor.SKY),
 		Appearance.INHERIT.withAccentColor(HudColor.DEFAULT).withTheme(HudThemeId.MINIMAL));
 
 	@Test
@@ -72,7 +72,7 @@ class HudStyleTest {
 	@Test
 	void theAccentTintsLabelsInEveryStyleAndDefaultKeepsEachStylesOwn() {
 		HudStyle style = new HudStyle();
-		style.set(HudThemeId.FLINT, HudColor.DEFAULT, true, 70, 3, true, 1.0F, 2);
+		style.set(HudThemeId.TGGCLIENT, HudColor.DEFAULT, true, 70, 3, true, 1.0F, 2);
 		assertEquals(Tokens.ACCENT_TEXT, style.label, "TGGClient's ember");
 		assertEquals(Tokens.ACCENT, style.accent);
 		style.set(HudThemeId.CLASSIC, HudColor.DEFAULT, true, 40, 3, true, 1.0F, 2);
@@ -105,7 +105,7 @@ class HudStyleTest {
 		for (int i = 0; i < ScaleSteps.count(); i++) {
 			float step = ScaleSteps.step(i);
 			for (int guiScale = 1; guiScale <= 6; guiScale++) {
-				style.set(HudThemeId.FLINT, HudColor.DEFAULT, true, 70, 3, true, step, guiScale);
+				style.set(HudThemeId.TGGCLIENT, HudColor.DEFAULT, true, 70, 3, true, step, guiScale);
 				assertEquals(Math.round(7 * (step * guiScale)), style.lineH);
 				assertEquals(guiScale, style.textScale, "TGGClient text is rasterised for the pixel scale, sized by the step");
 				style.set(HudThemeId.CLASSIC, HudColor.DEFAULT, true, 40, 3, true, step, guiScale);
@@ -119,7 +119,7 @@ class HudStyleTest {
 	@Test
 	void shadowsFollowEachStyle() {
 		HudStyle style = new HudStyle();
-		style.set(HudThemeId.FLINT, HudColor.DEFAULT, true, 70, 3, true, 1.0F, 2);
+		style.set(HudThemeId.TGGCLIENT, HudColor.DEFAULT, true, 70, 3, true, 1.0F, 2);
 		assertEquals(0, style.shadowFor(0xFFFFFFFF), "TGGClient has its panel instead");
 		style.set(HudThemeId.CLASSIC, HudColor.DEFAULT, true, 40, 3, true, 1.0F, 2);
 		assertEquals(0xFF3F3F3F, style.shadowFor(0xFFFFFFFF), "Minecraft's: a quarter of the colour");

@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(RenderSystem.class)
 abstract class FrameStampMixin {
 	@Inject(method = "flipFrame(J)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/glfw/GLFW;glfwSwapBuffers(J)V", remap = false))
-	private static void flintqa$beforePresent(long window, CallbackInfo ci) {
+	private static void tggclientqa$beforePresent(long window, CallbackInfo ci) {
 		if (!QaStamp.active()) {
 			return;
 		}
@@ -55,7 +55,7 @@ abstract class FrameStampMixin {
 	}
 
 	@Inject(method = "flipFrame(J)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/glfw/GLFW;glfwSwapBuffers(J)V", shift = At.Shift.AFTER, remap = false))
-	private static void flintqa$afterPresent(long window, CallbackInfo ci) {
+	private static void tggclientqa$afterPresent(long window, CallbackInfo ci) {
 		QaStamp.afterPresent();
 	}
 }

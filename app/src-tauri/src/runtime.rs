@@ -6,7 +6,7 @@
 //!
 //! The file is TGGClient's own: it never appears in the profile's content list, and Settings → "TGGClient main
 //! menu in Minecraft" decides whether it is installed. Wherever it is installed, each launch also
-//! writes its config (`config/flint-performance.json`, see perfcore.rs) beside it.
+//! writes its config (`config/tggclient-performance.json`, see perfcore.rs) beside it.
 
 use crate::core::*;
 use crate::data::Profile;
@@ -18,10 +18,10 @@ use std::sync::{Mutex, OnceLock};
 /// The jars built by `game-runtime/`, one per Minecraft line (build.rs's RUNTIME_LINES), each with its entries stored
 /// uncompressed and packed by build.rs into one "large window" brotli stream, each file the lines share in it once
 /// (runtime_pack.rs): the nine jars take well under a sixth of the size of Gradle's jars in the app.
-static PACKED: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/flint-runtimes.br"));
+static PACKED: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/tggclient-runtimes.br"));
 
 /// What [PACKED] holds, in stream order: each line, its jar's size (0 when the app was compiled without it) and SHA-256.
-const PACKED_LINES: &[(&str, usize, [u8; 32])] = include!(concat!(env!("OUT_DIR"), "/flint-runtimes.rs"));
+const PACKED_LINES: &[(&str, usize, [u8; 32])] = include!(concat!(env!("OUT_DIR"), "/tggclient-runtimes.rs"));
 
 /// Each line's jar, unpacked the first time a launch needs it and kept for the rest of this run (in practice the one or
 /// two lines a player starts, about 10 MB each).
@@ -36,7 +36,7 @@ fn embedded(line: &str) -> &'static [u8] {
         // Checked when the app was built (build.rs unpacks the stream) and by the tests; a copy of TGGClient damaged on disk
         // is the only way here, and that line then counts as missing (the launch stops with a message).
         unpack(index).unwrap_or_else(|error| {
-            eprintln!("[flint] the in-game runtime for Minecraft {line} didn't unpack: {error}");
+            eprintln!("[tggclient] the in-game runtime for Minecraft {line} didn't unpack: {error}");
             &[]
         })
     })
@@ -58,9 +58,9 @@ fn unpack(index: usize) -> Result<&'static [u8], String> {
 }
 
 /// The runtime's file in a profile's `mods` folder (whichever line's jar it is).
-pub const FILE_NAME: &str = "flint-runtime.jar";
+pub const FILE_NAME: &str = "tggclient-runtime.jar";
 
-const RUNTIME_RELEASES: &str = "https://github.com/ShadowGamerIND37/Flint-Client/releases/download";
+const RUNTIME_RELEASES: &str = "https://github.com/ShadowGamerIND37/TGGClient/releases/download";
 const RUNTIME_MAX_BYTES: u64 = 64 * 1024 * 1024;
 const RUNTIME_MANIFEST_MAX_BYTES: usize = 64 * 1024;
 
@@ -636,7 +636,7 @@ mod tests {
     }
 
     #[test]
-    fn every_version_keeps_the_official_launchers_java_but_1_8_9_with_flint_which_needs_21() {
+    fn every_version_keeps_the_official_launchers_java_but_1_8_9_with_tggclient_which_needs_21() {
         let java21 = Some(JavaChoice { component: "java-runtime-delta", major: 21, minimum: 21, fallback: "java-runtime-delta" });
         assert_eq!(java_override(true, &profile("1.8.9", "fabric")), java21, "1.8.9 with TGGClient's runtime: Mojang's Java 21");
         for version in ["1.8.9", "1.19", "1.19.2", "1.21.1", "1.21.10", "1.21.11"] {
@@ -667,7 +667,7 @@ mod tests {
 
     #[test]
     fn the_jar_is_installed_updated_and_removed() {
-        let dir = std::env::temp_dir().join(format!("flint-runtime-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tggclient-runtime-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let target = dir.join(FILE_NAME);
 

@@ -19,7 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Layout profiles, one file each in {@code config/flintclient/layouts/<id>.json} (see {@link LayoutCodec}).
+ * Layout profiles, one file each in {@code config/tgglauncher/layouts/<id>.json} (see {@link LayoutCodec}).
  * All files are read once, on first use (or by {@link #load()}, which the Control Center calls at client start
  * so the first HUD frame doesn't). When there are none, an in-memory layout called "Default" with no modules
  * on is used; it becomes a file only once it is changed.
@@ -142,7 +142,7 @@ public final class LayoutStore {
 			Layout layout = entry.layout;
 			HudThemeId theme = layout == null ? Appearance.DEFAULTS.theme() : layout.appearance().theme();
 			rows.add(new LayoutInfo(entry.id, entry.name(), entry.modifiedMillis, layout == null ? 0 : layout.enabledCount(),
-				theme == null ? HudThemeId.FLINT : theme, entry == current, layout == null, entry.store.readOnly(),
+				theme == null ? HudThemeId.TGGCLIENT : theme, entry == current, layout == null, entry.store.readOnly(),
 				layout == null ? noticeOrDamaged(entry) : entry.store.notice()));
 		}
 		return rows;

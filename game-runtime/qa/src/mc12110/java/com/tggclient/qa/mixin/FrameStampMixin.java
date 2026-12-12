@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(RenderSystem.class)
 abstract class FrameStampMixin {
 	@Inject(method = "flipFrame(Lcom/mojang/blaze3d/platform/Window;Lcom/mojang/blaze3d/TracyFrameCapture;)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/glfw/GLFW;glfwSwapBuffers(J)V", remap = false))
-	private static void flintqa$beforePresent(com.mojang.blaze3d.platform.Window window, com.mojang.blaze3d.TracyFrameCapture tracy, CallbackInfo ci) {
+	private static void tggclientqa$beforePresent(com.mojang.blaze3d.platform.Window window, com.mojang.blaze3d.TracyFrameCapture tracy, CallbackInfo ci) {
 		if (!QaStamp.active()) {
 			return;
 		}
@@ -55,7 +55,7 @@ abstract class FrameStampMixin {
 	}
 
 	@Inject(method = "flipFrame(Lcom/mojang/blaze3d/platform/Window;Lcom/mojang/blaze3d/TracyFrameCapture;)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/glfw/GLFW;glfwSwapBuffers(J)V", shift = At.Shift.AFTER, remap = false))
-	private static void flintqa$afterPresent(com.mojang.blaze3d.platform.Window window, com.mojang.blaze3d.TracyFrameCapture tracy, CallbackInfo ci) {
+	private static void tggclientqa$afterPresent(com.mojang.blaze3d.platform.Window window, com.mojang.blaze3d.TracyFrameCapture tracy, CallbackInfo ci) {
 		QaStamp.afterPresent();
 	}
 }

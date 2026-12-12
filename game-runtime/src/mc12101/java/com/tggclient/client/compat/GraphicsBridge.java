@@ -93,7 +93,7 @@ public interface GraphicsBridge {
 	 * A scissor rectangle in GUI units mapped through the current pose (26.x's enableScissor does that; 1.21.1's takes the
 	 * rectangle as given): the smallest whole-unit box around the moved corners.
 	 */
-	default void flintScissor(int x0, int y0, int x1, int y1) {
+	default void tggclientScissor(int x0, int y0, int x1, int y1) {
 		Matrix4f pose = self().pose().last().pose();
 		Vector3f a = pose.transformPosition(x0, y0, 0, new Vector3f());
 		Vector3f b = pose.transformPosition(x1, y1, 0, new Vector3f());

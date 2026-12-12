@@ -11,14 +11,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Minecraft.class)
 abstract class MinecraftMixin {
 	@Inject(method = "tick()V", at = @At("HEAD"), require = 1)
-	private void flintbench$tickStart(CallbackInfo ci) {
+	private void tggclientbench$tickStart(CallbackInfo ci) {
 		if (TGGBench.ENABLED) {
 			TGGBench.onTickStart();
 		}
 	}
 
 	@Inject(method = "tick()V", at = @At("TAIL"), require = 1)
-	private void flintbench$tickEnd(CallbackInfo ci) {
+	private void tggclientbench$tickEnd(CallbackInfo ci) {
 		if (TGGBench.ENABLED) {
 			TGGBench.onTickEnd((Minecraft) (Object) this);
 		}

@@ -3,7 +3,7 @@
 // Each public release carries it as an asset, and promote-update.yml copies it to the fixed `site-data` release:
 // https://github.com/<repo>/releases/download/site-data/release-notes.json.
 //
-//   node scripts/release-notes-feed.mjs --repo IconicDemon/Flint-Client --version 1.0.0 --out dist/release-notes.json [--dist dist]
+//   node scripts/release-notes-feed.mjs --repo ShadowGamerIND37/TGGClient --version 1.0.0 --out dist/release-notes.json [--dist dist]
 //
 // Schema 1 (agreed with the site): { schema, generated_at, versions: [{ version, date (YYYY-MM-DD), title, summary, points,
 // sections?: [{heading, points}], release_url, page_url, downloads? }] }, newest first, plain text only. `page_url` is the
@@ -55,11 +55,11 @@ const base = `https://github.com/${repo}/releases`;
 const pageUrl = (v) => `https://github.com/${repo}/releases/tag/v${v}`;
 /** The files the release publishes per platform (as release.yml collects them), by folder under --dist. */
 const installers = (v) => ({
-  windows: ["windows", `Flint_Client_${v}_x64-setup.exe`],
-  mac_apple: ["macos", `flintclient-v${v}.dmg`],
-  mac_intel: ["macos-intel", `flintclient-v${v}-intel.dmg`],
-  linux_appimage: ["linux", `Flint_Client_${v}_amd64.AppImage`],
-  linux_deb: ["linux", `Flint_Client_${v}_amd64.deb`],
+  windows: ["windows", `TGGClient_${v}_x64-setup.exe`],
+  mac_apple: ["macos", `tgglauncher-v${v}.dmg`],
+  mac_intel: ["macos-intel", `tgglauncher-v${v}-intel.dmg`],
+  linux_appimage: ["linux", `TGGClient_${v}_amd64.AppImage`],
+  linux_deb: ["linux", `TGGClient_${v}_amd64.deb`],
 });
 function downloads(v) {
   const found = {};

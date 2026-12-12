@@ -261,7 +261,7 @@ public final class Mc263Nametags {
 		try {
 			Minecraft mc = Minecraft.getInstance();
 			TGGPlayers.Tag tag = mc.player != null && player.equals(mc.player.getUUID()) ? TGGPlayers.worn() : TGGPlayers.tag(player);
-			if (tag == null || !com.tggclient.client.control.ControlState.settings().gameBool(com.tggclient.client.control.model.GameOptions.FLINT_BADGE)) {
+			if (tag == null || !com.tggclient.client.control.ControlState.settings().gameBool(com.tggclient.client.control.model.GameOptions.TGGCLIENT_BADGE)) {
 				return name;
 			}
 			return Component.empty().append(MARKS[tag.ordinal()]).append(" ").append(name);

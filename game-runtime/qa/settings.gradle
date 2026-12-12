@@ -1,4 +1,4 @@
-// Standalone build for the flintqa test-tour mod (a dev-only QA driver, never shipped in the app).
+// Standalone build for the tggclientqa test-tour mod (a dev-only QA driver, never shipped in the app).
 // Build from game-runtime with: ./gradlew -p qa build
 pluginManagement {
 	repositories {
@@ -11,4 +11,4 @@ pluginManagement {
 	}
 }
 
-rootProject.name = 'flint-qa'
+rootProject.name = 'tggclient-qa'

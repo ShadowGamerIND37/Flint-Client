@@ -110,7 +110,7 @@
   size-adjust: 90%;
 }
 /* Grenze Gotisch (the Gothic font setting): Omnibus-Type's condensed gothic display family, a premium "banger" that keeps a
-   full legible lowercase. The game reads the same face from the shared flintclient/font/grenzegotisch.ttf. */
+   full legible lowercase. The game reads the same face from the shared tgglauncher/font/grenzegotisch.ttf. */
 @font-face {
   font-family: "Grenze Gotisch";
   src: url("../assets/fonts/GrenzeGotisch-Variable.ttf") format("truetype");

@@ -11,7 +11,7 @@ import org.lwjgl.system.MemoryUtil;
 
 /**
  * A texture TGGClient made and {@link Frame#blit draws} from: the mask atlas, a card picture. Made from ARGB pixels; registered
- * with Minecraft's texture manager under {@code flintclient:<path>} (one registered under the same path is replaced), and
+ * with Minecraft's texture manager under {@code tgglauncher:<path>} (one registered under the same path is replaced), and
  * freed with {@link #release}. One made by {@link #upload} can have a rectangle at its top left rewritten
  * ({@link #writeTopLeft}: an animated cape's frames). Platform class (see {@link Clock}). Render thread.
  */
@@ -275,7 +275,7 @@ public final class Texture {
 	}
 
 	/**
-	 * A picture bundled in TGGClient's jar at {@code assets/flintclient/<path>}, which Minecraft's texture manager loads the first
+	 * A picture bundled in TGGClient's jar at {@code assets/tgglauncher/<path>}, which Minecraft's texture manager loads the first
 	 * time it is drawn (its {@code .mcmeta} says how it is sampled); null when this jar doesn't carry it.
 	 */
 	public static @Nullable Texture bundled(String path) {
@@ -288,7 +288,7 @@ public final class Texture {
 	}
 
 	/**
-	 * A {@code width × height} texture of {@code argb} pixels (row by row), uploaded and registered as {@code flintclient:<path>};
+	 * A {@code width × height} texture of {@code argb} pixels (row by row), uploaded and registered as {@code tgglauncher:<path>};
 	 * {@code smooth} samples it with linear filtering, clamped at its edges (a picture drawn a little larger or smaller than
 	 * its size), otherwise nearest.
 	 */
@@ -313,7 +313,7 @@ public final class Texture {
 
 	/**
 	 * A {@code width × height} texture of {@code pixels} already in {@link #WRITE_LAYOUT} (row by row), registered as
-	 * {@code flintclient:<path>} and sampled as they are: one copy and one upload, and no CPU copy kept, for a picture that is
+	 * {@code tgglauncher:<path>} and sampled as they are: one copy and one upload, and no CPU copy kept, for a picture that is
 	 * never written again (a Cosmetics tile's picture, an animated cape's frames side by side).
 	 */
 	public static Texture uploadFixed(String path, int width, int height, int[] pixels) {

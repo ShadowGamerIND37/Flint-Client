@@ -158,7 +158,7 @@ function fixtures(mc) {
 		packs["TGG Client Green Shader.zip"] = shader("0.4, 1.0, 0.4");
 		packs["TGG Client QA Data.zip"] = {
 			"pack.mcmeta": packMeta(mc, "TGG Client QA: one function", true),
-			"data/flint_qa/function/hello.mcfunction": "say TGG Client live data pack loaded\n",
+			"data/tggclient_qa/function/hello.mcfunction": "say TGG Client live data pack loaded\n",
 		};
 	}
 	for (const [zip, files] of Object.entries(packs)) {
@@ -167,7 +167,7 @@ function fixtures(mc) {
 	}
 	fs.rmSync(work, { recursive: true, force: true });
 	// A mod: the launcher refuses it while the game runs, before it is moved anywhere.
-	fs.writeFileSync(path.join(out, "flint-qa-mod.jar"), "not a real mod");
+	fs.writeFileSync(path.join(out, "tggclient-qa-mod.jar"), "not a real mod");
 	log(`fixtures for ${mc} in ${out}`);
 	return out;
 }
@@ -184,7 +184,7 @@ function plan(fx) {
 		"rp-remove": [{ action: "remove", kind: "resourcepack", file: "TGG Client Blue Stone.zip" }],
 		"shader-on": [{ action: "install", kind: "shader", file: f("TGG Client Tint Shader.zip"), title: "TGG Client Tint Shader", enable: true }],
 		"shader-listed": [{ action: "install", kind: "shader", file: f("TGG Client Green Shader.zip"), title: "TGG Client Green Shader", enable: false }],
-		"mod-blocked": [{ action: "install", kind: "mod", file: f("flint-qa-mod.jar"), title: "QA Mod", enable: true }],
+		"mod-blocked": [{ action: "install", kind: "mod", file: f("tggclient-qa-mod.jar"), title: "QA Mod", enable: true }],
 		datapack: [{ action: "install", kind: "datapack", file: f("TGG Client QA Data.zip"), title: "TGG Client QA Data", world: "LivePacks", enable: true }],
 	};
 }
@@ -193,14 +193,14 @@ function plan(fx) {
 function launcherChange(root, profile, step) {
 	const env = {
 		...process.env,
-		FLINT_QA_ROOT: root,
-		FLINT_QA_PROFILE: profile,
-		FLINT_QA_ACTION: step.action,
-		FLINT_QA_KIND: step.kind,
-		FLINT_QA_FILE: step.file,
-		FLINT_QA_TITLE: step.title ?? "",
-		FLINT_QA_ENABLE: String(step.enable ?? true),
-		FLINT_QA_WORLD: step.world ?? "",
+		TGGCLIENT_QA_ROOT: root,
+		TGGCLIENT_QA_PROFILE: profile,
+		TGGCLIENT_QA_ACTION: step.action,
+		TGGCLIENT_QA_KIND: step.kind,
+		TGGCLIENT_QA_FILE: step.file,
+		TGGCLIENT_QA_TITLE: step.title ?? "",
+		TGGCLIENT_QA_ENABLE: String(step.enable ?? true),
+		TGGCLIENT_QA_WORLD: step.world ?? "",
 	};
 	const r = spawnSync("cargo", ["test", "--lib", "-q", "content::tests::qa_live_pack_change", "--", "--ignored", "--exact", "--nocapture"], {
 		cwd: path.join(REPO, "app", "src-tauri"),
@@ -313,8 +313,8 @@ async function main() {
 		releaseLock();
 	}
 	// What the launcher wrote for the game, for the record.
-	const handoff = path.join(game, ".flint-packs.json");
-	if (fs.existsSync(handoff)) fs.copyFileSync(handoff, path.join(out, "flint-packs.json"));
+	const handoff = path.join(game, ".tggclient-packs.json");
+	if (fs.existsSync(handoff)) fs.copyFileSync(handoff, path.join(out, "tggclient-packs.json"));
 	log(`runner exited ${exited}; launcher steps: ${driverLog.length}`);
 	process.exit(exited);
 }

@@ -16,7 +16,7 @@ public final class UtilitiesScreen extends TGGPageScreen {
 	private static final int GAP = 4;
 
 	public UtilitiesScreen(Screen parent) {
-		super(parent, Component.translatable("flintclient.menu.utilities"));
+		super(parent, Component.translatable("tgglauncher.menu.utilities"));
 	}
 
 	@Override
@@ -25,15 +25,15 @@ public final class UtilitiesScreen extends TGGPageScreen {
 		java.util.List<Row> list = new java.util.ArrayList<>();
 		// No Library row (owner round 6): the Library has its own icon on the main menu's top row.
 		Row[] fixed = {
-			new Row("flintclient.utilities.language", Icon.GLOBE, () -> minecraft.gui.setScreen(new LanguageSelectScreen(this, minecraft.options, minecraft.getLanguageManager()))),
-			new Row("flintclient.utilities.accessibility", Icon.ACCESSIBILITY, () -> minecraft.gui.setScreen(new AccessibilityOptionsScreen(this, minecraft.options))),
+			new Row("tgglauncher.utilities.language", Icon.GLOBE, () -> minecraft.gui.setScreen(new LanguageSelectScreen(this, minecraft.options, minecraft.getLanguageManager()))),
+			new Row("tgglauncher.utilities.accessibility", Icon.ACCESSIBILITY, () -> minecraft.gui.setScreen(new AccessibilityOptionsScreen(this, minecraft.options))),
 			// The main menu's part sizes, shown live on the menu this page was opened from.
-			new Row("flintclient.utilities.menuSizes", Icon.EXPAND,
+			new Row("tgglauncher.utilities.menuSizes", Icon.EXPAND,
 				() -> minecraft.gui.setScreen(new MenuSizesScreen(this, parent instanceof TGGTitleScreen menu ? menu : null))),
-			new Row("flintclient.utilities.gameFolder", Icon.FOLDER, () -> open(game)),
-			new Row("flintclient.utilities.modsFolder", Icon.FOLDER, () -> open(game.resolve("mods"))),
-			new Row("flintclient.utilities.packsFolder", Icon.LAYERS, () -> open(minecraft.getResourcePackDirectory())),
-			new Row("flintclient.utilities.credits", Icon.SPARK, () -> minecraft.gui.setScreen(new TGGCreditsScreen(this))),
+			new Row("tgglauncher.utilities.gameFolder", Icon.FOLDER, () -> open(game)),
+			new Row("tgglauncher.utilities.modsFolder", Icon.FOLDER, () -> open(game.resolve("mods"))),
+			new Row("tgglauncher.utilities.packsFolder", Icon.LAYERS, () -> open(minecraft.getResourcePackDirectory())),
+			new Row("tgglauncher.utilities.credits", Icon.SPARK, () -> minecraft.gui.setScreen(new TGGCreditsScreen(this))),
 		};
 		list.addAll(java.util.List.of(fixed));
 		Row[] rows = list.toArray(new Row[0]);

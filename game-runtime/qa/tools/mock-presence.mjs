@@ -1,5 +1,5 @@
-// Dev-only: a stand-in for TGG Client presence (Backend migration 20261031005000_flint_presence) on this computer, for checking TGG Client
-// marks over other players in a real game without TGG Client's servers or any account. It answers flint_presence_lookup exactly as
+// Dev-only: a stand-in for TGG Client presence (Backend migration 20261031005000_tggclient_presence) on this computer, for checking TGG Client
+// marks over other players in a real game without TGG Client's servers or any account. It answers tggclient_presence_lookup exactly as
 // the services do ({"<uuid>": "<mark>"} for the players asked about that are "on TGG Client"; Backend presence_tag) and logs every
 // request's UUIDs, so a tour shows who the game asks about. Every sign-in is refused as "rate_limited" (the game backs off and
 // never contacts Mojang), every other function answers {"ok": true}.
@@ -7,7 +7,7 @@
 // usage: node qa/tools/mock-presence.mjs [--port 8788] [--tags UUID=MARK,UUID=MARK] [--log FILE] [--busy-after N]
 //
 // - Listens on 127.0.0.1 only. The game reaches it only from a QA-only build made with
-//   FLINT_SUPABASE_URL=http://127.0.0.1:8788 FLINT_SUPABASE_ANON_KEY=flint-qa-stub (flint-services.gradle allows loopback
+//   TGGCLIENT_SUPABASE_URL=http://127.0.0.1:8788 TGGCLIENT_SUPABASE_ANON_KEY=tggclient-qa-stub (tggclient-services.gradle allows loopback
 //   http); never ship such a build. Services on loopback are asked about offline-mode UUIDs too (PresenceTargets).
 // - --tags: who is "on TGG Client", with their marks (default, content_creator, staff, developer, co_owner, owner).
 // - --log: one JSON line per request ({at, fn, uuids, answered}) appended to FILE as well as printed.
@@ -53,7 +53,7 @@ const server = http.createServer((req, res) => {
 		}
 		let status = 200;
 		let answer;
-		if (fn === "flint_presence_lookup") {
+		if (fn === "tggclient_presence_lookup") {
 			lookups++;
 			const asked = Array.isArray(parsed.p_uuids) ? parsed.p_uuids.map((u) => String(u).toLowerCase()) : [];
 			if (busyAfter > 0 && lookups >= busyAfter) {
@@ -64,7 +64,7 @@ const server = http.createServer((req, res) => {
 				for (const uuid of asked.slice(0, 200)) if (tags.has(uuid)) answer[uuid] = tags.get(uuid);
 			}
 			record({ fn, n: lookups, uuids: asked, answered: answer });
-		} else if (fn === "flint_signin_challenge") {
+		} else if (fn === "tggclient_signin_challenge") {
 			answer = { ok: false, error: "rate_limited" };
 			record({ fn });
 		} else {

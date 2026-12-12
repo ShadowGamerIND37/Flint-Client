@@ -13,11 +13,11 @@ import org.jspecify.annotations.Nullable;
 /**
  * Minecraft 1.21.1 (its PlayerSkin names textures by their path). A tour's own look for the QA player (offline, so it has only
  * a default skin and no cape): a built-in skin texture, its model and a cape texture, from
- * {@code call com.tggclient.qa.QaSkin.set entity/player/wide/steve wide flintqa:qa_cape} ("none" for no cape) until
+ * {@code call com.tggclient.qa.QaSkin.set entity/player/wide/steve wide tggclientqa:qa_cape} ("none" for no cape) until
  * {@code clear}. The test cape ships in this jar. Dev-only, like the rest of this mod.
  */
 public final class QaSkin {
-	private static final ResourceLocation CAPE = ResourceLocation.fromNamespaceAndPath("flintqa", "qa_cape");
+	private static final ResourceLocation CAPE = ResourceLocation.fromNamespaceAndPath("tggclientqa", "qa_cape");
 	private static volatile @Nullable PlayerSkin skin;
 
 	private QaSkin() {
@@ -28,10 +28,10 @@ public final class QaSkin {
 		return id.withPath(path -> "textures/" + path + ".png");
 	}
 
-	/** Registers the test cape ({@code flintqa:qa_cape}) with the game's textures. Client thread. */
+	/** Registers the test cape ({@code tggclientqa:qa_cape}) with the game's textures. Client thread. */
 	public static String loadCape() {
 		ResourceLocation path = texturePath(CAPE);
-		try (InputStream in = QaSkin.class.getResourceAsStream("/assets/flintqa/textures/qa_cape.png")) {
+		try (InputStream in = QaSkin.class.getResourceAsStream("/assets/tggclientqa/textures/qa_cape.png")) {
 			if (in == null) {
 				return "no cape in the QA jar";
 			}

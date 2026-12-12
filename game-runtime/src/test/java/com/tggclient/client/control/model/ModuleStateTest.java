@@ -129,10 +129,10 @@ class ModuleStateTest {
 		assertEquals(0, appearance.padding());
 		assertNull(Appearance.DEFAULTS.backgroundOpacity(), "the style decides");
 		assertEquals(3, Appearance.DEFAULTS.padding());
-		assertEquals(HudThemeId.FLINT, Appearance.DEFAULTS.theme());
+		assertEquals(HudThemeId.TGGCLIENT, Appearance.DEFAULTS.theme());
 		assertEquals(HudColor.DEFAULT, Appearance.DEFAULTS.textColor());
 		assertNull(Appearance.DEFAULTS.background(), "the style decides");
-		assertEquals(70, HudThemeId.FLINT.defaultBackgroundOpacity());
+		assertEquals(70, HudThemeId.TGGCLIENT.defaultBackgroundOpacity());
 		assertEquals(40, HudThemeId.CLASSIC.defaultBackgroundOpacity(), "like Minecraft's chat background");
 		assertFalse(HudThemeId.MINIMAL.defaultBackground(), "Minimal has no panel");
 	}

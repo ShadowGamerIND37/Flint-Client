@@ -1,17 +1,17 @@
-//! The launcher → game Store handoff (docs/STORE-INTEGRATION.md): a small file, `.flint-store.json`, in the profile folder
+//! The launcher → game Store handoff (docs/STORE-INTEGRATION.md): a small file, `.tggclient-store.json`, in the profile folder
 //! (the game directory) that says which TGGClient Store the launcher uses and when the player last changed what they wear
 //! through the launcher. The game reads it to fetch **public** equipped cosmetics from that Store
 //! (`/api/v1/players/cosmetics/?uuids=`) and to refetch its own after a change. It carries no token, no account and
 //! nothing private: the game never needs the Store session.
 //!
-//! Like TGGClient's other per-machine files in a profile (`.flint-identified.json`), a dot file at the top of the folder is never
-//! exported in a `.flintpack`, copied by Auto Sync or duplicated with a profile.
+//! Like TGGClient's other per-machine files in a profile (`.tggclient-identified.json`), a dot file at the top of the folder is never
+//! exported in a `.tggclientpack`, copied by Auto Sync or duplicated with a profile.
 use super::{now_millis, CONTRACT_VERSION};
 use crate::core::*;
 use serde::Serialize;
 use std::sync::atomic::Ordering;
 
-pub const FILE: &str = ".flint-store.json";
+pub const FILE: &str = ".tggclient-store.json";
 /// The version of this file's layout. A game that doesn't know it ignores the file.
 pub const SCHEMA: u32 = 1;
 
@@ -95,7 +95,7 @@ pub fn equip_changed(state: &AppState) {
     let running: Vec<String> = state.running.lock().unwrap().keys().cloned().collect();
     for id in running {
         if let Err(error) = write(state, &id) {
-            eprintln!("[flint] couldn't tell a running game about a Store change: {error}");
+            eprintln!("[tggclient] couldn't tell a running game about a Store change: {error}");
         }
     }
 }

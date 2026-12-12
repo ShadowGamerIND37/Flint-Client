@@ -13,7 +13,7 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
 /**
- * The mod cards' pictures, TGGClient's own ({@code assets/flintclient/textures/mods/<key>.png}, white masks): trimmed to their art,
+ * The mod cards' pictures, TGGClient's own ({@code assets/tgglauncher/textures/mods/<key>.png}, white masks): trimmed to their art,
  * fitted into the box they're shown in keeping their shape, and scaled once for that size by averaging the pixels each new
  * one covers, so they stay crisp at any window size. Tinted when drawn: grey while a mod is off, white while it's on.
  * Render thread.
@@ -127,7 +127,7 @@ public final class Pictures {
 			return ARTS.get(file);
 		}
 		Art art = null;
-		try (InputStream in = Pictures.class.getResourceAsStream("/assets/flintclient/textures/mods/" + file + ".png")) {
+		try (InputStream in = Pictures.class.getResourceAsStream("/assets/tgglauncher/textures/mods/" + file + ".png")) {
 			if (in != null) {
 				BufferedImage image = ImageIO.read(in);
 				int w = image.getWidth();
@@ -239,7 +239,7 @@ public final class Pictures {
 			return PICTURES.get(key);
 		}
 		Picture p = null;
-		try (InputStream in = Pictures.class.getResourceAsStream("/assets/flintclient/textures/mods/" + key + ".png")) {
+		try (InputStream in = Pictures.class.getResourceAsStream("/assets/tgglauncher/textures/mods/" + key + ".png")) {
 			if (in != null) {
 				p = trim(ImageIO.read(in));
 			}

@@ -97,7 +97,7 @@ public final class Cosmetics189 {
 			if (s != null) {
 				s.clear();
 			}
-			Path cache = Minecraft.getInstance().gameDir.toPath().resolve("flint").resolve("cache").resolve("cosmetics3d");
+			Path cache = Minecraft.getInstance().gameDir.toPath().resolve("tggclient").resolve("cache").resolve("cosmetics3d");
 			s = new ModelCosmetics<>(capes.client(), cache, TEXTURES, ModelCosmetics.loaderThread());
 			s.allowLocal(DevCosmetics.root());
 			if (capes.cache() != null) {

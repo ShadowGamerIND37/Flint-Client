@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LevelRenderer.class)
 abstract class OutlineChainMixin {
 	@Unique
-	private static final ResourceLocation FLINT$VANILLA = new ResourceLocation("entity_outline");
+	private static final ResourceLocation TGGCLIENT$VANILLA = new ResourceLocation("entity_outline");
 
 	/** The chain TGGClient last set up (Minecraft's own id when none of TGGClient's). */
 	@Unique
@@ -41,9 +41,9 @@ abstract class OutlineChainMixin {
 	@WrapOperation(method = "initOutline", at = @At(value = "NEW", target = "net/minecraft/client/renderer/PostChain"))
 	private PostChain tgg$thickness(TextureManager textures, ResourceManager resources, RenderTarget main, ResourceLocation id,
 		Operation<PostChain> original) {
-		ResourceLocation wanted = Mc263LookMods.outlineChain(FLINT$VANILLA);
+		ResourceLocation wanted = Mc263LookMods.outlineChain(TGGCLIENT$VANILLA);
 		tgg$chain = wanted;
-		if (!wanted.equals(FLINT$VANILLA)) {
+		if (!wanted.equals(TGGCLIENT$VANILLA)) {
 			try {
 				return original.call(textures, resources, main, new ResourceLocation(wanted.getNamespace(), "shaders/post/" + wanted.getPath() + ".json"));
 			} catch (Exception e) {
@@ -57,7 +57,7 @@ abstract class OutlineChainMixin {
 	/** Each client tick: a thickness change sets the outline up again with its chain. */
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void tgg$thicknessChanged(CallbackInfo callback) {
-		if (tgg$chain != null && entityEffect != null && !Mc263LookMods.outlineChain(FLINT$VANILLA).equals(tgg$chain)) {
+		if (tgg$chain != null && entityEffect != null && !Mc263LookMods.outlineChain(TGGCLIENT$VANILLA).equals(tgg$chain)) {
 			initOutline();
 		}
 	}

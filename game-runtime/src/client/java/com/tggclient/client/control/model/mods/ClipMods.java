@@ -15,7 +15,7 @@ import com.tggclient.client.control.model.TextSetting;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Recap (the clips engine's {@code flint_clips}): TGGClient's session recorder. While it is on, the selected session window is kept (video
+ * Recap (the clips engine's {@code tggclient_clips}): TGGClient's session recorder. While it is on, the selected session window is kept (video
  * and the game's sound); the Save session key (F8) saves a checkpoint, and leaving a world saves the session to Recap's library, which the Right Shift menu opens (its
  * top-right button). A clip plays in TGGClient's own player; Export writes it to the export folder ({@link #EXPORT_PATH}, empty:
  * Recap's own folder). The capture itself is the clips engine's ({@code control.feature.clips.ClipService}); this is what the

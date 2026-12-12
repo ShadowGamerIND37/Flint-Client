@@ -9,7 +9,7 @@
 //! another Minecraft or a Java no launch can use goes in switched off with the reason (the player may still keep it, or
 //! switch it on); a file that isn't a Fabric mod (a Quilt-only, Forge or NeoForge mod, a plain library, a damaged or
 //! half-downloaded file) isn't added and the player is told why. Nothing here deletes a player's jar: a jar replaced by
-//! one the player adds is switched off (another copy of the same mod) or kept in `mods/.flint-replaced` (same file name).
+//! one the player adds is switched off (another copy of the same mod) or kept in `mods/.tggclient-replaced` (same file name).
 
 use crate::core::*;
 use crate::data::{find_profile, Profile};
@@ -28,7 +28,7 @@ const MAX_FILES: usize = 200;
 /// The newest Java TGGClient can run a game on (a launch is raised to it for mods built for newer Java than the line's).
 const NEWEST_JAVA: u64 = 25;
 const DISABLED: &str = ".disabled";
-const REPLACED: &str = ".flint-replaced";
+const REPLACED: &str = ".tggclient-replaced";
 
 /// A Fabric mod as its jar describes itself.
 #[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -331,15 +331,15 @@ fn remember_inspection(path: &Path, stamp: Stamp, found: &Result<FabricMod, NotA
     }
 }
 
-/// What the last run of TGGClient found in the hand-added jars of a mods folder, kept in the folder (`.flint-inspect.json`,
-/// hidden like perfcore's `.flint-scan.json`) by file name with its size and modification time: Play after reopening TGGClient
+/// What the last run of TGGClient found in the hand-added jars of a mods folder, kept in the folder (`.tggclient-inspect.json`,
+/// hidden like perfcore's `.tggclient-scan.json`) by file name with its size and modification time: Play after reopening TGGClient
 /// opens only the jars that changed since, instead of every hand-added jar again (100 of them held Play before Java
 /// started). Written by the TGGClient version that read the jars; another version reads them again.
-const INSPECT_RECORD: &str = ".flint-inspect.json";
+const INSPECT_RECORD: &str = ".tggclient-inspect.json";
 
 #[derive(serde::Serialize, serde::Deserialize)]
 struct InspectRecord {
-    flint: String,
+    tggclient: String,
     jars: Vec<(String, u64, u128, Result<FabricMod, NotAMod>)>,
 }
 
@@ -351,7 +351,7 @@ fn load_inspect_record(dir: &Path) {
         return;
     }
     let Some(record) = read_json_opt::<InspectRecord>(&dir.join(INSPECT_RECORD)) else { return };
-    if record.flint != env!("CARGO_PKG_VERSION") {
+    if record.tggclient != env!("CARGO_PKG_VERSION") {
         return;
     }
     let mut inspected = INSPECTED.lock().unwrap_or_else(|e| e.into_inner());
@@ -379,7 +379,7 @@ fn write_inspect_record(dir: &Path, names: &[String]) {
     static WRITING: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _held = WRITING.lock().unwrap_or_else(|e| e.into_inner());
     // Only a cache: a folder that can't be written to just means the jars are read again next run.
-    let _ = write_json(&dir.join(INSPECT_RECORD), &InspectRecord { flint: env!("CARGO_PKG_VERSION").to_owned(), jars });
+    let _ = write_json(&dir.join(INSPECT_RECORD), &InspectRecord { tggclient: env!("CARGO_PKG_VERSION").to_owned(), jars });
 }
 
 /// The most jars `launch_problems` opens at once (as perfcore's scan).
@@ -534,7 +534,7 @@ fn free_name(dir: &Path, name: &str) -> String {
     (2..).map(|i| format!("{stem} ({i}).jar")).find(|n| !taken(n)).expect("a free name")
 }
 
-/// Moves a file into `mods/.flint-replaced` (numbered when the name is taken there). Returns its new name.
+/// Moves a file into `mods/.tggclient-replaced` (numbered when the name is taken there). Returns its new name.
 fn keep_aside(mods: &Path, file: &str) -> Result<String, String> {
     let folder = mods.join(REPLACED);
     std::fs::create_dir_all(&folder).map_err(|e| format!("Could not keep the older file: {e}"))?;
@@ -585,7 +585,7 @@ pub fn add_one(source: &Path, place: &Place) -> Added {
         Err(not) => return added(source, "refused", Some(not.reason())),
     };
     let mut out = Added { file_name: None, name: Some(found.name.clone()), version: Some(found.version.clone()).filter(|v| !v.is_empty()), ..added(source, "added", None) };
-    if found.id == "flintclient" {
+    if matches!(found.id.as_str(), "tgglauncher") {
         out.status = "refused";
         out.reason = Some("That is TGGClient's own in-game menu, which TGGClient adds itself.".into());
         return out;
@@ -860,7 +860,7 @@ pub async fn add_files(app: &AppHandle, state: &AppState, profile_id: &str, path
             .collect();
         if !wanted.is_empty() {
             let got = crate::content::install_for_repair(app, state, profile_id, &wanted).await.unwrap_or_else(|e| {
-                eprintln!("[flint] adding what custom mods need failed: {e}");
+                eprintln!("[tggclient] adding what custom mods need failed: {e}");
                 Vec::new()
             });
             for (id, by) in &wanted {
@@ -872,7 +872,7 @@ pub async fn add_files(app: &AppHandle, state: &AppState, profile_id: &str, path
         }
     }
     for r in &results {
-        eprintln!("[flint] add file {}: {}{}", r.source, r.status, r.reason.as_ref().map(|w| format!(" ({w})")).unwrap_or_default());
+        eprintln!("[tggclient] add file {}: {}{}", r.source, r.status, r.reason.as_ref().map(|w| format!(" ({w})")).unwrap_or_default());
     }
     Ok(json!({
         "results": results,

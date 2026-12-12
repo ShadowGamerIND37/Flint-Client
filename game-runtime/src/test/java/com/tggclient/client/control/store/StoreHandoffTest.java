@@ -23,7 +23,7 @@ class StoreHandoffTest {
 
 	/** Replaces the file the way the launcher does (a new file renamed over the old), with a modification time of its own. */
 	private static void write(Path dir, String json, long millis) throws Exception {
-		Path temp = dir.resolve(".flint-store.json.tmp");
+		Path temp = dir.resolve(".tggclient-store.json.tmp");
 		Files.writeString(temp, json, StandardCharsets.UTF_8);
 		Files.setLastModifiedTime(temp, FileTime.fromMillis(millis));
 		Path target = dir.resolve(StoreHandoff.FILE);

@@ -100,7 +100,7 @@ public interface Slot {
 	static HudThemeId theme(ModuleState state, Layout layout) {
 		HudThemeId own = state.appearance().theme();
 		HudThemeId shared = layout.appearance().theme();
-		return own != null ? own : shared != null ? shared : HudThemeId.FLINT;
+		return own != null ? own : shared != null ? shared : HudThemeId.TGGCLIENT;
 	}
 
 	/** A value kept only in memory, for a control that edits something else (a waypoint's colour in its editor). */

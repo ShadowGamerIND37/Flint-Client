@@ -35,7 +35,7 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class LevelRendererOutlineMixin {
 	/** The pose as JOML's, for the strips (render thread). */
 	@Unique
-	private static final org.joml.Matrix4f FLINT$MATRIX = new org.joml.Matrix4f();
+	private static final org.joml.Matrix4f TGGCLIENT$MATRIX = new org.joml.Matrix4f();
 
 	@WrapOperation(method = "renderLevel", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/LevelRenderer;renderHitOutline(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;DDDLnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V"))
@@ -76,7 +76,7 @@ abstract class LevelRendererOutlineMixin {
 			});
 		} else {
 			VertexConsumer quads = buffers.getBuffer(DebugRenderTypes.debugQuads());
-			org.joml.Matrix4f matrix = ((MatrixBridge) (Object) poseStack.last().pose()).tgg$get(FLINT$MATRIX);
+			org.joml.Matrix4f matrix = ((MatrixBridge) (Object) poseStack.last().pose()).tgg$get(TGGCLIENT$MATRIX);
 			shape.forAllEdges((x0, y0, z0, x1, y1, z1) ->
 				Gizmos.drawLine(quads, matrix, new Vec3(ox + x0, oy + y0, oz + z0), new Vec3(ox + x1, oy + y1, oz + z1), outline, width));
 		}

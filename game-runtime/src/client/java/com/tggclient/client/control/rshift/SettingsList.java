@@ -74,7 +74,7 @@ final class SettingsList extends Node {
 		description = new Label(Type.SENTENCE, about);
 		back = onBack == null ? null : add(new Parts.Square(Glyph.CHEVRON_LEFT, "Back to the mods", onBack));
 		panel = extra instanceof PagePanel p ? p : null;
-		resettable = sections.stream().anyMatch(s -> s.rows().stream().anyMatch(row -> row.inFlint() && !row.toggle()))
+		resettable = sections.stream().anyMatch(s -> s.rows().stream().anyMatch(row -> row.inTGGClient() && !row.toggle()))
 			|| panel != null && panel.resettable();
 		reset = add(new TextButton("Reset Settings", Glyph.RESET, PageControls.Look.PLAIN, () -> setAsking(true)));
 		keep = add(new TextButton("Keep", null, PageControls.Look.PLAIN, () -> setAsking(false)));
@@ -115,7 +115,7 @@ final class SettingsList extends Node {
 	private void resetAll() {
 		for (Catalog.Section s : sections) {
 			for (Catalog.Row row : s.rows()) {
-				if (row.inFlint() && !row.toggle()) {
+				if (row.inTGGClient() && !row.toggle()) {
 					Rows.Access.of(row).reset();
 				}
 			}
@@ -311,7 +311,7 @@ final class SettingsList extends Node {
 			for (Catalog.Section section : ordered) {
 				List<Object> built = new java.util.ArrayList<>();
 				for (Catalog.Row row : section.rows()) {
-					if (preview || row.inFlint()) {
+					if (preview || row.inTGGClient()) {
 						// The items added to a list come as rows of their own, just above the row that adds them.
 						Rows.AddedRows added = preview ? null : Rows.AddedRows.of(row);
 						if (added != null) {

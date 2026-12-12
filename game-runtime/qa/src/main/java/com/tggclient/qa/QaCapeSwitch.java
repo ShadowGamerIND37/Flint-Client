@@ -26,7 +26,7 @@ public final class QaCapeSwitch {
 	private static long pendingGap;
 	private static long gapFrames;
 	private static int gaps;
-	private static boolean seenFlint;
+	private static boolean seenTGGClient;
 
 	private QaCapeSwitch() {
 	}
@@ -38,7 +38,7 @@ public final class QaCapeSwitch {
 		pendingGap = 0;
 		gapFrames = 0;
 		gaps = 0;
-		seenFlint = false;
+		seenTGGClient = false;
 		start = System.nanoTime();
 		recording = true;
 		return "recording";
@@ -58,17 +58,17 @@ public final class QaCapeSwitch {
 		if (id.equals("unknown")) {
 			// A remapped Minecraft (1.21.x, 1.19.x): its skin's methods aren't these names at run time. TGGClient's Store capes say
 			// what the cape layer gets for this player instead.
-			id = flintCape(player.getUUID());
+			id = tggclientCape(player.getUUID());
 		}
-		boolean flint = id.contains("store-capes/");
-		if (flint) {
-			if (seenFlint && pendingGap > 0) {
+		boolean tggclient = id.contains("store-capes/");
+		if (tggclient) {
+			if (seenTGGClient && pendingGap > 0) {
 				gaps++;
 				gapFrames += pendingGap;
 			}
 			pendingGap = 0;
-			seenFlint = true;
-		} else if (seenFlint) {
+			seenTGGClient = true;
+		} else if (seenTGGClient) {
 			pendingGap++;
 		}
 		if (!id.equals(last)) {
@@ -91,7 +91,7 @@ public final class QaCapeSwitch {
 	}
 
 	/** The Store cape TGGClient hands out for {@code player} now (the texture's name), or "none". */
-	private static String flintCape(java.util.UUID player) {
+	private static String tggclientCape(java.util.UUID player) {
 		try {
 			Object capes = Class.forName("com.tggclient.client.control.feature.StoreCapes").getMethod("shared").invoke(null);
 			Object texture = capes == null ? null : capes.getClass().getMethod("texture", java.util.UUID.class).invoke(capes, player);
@@ -107,10 +107,10 @@ public final class QaCapeSwitch {
 
 	public static String end(String name) throws Exception {
 		recording = false;
-		Path out = Path.of(System.getProperty("flintqa.out", "."), "cape-switch-" + name + ".csv");
+		Path out = Path.of(System.getProperty("tggclientqa.out", "."), "cape-switch-" + name + ".csv");
 		Files.writeString(out, "seconds,cape\n" + String.join("\n", CHANGES) + "\n", StandardCharsets.UTF_8);
-		long flintChanges = CHANGES.stream().filter(c -> c.contains("store-capes/")).count();
-		return "frames=" + frames + " changes=" + CHANGES.size() + " flintCapes=" + flintChanges + " gapsBetweenTGGCapes=" + gaps
+		long tggclientChanges = CHANGES.stream().filter(c -> c.contains("store-capes/")).count();
+		return "frames=" + frames + " changes=" + CHANGES.size() + " tggclientCapes=" + tggclientChanges + " gapsBetweenTGGCapes=" + gaps
 			+ " gapFrames=" + gapFrames + " csv=" + out;
 	}
 }

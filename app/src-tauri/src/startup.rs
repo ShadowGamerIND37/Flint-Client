@@ -9,7 +9,7 @@ use std::sync::OnceLock;
 use tauri::{AppHandle, Manager};
 
 /// Custom URL scheme that serves TGGClient's built-in diagnostic pages.
-pub const SCHEME: &str = "flint-diagnostic";
+pub const SCHEME: &str = "tggclient-diagnostic";
 
 /// The Tauri-generated 128px crest, embedded for the standalone diagnostic and sign-in pages.
 pub(crate) fn crest_data_uri() -> &'static str {

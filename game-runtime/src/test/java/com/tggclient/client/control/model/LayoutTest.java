@@ -22,7 +22,7 @@ class LayoutTest {
 		}
 		assertSame(layout.modules().get(3), layout.module("keystrokes"));
 		assertNull(layout.module("teleporter"));
-		assertEquals(HudThemeId.FLINT, layout.appearance().theme());
+		assertEquals(HudThemeId.TGGCLIENT, layout.appearance().theme());
 		assertNull(layout.appearance().backgroundOpacity(), "the panel follows the style");
 		assertNull(layout.appearance().background());
 		assertEquals(70, layout.effectiveAppearance(layout.module(ModuleId.FPS)).backgroundOpacity());
@@ -136,9 +136,9 @@ class LayoutTest {
 	void eachStyleBringsItsOwnPanelUnlessOneIsChosen() {
 		Layout layout = new Layout("a", "A");
 		ModuleState fps = layout.module(ModuleId.FPS);
-		Appearance flint = layout.effectiveAppearance(fps);
-		assertEquals(true, flint.background());
-		assertEquals(70, flint.backgroundOpacity());
+		Appearance tggclient = layout.effectiveAppearance(fps);
+		assertEquals(true, tggclient.background());
+		assertEquals(70, tggclient.backgroundOpacity());
 		fps.setAppearance(Appearance.INHERIT.withTheme(HudThemeId.CLASSIC));
 		assertEquals(40, layout.effectiveAppearance(fps).backgroundOpacity(), "a Classic module in a TGGClient layout gets Classic's panel");
 		fps.setAppearance(Appearance.INHERIT.withTheme(HudThemeId.MINIMAL));

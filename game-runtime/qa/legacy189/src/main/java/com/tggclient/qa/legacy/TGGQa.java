@@ -30,8 +30,8 @@ import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 
 /**
- * Dev-only QA driver for Minecraft 1.8.9: runs the script named by {@code -Dflintqa.script}, one step per client tick, writing
- * screenshots to {@code -Dflintqa.out}/screenshots. Every line it logs starts with "QA "; "QA PASS" / "QA FAIL" lines are the
+ * Dev-only QA driver for Minecraft 1.8.9: runs the script named by {@code -Dtggclientqa.script}, one step per client tick, writing
+ * screenshots to {@code -Dtggclientqa.out}/screenshots. Every line it logs starts with "QA "; "QA PASS" / "QA FAIL" lines are the
  * results, and "QA DONE failures=N" ends the run. Inert without the property. Never shipped in TGGClient.
  *
  * <p>Steps (one per line, # for comments): wait-title S, sleep S, log TEXT, shot NAME, screen, expect-screen CLASS [S],
@@ -47,10 +47,10 @@ import org.lwjgl.input.Keyboard;
  * (the multiplayer list's status ping), await-signal NAME [S] (waits for <out>/signal-NAME.done, written from outside), quit.
  */
 public final class TGGQa implements ClientModInitializer {
-	/** A game the launcher restarted (Restart now) runs its own tour (flintqa.standbyScript / flintqa.standbyOut), as on 26.x. */
-	private static final boolean STANDBY = System.getenv("FLINT_SWAP_STANDBY") != null;
-	private static final String SCRIPT = STANDBY && System.getProperty("flintqa.standbyScript") != null ? System.getProperty("flintqa.standbyScript") : System.getProperty("flintqa.script");
-	private static final String OUT = STANDBY && System.getProperty("flintqa.standbyOut") != null ? System.getProperty("flintqa.standbyOut") : System.getProperty("flintqa.out", ".");
+	/** A game the launcher restarted (Restart now) runs its own tour (tggclientqa.standbyScript / tggclientqa.standbyOut), as on 26.x. */
+	private static final boolean STANDBY = System.getenv("TGGCLIENT_SWAP_STANDBY") != null;
+	private static final String SCRIPT = STANDBY && System.getProperty("tggclientqa.standbyScript") != null ? System.getProperty("tggclientqa.standbyScript") : System.getProperty("tggclientqa.script");
+	private static final String OUT = STANDBY && System.getProperty("tggclientqa.standbyOut") != null ? System.getProperty("tggclientqa.standbyOut") : System.getProperty("tggclientqa.out", ".");
 	public static final boolean ENABLED = SCRIPT != null;
 	private static final Logger LOG = LogManager.getLogger("TGGQA");
 	private static final List<String[]> STEPS = new ArrayList<String[]>();
@@ -139,23 +139,23 @@ public final class TGGQa implements ClientModInitializer {
 		int[] b = (int[]) hook("bounds", new Class<?>[] {String.class}, name);
 		if (b != null) {
 			moveTo(b[0] + b[2] / 2, b[1] + b[3] / 2);
-			((ScreenAccessor) screen).flintqa$mouseClicked(guiX(mc), guiY(mc), 0);
+			((ScreenAccessor) screen).tggclientqa$mouseClicked(guiX(mc), guiY(mc), 0);
 			Screen after = mc.screen;
 			if (after != null) {
-				((ScreenAccessor) after).flintqa$mouseReleased(guiX(mc), guiY(mc), 0);
+				((ScreenAccessor) after).tggclientqa$mouseReleased(guiX(mc), guiY(mc), 0);
 			}
 			return true;
 		}
-		for (ButtonWidget w : ((ScreenAccessor) screen).flintqa$buttons()) {
+		for (ButtonWidget w : ((ScreenAccessor) screen).tggclientqa$buttons()) {
 			if (w.visible && w.message.equals(name)) {
 				int gx = w.x + w.getWidth() / 2;
 				int gy = w.y + 10;
 				Window window = new Window(mc);
 				moveTo(gx * mc.width / window.getWidth(), gy * mc.height / window.getHeight());
-				((ScreenAccessor) screen).flintqa$mouseClicked(gx, gy, 0);
+				((ScreenAccessor) screen).tggclientqa$mouseClicked(gx, gy, 0);
 				Screen after = mc.screen;
 				if (after != null) {
-					((ScreenAccessor) after).flintqa$mouseReleased(gx, gy, 0);
+					((ScreenAccessor) after).tggclientqa$mouseReleased(gx, gy, 0);
 				}
 				return true;
 			}
@@ -188,7 +188,7 @@ public final class TGGQa implements ClientModInitializer {
 			}
 			return out;
 		}
-		for (ButtonWidget w : ((ScreenAccessor) screen).flintqa$buttons()) {
+		for (ButtonWidget w : ((ScreenAccessor) screen).tggclientqa$buttons()) {
 			if (w.visible && w.active && !out.contains(w.message)) {
 				out.add(w.message);
 			}
@@ -199,7 +199,7 @@ public final class TGGQa implements ClientModInitializer {
 	/** Escape on the shown screen, as the player would press it. */
 	static void escape(Minecraft mc) {
 		if (mc.screen != null) {
-			((ScreenAccessor) mc.screen).flintqa$keyPressed((char) 0, Keyboard.KEY_ESCAPE);
+			((ScreenAccessor) mc.screen).tggclientqa$keyPressed((char) 0, Keyboard.KEY_ESCAPE);
 		}
 	}
 
@@ -392,7 +392,7 @@ public final class TGGQa implements ClientModInitializer {
 		} else if (op.equals("key")) {
 			int code = key(c[1]);
 			if (screen != null) {
-				((ScreenAccessor) screen).flintqa$keyPressed(Keyboard.getKeyName(code).length() == 1 ? Keyboard.getKeyName(code).charAt(0) : '\0', code);
+				((ScreenAccessor) screen).tggclientqa$keyPressed(Keyboard.getKeyName(code).length() == 1 ? Keyboard.getKeyName(code).charAt(0) : '\0', code);
 			} else {
 				KeyBinding.set(code, true);
 				KeyBinding.click(code);
@@ -408,7 +408,7 @@ public final class TGGQa implements ClientModInitializer {
 		} else if (op.equals("type")) {
 			String text = rest(c, 1);
 			for (int i = 0; i < text.length(); i++) {
-				((ScreenAccessor) screen).flintqa$keyPressed(text.charAt(i), 0);
+				((ScreenAccessor) screen).tggclientqa$keyPressed(text.charAt(i), 0);
 			}
 		} else if (op.equals("move-guest")) {
 			// move-guest N: the pointer over the shown TGGClient screen's hosted mod button N (its middle); "click" then presses there
@@ -428,23 +428,23 @@ public final class TGGQa implements ClientModInitializer {
 			moveTo(Integer.parseInt(c[1]), Integer.parseInt(c[2]));
 		} else if (op.equals("click")) {
 			int button = c.length > 1 ? Integer.parseInt(c[1]) : 0;
-			((ScreenAccessor) screen).flintqa$mouseClicked(guiX(mc), guiY(mc), button);
-			((ScreenAccessor) screen).flintqa$mouseReleased(guiX(mc), guiY(mc), button);
+			((ScreenAccessor) screen).tggclientqa$mouseClicked(guiX(mc), guiY(mc), button);
+			((ScreenAccessor) screen).tggclientqa$mouseReleased(guiX(mc), guiY(mc), button);
 		} else if (op.equals("mouse-down")) {
 			heldButton = c.length > 1 ? Integer.parseInt(c[1]) : 0;
-			((ScreenAccessor) screen).flintqa$mouseClicked(guiX(mc), guiY(mc), heldButton);
+			((ScreenAccessor) screen).tggclientqa$mouseClicked(guiX(mc), guiY(mc), heldButton);
 		} else if (op.equals("mouse-drag")) {
 			moveTo(Integer.parseInt(c[1]), Integer.parseInt(c[2]));
-			((ScreenAccessor) screen).flintqa$mouseDragged(guiX(mc), guiY(mc), Math.max(0, heldButton), 100L);
+			((ScreenAccessor) screen).tggclientqa$mouseDragged(guiX(mc), guiY(mc), Math.max(0, heldButton), 100L);
 		} else if (op.equals("mouse-up")) {
-			((ScreenAccessor) screen).flintqa$mouseReleased(guiX(mc), guiY(mc), Math.max(0, heldButton));
+			((ScreenAccessor) screen).tggclientqa$mouseReleased(guiX(mc), guiY(mc), Math.max(0, heldButton));
 			heldButton = -1;
 		} else if (op.equals("scroll")) {
 			Method scrolled = screen.getClass().getMethod("scrolled", int.class);
 			scrolled.invoke(screen, Integer.parseInt(c[1]));
 		} else if (op.equals("widgets")) {
 			StringBuilder b = new StringBuilder();
-			for (ButtonWidget w : ((ScreenAccessor) screen).flintqa$buttons()) {
+			for (ButtonWidget w : ((ScreenAccessor) screen).tggclientqa$buttons()) {
 				b.append(" | '").append(w.message).append("' ").append(w.x).append(',').append(w.y).append(' ').append(w.getWidth())
 					.append(w.visible ? "" : " hidden").append(w.active ? "" : " inactive");
 			}
@@ -453,7 +453,7 @@ public final class TGGQa implements ClientModInitializer {
 			String wanted = rest(c, 1).toLowerCase(java.util.Locale.ROOT);
 			ButtonWidget hit = null;
 			for (int pass = 0; pass < 2 && hit == null; pass++) {
-				for (ButtonWidget w : ((ScreenAccessor) screen).flintqa$buttons()) {
+				for (ButtonWidget w : ((ScreenAccessor) screen).tggclientqa$buttons()) {
 					String label = w.message.toLowerCase(java.util.Locale.ROOT);
 					if (w.visible && (pass == 0 ? label.equals(wanted) : label.startsWith(wanted))) {
 						hit = w;
@@ -468,8 +468,8 @@ public final class TGGQa implements ClientModInitializer {
 				int gy = hit.y + 10;
 				Window window = new Window(mc);
 				moveTo(gx * mc.width / window.getWidth(), gy * mc.height / window.getHeight());
-				((ScreenAccessor) screen).flintqa$mouseClicked(gx, gy, 0);
-				((ScreenAccessor) screen).flintqa$mouseReleased(gx, gy, 0);
+				((ScreenAccessor) screen).tggclientqa$mouseClicked(gx, gy, 0);
+				((ScreenAccessor) screen).tggclientqa$mouseReleased(gx, gy, 0);
 				log("clicked '" + hit.message + "'");
 			}
 		} else if (op.equals("nodes")) {
@@ -508,7 +508,7 @@ public final class TGGQa implements ClientModInitializer {
 					int fromY = mouseY;
 					for (int k = 1; k <= 12; k++) {
 						moveTo(fromX + (tx - fromX) * k / 12, fromY + (ty - fromY) * k / 12);
-						((ScreenAccessor) screen).flintqa$mouseDragged(guiX(mc), guiY(mc), Math.max(0, heldButton), 100L);
+						((ScreenAccessor) screen).tggclientqa$mouseDragged(guiX(mc), guiY(mc), Math.max(0, heldButton), 100L);
 					}
 					log("dragged to node " + node + " at " + tx + "," + ty);
 				}
@@ -528,8 +528,8 @@ public final class TGGQa implements ClientModInitializer {
 				pass("node " + node);
 			} else {
 				moveTo(b[0] + b[2] / 2, b[1] + b[3] / 2);
-				((ScreenAccessor) screen).flintqa$mouseClicked(guiX(mc), guiY(mc), 0);
-				((ScreenAccessor) screen).flintqa$mouseReleased(guiX(mc), guiY(mc), 0);
+				((ScreenAccessor) screen).tggclientqa$mouseClicked(guiX(mc), guiY(mc), 0);
+				((ScreenAccessor) screen).tggclientqa$mouseReleased(guiX(mc), guiY(mc), 0);
 				log("clicked " + node);
 			}
 		} else if (op.equals("remember-node")) {
@@ -549,8 +549,8 @@ public final class TGGQa implements ClientModInitializer {
 			} else {
 				int[] b = remembered;
 				moveTo(b[0] + Math.round(b[2] * Float.parseFloat(c[1])), b[1] + Math.round(b[3] * Float.parseFloat(c[2])));
-				((ScreenAccessor) screen).flintqa$mouseClicked(guiX(mc), guiY(mc), 0);
-				((ScreenAccessor) screen).flintqa$mouseReleased(guiX(mc), guiY(mc), 0);
+				((ScreenAccessor) screen).tggclientqa$mouseClicked(guiX(mc), guiY(mc), 0);
+				((ScreenAccessor) screen).tggclientqa$mouseReleased(guiX(mc), guiY(mc), 0);
 				log("clicked the remembered place");
 			}
 		} else if (op.equals("call")) {
@@ -616,9 +616,9 @@ public final class TGGQa implements ClientModInitializer {
 					if (p != null) {
 						// As if they had stepped into a portal where they stand (the portal forcer reads where they entered it).
 						com.tggclient.qa.legacy.mixin.EntityPortalAccessor portal = (com.tggclient.qa.legacy.mixin.EntityPortalAccessor) p;
-						portal.flintqa$setLastPortalPos(new net.minecraft.util.math.BlockPos(p.x, p.y, p.z));
-						portal.flintqa$setLastPortalOffset(new net.minecraft.util.math.Vec3d(0.5, 0.0, 0.0));
-						portal.flintqa$setLastPortalFacing(net.minecraft.util.math.Direction.NORTH);
+						portal.tggclientqa$setLastPortalPos(new net.minecraft.util.math.BlockPos(p.x, p.y, p.z));
+						portal.tggclientqa$setLastPortalOffset(new net.minecraft.util.math.Vec3d(0.5, 0.0, 0.0));
+						portal.tggclientqa$setLastPortalFacing(net.minecraft.util.math.Direction.NORTH);
 						mc.getServer().getPlayerManager().changeDimension(p, target);
 						// Not straight back through the portal it arrives in (a creative player crosses a portal at once).
 						p.portalCooldown = 600;

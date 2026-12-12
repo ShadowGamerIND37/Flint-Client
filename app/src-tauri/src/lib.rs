@@ -11,7 +11,7 @@ mod datadir;
 mod discord;
 mod fabricver;
 mod diagnostics;
-mod flintpack;
+mod tggclientpack;
 mod game;
 mod gamelink;
 mod gamewindow;
@@ -68,12 +68,12 @@ use tauri_plugin_autostart::MacosLauncher;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let isolated = std::env::var_os("FLINT_DATA_DIR").is_some();
+    let isolated = std::env::var_os("TGGCLIENT_DATA_DIR").is_some();
     let mut context = tauri::generate_context!();
     // TGGClient's data and the window's web data, in one folder named "TGGClient" (moved there from the folder older
     // versions used, when nothing is using it: datadir.rs). Before the builder: the window's web data folder is chosen
     // as the window is made. Isolated runs keep their web data with the rest of their data, away from the app's.
-    let dirs = match std::env::var_os("FLINT_DATA_DIR").map(std::path::PathBuf::from) {
+    let dirs = match std::env::var_os("TGGCLIENT_DATA_DIR").map(std::path::PathBuf::from) {
         Some(dir) if dir.is_absolute() => Some(datadir::DataDirs { data: dir.clone(), local: dir }),
         _ => datadir::settle(),
     };
@@ -86,15 +86,15 @@ pub fn run() {
             }));
     }
     let builder = tauri::Builder::default();
-    // One TGGClient at a time: opening it again (a double-clicked .flintpack, the Start menu) brings the
+    // One TGGClient at a time: opening it again (a double-clicked .tggclientpack, the Start menu) brings the
     // running window forward and hands it the file. Development and isolated QA runs stay separate so
     // they can run beside the installed app.
     let builder = if cfg!(debug_assertions) || isolated {
         builder
     } else {
         builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
-            if let Some(path) = flintpack::pack_in_args(args) {
-                flintpack::open(app, path);
+            if let Some(path) = tggclientpack::pack_in_args(args) {
+                tggclientpack::open(app, path);
             }
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.unminimize();
@@ -159,29 +159,29 @@ pub fn run() {
             std::fs::create_dir_all(&root)?;
             jobs::clean_partials(&root);
             gamesettings::clean_interrupted_writes(&root);
-            // Started by opening a .flintpack: the window picks it up once it is ready.
-            app.manage(flintpack::Opened::default());
-            if let Some(path) = flintpack::pack_in_args(std::env::args()) {
-                flintpack::open(app.handle(), path);
+            // Started by opening a .tggclientpack: the window picks it up once it is ready.
+            app.manage(tggclientpack::Opened::default());
+            if let Some(path) = tggclientpack::pack_in_args(std::env::args()) {
+                tggclientpack::open(app.handle(), path);
             }
             // QA tooling (test identity, staging data) exists only in debug and measurement builds.
-            let qa = (cfg!(debug_assertions) || cfg!(feature = "perf")) && isolated && std::env::var("FLINT_QA").is_ok_and(|v| v == "1");
+            let qa = (cfg!(debug_assertions) || cfg!(feature = "perf")) && isolated && std::env::var("TGGCLIENT_QA").is_ok_and(|v| v == "1");
             // End-to-end checks (QA builds, isolated data): the window never shows (nor takes focus) while someone uses the
             // computer, and a profile can be launched as Play does without clicking it.
-            let qa_hidden = qa && std::env::var("FLINT_QA_HIDDEN").is_ok_and(|v| v == "1");
+            let qa_hidden = qa && std::env::var("TGGCLIENT_QA_HIDDEN").is_ok_and(|v| v == "1");
             if qa {
                 if qa_hidden {
                     if let Some(window) = tauri::Manager::get_webview_window(app, "main") {
                         let _ = window.hide();
                     }
                 }
-                if let Ok(profile) = std::env::var("FLINT_QA_LAUNCH") {
+                if let Ok(profile) = std::env::var("TGGCLIENT_QA_LAUNCH") {
                     let handle = app.handle().clone();
                     tauri::async_runtime::spawn(async move {
                         tokio::time::sleep(std::time::Duration::from_secs(4)).await;
                         let state = tauri::Manager::state::<AppState>(&handle);
                         if let Err(error) = game::qa_launch(&handle, &state, &profile).await {
-                            eprintln!("[flint] QA launch of {profile} failed: {error}");
+                            eprintln!("[tggclient] QA launch of {profile} failed: {error}");
                         }
                     });
                 }
@@ -190,9 +190,9 @@ pub fn run() {
             // Never a release build, isolated data or not (channel.rs).
             let env_overrides = crate::channel::isolated_overrides_allowed(isolated);
             let force_onboarding = env_overrides
-                && (std::env::args().any(|a| a == "--onboarding") || std::env::var("FLINT_ONBOARDING").is_ok_and(|v| v == "1"));
+                && (std::env::args().any(|a| a == "--onboarding") || std::env::var("TGGCLIENT_ONBOARDING").is_ok_and(|v| v == "1"));
             let (http, stream_http) = build_clients();
-            // The TGGClient Store; development and isolated measurement builds may point at another one (FLINT_STORE_URL).
+            // The TGGClient Store; development and isolated measurement builds may point at another one (TGGCLIENT_STORE_URL).
             let store_endpoints = store::Endpoints::from_env(env_overrides);
             // Friends (social.rs): TGGClient's Supabase project as the build names it; development builds may name another. Its
             // live socket and writes go through the same Store (social/live.rs).
@@ -209,9 +209,9 @@ pub fn run() {
                 // Isolated QA data and debug builds get their own items, so a rebuilt development
                 // binary never changes who may read the installed app's saved sign-in.
                 keyring_service: if isolated {
-                    "com.flintclient.desktop.test".into()
+                    "com.tggclient.desktop.test".into()
                 } else if cfg!(debug_assertions) {
-                    "com.flintclient.desktop.dev".into()
+                    "com.tggclient.desktop.dev".into()
                 } else {
                     crate::channel::KEYRING_SERVICE.into()
                 },
@@ -228,7 +228,7 @@ pub fn run() {
                 running: Mutex::new(HashMap::new()),
                 ai_cancel: Mutex::new(HashMap::new()),
                 modrinth: modrinth::Modrinth::new(qa || cfg!(debug_assertions)),
-                // CurseForge through TGGClient's Store proxy; development and isolated builds may name another (FLINT_CURSEFORGE_URL).
+                // CurseForge through TGGClient's Store proxy; development and isolated builds may name another (TGGCLIENT_CURSEFORGE_URL).
                 curseforge: curseforge::CurseForge::from_env(env_overrides),
                 jobs: jobs::Jobs::with_slots(install_slots),
                 game_link: Default::default(),
@@ -249,7 +249,7 @@ pub fn run() {
             app.manage(presence);
             // Home's sponsored card (showcase/): TGGClient Admin's launcher slides, kept for this run only.
             app.manage(showcase::ShowcaseState::default());
-            let selftest = cfg!(debug_assertions) && isolated && std::env::var_os("FLINT_SELFTEST").is_some();
+            let selftest = cfg!(debug_assertions) && isolated && std::env::var_os("TGGCLIENT_SELFTEST").is_some();
             startup::prepare_window(app.handle(), selftest);
             // The window takes a size that fits its screen, then shows (a hidden QA window stays hidden); its interface zooms
             // with it (windowfit.rs).
@@ -262,7 +262,7 @@ pub fn run() {
                 social::start(app.handle());
             }
             #[cfg(debug_assertions)]
-            if let (Ok(spec), true) = (std::env::var("FLINT_SELFTEST"), isolated) {
+            if let (Ok(spec), true) = (std::env::var("TGGCLIENT_SELFTEST"), isolated) {
                 selftest::run(app.handle().clone(), spec);
             }
             Ok(())
@@ -372,14 +372,14 @@ pub fn run() {
             screenshots::profile_screenshot_open,
             playstats::play_sessions,
             modpack::modpack_install,
-            flintpack::flintpack_scan,
-            flintpack::flintpack_pick_save,
-            flintpack::flintpack_pick_open,
-            flintpack::flintpack_export,
-            flintpack::flintpack_inspect,
-            flintpack::flintpack_import,
-            flintpack::flintpack_reveal,
-            flintpack::flintpack_take_opened,
+            tggclientpack::tggclientpack_scan,
+            tggclientpack::tggclientpack_pick_save,
+            tggclientpack::tggclientpack_pick_open,
+            tggclientpack::tggclientpack_export,
+            tggclientpack::tggclientpack_inspect,
+            tggclientpack::tggclientpack_import,
+            tggclientpack::tggclientpack_reveal,
+            tggclientpack::tggclientpack_take_opened,
             import::import_launchers,
             import::import_profiles,
             import::import_pick_folder,
@@ -482,18 +482,18 @@ pub fn run() {
                     presence.hand_off();
                 }
             }
-            // macOS hands a double-clicked .flintpack to the running app instead of starting it again.
+            // macOS hands a double-clicked .tggclientpack to the running app instead of starting it again.
             #[cfg(target_os = "macos")]
             if let tauri::RunEvent::Opened { urls } = &event {
                 let paths = urls.iter().filter_map(|u| u.to_file_path().ok()).map(|p| p.display().to_string());
-                if let Some(path) = flintpack::pack_in_args(std::iter::once(String::new()).chain(paths)) {
-                    flintpack::open(app, path);
+                if let Some(path) = tggclientpack::pack_in_args(std::iter::once(String::new()).chain(paths)) {
+                    tggclientpack::open(app, path);
                 }
             }
         });
 }
 
-/// `flint-app --flint-discord-keeper …`: runs the Rich Presence keeper instead of the app.
+/// `tggclient-app --tggclient-discord-keeper …`: runs the Rich Presence keeper instead of the app.
 pub fn run_discord_keeper() -> bool {
     discord::run_keeper_if_requested()
 }

@@ -20,37 +20,37 @@ public abstract class GameRendererMixin {
 	private Minecraft minecraft;
 
 	@Inject(method = "render(FJ)V", at = @At("HEAD"))
-	private void flintqa$countFrame(float tickDelta, long startTime, CallbackInfo ci) {
+	private void tggclientqa$countFrame(float tickDelta, long startTime, CallbackInfo ci) {
 		TGGQa.frames++;
 		com.tggclient.qa.legacy.LegacyFrames.frame();
 		TGGQa.turnFrame(minecraft);
 	}
 
 	@Redirect(method = "render(FJ)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/input/Mouse;getX()I", remap = false))
-	private int flintqa$mouseX() {
+	private int tggclientqa$mouseX() {
 		return TGGQa.ENABLED && TGGQa.mouseX >= 0 ? TGGQa.mouseX : Mouse.getX();
 	}
 
 	@Redirect(method = "render(FJ)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/input/Mouse;getY()I", remap = false))
-	private int flintqa$mouseY() {
+	private int tggclientqa$mouseY() {
 		// LWJGL counts from the bottom of the window.
 		return TGGQa.ENABLED && TGGQa.mouseY >= 0 ? minecraft.height - 1 - TGGQa.mouseY : Mouse.getY();
 	}
 
 	/** QaFeel189: the hidden window counts as active for the one frame a QA mouse movement is applied in. */
 	@Redirect(method = "render(FJ)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/Display;isActive()Z", remap = false), require = 0)
-	private boolean flintqa$feelActive() {
+	private boolean tggclientqa$feelActive() {
 		return com.tggclient.qa.legacy.QaFeel189.active(org.lwjgl.opengl.Display.isActive());
 	}
 
 	/** QaFeel189: the QA mouse movement, right after Minecraft read the real one. */
 	@Inject(method = "render(FJ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Mouse;tick()V", shift = At.Shift.AFTER), require = 0)
-	private void flintqa$feelMouse(float tickDelta, long startTime, CallbackInfo ci) {
+	private void tggclientqa$feelMouse(float tickDelta, long startTime, CallbackInfo ci) {
 		com.tggclient.qa.legacy.QaFeel189.afterMouseTick(minecraft);
 	}
 
 	@Inject(method = "render(FJ)V", at = @At("TAIL"), require = 0)
-	private void flintqa$feelResult(float tickDelta, long startTime, CallbackInfo ci) {
+	private void tggclientqa$feelResult(float tickDelta, long startTime, CallbackInfo ci) {
 		com.tggclient.qa.legacy.QaFeel189.afterRender(minecraft);
 	}
 }

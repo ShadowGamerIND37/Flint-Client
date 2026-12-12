@@ -129,7 +129,7 @@ class ModulesTest {
 			Catalog.Mod card = Catalog.get().modFor(m.id);
 			assertNotNull(card, m.id + " has a card");
 			assertEquals(card.key(), m.picture, m.id + "'s picture is its card's");
-			assertNotNull(ModulesTest.class.getResource("/assets/flintclient/textures/mods/" + m.picture + ".png"), m.picture + ".png ships");
+			assertNotNull(ModulesTest.class.getResource("/assets/tgglauncher/textures/mods/" + m.picture + ".png"), m.picture + ".png ships");
 		}
 	}
 
@@ -161,7 +161,7 @@ class ModulesTest {
 	}
 
 	@Test
-	void flintsOwnPageHasTheClientSettings189Honours() {
+	void tggclientsOwnPageHasTheClientSettings189Honours() {
 		Catalog shown = Catalog.get().on(new Engine189(modules));
 		Set<Object> rows = new HashSet<Object>();
 		for (Catalog.Page page : shown.pages()) {

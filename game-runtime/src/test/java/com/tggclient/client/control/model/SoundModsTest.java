@@ -26,7 +26,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class SoundModsTest {
-	private static final String ROOT = "assets/flintclient/ambientsounds/basic/";
+	private static final String ROOT = "assets/tgglauncher/ambientsounds/basic/";
 
 	private static JsonObject json(String path) throws IOException {
 		try (InputStream in = SoundModsTest.class.getClassLoader().getResourceAsStream(path)) {

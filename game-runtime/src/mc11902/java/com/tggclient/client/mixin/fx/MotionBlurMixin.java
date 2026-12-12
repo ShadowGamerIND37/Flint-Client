@@ -30,9 +30,9 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(GameRenderer.class)
 abstract class MotionBlurMixin {
 	@Unique
-	private static final org.joml.Matrix4f FLINT$VIEW = new org.joml.Matrix4f();
+	private static final org.joml.Matrix4f TGGCLIENT$VIEW = new org.joml.Matrix4f();
 	@Unique
-	private static final org.joml.Matrix4f FLINT$PROJECTION = new org.joml.Matrix4f();
+	private static final org.joml.Matrix4f TGGCLIENT$PROJECTION = new org.joml.Matrix4f();
 
 	@WrapWithCondition(method = "renderLevel", require = 0, at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/LevelRenderer;renderLevel(Lcom/mojang/blaze3d/vertex/PoseStack;FJZLnet/minecraft/client/Camera;"
@@ -40,8 +40,8 @@ abstract class MotionBlurMixin {
 	private boolean tgg$motionBlurBegin(LevelRenderer level, PoseStack pose, float partialTick, long nanos, boolean outline, Camera camera,
 		GameRenderer renderer, LightTexture light, Matrix4f projection) {
 		MotionBlur.beginFrame(Minecraft.getInstance().getMainRenderTarget(), renderer.isPanoramicMode(),
-			((MatrixBridge) (Object) pose.last().pose()).tgg$get(FLINT$VIEW),
-			((MatrixBridge) (Object) projection).tgg$get(FLINT$PROJECTION), camera.getPosition());
+			((MatrixBridge) (Object) pose.last().pose()).tgg$get(TGGCLIENT$VIEW),
+			((MatrixBridge) (Object) projection).tgg$get(TGGCLIENT$PROJECTION), camera.getPosition());
 		return true;
 	}
 

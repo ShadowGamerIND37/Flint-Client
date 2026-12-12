@@ -21,7 +21,7 @@ public final class EmoteKeys {
 	/** {@code keyMappings} with the wheel key added if it is missing. */
 	public static KeyMapping[] addTo(KeyMapping[] keyMappings) {
 		if (wheel == null) {
-			wheel = new KeyMapping("key.flintclient.emote_wheel", com.tggclient.client.compat.McCompat.KEYBOARD, InputConstants.KEY_B,
+			wheel = new KeyMapping("key.tgglauncher.emote_wheel", com.tggclient.client.compat.McCompat.KEYBOARD, InputConstants.KEY_B,
 				ControlKeys.CATEGORY);
 		}
 		return MappingList.appendMissing(keyMappings, new KeyMapping[] {wheel});

@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """run_qa.py SCRIPT RUN [--game NAME] [--reuse] [--size WxH] [--gui N] [--demo] [--timeout S] [--mods DIR]
 
-Dev-only: runs one scripted QA tour of Flint inside a real Minecraft 26.3, in an isolated game folder.
+Dev-only: runs one scripted QA tour of TGGClient inside a real Minecraft 26.3, in an isolated game folder.
 
 - Game folders and results live in ~/TGGQA (games/<game>, runs/<run>), never in the owner's profiles or saves, and
   not in /tmp (a restart clears it).
-- Minecraft's libraries, assets, natives and Java come from the Flint launcher's own data folder, read only; Minecraft
+- Minecraft's libraries, assets, natives and Java come from the TGGClient launcher's own data folder, read only; Minecraft
   writes only inside the game folder.
 - The identity is the QA one from artifacts/perf-core/launch-template.json ("TGGQA", access token "0"): offline, never
   a real account. Without --demo it is not a demo user, so Singleplayer is the real button.
-- Mods: Flint's runtime jar (game-runtime/build/libs) and the QA tour jar (qa/build/libs); --mods adds every jar of a
+- Mods: TGGClient's runtime jar (game-runtime/build/libs) and the QA tour jar (qa/build/libs); --mods adds every jar of a
   folder (a performance set, say).
 - A tour step "await-key NAME KEY" makes this runner bring the game to the front and post a real KEY press (qa/tools/
   keypost), then answer by writing runs/<run>/key-NAME.done.
@@ -28,11 +28,11 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 TEMPLATE = os.path.join(REPO, "artifacts", "perf-core", "launch-template.json")
-# TGGClient's data folder first; the older names remain as QA fallbacks for existing test machines.
-APP_DATA = next((d for d in (os.path.expanduser("~/Library/Application Support/" + n) for n in ("TGGClient", "Flint Client", "com.flintclient.desktop")) if os.path.isdir(d)), os.path.expanduser("~/Library/Application Support/TGGClient"))
+# QA uses the dedicated TGGClient data folder.
+APP_DATA = next((d for d in (os.path.expanduser("~/Library/Application Support/" + n) for n in ("TGGClient",)) if os.path.isdir(d)), os.path.expanduser("~/Library/Application Support/TGGClient"))
 QA_ROOT = os.path.expanduser("~/TGGQA")
-RUNTIME_JAR = os.path.join(REPO, "game-runtime", "build", "libs", "flint-game-runtime-%s.jar" % json.load(open(os.path.join(REPO, "app", "package.json")))["version"])
-QA_JAR = os.path.join(HERE, "build", "libs", "flint-qa-1.0.0.jar")
+RUNTIME_JAR = os.path.join(REPO, "game-runtime", "build", "libs", "tgglauncher-game-runtime-%s.jar" % json.load(open(os.path.join(REPO, "app", "package.json")))["version"])
+QA_JAR = os.path.join(HERE, "build", "libs", "tggclient-qa-1.0.0.jar")
 KEYPOST = os.path.join(HERE, "tools", "keypost")
 
 FRESH_OPTIONS = [
@@ -65,7 +65,7 @@ def build_argv(game, out, script, args):
         else:
             a = real(a)
         jvm.append(a)
-    jvm += ["-Dflintqa.script=" + script, "-Dflintqa.out=" + out]
+    jvm += ["-Dtggclientqa.script=" + script, "-Dtggclientqa.out=" + out]
     game_args = []
     skip = False
     for i, a in enumerate(t["game"]):
@@ -93,13 +93,13 @@ def prepare(game, args):
     os.makedirs(mods, exist_ok=True)
     for f in os.listdir(mods):
         os.remove(os.path.join(mods, f))
-    for src, name in ((RUNTIME_JAR, "flint-runtime.jar"), (QA_JAR, "flint-qa.jar")):
+    for src, name in ((RUNTIME_JAR, "tggclient-runtime.jar"), (QA_JAR, "tggclient-qa.jar")):
         if not os.path.isfile(src):
             sys.exit("missing jar: " + src)
         shutil.copy(src, os.path.join(mods, name))
     if args.mods:
         for f in sorted(os.listdir(args.mods)):
-            if f.endswith(".jar") and f != "flint-runtime.jar":
+            if f.endswith(".jar") and f != "tggclient-runtime.jar":
                 shutil.copy(os.path.join(args.mods, f), os.path.join(mods, f))
     options = os.path.join(game, "options.txt")
     lines = open(options).read().splitlines() if os.path.exists(options) else list(FRESH_OPTIONS)

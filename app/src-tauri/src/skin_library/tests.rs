@@ -82,7 +82,7 @@ fn local(m: &FakeMojang) -> Mojang {
 }
 
 fn temp_dir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("flint-skin-library-{name}-{}", crate::core::random_hex(6)));
+    let dir = std::env::temp_dir().join(format!("tggclient-skin-library-{name}-{}", crate::core::random_hex(6)));
     let _ = std::fs::remove_dir_all(&dir);
     dir
 }

@@ -25,7 +25,7 @@ abstract class ShieldSpecialRendererCosmeticsMixin {
 	private ShieldModel shieldModel;
 
 	@Inject(method = "renderByItem", at = @At("HEAD"), cancellable = true)
-	private void tgg$flintShield(ItemStack stack, ItemDisplayContext context, PoseStack pose, MultiBufferSource buffers, int light, int overlay,
+	private void tgg$tggclientShield(ItemStack stack, ItemDisplayContext context, PoseStack pose, MultiBufferSource buffers, int light, int overlay,
 		CallbackInfo callback) {
 		if (stack.getItem() instanceof ShieldItem && shieldModel != null
 			&& Mc263Shields.submit(shieldModel, pose, new SubmitNodeCollector(buffers), light, overlay, 0)) {

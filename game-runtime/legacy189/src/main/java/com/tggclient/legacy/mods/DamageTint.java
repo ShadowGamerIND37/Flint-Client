@@ -240,7 +240,7 @@ public final class DamageTint extends Module {
 				}
 			}
 			texture.upload();
-			vignette = new Identifier("flintclient", "damage_vignette");
+			vignette = new Identifier("tgglauncher", "damage_vignette");
 			mc.getTextureManager().register(vignette, texture);
 		}
 		return vignette;

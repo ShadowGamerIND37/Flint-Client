@@ -575,7 +575,7 @@ public final class Mc263HudExtras {
 			NativeImage image = com.tggclient.client.compat.McCompat.packIcon(pack);
 			if (image != null) {
 				String path = "pack_icon/" + Integer.toHexString(pack.getId().hashCode()) + "_" + ICONS.size();
-				Identifier made = Identifier.fromNamespaceAndPath("flintclient", path);
+				Identifier made = Identifier.fromNamespaceAndPath("tgglauncher", path);
 				mc().getTextureManager().register(made, new DynamicTexture(made::toString, image));
 				id = made;
 			}

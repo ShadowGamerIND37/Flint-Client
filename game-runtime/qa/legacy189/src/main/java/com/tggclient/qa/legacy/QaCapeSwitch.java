@@ -55,9 +55,9 @@ public final class QaCapeSwitch {
 
 	public static String end(String name) throws Exception {
 		recording = false;
-		Path out = new java.io.File(System.getProperty("flintqa.out", "."), "cape-switch-" + name + ".csv").toPath();
+		Path out = new java.io.File(System.getProperty("tggclientqa.out", "."), "cape-switch-" + name + ".csv").toPath();
 		Files.write(out, ("seconds,cape\n" + String.join("\n", CHANGES) + "\n").getBytes(StandardCharsets.UTF_8));
-		long flint = CHANGES.stream().filter(c -> c.contains("store-capes/")).count();
-		return "frames=" + frames + " changes=" + CHANGES.size() + " flintCapes=" + flint + " csv=" + out;
+		long tggclient = CHANGES.stream().filter(c -> c.contains("store-capes/")).count();
+		return "frames=" + frames + " changes=" + CHANGES.size() + " tggclientCapes=" + tggclient + " csv=" + out;
 	}
 }

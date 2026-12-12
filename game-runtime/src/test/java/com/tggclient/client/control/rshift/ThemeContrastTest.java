@@ -19,7 +19,7 @@ class ThemeContrastTest {
 	@AfterEach
 	void backToEmber() {
 		MenuStyle.useSeeThrough(1, false);
-		MenuStyle.computeColors(MenuTheme.Look.FLINT);
+		MenuStyle.computeColors(MenuTheme.Look.TGGCLIENT);
 		Palette.useLight(false);
 		Palette.useEmberAccent();
 	}
@@ -40,7 +40,7 @@ class ThemeContrastTest {
 			need(failures, t + "the accent as a mark", MenuStyle.ACCENT, MenuStyle.BG, 3);
 			// Ember keeps Dawn's white on orange (the menu's own look, chosen by the owner): checked as large text, its tabs' bold
 			// capitals.
-			need(failures, t + "text on the accent", MenuStyle.ON_ACCENT, MenuStyle.ACCENT, look == MenuTheme.Look.FLINT ? 2.2 : 4.5);
+			need(failures, t + "text on the accent", MenuStyle.ON_ACCENT, MenuStyle.ACCENT, look == MenuTheme.Look.TGGCLIENT ? 2.2 : 4.5);
 			Palette.useLight(look.light());
 			for (int behind : new int[] {0xFF000000, 0xFF808080, 0xFFFFFFFF}) {
 				int pill = Palette.over(NoticeStyle.FILL, behind);

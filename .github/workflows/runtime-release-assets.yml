@@ -22,8 +22,8 @@ jobs:
     timeout-minutes: 90
     env:
       RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
-      FLINT_SUPABASE_URL: ${{ vars.FLINT_SUPABASE_URL }}
-      FLINT_SUPABASE_ANON_KEY: ${{ vars.FLINT_SUPABASE_ANON_KEY }}
+      TGGCLIENT_SUPABASE_URL: ${{ vars.TGGCLIENT_SUPABASE_URL }}
+      TGGCLIENT_SUPABASE_ANON_KEY: ${{ vars.TGGCLIENT_SUPABASE_ANON_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,10 +35,10 @@ jobs:
             echo "::error::Release tag must look like v1.0.9."
             exit 1
           fi
-          if [[ -z "$FLINT_SUPABASE_URL" && -z "$FLINT_SUPABASE_ANON_KEY" ]]; then
+          if [[ -z "$TGGCLIENT_SUPABASE_URL" && -z "$TGGCLIENT_SUPABASE_ANON_KEY" ]]; then
             echo "::notice::Online presence is disabled for these runtimes; local free daily rewards continue to work."
-          elif [[ -z "$FLINT_SUPABASE_URL" || -z "$FLINT_SUPABASE_ANON_KEY" ]]; then
-            echo "::error::Set both FLINT_SUPABASE_URL and FLINT_SUPABASE_ANON_KEY in the release environment, or leave both unset."
+          elif [[ -z "$TGGCLIENT_SUPABASE_URL" || -z "$TGGCLIENT_SUPABASE_ANON_KEY" ]]; then
+            echo "::error::Set both TGGCLIENT_SUPABASE_URL and TGGCLIENT_SUPABASE_ANON_KEY in the release environment, or leave both unset."
             exit 1
           fi
 

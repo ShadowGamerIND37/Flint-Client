@@ -6,7 +6,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Developer frame-time log ({@code dev.frameStatsLog}, which the launcher sets only when started with
- * {@code FLINT_DEV_FRAMESTATS=1}). While in a world it logs the average frame rate and the median and
+ * {@code TGGCLIENT_DEV_FRAMESTATS=1}). While in a world it logs the average frame rate and the median and
  * 99th-percentile frame times once a minute. It only measures; nothing in the game changes.
  */
 final class FrameStatsLogModule implements PerfModule {

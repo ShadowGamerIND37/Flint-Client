@@ -142,7 +142,7 @@ public final class ControlCenter {
 		guarded(FEATURES_TICK, () -> com.tggclient.client.control.platform.Mc263Features.tick());
 		guarded(OVERLAY_TICK, () -> com.tggclient.client.control.platform.Mc263Overlay.tick());
 		guarded(FOLDERS_TICK, () -> com.tggclient.client.control.platform.Mc263GameFolders.tick());
-		// Packs the TGGClient app added while the game runs, shown at once (.flint-packs.json, looked at once a second).
+		// Packs the TGGClient app added while the game runs, shown at once (.tggclient-packs.json, looked at once a second).
 		guarded(PACKS_TICK, () -> com.tggclient.client.control.platform.Mc263LivePacks.tick());
 		// Instant Swap (a mod the in-game Library changed): nothing unless a swap is going on.
 		guarded(SWAP_TICK, () -> com.tggclient.client.module.social.InstantSwap.tick());
@@ -235,14 +235,14 @@ public final class ControlCenter {
 		}
 	}
 
-	/** Right Shift over the game: in a world the HUD page (EDIT FLINT MODS, HUDS, shortcuts); elsewhere the window. */
+	/** Right Shift over the game: in a world the HUD page (EDIT TGGCLIENT MODS, HUDS, shortcuts); elsewhere the window. */
 	public static void requestOpen() {
 		requestOpen(null);
 	}
 
 	/**
 	 * Opens TGGClient's Right Shift menu, the one way it opens: over a world (no {@code parent}) the HUD page
-	 * ({@link HudPageScreen}), from which EDIT FLINT MODS opens the window; otherwise, or when the HUD editor is off this
+	 * ({@link HudPageScreen}), from which EDIT TGGCLIENT MODS opens the window; otherwise, or when the HUD editor is off this
 	 * session, the window itself ({@link ModMenuScreen}), and closing it returns to {@code parent} (the title screen, say).
 	 */
 	public static void requestOpen(@Nullable Screen parent) {

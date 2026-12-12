@@ -75,7 +75,7 @@ class CatalogTest {
 	void aComingModsRowsDontWorkSoTheirSettingsStayOnTheirOwnCards() {
 		for (Catalog.Mod m : catalog.mods()) {
 			if (m.module() == null) {
-				m.sections().forEach(s -> s.rows().forEach(r -> assertFalse(r.inFlint(), m.name() + ": " + r.label())));
+				m.sections().forEach(s -> s.rows().forEach(r -> assertFalse(r.inTGGClient(), m.name() + ": " + r.label())));
 			}
 		}
 		// Animations names Damage Tint's switch and Hurt Cam's strength; both keep their own cards.
@@ -117,7 +117,7 @@ class CatalogTest {
 		Catalog.Page performance = catalog.pages().stream().filter(p -> p.key().equals("performance")).findFirst().orElseThrow();
 		assertNull(performance.unavailable());
 		assertEquals(List.of("Frame Rate", "World", "Inactive Game"), performance.sections().stream().map(Catalog.Section::title).toList());
-		performance.sections().forEach(s -> s.rows().forEach(r -> assertTrue(r.global() && r.inFlint(), r.label())));
+		performance.sections().forEach(s -> s.rows().forEach(r -> assertTrue(r.global() && r.inTGGClient(), r.label())));
 		Map<SettingDescriptor<?>, Integer> seen = new IdentityHashMap<>();
 		for (Catalog.Section s : everySection()) {
 			for (Catalog.Row r : s.rows()) {
@@ -133,7 +133,7 @@ class CatalogTest {
 	}
 
 	@Test
-	void theGeneralTabHasFlintsOwnSectionsAndItsButtonsAndShortcutsWork() {
+	void theGeneralTabHasTGGClientsOwnSectionsAndItsButtonsAndShortcutsWork() {
 		Catalog.Page general = catalog.pages().get(0);
 		List<String> titles = general.sections().stream().map(Catalog.Section::title).toList();
 		assertEquals(List.of("Menu", "Gameplay", "HUD", "Social", "Folders"), titles.subList(0, 5));
@@ -142,7 +142,7 @@ class CatalogTest {
 		assertEquals("discord", discord.module().id());
 		// A shortcut is not the mod's switch: the Discord card keeps that.
 		assertFalse(discord.toggle());
-		assertTrue(rows.stream().anyMatch(r -> "screenshots".equals(r.action()) && r.inFlint()));
+		assertTrue(rows.stream().anyMatch(r -> "screenshots".equals(r.action()) && r.inTGGClient()));
 		// Nothing on General is one of Minecraft's options (those are on Graphics).
 		assertFalse(rows.stream().anyMatch(Catalog.Row::minecraft));
 	}
@@ -212,13 +212,13 @@ class CatalogTest {
 			if (m.module() != null) {
 				for (Catalog.Section s : m.sections()) {
 					assertFalse(s.rows().isEmpty(), m.name() + ": " + s.title());
-					s.rows().forEach(r -> assertTrue(r.inFlint(), m.name() + ": " + r.label()));
+					s.rows().forEach(r -> assertTrue(r.inTGGClient(), m.name() + ": " + r.label()));
 				}
 			}
 		}
 		for (Catalog.Page p : catalog.pages()) {
 			if (p.unavailable() == null) {
-				p.sections().forEach(s -> s.rows().forEach(r -> assertTrue(r.inFlint(), p.name() + ": " + r.label())));
+				p.sections().forEach(s -> s.rows().forEach(r -> assertTrue(r.inTGGClient(), p.name() + ": " + r.label())));
 			}
 		}
 		Catalog.Mod fps = catalog.mod("fps");
@@ -238,7 +238,7 @@ class CatalogTest {
 		assertNotNull(social.unavailable());
 		for (Catalog.Section s : everySection()) {
 			for (Catalog.Row r : s.rows()) {
-				assertFalse(r.unavailable() != null && r.inFlint(), r.label() + " is unavailable but has a control");
+				assertFalse(r.unavailable() != null && r.inTGGClient(), r.label() + " is unavailable but has a control");
 			}
 		}
 		catalog.mods().forEach(m -> assertNull(m.unavailable(), m.name()));

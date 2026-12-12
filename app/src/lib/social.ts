@@ -113,7 +113,7 @@ export const MY_STATUS_KEYS: Record<MyStatus, MessageKey> = {
 /** What the backend's error codes say. Anything else is the generic "didn't work". */
 export const ERROR_KEYS: Record<string, MessageKey> = {
   offline: "friends.errors.offline",
-  not_on_flint: "friends.errors.notOnFlint",
+  not_on_tggclient: "friends.errors.notOnTGGClient",
   not_accepting: "friends.errors.notAccepting",
   already_friends: "friends.errors.alreadyFriends",
   already_sent: "friends.errors.alreadySent",

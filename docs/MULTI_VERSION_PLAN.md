@@ -62,7 +62,7 @@ game-runtime/
 **Launcher:**
 - `build.rs` embeds one jar per family.
 - `runtime.rs` replaces `SUPPORTED_VERSIONS` with an exact version → jar table.
-- The installed file keeps the name `flint-runtime.jar`, so the existing replace and remove logic still works.
+- The installed file keeps the name `tggclient-runtime.jar`, so the existing replace and remove logic still works.
 
 ## Settings formats (Auto Sync)
 

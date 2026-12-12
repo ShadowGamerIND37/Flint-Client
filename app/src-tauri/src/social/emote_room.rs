@@ -227,7 +227,7 @@ pub fn closed(frame: Option<&CloseFrame>, was_live: bool) -> RoomEnded {
         Some(4001) => RoomEnded::Refused,
         Some(4409) => RoomEnded::Replaced,
         Some(code @ (4400 | 1009)) => {
-            eprintln!("[flint] Emote room: closed as invalid ({code}); asked again in 10 minutes");
+            eprintln!("[tggclient] Emote room: closed as invalid ({code}); asked again in 10 minutes");
             RoomEnded::Missing
         }
         // A normal close, or the room going away (restarting): back as after a drop.

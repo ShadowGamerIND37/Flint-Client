@@ -26,7 +26,7 @@ fn fan() -> FakeDiscord {
         global_name: Some("TGGFan".into()),
         avatar_url: Some("https://cdn.discordapp.com/avatars/1300000000000000101/0123abcd.png?size=128".into()),
         member: true,
-        ..FakeDiscord::new("1300000000000000101", "flintfan")
+        ..FakeDiscord::new("1300000000000000101", "tggclientfan")
     }
 }
 
@@ -106,7 +106,7 @@ async fn discord_unconfigured_or_switched_off_hides_connect_but_keeps_a_link_vis
     // A link made before stays visible so it can be removed.
     link(&rig, STEVE, fan());
     let c = connections(&rig.state, STEVE).await;
-    assert!(!c.can_link && c.discord.as_ref().is_some_and(|d| d.username == "flintfan"));
+    assert!(!c.can_link && c.discord.as_ref().is_some_and(|d| d.username == "tggclientfan"));
 
     // Linking switched off in Admin: 403 discord_disabled is off too.
     rig.fake.with(|w| {
@@ -206,25 +206,25 @@ fn only_discords_own_authorize_page_with_identify_and_pkce_is_opened() {
 
 #[test]
 fn only_discord_invites_and_discord_cdn_avatars_are_used() {
-    for good in ["https://discord.gg/flint", "https://discord.com/invite/flint", "https://www.discord.com/invite/TGGClient-2", "https://discord.gg/flint/"] {
+    for good in ["https://discord.gg/tggclient", "https://discord.com/invite/tggclient", "https://www.discord.com/invite/TGGClient-2", "https://discord.gg/tggclient/"] {
         assert!(invite_url(good).is_some(), "{good}");
     }
     for bad in [
-        "http://discord.gg/flint",
+        "http://discord.gg/tggclient",
         "https://discord.gg/",
         "https://discord.gg",
-        "https://discord.gg/flint/extra",
-        "https://discord.gg/flint?event=1",
-        "https://discord.gg/flint#x",
-        "https://discord.gg:8443/flint",
-        "https://user@discord.gg/flint",
-        "https://discord.com/flint",
+        "https://discord.gg/tggclient/extra",
+        "https://discord.gg/tggclient?event=1",
+        "https://discord.gg/tggclient#x",
+        "https://discord.gg:8443/tggclient",
+        "https://user@discord.gg/tggclient",
+        "https://discord.com/tggclient",
         "https://discord.com/invite/",
         "https://discord.com/oauth2/authorize?scope=bot",
-        "https://discord.com.evil.example/invite/flint",
-        "https://evil.example/invite/flint",
-        "https://discordapp.com/invite/flint",
-        "https://ptb.discord.com/invite/flint",
+        "https://discord.com.evil.example/invite/tggclient",
+        "https://evil.example/invite/tggclient",
+        "https://discordapp.com/invite/tggclient",
+        "https://ptb.discord.com/invite/tggclient",
         "https://discord.gg/fl%20int",
         "javascript:alert(1)",
         "",
@@ -260,7 +260,7 @@ async fn a_store_sending_another_authorize_page_is_refused_and_nothing_is_kept()
 
     // Hostile avatar and invite addresses are dropped, never shown.
     rig.fake.with(|w| {
-        w.invite_url = "https://evil.example/invite/flint".into();
+        w.invite_url = "https://evil.example/invite/tggclient".into();
         w.discord.insert(dashed(STEVE), FakeDiscord { avatar_url: Some("https://evil.example/track.png".into()), ..newface() });
     });
     let c = connections(&rig.state, STEVE).await;
@@ -295,7 +295,7 @@ async fn linking_through_discords_page_unlocks_the_member_cape_and_it_can_be_wor
 
     let c = connections(&rig.state, STEVE).await;
     let d = c.discord.as_ref().expect("linked");
-    assert_eq!((d.username.as_str(), d.display_name.as_deref(), d.guild.state.as_str(), d.guild.member), ("flintfan", Some("TGGFan"), "verified", Some(true)));
+    assert_eq!((d.username.as_str(), d.display_name.as_deref(), d.guild.state.as_str(), d.guild.member), ("tggclientfan", Some("TGGFan"), "verified", Some(true)));
     assert!(d.avatar_url.as_deref().is_some_and(|a| a.starts_with("https://cdn.discordapp.com/")));
     let json = serde_json::to_value(&c).unwrap();
     assert!(json["discord"].get("id").is_none() && json["discord"].get("user").is_none(), "the Discord id isn't handed over (only inside Discord's own avatar address): {json}");
@@ -349,7 +349,7 @@ async fn a_discord_account_linked_to_another_minecraft_account_is_never_moved() 
     }
     assert_eq!(last, "already_linked_elsewhere");
     assert!(connections(&rig.state, ALEX).await.discord.is_none());
-    assert_eq!(connections(&rig.state, STEVE).await.discord.unwrap().username, "flintfan", "Steve keeps it");
+    assert_eq!(connections(&rig.state, STEVE).await.discord.unwrap().username, "tggclientfan", "Steve keeps it");
     assert!(item(&rig.view(ALEX).await, &member).is_none());
 
     // Recovering: Alex links his own Discord account instead.
@@ -584,7 +584,7 @@ async fn the_community_catalog_is_asked_once_a_minute_with_its_etag_and_follows_
     let first = rig.fake.with(|w| w.add_reward("first-launch", "first_launch", FIRST_ART));
     let c = catalog(&rig.state).await;
     assert_eq!((c.state, c.enabled, c.discord_enabled), (Avail::Ok, true, true));
-    assert_eq!(c.invite_url.as_deref(), Some("https://discord.gg/flint"), "the catalog names TGGClient's Discord server");
+    assert_eq!(c.invite_url.as_deref(), Some("https://discord.gg/tggclient"), "the catalog names TGGClient's Discord server");
     assert_eq!(c.rewards.iter().map(|r| r.cosmetic_id.clone()).collect::<Vec<_>>(), [member.clone(), booster.clone(), first.clone()]);
     let m = &c.rewards[0];
     assert_eq!((m.requirement.kind.as_str(), m.requirement.label.as_str(), m.permanence.as_str()), ("discord_member", "Member of the TGGClient Discord server", "conditional"));

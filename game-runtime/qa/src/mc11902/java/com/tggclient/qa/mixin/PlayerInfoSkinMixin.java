@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = PlayerInfo.class, priority = 500)
 abstract class PlayerInfoSkinMixin {
 	@Unique
-	private static boolean flintqa$broken;
+	private static boolean tggclientqa$broken;
 
 	@Shadow
 	@Final
@@ -39,31 +39,31 @@ abstract class PlayerInfoSkinMixin {
 
 	/** What the tour wrote here, and Minecraft's own textures under it (made the first time the tour gives a look). */
 	@Unique
-	private QaSkin.@Nullable Written flintqa$written;
+	private QaSkin.@Nullable Written tggclientqa$written;
 
 	@Inject(method = "registerTextures", at = @At("TAIL"))
-	private void flintqa$textures(CallbackInfo ci) {
-		flintqa$write();
+	private void tggclientqa$textures(CallbackInfo ci) {
+		tggclientqa$write();
 	}
 
 	@Inject(method = "getModelName", at = @At("HEAD"))
-	private void flintqa$model(CallbackInfoReturnable<String> callback) {
-		flintqa$write();
+	private void tggclientqa$model(CallbackInfoReturnable<String> callback) {
+		tggclientqa$write();
 	}
 
 	@Unique
-	private void flintqa$write() {
-		if (flintqa$broken || (flintqa$written == null && !QaSkin.active())) {
+	private void tggclientqa$write() {
+		if (tggclientqa$broken || (tggclientqa$written == null && !QaSkin.active())) {
 			return;
 		}
 		try {
-			if (flintqa$written == null) {
-				flintqa$written = new QaSkin.Written();
+			if (tggclientqa$written == null) {
+				tggclientqa$written = new QaSkin.Written();
 			}
-			skinModel = QaSkin.write(profile.getId(), textureLocations, skinModel, flintqa$written);
+			skinModel = QaSkin.write(profile.getId(), textureLocations, skinModel, tggclientqa$written);
 		} catch (LinkageError e) {
 			// A newer Minecraft than this QA build (a forward-compatibility run): as Minecraft has them.
-			flintqa$broken = true;
+			tggclientqa$broken = true;
 		}
 	}
 }

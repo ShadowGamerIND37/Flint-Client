@@ -9,19 +9,19 @@ import java.util.concurrent.CompletableFuture;
 import org.jspecify.annotations.Nullable;
 
 /**
- * TGGClient's servers as they answer the game, in memory, for QA only: with {@code -Dflintqa.services=demo} the presence and
+ * TGGClient's servers as they answer the game, in memory, for QA only: with {@code -Dtggclientqa.services=demo} the presence and
  * rewards clients talk to this instead of the network, so the Daily Rewards screens can be tried and photographed before the
  * Backend is deployed. It follows the Backend's rewards rules (migration 20261104006700: 5, 5, 10, 15, 20, 25, 40, repeating
- * every 7 days; a missed day starts again at day 1; 24 hours between claims). {@code -Dflintqa.rewards.day=N} starts the streak at day N with today's reward waiting ({@code claimed}
- * adds {@code -Dflintqa.rewards.claimed=true}). {@code -Dflintqa.rewards.state=S} shows a state that isn't the rewards instead:
+ * every 7 days; a missed day starts again at day 1; 24 hours between claims). {@code -Dtggclientqa.rewards.day=N} starts the streak at day N with today's reward waiting ({@code claimed}
+ * adds {@code -Dtggclientqa.rewards.claimed=true}). {@code -Dtggclientqa.rewards.state=S} shows a state that isn't the rewards instead:
  * {@code signedout} (Mojang refuses the account), {@code offline} (nothing answers), {@code loading} (no answer ever comes),
  * {@code paused} (rewards switched off), {@code store} (no Store sign-in yet) or {@code refuse} (a claim refused as this
  * network's daily limit). Never used without the property. Version-neutral.
  */
 public final class DemoServices {
-	public static final TGGServices SERVICES = new TGGServices("http://127.0.0.1", "flint-qa-demo");
+	public static final TGGServices SERVICES = new TGGServices("http://127.0.0.1", "tggclient-qa-demo");
 	private static final long HOUR = 3_600_000L;
-	private static final String STATE = System.getProperty("flintqa.rewards.state", "");
+	private static final String STATE = System.getProperty("tggclientqa.rewards.state", "");
 
 	private long balance = 1_250;
 	private int day;
@@ -29,15 +29,15 @@ public final class DemoServices {
 	private long lastClaim;
 
 	private DemoServices() {
-		day = Integer.getInteger("flintqa.rewards.day", 3);
+		day = Integer.getInteger("tggclientqa.rewards.day", 3);
 		best = Math.max(day, 9);
-		boolean claimed = Boolean.getBoolean("flintqa.rewards.claimed");
+		boolean claimed = Boolean.getBoolean("tggclientqa.rewards.claimed");
 		lastClaim = day == 0 ? 0 : System.currentTimeMillis() - (claimed ? 3 * HOUR + 17 * 60_000L : 25 * HOUR);
 	}
 
 	/** Whether this game runs against the demo (QA only). */
 	public static boolean on() {
-		return "demo".equals(System.getProperty("flintqa.services"));
+		return "demo".equals(System.getProperty("tggclientqa.services"));
 	}
 
 	/** The transport that answers as TGGClient's servers and Mojang would. */

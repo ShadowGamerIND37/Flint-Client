@@ -19,7 +19,7 @@ export function listen(event: string, handler: Handler) {
 }
 
 const params = new URLSearchParams(location.search);
-const KEY = "flint-dev-mock";
+const KEY = "tggclient-dev-mock";
 type Db = {
   settings: Record<string, unknown>;
   onboarding: Record<string, unknown>;
@@ -146,7 +146,7 @@ const DEMO_CRASH = [
   "\tJava Version: 25.0.1, Microsoft",
   "\tMemory: 312 MB / 1024 MB up to 4096 MB",
   "\tLaunched Version: fabric-loader-0.20.1-26.2",
-  "\tLauncher name: flint",
+  "\tLauncher name: tggclient",
   "\tBackend library: LWJGL version 3.4.1-snapshot",
   "\tGraphics Device: NVIDIA GeForce RTX 5060/PCIe/SSE2",
   "\tGraphics Backend: OpenGL",
@@ -518,7 +518,7 @@ function importListing(launcher: string, folder: string | null) {
     const key = importKey(launcher, pname);
     const offered = !!version && IMPORT_VERSIONS.has(version);
     const settings = offered && ["forge", "neoforge", "quilt"].includes(loader);
-    const flint = origins.get(key);
+    const tggclient = origins.get(key);
     return {
       key,
       name: pname,
@@ -536,7 +536,7 @@ function importListing(launcher: string, folder: string | null) {
         : settings
           ? `TGGClient can't run ${loader === "neoforge" ? "NeoForge" : loader === "quilt" ? "Quilt" : "Forge"} mods, so this brings its settings, keybinds, packs, servers and worlds without them.`
           : null,
-      imported: flint ? { profileId: flint.id, name: flint.name } : null,
+      imported: tggclient ? { profileId: tggclient.id, name: tggclient.name } : null,
       sharedFolder: !!s.shared,
     };
   });
@@ -709,8 +709,8 @@ const cfMock = curseforgeMock(params);
 const showcaseMock = createShowcaseMock(params);
 const partnersMock = createPartnersMock(params, () => db.profiles, () => Object.values(states).filter((s) => s.state === "running").map((s) => s.profileId), launchMock);
 
-// Files dropped from the file manager, in the browser preview: `window.flintMockDrop("over" | "drop" | "leave", paths)`.
-(window as unknown as { flintMockDrop: (type: string, paths?: string[]) => void }).flintMockDrop = (type, paths = []) => emit("file-drop", { type, paths });
+// Files dropped from the file manager, in the browser preview: `window.tggclientMockDrop("over" | "drop" | "leave", paths)`.
+(window as unknown as { tggclientMockDrop: (type: string, paths?: string[]) => void }).tggclientMockDrop = (type, paths = []) => emit("file-drop", { type, paths });
 
 /** The player's own jars in the browser preview (custommods.rs): what the real check says for these test files. */
 function mockAddFiles(profileId: string, paths: string[]) {
@@ -876,7 +876,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
       }
       const p = db.profiles.find((x) => x.id === args.id);
       if (params.get("repair") === "none")
-        return { fixed: [], remaining: [], logSays: "Minecraft crashed: Rendering overlay (exit code -1).", logFile: { folder: "logs", name: "flint-launch.log" }, details: "" };
+        return { fixed: [], remaining: [], logSays: "Minecraft crashed: Rendering overlay (exit code -1).", logFile: { folder: "logs", name: "tggclient-launch.log" }, details: "" };
       const from = p?.loaderVersion ?? "0.19.2";
       db.profiles = db.profiles.map((x) => (x.id === args.id ? { ...x, loaderVersion: "0.19.5" } : x));
       save();
@@ -893,7 +893,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
         ],
         remaining: [],
         logSays: null,
-        logFile: { folder: "logs", name: "flint-launch.log" },
+        logFile: { folder: "logs", name: "tggclient-launch.log" },
         details: "",
       };
     }
@@ -952,7 +952,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
       await sleep(400);
       if (params.get("news") === "offline") throw "TGGClient news: could not connect (check your internet connection)";
       const known = RELEASE_NOTES.map(({ version, date, title, summary, page_url, image }) => ({ version, date, title, summary, page_url, image }));
-      const next = { version: "9.9.9", date: "2026-12-01", title: "A sample newer release", summary: "Shown in the browser preview only, to check how news of a newer release looks.", page_url: "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v9.9.9" };
+      const next = { version: "9.9.9", date: "2026-12-01", title: "A sample newer release", summary: "Shown in the browser preview only, to check how news of a newer release looks.", page_url: "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v9.9.9" };
       return { entries: params.get("news") === "next" ? [next, ...known] : known, offline: false };
     }
     case "profile_states":
@@ -989,7 +989,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
     case "library_tags":
       return { categories: ["optimization", "utility", "decoration", "adventure", "realistic", "simplistic"].map((name) => ({ name, projectType: name === "realistic" ? "shader" : "mod", header: "categories" })) };
     case "library_status":
-      return { base: "https://staging-api.modrinth.com/v2", staging: true, userAgent: "TGGClient/1.0.0 (https://github.com/ShadowGamerIND37/Flint-Client)", rateLimit: {} };
+      return { base: "https://staging-api.modrinth.com/v2", staging: true, userAgent: "TGGClient/1.0.0 (https://github.com/ShadowGamerIND37/TGGClient)", rateLimit: {} };
     case "library_project": {
       if (cfMock.owns(args.id)) return cfMock.project(args.id);
       const m = SAMPLE_MODS.find(([id]) => id === args.id) ?? SAMPLE_MODS[0];
@@ -1162,7 +1162,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
       return { path: `~/Library/Application Support/TGGClient/profiles/${args.profileId}`, total: 15_000_000, folders: ["mods", "resourcepacks", "shaderpacks", "saves", "screenshots", "config", "logs"].map((id, i) => ({ id, count: i, size: i * 1_000_000, exists: i < 5 })) };
     case "profile_logs":
       return [
-        { name: "flint-launch.log", folder: "logs", kind: "log", size: 82_000, modified: Date.now() / 1000 - 600 },
+        { name: "tggclient-launch.log", folder: "logs", kind: "log", size: 82_000, modified: Date.now() / 1000 - 600 },
         { name: "crash-2026-10-30_17.48.13-client.txt", folder: "crash-reports", kind: "crash", size: 29_000, modified: Date.now() / 1000 - (params.get("demo") === "log" ? 3000 : 300) },
         { name: "latest.log", folder: "logs", kind: "log", size: 29_000, modified: Date.now() / 1000 - 900 },
       ];
@@ -1329,35 +1329,35 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
       return !!db.settings.launchAtLogin;
     case "launch_at_login_set":
       return args.enabled;
-    // .flintpack: `?pack=<name>` opens the import preview for a file at start-up, as a double-click would.
-    case "flintpack_take_opened": {
+    // .tggclientpack: `?pack=<name>` opens the import preview for a file at start-up, as a double-click would.
+    case "tggclientpack_take_opened": {
       const name = params.get("pack");
       params.delete("pack");
-      return name ? `C:\\Users\\Steve\\Downloads\\${name}.flintpack` : null;
+      return name ? `C:\\Users\\Steve\\Downloads\\${name}.tggclientpack` : null;
     }
-    case "flintpack_scan":
+    case "tggclientpack_scan":
       return {
         sections: [
           { id: "mods", files: 14, size: 38_400_000 },
           { id: "resourcepacks", files: 2, size: 96_000_000 },
           { id: "config", files: 31, size: 412_000 },
           { id: "options", files: 2, size: 9_800 },
-          { id: "flint", files: 4, size: 22_000 },
+          { id: "tggclient", files: 4, size: 22_000 },
           { id: "worlds", files: 640, size: 312_000_000, worlds: 2 },
         ],
       };
-    case "flintpack_pick_save":
-      return `C:\\Users\\Steve\\Downloads\\${db.profiles.find((p) => p.id === args.profileId)?.name ?? "Profile"}.flintpack`;
-    case "flintpack_pick_open":
-      return "C:\\Users\\Steve\\Downloads\\PvP Practice.flintpack";
-    case "flintpack_inspect": {
-      const packName = String(args.path).split("\\").pop()!.replace(/\.flintpack$/i, "");
+    case "tggclientpack_pick_save":
+      return `C:\\Users\\Steve\\Downloads\\${db.profiles.find((p) => p.id === args.profileId)?.name ?? "Profile"}.tggclientpack`;
+    case "tggclientpack_pick_open":
+      return "C:\\Users\\Steve\\Downloads\\PvP Practice.tggclientpack";
+    case "tggclientpack_inspect": {
+      const packName = String(args.path).split("\\").pop()!.replace(/\.tggclientpack$/i, "");
       const taken = new Set(db.profiles.map((p) => p.name.toLowerCase()));
       let name = packName;
       for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${packName} (${n})`;
       return {
         path: args.path,
-        fileName: `${packName}.flintpack`,
+        fileName: `${packName}.tggclientpack`,
         packName,
         name,
         gameVersion: fail === "pack" ? "27.1" : "26.3",
@@ -1367,7 +1367,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
           { id: "mods", files: 14, size: 38_400_000, downloads: 12 },
           { id: "config", files: 31, size: 412_000, downloads: 0 },
           { id: "options", files: 2, size: 9_800, downloads: 0 },
-          { id: "flint", files: 4, size: 22_000, downloads: 0 },
+          { id: "tggclient", files: 4, size: 22_000, downloads: 0 },
         ],
         totalSize: 38_843_800,
         downloads: 12,
@@ -1376,9 +1376,9 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
         blocker: fail === "pack" ? "Minecraft 27.1 with Fabric isn't offered in this version of TGGClient." : null,
       };
     }
-    case "flintpack_export":
-    case "flintpack_import": {
-      const exporting = cmd === "flintpack_export";
+    case "tggclientpack_export":
+    case "tggclientpack_import": {
+      const exporting = cmd === "tggclientpack_export";
       const jobId = `job-${Date.now().toString(36)}`;
       const job: any = { id: jobId, kind: exporting ? "export" : "import", profileId: exporting ? args.profileId : null, title: exporting ? "Exporting profile" : `Importing ${args.name}`, state: "running", stage: exporting ? "Packing files" : "Unpacking files", bytesDone: 0, bytesTotal: 60_000_000, itemsDone: 0, itemsTotal: 0, createdAt: Date.now() / 1000 };
       jobs.unshift(job);
@@ -1402,7 +1402,7 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
       })();
       return jobId;
     }
-    case "flintpack_reveal":
+    case "tggclientpack_reveal":
       return;
     // Settings → Storage and Troubleshooting. `?storage=busy`: a game is running; `?errors=none`: an empty history.
     case "storage_overview":

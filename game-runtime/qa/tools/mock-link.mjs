@@ -8,7 +8,7 @@
 // usage: node qa/tools/mock-link.mjs [--port 18791] [--joined] [--no-showcase] [--no-partners] [--no-community] [--old-friends]
 //        [--join ADDRESS] [--log FILE] [--theme NAME] [--theme-file FILE]
 //
-// - Listens on 127.0.0.1 only and prints the two variables a game needs (FLINT_LAUNCHER_LINK, FLINT_LAUNCHER_LINK_SECRET); the
+// - Listens on 127.0.0.1 only and prints the two variables a game needs (TGGCLIENT_LAUNCHER_LINK, TGGCLIENT_LAUNCHER_LINK_SECRET); the
 //   QA runner passes its environment to the game, so: set both, then `node qa/run_qa_windows.mjs ...`.
 // - --joined: the player's Discord account is linked and in TGG Client's server (the card's calm state, Friends' Linked row).
 // - --no-showcase / --no-partners / --no-community: that feature answers nothing (an empty feed): its parts mustn't show.
@@ -272,7 +272,7 @@ function slide(id, title, top, bottom, hue, night) {
 }
 const SLIDES = flag("--no-showcase") ? [] : [
 	slide("season-4", "Emberfall Season 4 is live", "SEASON 4", "EMBERFALL", 22, false),
-	slide("skyreach-x-flint", "Skyreach Isles x TGG Client", "SKYREACH", "FREE FLINT CAPE", 200, true),
+	slide("skyreach-x-tggclient", "Skyreach Isles x TGG Client", "SKYREACH", "FREE TGGCLIENT CAPE", 200, true),
 	slide("build-battle", "Build Battle weekend", "BUILD BATTLE", "THIS WEEKEND", 280, true),
 ];
 SLIDES[1] && (SLIDES[1].link = null);
@@ -295,7 +295,7 @@ const CAPE_ID = "b2d1c0de-4c0d-4e5a-9b1e-00000000d15c";
 const CAPE = memberCape();
 const community = () => flag("--no-community") ? { state: "off", enabled: false, discordEnabled: false, canLink: false, invite: "https://discord.gg/flintclient", discord: null, standing: null, rewards: [] } : {
 	state: "ok", enabled: true, discordEnabled: true, canLink: true, invite: "https://discord.gg/flintclient",
-	discord: joined ? { username: "flintqa", displayName: "TGG Client QA", member: true, booster: false, guild: "verified", linkedAt: "2026-11-01T12:00:00Z" } : null,
+	discord: joined ? { username: "tggclientqa", displayName: "TGG Client QA", member: true, booster: false, guild: "verified", linkedAt: "2026-11-01T12:00:00Z" } : null,
 	standing: { linked: joined, member: joined, booster: false, pending: false, state: joined ? "verified" : "disconnected" },
 	rewards: [{ id: CAPE_ID, kind: "cape", name: "Discord Member Cape", requirement: "discord_member", label: "Member of the TGG Client Discord server",
 		permanence: "conditional", status: joined ? "eligible" : "locked", animated: false, art: 1 }],
@@ -910,8 +910,8 @@ const server = net.createServer((socket) => {
 	socket.on("error", () => {});
 });
 server.listen(port, "127.0.0.1", () => {
-	console.log(`FLINT_LAUNCHER_LINK=127.0.0.1:${port}`);
-	console.log(`FLINT_LAUNCHER_LINK_SECRET=${secret}`);
-	if (logFile) fs.writeFileSync(logFile + ".env", `FLINT_LAUNCHER_LINK=127.0.0.1:${port}\nFLINT_LAUNCHER_LINK_SECRET=${secret}\n`);
+	console.log(`TGGCLIENT_LAUNCHER_LINK=127.0.0.1:${port}`);
+	console.log(`TGGCLIENT_LAUNCHER_LINK_SECRET=${secret}`);
+	if (logFile) fs.writeFileSync(logFile + ".env", `TGGCLIENT_LAUNCHER_LINK=127.0.0.1:${port}\nTGGCLIENT_LAUNCHER_LINK_SECRET=${secret}\n`);
 	log(`mock game link up: ${PARTNERS.length} partners, ${SLIDES.length} slides, community ${joined ? "joined" : "not joined"}`);
 });

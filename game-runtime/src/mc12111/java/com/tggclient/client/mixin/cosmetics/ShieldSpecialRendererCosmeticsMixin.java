@@ -23,7 +23,7 @@ abstract class ShieldSpecialRendererCosmeticsMixin {
 
 	@Inject(method = "submit(Lnet/minecraft/core/component/DataComponentMap;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;IIZI)V",
 		at = @At("HEAD"), cancellable = true)
-	private void tgg$flintShield(DataComponentMap components, ItemDisplayContext context, PoseStack pose, SubmitNodeCollector collector, int light, int overlay, boolean foil,
+	private void tgg$tggclientShield(DataComponentMap components, ItemDisplayContext context, PoseStack pose, SubmitNodeCollector collector, int light, int overlay, boolean foil,
 		int outline, CallbackInfo callback) {
 		if (Mc263Shields.submit(model, pose, collector, light, overlay, outline)) {
 			callback.cancel();

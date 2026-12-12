@@ -64,7 +64,7 @@ public final class Mc263Presence {
 				server = connection == null ? 0 : server + 1;
 			}
 			var settings = ControlState.settings();
-			boolean show = settings.gameBool(GameOptions.FLINT_BADGE);
+			boolean show = settings.gameBool(GameOptions.TGGCLIENT_BADGE);
 			LocalPlayer player = mc.player;
 			TARGETS.begin(PresenceClient.get().asksAnyone(), account == null ? null : account.id(), player == null ? null : player.getUUID());
 			if (show && connection != null) {

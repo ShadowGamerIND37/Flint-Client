@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Minecraft 26.3 only plays Ogg Vorbis files found in resource packs, so two pieces stand in for the
  * missing files. The sound instance answers its own sound event instead of looking one up, which would
  * fail for want of a sounds.json; and {@code SoundBufferLibraryMixin} answers the engine's request for
- * {@code flintclient:sounds/ui/open.ogg} (Minecraft's file path for the sound {@code flintclient:ui/open})
+ * {@code tgglauncher:sounds/ui/open.ogg} (Minecraft's file path for the sound {@code tgglauncher:ui/open})
  * with the generated samples. The samples are synthesised once ({@link ToneSynth#openShared}: on a worker before the first
  * opening, see {@code ControlCenter.onClientTick}; else on the first play).
  *
@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
 public final class UiSounds {
 	public static final Identifier OPEN = Identifier.fromNamespaceAndPath(TGGClient.MOD_ID, "ui/open");
 	public static final Identifier CLOSE = Identifier.fromNamespaceAndPath(TGGClient.MOD_ID, "ui/close");
-	// Where the engine looks for each sound's data: flintclient:sounds/ui/open.ogg and .../close.ogg.
+	// Where the engine looks for each sound's data: tgglauncher:sounds/ui/open.ogg and .../close.ogg.
 	static final Identifier OPEN_FILE = Sound.SOUND_LISTER.idToFile(OPEN);
 	static final Identifier CLOSE_FILE = Sound.SOUND_LISTER.idToFile(CLOSE);
 	private static final AudioFormat FORMAT = new AudioFormat(ToneSynth.SAMPLE_RATE, 16, 1, true, false);

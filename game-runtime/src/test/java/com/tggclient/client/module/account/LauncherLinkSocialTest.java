@@ -129,13 +129,13 @@ class LauncherLinkSocialTest {
 	}
 
 	@Test
-	void actionsGoAsThePagesOwnAndFailuresCarryFlintsCode() throws Exception {
+	void actionsGoAsThePagesOwnAndFailuresCarryTGGClientsCode() throws Exception {
 		SocialLink link = serve(r -> {
 			JsonObject action = r.getAsJsonObject("action");
 			return switch (action.get("kind").getAsString()) {
 				case "send" -> "{\"ok\":true,\"message\":{\"id\":41,\"from\":\"" + STEVE + "\",\"to\":\"" + ALEX + "\",\"body\":\"" + action.get("body").getAsString()
 					+ "\",\"sensitive\":" + action.get("sensitive").getAsBoolean() + "}}";
-				case "request" -> "{\"ok\":false,\"error\":\"not_on_flint\"}";
+				case "request" -> "{\"ok\":false,\"error\":\"not_on_tggclient\"}";
 				case "search" -> "{\"ok\":true,\"players\":[{\"uuid\":\"" + ALEX + "\",\"name\":\"Alex\",\"relation\":\"outgoing\",\"accepts\":true}]}";
 				case "history" -> "{\"ok\":true,\"complete\":true,\"messages\":[{\"id\":3,\"from\":\"" + ALEX + "\",\"to\":\"" + STEVE + "\",\"body\":\"old\"}]}";
 				default -> "{\"ok\":true}";
@@ -149,7 +149,7 @@ class LauncherLinkSocialTest {
 		assertEquals(STEVE, request.get("playing").getAsString());
 		assertEquals("0c8f8c2e-6b0e-4d0e-9f43-0f6f3d8f6a11", request.getAsJsonObject("action").get("clientId").getAsString());
 		LauncherLink.LinkException refused = assertThrows(LauncherLink.LinkException.class, () -> link.request(STEVE, "nobody"));
-		assertEquals("not_on_flint", refused.getMessage());
+		assertEquals("not_on_tggclient", refused.getMessage());
 		assertFalse(refused.unreachable());
 		assertEquals("outgoing", link.search(STEVE, "ale").get(0).relation());
 		SocialLink.Page page = link.history(STEVE, ALEX, 10);

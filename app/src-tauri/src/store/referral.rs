@@ -183,7 +183,7 @@ mod tests {
 
     #[test]
     fn a_kept_creator_lapses_after_30_days_and_bad_files_are_forgotten() {
-        let dir = std::env::temp_dir().join(format!("flint-referral-{}", crate::core::random_hex(8)));
+        let dir = std::env::temp_dir().join(format!("tggclient-referral-{}", crate::core::random_hex(8)));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join(FILE);
         let kept = Supported { code: "NOVA10".into(), name: "Nova".into(), username: "nova".into(), saved_at: 1_000_000 };

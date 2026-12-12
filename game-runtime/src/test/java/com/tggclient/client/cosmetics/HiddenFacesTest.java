@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
  */
 class HiddenFacesTest {
 	private static final String ROTATED = """
-		{"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.flint_test_turned",
+		{"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.tggclient_test_turned",
 		  "texture_width": 32, "texture_height": 32},
 		  "bones": [{"name": "root", "pivot": [0, 24, 0], "rotation": [10, 25, -5],
 		    "cubes": [{"origin": [-3, 24, -3], "size": [6, 5, 6], "uv": [0, 0]},

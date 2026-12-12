@@ -18,13 +18,13 @@ import org.jspecify.annotations.Nullable;
  * later versions, where the tour's skin replaces the finished one, a TGGClient Store cape or Nick Hider still shows over it here.
  *
  * <p>A tour's own look for the QA player (offline, so it has only a default skin and no cape): a built-in skin texture, its
- * model and a cape texture, from {@code call com.tggclient.qa.QaSkin.set entity/player/wide/steve wide flintqa:qa_cape}
+ * model and a cape texture, from {@code call com.tggclient.qa.QaSkin.set entity/player/wide/steve wide tggclientqa:qa_cape}
  * ("none" for no cape) until {@code clear}. 1.19.2 has two default skins (textures/entity/steve.png and alex.png): later
  * versions' default skin names (entity/player/wide/NAME, entity/player/slim/NAME) become Steve or Alex for their model. The
  * test cape ships in this jar. Dev-only, like the rest of this mod.
  */
 public final class QaSkin {
-	private static final ResourceLocation CAPE = new ResourceLocation("flintqa", "qa_cape");
+	private static final ResourceLocation CAPE = new ResourceLocation("tggclientqa", "qa_cape");
 	private static final ResourceLocation CAPE_TEXTURE = texturePath(CAPE);
 	private static final MinecraftProfileTexture.Type[] TYPES = MinecraftProfileTexture.Type.values();
 	/** The tour's skin (set), or null. */
@@ -72,9 +72,9 @@ public final class QaSkin {
 		return texturePath(id);
 	}
 
-	/** Registers the test cape ({@code flintqa:qa_cape}) with the game's textures. Client thread. */
+	/** Registers the test cape ({@code tggclientqa:qa_cape}) with the game's textures. Client thread. */
 	public static String loadCape() {
-		try (InputStream in = QaSkin.class.getResourceAsStream("/assets/flintqa/textures/qa_cape.png")) {
+		try (InputStream in = QaSkin.class.getResourceAsStream("/assets/tggclientqa/textures/qa_cape.png")) {
 			if (in == null) {
 				return "no cape in the QA jar";
 			}

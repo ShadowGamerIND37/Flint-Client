@@ -73,8 +73,8 @@ public final class Mc263Food {
 	private static final int MODULE = Mods.index(Saturation.ID);
 	private static final HookGuard GUARD = new HookGuard("saturation overlay",
 		(path, error) -> TGGClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
-	private static final Identifier ICONS = Identifier.fromNamespaceAndPath("flintclient", "textures/gui/appleskin/icons.png");
-	private static final Identifier ICONS_TINT = Identifier.fromNamespaceAndPath("flintclient", "textures/gui/appleskin/icons_tint.png");
+	private static final Identifier ICONS = Identifier.fromNamespaceAndPath("tgglauncher", "textures/gui/appleskin/icons.png");
+	private static final Identifier ICONS_TINT = Identifier.fromNamespaceAndPath("tgglauncher", "textures/gui/appleskin/icons_tint.png");
 	private static final Identifier FULL = Identifier.withDefaultNamespace("hud/food_full");
 	private static final Identifier HALF = Identifier.withDefaultNamespace("hud/food_half");
 	private static final Identifier EMPTY = Identifier.withDefaultNamespace("hud/food_empty");
@@ -601,20 +601,20 @@ public final class Mc263Food {
 	// ---------- the debug screen ----------
 
 	/**
-	 * AppleSkin's debug screen entry, registered with Minecraft as {@code flintclient:food_stats} so Minecraft's Debug Options
+	 * AppleSkin's debug screen entry, registered with Minecraft as {@code tgglauncher:food_stats} so Minecraft's Debug Options
 	 * list it as AppleSkin's is listed. The module's "Food values in debug screen" and that entry's status are one switch: a
 	 * change on either side is copied to the other.
 	 */
 	static final class Debug implements DebugScreenEntry {
-		static final Identifier ID = Identifier.fromNamespaceAndPath("flintclient", "food_stats");
-		private static final Identifier GROUP = Identifier.fromNamespaceAndPath("flintclient", "food_debug_info");
+		static final Identifier ID = Identifier.fromNamespaceAndPath("tgglauncher", "food_stats");
+		private static final Identifier GROUP = Identifier.fromNamespaceAndPath("tgglauncher", "food_debug_info");
 		private static final DebugScreenEntryStatus[] STATUS = {DebugScreenEntryStatus.NEVER, DebugScreenEntryStatus.IN_OVERLAY,
 			DebugScreenEntryStatus.ALWAYS_ON};
 		private static final DecimalFormat SATURATION = new DecimalFormat("#.##");
 		private static final DecimalFormat EXHAUSTION = new DecimalFormat("0.00");
 		private static final DecimalFormat EXHAUSTION_MAX = new DecimalFormat("#.##");
 		private static boolean registered;
-		private static int lastFlint = -1;
+		private static int lastTGGClient = -1;
 		private static @Nullable DebugScreenEntryStatus lastVanilla;
 
 		@Override
@@ -638,18 +638,18 @@ public final class Mc263Food {
 				DebugScreenEntriesInvoker.tgg$register(ID, new Debug());
 				list.rebuildCurrentList();
 			}
-			int flint = state.option(Saturation.DEBUG);
+			int tggclient = state.option(Saturation.DEBUG);
 			DebugScreenEntryStatus vanilla = list.getStatus(ID);
-			if (lastFlint < 0 || flint == lastFlint && vanilla != lastVanilla) {
+			if (lastTGGClient < 0 || tggclient == lastTGGClient && vanilla != lastVanilla) {
 				// At start-up (Minecraft's file is the one that is always saved) and after a change in Debug Options: TGGClient follows.
 				int index = java.util.Arrays.asList(STATUS).indexOf(vanilla);
-				if (index >= 0 && index != flint && state.set(Saturation.DEBUG, index)) {
+				if (index >= 0 && index != tggclient && state.set(Saturation.DEBUG, index)) {
 					ControlState.saveAll();
 				}
-			} else if (flint != lastFlint && STATUS[flint] != vanilla) {
-				list.setStatus(ID, STATUS[flint]);
+			} else if (tggclient != lastTGGClient && STATUS[tggclient] != vanilla) {
+				list.setStatus(ID, STATUS[tggclient]);
 			}
-			lastFlint = state.option(Saturation.DEBUG);
+			lastTGGClient = state.option(Saturation.DEBUG);
 			lastVanilla = list.getStatus(ID);
 		}
 	}

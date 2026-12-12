@@ -301,9 +301,9 @@ pub fn review_args(text: &str, plans: &[VersionJava], custom_java: Option<u32>) 
         notes.push(format!("Minecraft runs with {collector} instead of the collector the official launcher uses (ZGC on 26.x, G1 on 1.21, 1.19 and 1.8.9), which is left out while this is here."));
     } else {
         // TGGClient's own flags the player's replace (theirs come later, so they win).
-        let flint = perfcore::tuning_args(JvmPolicy::CompactHeaders);
+        let tggclient = perfcore::tuning_args(JvmPolicy::CompactHeaders);
         for arg in &args {
-            if let Some(own) = flint.iter().find(|f| option_name(f) == option_name(arg) && *f != arg) {
+            if let Some(own) = tggclient.iter().find(|f| option_name(f) == option_name(arg) && *f != arg) {
                 notes.push(format!("{arg} replaces the default {own}."));
             }
         }
@@ -439,7 +439,7 @@ mod tests {
     }
 
     #[test]
-    fn a_collector_the_player_chooses_replaces_flint_s_g1_settings_at_launch() {
+    fn a_collector_the_player_chooses_replaces_tggclient_s_g1_settings_at_launch() {
         let zgc = ["-XX:+UseZGC".to_owned()];
         assert_eq!(perfcore::tuning_args_with(JvmPolicy::CompactHeaders, &zgc), ["-XX:+UseCompactObjectHeaders"]);
         assert!(perfcore::tuning_args_with(JvmPolicy::Legacy, &zgc).is_empty());

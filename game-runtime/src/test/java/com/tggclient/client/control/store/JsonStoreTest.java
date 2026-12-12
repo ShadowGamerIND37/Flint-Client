@@ -29,7 +29,7 @@ class JsonStoreTest {
 	Path dir;
 
 	private Path file() {
-		return dir.resolve("flintclient").resolve("test.json");
+		return dir.resolve("tgglauncher").resolve("test.json");
 	}
 
 	private JsonStore store() {

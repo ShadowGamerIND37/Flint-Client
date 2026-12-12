@@ -17,7 +17,7 @@ import com.tggclient.client.control.model.TextSetting;
 /**
  * TGGClient's own maps: the Minimap on the HUD and the full-screen World Map. Both draw from one map of what you have explored,
  * built from the chunks Minecraft has loaded, kept per world or server and per dimension under the game folder
- * ({@code flint/maps/}). The map's look (block colours, shading, water) is the World Map's; the minimap uses it too.
+ * ({@code tggclient/maps/}). The map's look (block colours, shading, water) is the World Map's; the minimap uses it too.
  */
 public final class MapMods {
 	private MapMods() {
@@ -39,7 +39,7 @@ public final class MapMods {
 		public static final BoolSetting SLIME_CHUNKS = new BoolSetting("slimeChunks", "Slime chunks", "Singleplayer only: the seed is needed",
 			false);
 		// Frame
-		public static final OptionSetting FRAME = new OptionSetting("frame", "Frame", "Classic: Xaero's thin double line", 3, "flint", "TGGClient",
+		public static final OptionSetting FRAME = new OptionSetting("frame", "Frame", "Classic: Xaero's thin double line", 3, "tggclient", "TGGClient",
 			"thick", "Thick", "none", "None", "classic", "Classic");
 		public static final RgbSetting FRAME_COLOR = new RgbSetting("frameColor", "Frame color", null, 0x101010);
 		public static final OptionSetting COMPASS = new OptionSetting("compass", "Compass", "N, E, S and W around the map", 1, "off", "Off",
@@ -131,7 +131,7 @@ public final class MapMods {
 			.section("Key Settings", ZOOM_IN_KEY, ZOOM_OUT_KEY, ENLARGE_KEY)
 			.hud(HudPlacement.of(Anchor.TOP_RIGHT, 4, 24)).needs(Requirement.WORLD)
 			.note("Built from the chunks Minecraft has loaded around you, a few at a time, and kept on this computer per world or "
-				+ "server (flint/maps in the game folder), so places you've been show again when you come back. The terrain's look is "
+				+ "server (tggclient/maps in the game folder), so places you've been show again when you come back. The terrain's look is "
 				+ "the World Map's. On a server it keeps to fair play, as Xaero's Fair-Play minimap: no entity radar and no cave "
 				+ "layers (in your own worlds you get both). Off on Hypixel and Hoplite, whose rules don't allow minimaps.").build();
 	}

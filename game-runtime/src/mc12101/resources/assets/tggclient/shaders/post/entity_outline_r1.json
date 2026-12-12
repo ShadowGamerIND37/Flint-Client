@@ -10,7 +10,7 @@
             "outtarget": "swap"
         },
         {
-            "name": "flintclient_outline_blur",
+            "name": "tgglauncher_outline_blur",
             "intarget": "swap",
             "outtarget": "final",
             "use_linear_filter": true,
@@ -20,7 +20,7 @@
             ]
         },
         {
-            "name": "flintclient_outline_blur",
+            "name": "tgglauncher_outline_blur",
             "intarget": "final",
             "outtarget": "swap",
             "use_linear_filter": true,

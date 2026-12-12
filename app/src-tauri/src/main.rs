@@ -3,8 +3,8 @@
 
 fn main() {
     // A Rich Presence keeper (started when TGGClient quits during a game) never opens a window.
-    if flint_app_lib::run_discord_keeper() {
+    if tggclient_app_lib::run_discord_keeper() {
         return;
     }
-    flint_app_lib::run()
+    tggclient_app_lib::run()
 }

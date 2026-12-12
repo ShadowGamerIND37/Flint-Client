@@ -23,7 +23,7 @@ public final class FaviconTexture implements AutoCloseable {
 
 	public static FaviconTexture forServer(TextureManager textures, String address) {
 		String name = address.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_");
-		return new FaviconTexture(textures, new ResourceLocation("flintclient", "servers/" + name + "/icon"));
+		return new FaviconTexture(textures, new ResourceLocation("tgglauncher", "servers/" + name + "/icon"));
 	}
 
 	/** Takes {@code image} as the icon (a 64x64 one, as Minecraft accepts; another size is refused and closed). */

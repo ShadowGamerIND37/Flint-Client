@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The mod cards' pictures: white masks ({@code flintclient:textures/mods/<mod key>.png}) tinted as they're drawn, grey
+ * The mod cards' pictures: white masks ({@code tgglauncher:textures/mods/<mod key>.png}) tinted as they're drawn, grey
  * while a mod is off and white while it's on. Each is trimmed to its art and fitted into the box it's shown in keeping
  * its shape, so a wide picture (a bar, a label) shows as wide as a square one is tall. It is scaled down once for the
  * size it's shown at, averaging the pixels each new one covers, so it stays crisp at any interface scale; a new size (a
@@ -142,7 +142,7 @@ public final class ModIcons {
 	}
 
 	/**
-	 * Draws a full-colour picture ({@code flintclient:textures/mods/<file>.png}, shown as it is, not tinted) centred on
+	 * Draws a full-colour picture ({@code tgglauncher:textures/mods/<file>.png}, shown as it is, not tinted) centred on
 	 * ({@code cx}, {@code cy}), as large as fits {@code maxW} × {@code maxH} px with its shape kept; false when there is no
 	 * such file. Pixel art stays crisp: drawn at a whole number of screen pixels per art pixel when that comes close to the
 	 * fitted size, else averaged down from the file.

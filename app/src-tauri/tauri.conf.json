@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "TGGClient",
   "version": "../package.json",
-  "identifier": "com.flintclient.desktop",
+  "identifier": "com.tggclient.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -28,8 +28,8 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' asset: data: blob: https: http://flint-modicon.localhost flint-modicon: http://flint-partner.localhost flint-partner:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'",
-      "devCsp": "default-src 'self'; img-src 'self' asset: data: blob: https: http://flint-modicon.localhost flint-modicon: http://flint-partner.localhost flint-partner:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost ws://localhost:1421; object-src 'none'; base-uri 'none'; form-action 'none'"
+      "csp": "default-src 'self'; img-src 'self' asset: data: blob: https: http://tggclient-modicon.localhost tggclient-modicon: http://tggclient-partner.localhost tggclient-partner:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'",
+      "devCsp": "default-src 'self'; img-src 'self' asset: data: blob: https: http://tggclient-modicon.localhost tggclient-modicon: http://tggclient-partner.localhost tggclient-partner:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost ws://localhost:1421; object-src 'none'; base-uri 'none'; form-action 'none'"
     }
   },
   "bundle": {
@@ -71,14 +71,14 @@
     "fileAssociations": [
       {
         "ext": [
-          "flintpack"
+          "tggclientpack"
         ],
         "name": "TGGClient profile",
         "description": "TGGClient profile",
         "role": "Editor",
-        "mimeType": "application/x-flintpack",
+        "mimeType": "application/x-tggclientpack",
         "exportedType": {
-          "identifier": "com.flintclient.flintpack",
+          "identifier": "com.tggclient.tggclientpack",
           "conformsTo": [
             "public.zip-archive"
           ]
@@ -104,7 +104,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEFBNzk5MTdBMUJCNDNEQUUKUldTdVBiUWJlcEY1cWlNYUlRU3VyQ2NDM1NReU5IMnZweHQvblB4WEd3bHdIbmc1b0EzaG02RTAK",
       "endpoints": [
-        "https://github.com/ShadowGamerIND37/Flint-Client/releases/latest/download/latest.json"
+        "https://github.com/ShadowGamerIND37/TGGClient/releases/latest/download/latest.json"
       ],
       "requireSignedVersion": true,
       "windows": {

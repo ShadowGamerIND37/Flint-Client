@@ -41,9 +41,9 @@ public final class CrosshairDrawing {
 		return d;
 	}
 
-	/** Where the drawing is kept: {@code config/flintclient/crosshair-drawn.png} in the game folder. */
+	/** Where the drawing is kept: {@code config/tgglauncher/crosshair-drawn.png} in the game folder. */
 	public static Path file() {
-		return FabricLoader.getInstance().getConfigDir().resolve("flintclient").resolve("crosshair-drawn.png");
+		return FabricLoader.getInstance().getConfigDir().resolve("tgglauncher").resolve("crosshair-drawn.png");
 	}
 
 	/** Writes the game's drawing to {@link #file} (a failure is logged; the drawing stays as drawn). */

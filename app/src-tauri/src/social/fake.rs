@@ -104,7 +104,7 @@ pub struct World {
     pub limited: BTreeSet<String>,
     /// Session tokens in the order they were made (at most 10 per player; the oldest ends).
     pub session_order: Vec<String>,
-    /// Every request: "flint_social_state ok", "join 204", "flint_friend_request not_on_flint", "store message_send ok",
+    /// Every request: "flint_social_state ok", "join 204", "flint_friend_request not_on_tggclient", "store message_send ok",
     /// "store message_send 404"; and the live hub's: "live open", "live auth", "live ping", "live typing <to>".
     pub log: Vec<String>,
     /// The Store's write routes and live socket answer 404 (not deployed yet).
@@ -470,7 +470,7 @@ impl World {
             "flint_friend_request" => {
                 let wanted = args["p_name"].as_str().unwrap_or_default().to_ascii_lowercase();
                 let Some(target) = self.players.iter().find(|(_, p)| p.name.to_ascii_lowercase() == wanted).map(|(u, _)| u.clone()) else {
-                    return no("not_on_flint");
+                    return no("not_on_tggclient");
                 };
                 if target == me {
                     return no("self");

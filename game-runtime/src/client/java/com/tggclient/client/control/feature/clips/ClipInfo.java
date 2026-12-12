@@ -5,8 +5,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * One clip in the library (what the library grid and the player show). Read from the clip's {@code meta.json}; a clip is a
- * folder {@code <gameDir>/flint/clips/<id>/} holding {@code clip.mp4}, {@code meta.json}, {@code thumb.jpg} and, when POV
- * data was recorded, {@code clip.flintpov}. Kept until the player deletes it.
+ * folder {@code <gameDir>/tggclient/clips/<id>/} holding {@code clip.mp4}, {@code meta.json}, {@code thumb.jpg} and, when POV
+ * data was recorded, {@code clip.tggclientpov}. Kept until the player deletes it.
  *
  * @param id              folder name, {@code yyyyMMdd-HHmmss-SSS} (sorts by time)
  * @param title           the player's name for it (empty = none; the UI then shows the date)
@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  * @param server          server address or "singleplayer" (empty when unknown)
  * @param video           the clip's video file
  * @param thumbnail       its thumbnail (JPEG, 320 px wide), or null while it is being written
- * @param povSidecar      the POV sidecar ({@code clip.flintpov}) or null when none was recorded
+ * @param povSidecar      the POV sidecar ({@code clip.tggclientpov}) or null when none was recorded
  */
 public record ClipInfo(String id, String title, long createdEpochMs, long startEpochMs, long durationMs, long sizeBytes, int width, int height,
 		int fps, boolean hasAudio, String minecraftVersion, String server, Path video, @Nullable Path thumbnail, @Nullable Path povSidecar) {

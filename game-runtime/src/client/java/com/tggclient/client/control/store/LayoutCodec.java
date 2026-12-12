@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
  * Layout files (schema {@value #SCHEMA}), self-contained so a file can be exported and imported as is:
  * <pre>
  * {"schema":1,"id":"…","name":"…",
- *  "appearance":{"theme":"flint","textColor":"default","padding":3},
+ *  "appearance":{"theme":"tggclient","textColor":"default","padding":3},
  *  "modules":{"fps":{"enabled":true,"settings":{"showLow":false},
  *             "hud":{"anchor":"TOP_LEFT","x":4.0,"y":4.0,"scale":1.0,"appearance":{ overrides }}}}}
  * </pre>
@@ -57,7 +57,8 @@ public final class LayoutCodec {
 		layout.setAppearance(readShared(JsonFields.object(root, "appearance")));
 		JsonObject modules = JsonFields.object(root, "modules");
 		for (ModuleState module : layout.modules()) {
-			readModule(module, JsonFields.object(modules, module.id()));
+			JsonObject saved = JsonFields.object(modules, module.id());
+			readModule(module, saved);
 		}
 		// Settings that moved between modules, once all of them are read.
 		ModuleMigrations.across(layout, modules);

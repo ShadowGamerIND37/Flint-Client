@@ -20,10 +20,10 @@ import org.apache.logging.log4j.LogManager;
 
 /**
  * The 1.8.9 Waypoints mod's view of TGGClient's shared waypoints ({@code control.feature.WaypointStore}, one file per world or server
- * in {@code config/flintclient/waypoints}): the same waypoints the shared Right Shift menu lists and edits, and the ones 26.x and
+ * in {@code config/tgglauncher/waypoints}): the same waypoints the shared Right Shift menu lists and edits, and the ones 26.x and
  * 1.21.x show for the same world or server. The 1.8.9 renderer and keys work on {@link Waypoint}s (1.8.9 numbers dimensions);
  * each change is written through to the shared store at once, and a change made elsewhere (the menu) is picked up on the next
- * read. A world's old 1.8.9 file ({@code flint/waypoints-1.8.9/<world>.json}) is carried over the first time that world is
+ * read. A world's old 1.8.9 file ({@code tggclient/waypoints-1.8.9/<world>.json}) is carried over the first time that world is
  * opened, then kept as {@code .migrated}. Render thread.
  */
 public final class WaypointStore {
@@ -47,7 +47,7 @@ public final class WaypointStore {
 	}
 
 	public WaypointStore(File gameDir, com.tggclient.client.control.feature.WaypointStore shared) {
-		this.folder = new File(gameDir, "flint/waypoints-1.8.9");
+		this.folder = new File(gameDir, "tggclient/waypoints-1.8.9");
 		this.shared = shared;
 	}
 

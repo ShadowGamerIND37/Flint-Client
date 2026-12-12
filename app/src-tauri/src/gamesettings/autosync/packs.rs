@@ -493,7 +493,7 @@ mod tests {
 
     #[test]
     fn unsafe_names_are_refused() {
-        for bad in ["", ".hidden.zip", "../x.zip", "a/b.zip", "a\\b.zip", ".x.zip.flint-tmp", "x.zip.flint-part", "x.zip.flint-tmp"] {
+        for bad in ["", ".hidden.zip", "../x.zip", "a/b.zip", "a\\b.zip", ".x.zip.tggclient-tmp", "x.zip.tggclient-part", "x.zip.tggclient-tmp"] {
             assert!(!safe_name(bad), "{bad}");
         }
         assert!(safe_name("Faithful 32x (1.21).zip"));

@@ -42,7 +42,7 @@ public final class OfflineSkin {
 	}
 
 	private static void load() {
-		String path = System.getenv("FLINT_OFFLINE_SKIN_PATH");
+		String path = System.getenv("TGGCLIENT_OFFLINE_SKIN_PATH");
 		if (path == null || path.isBlank()) {
 			return;
 		}
@@ -57,7 +57,7 @@ public final class OfflineSkin {
 			}
 			int[] pixels = WardrobeModel.modernSkin(image.argb(), image.width(), image.height());
 			texture = Texture.upload("offline/skin", 64, 64, pixels, false);
-			slim = "slim".equals(System.getenv("FLINT_OFFLINE_SKIN_MODEL"));
+			slim = "slim".equals(System.getenv("TGGCLIENT_OFFLINE_SKIN_MODEL"));
 		} catch (Exception | LinkageError e) {
 			com.tggclient.client.TGGLog.LOGGER.warn("TGGClient: couldn't read this offline identity's saved local skin", e);
 		}

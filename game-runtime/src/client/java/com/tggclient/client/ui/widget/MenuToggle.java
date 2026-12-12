@@ -42,21 +42,21 @@ public final class MenuToggle extends TGGButton {
 	private static float to;
 	private static long slideAt;
 
-	private final TextLine flint;
+	private final TextLine tggclient;
 	private final TextLine vanilla;
 	private final boolean vanillaShown;
 	private final Consumer<Boolean> choose;
 	/** The half under the pointer, eased (0 none, 1 lit), for each side. */
-	private float hoverFlint;
+	private float hoverTGGClient;
 	private float hoverVanilla;
 
 	/**
 	 * A switch on the menu showing TGGClient's ({@code vanillaShown} false) or Minecraft's; {@code choose} gets the menu picked
 	 * (true: Vanilla) when the other half is clicked, or either is chosen from the keyboard.
 	 */
-	public MenuToggle(Component message, Component flintLabel, Component vanillaLabel, boolean vanillaShown, Consumer<Boolean> choose) {
+	public MenuToggle(Component message, Component tggclientLabel, Component vanillaLabel, boolean vanillaShown, Consumer<Boolean> choose) {
 		super(message, () -> { });
-		this.flint = new TextLine(TGGFonts.STRONG, flintLabel.getString());
+		this.tggclient = new TextLine(TGGFonts.STRONG, tggclientLabel.getString());
 		this.vanilla = new TextLine(TGGFonts.STRONG, vanillaLabel.getString());
 		this.vanillaShown = vanillaShown;
 		this.choose = choose;
@@ -89,7 +89,7 @@ public final class MenuToggle extends TGGButton {
 
 	/** The width in units that fits both halves. */
 	public int preferredWidth(Canvas c) {
-		return Math.round(2 * INSET + half(c, flint) + half(c, vanilla) + 0.6F);
+		return Math.round(2 * INSET + half(c, tggclient) + half(c, vanilla) + 0.6F);
 	}
 
 	private static float half(Canvas c, TextLine label) {
@@ -132,14 +132,14 @@ public final class MenuToggle extends TGGButton {
 		int h = c.px(getHeight());
 		float unit = c.unitScale();
 		int inset = c.px(INSET);
-		int flintW = Math.round(half(c, flint) * unit);
-		int vanillaW = w - 2 * inset - flintW;
-		float splitUnits = getX() + INSET + flintW / unit;
+		int tggclientW = Math.round(half(c, tggclient) * unit);
+		int vanillaW = w - 2 * inset - tggclientW;
+		float splitUnits = getX() + INSET + tggclientW / unit;
 		splitShare = (splitUnits - getX()) / Math.max(1, getWidth());
 
 		boolean hovered = isHovered() && active;
 		boolean overVanilla = hovered && pointerX >= splitUnits;
-		hoverFlint = Motion.toward(hoverFlint, hovered && !overVanilla ? 1.0F : 0.0F, HOVER_MILLIS);
+		hoverTGGClient = Motion.toward(hoverTGGClient, hovered && !overVanilla ? 1.0F : 0.0F, HOVER_MILLIS);
 		hoverVanilla = Motion.toward(hoverVanilla, overVanilla ? 1.0F : 0.0F, HOVER_MILLIS);
 
 		boolean zoomed = press > 0.01F;
@@ -162,9 +162,9 @@ public final class MenuToggle extends TGGButton {
 
 		// The knob: under the shown half, stretching a little as it crosses; its glow turns from ember to grass on the way.
 		int kx0 = x + inset;
-		int kx1 = x + inset + flintW;
-		float stretch = (float) Math.sin(Math.PI * k) * 0.22F * Math.min(flintW, vanillaW);
-		float kw = flintW + (vanillaW - flintW) * k + stretch;
+		int kx1 = x + inset + tggclientW;
+		float stretch = (float) Math.sin(Math.PI * k) * 0.22F * Math.min(tggclientW, vanillaW);
+		float kw = tggclientW + (vanillaW - tggclientW) * k + stretch;
 		float kx = kx0 + (kx1 - kx0) * k - stretch / 2.0F;
 		kx = Math.max(x + inset, Math.min(kx, x + w - inset - kw));
 		int knobX = Math.round(kx);
@@ -190,17 +190,17 @@ public final class MenuToggle extends TGGButton {
 		// The halves: icon then name, the one under the knob bright, the other dim (lit a little under the pointer).
 		int icon = c.px(ICON);
 		int cy = y + h / 2;
-		float flintOn = 1.0F - k;
+		float tggclientOn = 1.0F - k;
 		float vanillaOn = k;
-		int flintInk = Palette.lerp(Palette.lerp(Palette.MUTED, Palette.TEXT_DIM, hoverFlint), Palette.TEXT, flintOn);
+		int tggclientInk = Palette.lerp(Palette.lerp(Palette.MUTED, Palette.TEXT_DIM, hoverTGGClient), Palette.TEXT, tggclientOn);
 		int vanillaInk = Palette.lerp(Palette.lerp(Palette.MUTED, Palette.TEXT_DIM, hoverVanilla), Palette.TEXT, vanillaOn);
 		// TGGClient's mark, centred in its icon's room.
 		int fx = x + inset + c.px(SIDE);
 		int markH = Math.round(icon * 1.12F);
-		c.mark(fx + (icon - MaskAtlas.markWidth(markH)) / 2, cy - markH / 2, markH, 0.55F + 0.45F * Math.max(flintOn, hoverFlint));
-		c.text(flint, fx + icon + c.px(GAP), c.baselineFor(flint, cy), flintInk);
+		c.mark(fx + (icon - MaskAtlas.markWidth(markH)) / 2, cy - markH / 2, markH, 0.55F + 0.45F * Math.max(tggclientOn, hoverTGGClient));
+		c.text(tggclient, fx + icon + c.px(GAP), c.baselineFor(tggclient, cy), tggclientInk);
 
-		int vx = x + inset + flintW + c.px(SIDE);
+		int vx = x + inset + tggclientW + c.px(SIDE);
 		// The grass block at a whole multiple of its 16 pixels' half, so its pixels stay even.
 		int grass = Math.max(8, Math.round(icon / 8.0F) * 8);
 		int gy = cy - grass / 2;

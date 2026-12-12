@@ -598,7 +598,7 @@ mod tests {
         assert_eq!(forge.primary.url.as_deref(), Some("https://discord.gg/forgelight"));
         assert!(!forge.joinable && forge.address.is_none() && forge.stats.is_none());
         let host = by_name(&list, "Cinderbloc Hosting");
-        assert_eq!(host.primary.url.as_deref(), Some("https://cinderbloc.example/flint"));
+        assert_eq!(host.primary.url.as_deref(), Some("https://cinderbloc.example/tggclient"));
         assert_eq!(host.links.website.as_deref(), Some("https://cinderbloc.example/"));
     }
 
@@ -705,7 +705,7 @@ mod tests {
         assert_eq!(safe_link("https://emberfall.example/", LinkKind::Url).as_deref(), Some("https://emberfall.example/"));
         assert_eq!(safe_link("https://discord.gg/abc-123", LinkKind::Discord).as_deref(), Some("https://discord.gg/abc-123"));
         assert_eq!(safe_link("https://discord.com/invite/abc123/", LinkKind::Discord).as_deref(), Some("https://discord.com/invite/abc123/"));
-        assert_eq!(safe_link("https://x.com/flint", LinkKind::X).as_deref(), Some("https://x.com/flint"));
+        assert_eq!(safe_link("https://x.com/tggclient", LinkKind::X).as_deref(), Some("https://x.com/tggclient"));
         for (link, kind) in [
             ("http://emberfall.example/", LinkKind::Url),
             ("https://8.8.8.8/", LinkKind::Url),

@@ -22,8 +22,8 @@ import com.tggclient.client.control.store.CapeAnimation;
  * Pure Java; any thread; allocates only a small colour table for the 8 px per unit case.
  */
 public final class CapeSampling {
-	/** QA's before/after: {@code -Dflint.qa.nearestCapes=true} samples every cape and cosmetic as before round 20 (nearest up close). */
-	private static final boolean QA_NEAREST = Boolean.getBoolean("flint.qa.nearestCapes");
+	/** QA's before/after: {@code -Dtggclient.qa.nearestCapes=true} samples every cape and cosmetic as before round 20 (nearest up close). */
+	private static final boolean QA_NEAREST = Boolean.getBoolean("tggclient.qa.nearestCapes");
 
 	/** A cape with 8 real pixels per unit and more colours than this is painted art, not pixel art. */
 	static final int ART_COLOURS = 256;

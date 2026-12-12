@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  * <p><b>At once</b>: TGGClient 1.0.4 and later hold each poll until their state changes (a message or request pushed to TGGClient, a
  * sync) and answer it then, so a message reaches the game within milliseconds of reaching TGGClient; the next poll goes out as
  * soon as one comes back. A poll held for the old chat or account is cut short when the chat or the account changes. Older
- * Flints answer at once (no revision), and are polled every {@link #OPEN_POLL_MILLIS} with the screen open and every
+ * TGGClients answer at once (no revision), and are polled every {@link #OPEN_POLL_MILLIS} with the screen open and every
  * {@link #IDLE_POLL_MILLIS} otherwise, as before.
  *
  * <p>Polls run on a thread of their own and actions on another, so a held poll never holds an action up; answers are taken
@@ -150,7 +150,7 @@ public final class FriendsClient {
 	private @Nullable Friends compared;
 	private int pollGeneration;
 	/** TGGClient's revision of the last answer; -1: none yet, or a TGGClient that can't hold a poll. */
-	private long flintRevision = -1;
+	private long tggclientRevision = -1;
 	/** The next poll is answered at once (the chat or the screen changed): it shows what is wanted now. */
 	private boolean fresh;
 	/** The poll TGGClient is holding, to cut short when it asks for the wrong chat or account. */
@@ -323,7 +323,7 @@ public final class FriendsClient {
 			friends = null;
 			compared = null;
 			reach = Reach.LOADING;
-			flintRevision = -1;
+			tggclientRevision = -1;
 			nextPoll = Math.min(nextPoll, now);
 			revision++;
 		}
@@ -334,7 +334,7 @@ public final class FriendsClient {
 		int generation = ++pollGeneration;
 		String askChat = open ? chat : null;
 		// Held until TGGClient's state changes, once TGGClient said it can hold (it gave a revision); at once otherwise.
-		long since = fresh ? -1 : flintRevision;
+		long since = fresh ? -1 : tggclientRevision;
 		fresh = false;
 		LauncherLink.Call call = since >= 0 ? new LauncherLink.Call() : null;
 		held = call;
@@ -364,7 +364,7 @@ public final class FriendsClient {
 					}
 					if (got != null) {
 						boolean unchanged = since >= 0 && got.revision() == since;
-						flintRevision = got.revision();
+						tggclientRevision = got.revision();
 						if (!unchanged) {
 							took(got.friends());
 						}
@@ -374,7 +374,7 @@ public final class FriendsClient {
 							nextPoll = unchanged ? Math.max(at, now + HELD_GAP_MILLIS) : at;
 						}
 					} else if (failed != null) {
-						flintRevision = -1;
+						tggclientRevision = -1;
 						failed(failed);
 					}
 				});

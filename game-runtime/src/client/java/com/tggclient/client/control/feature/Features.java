@@ -31,7 +31,7 @@ public final class Features {
 	/** When the current world was joined (monotonic ms), or -1 outside a world. */
 	private static long worldJoinedAt = -1;
 	/** TGGClient's folder in the game's config folder (null before start-up finished). */
-	private static java.nio.file.@org.jspecify.annotations.Nullable Path flintDir;
+	private static java.nio.file.@org.jspecify.annotations.Nullable Path tggclientDir;
 
 	private Features() {
 	}
@@ -46,14 +46,14 @@ public final class Features {
 
 	/** Reads where TGGClient keeps per-world data (once, at start-up). */
 	public static void init(java.nio.file.Path configDir) {
-		flintDir = configDir.resolve("flintclient");
-		waypoints = new WaypointStore(configDir.resolve("flintclient").resolve("waypoints"));
-		packFolders = new PackFolders(configDir.resolve("flintclient").resolve("pack-folders.json"));
+		tggclientDir = configDir.resolve("tgglauncher");
+		waypoints = new WaypointStore(configDir.resolve("tgglauncher").resolve("waypoints"));
+		packFolders = new PackFolders(configDir.resolve("tgglauncher").resolve("pack-folders.json"));
 	}
 
 	/** TGGClient's folder in the game's config folder, or null before start-up finished (keep things in memory then). */
-	public static java.nio.file.@org.jspecify.annotations.Nullable Path flintDir() {
-		return flintDir;
+	public static java.nio.file.@org.jspecify.annotations.Nullable Path tggclientDir() {
+		return tggclientDir;
 	}
 
 	/** Pack Organizer's folders (kept in memory only before start-up finished). */
@@ -70,7 +70,7 @@ public final class Features {
 	public static WaypointStore waypoints() {
 		WaypointStore store = waypoints;
 		if (store == null) {
-			store = new WaypointStore(java.nio.file.Path.of("config", "flintclient", "waypoints"));
+			store = new WaypointStore(java.nio.file.Path.of("config", "tgglauncher", "waypoints"));
 			waypoints = store;
 		}
 		return store;

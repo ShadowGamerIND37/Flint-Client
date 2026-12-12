@@ -31,10 +31,10 @@ Inside the runtime, TGG Client Control Center (`control/`) keeps its logic Minec
 | Kind | Owner | Where |
 | --- | --- | --- |
 | Minecraft's own settings | Minecraft (read and edited by vanilla screens; copied by the launcher only while the game is closed) | each profile's `options.txt` |
-| TGG Client in-game settings and HUD layouts | the game runtime | each profile's `config/flintclient/` (`control-center.json`, `layouts/<id>.json`) |
+| TGG Client in-game settings and HUD layouts | the game runtime | each profile's `config/tgglauncher/` (`control-center.json`, `layouts/<id>.json`) |
 | Launcher preferences | the launcher | the app data folder's `settings.json` |
 
-A Minecraft *installation profile* (a game folder the launcher manages) is not a *HUD layout profile* (a layout file inside one game folder). The launcher's Auto Sync (`src-tauri/src/gamesettings/autosync/`) keeps installation profiles consistent automatically: it captures a profile's changes when its game exits and applies newer compatible ones just before another profile launches. Minecraft options, TGG Client settings, packs and mod configurations are separate categories, so copying FOV never touches a HUD layout and the other way round. Every write is backed up first (`.flint-backup/sync/`), atomic, refused while that profile's game runs, and limited to Minecraft versions whose formats were verified against their jars.
+A Minecraft *installation profile* (a game folder the launcher manages) is not a *HUD layout profile* (a layout file inside one game folder). The launcher's Auto Sync (`src-tauri/src/gamesettings/autosync/`) keeps installation profiles consistent automatically: it captures a profile's changes when its game exits and applies newer compatible ones just before another profile launches. Minecraft options, TGG Client settings, packs and mod configurations are separate categories, so copying FOV never touches a HUD layout and the other way round. Every write is backed up first (`.tggclient-backup/sync/`), atomic, refused while that profile's game runs, and limited to Minecraft versions whose formats were verified against their jars.
 
 Fabric split environment source sets remain enabled. Code under `src/client/java` may use Minecraft client classes. Future code under `src/main/java` must be safe in both client and server environments.
 

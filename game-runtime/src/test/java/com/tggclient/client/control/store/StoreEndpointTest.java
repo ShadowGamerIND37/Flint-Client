@@ -33,7 +33,7 @@ class StoreEndpointTest {
 	@Test
 	void aBaseIsAnHttpsOriginOrHttpOnLoopbackOnly() {
 		assertNotNull(StoreEndpoint.parse("https://tgglauncher.netlify.app/", "t"));
-		assertNotNull(StoreEndpoint.parse("https://flint-store-website-preview.example.workers.dev", "t"));
+		assertNotNull(StoreEndpoint.parse("https://tggclient-store-website-preview.example.workers.dev", "t"));
 		assertNotNull(StoreEndpoint.parse("http://127.0.0.1:8787", "t"));
 		assertNotNull(StoreEndpoint.parse("http://localhost:3000/", "t"));
 		assertNull(StoreEndpoint.parse("http://tgglauncher.netlify.app", "t"), "no plain http off this computer");
@@ -102,7 +102,7 @@ class StoreEndpointTest {
 	}
 
 	@Test
-	void flintsAssetCdnIsAllowedOverHttpsOnly() {
+	void tggclientsAssetCdnIsAllowedOverHttpsOnly() {
 		assertTrue(STORE.allowsAsset(URI.create("https://assets.flintclient.com/cosmetic-assets/animated/a.png")));
 		assertTrue(STORE.allowsAsset(URI.create("https://ASSETS.flintclient.com/x.png")));
 		assertFalse(STORE.allowsAsset(URI.create("http://assets.flintclient.com/x.png")), "never http");

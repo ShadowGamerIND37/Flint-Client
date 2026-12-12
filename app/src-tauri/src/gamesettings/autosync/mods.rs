@@ -81,7 +81,7 @@ pub const ADAPTERS: &[Adapter] = &[
 /// Iris keys that belong to the shader selection, not the settings merge.
 pub const IRIS_SELECTION: &[&str] = &["shaderPack", "enableShaders"];
 /// TGGClient's own runtime: its files are TGGClient settings, synced separately.
-const FLINT_RUNTIME_ID: &str = "flintclient";
+const TGG_LAUNCHER_RUNTIME_ID: &str = "tgglauncher";
 
 pub fn adapter_for(rel: &str) -> Option<&'static Adapter> {
     ADAPTERS.iter().find(|a| a.file == rel)
@@ -91,7 +91,7 @@ pub fn adapter_for(rel: &str) -> Option<&'static Adapter> {
 pub fn installed(profile_dir: &Path) -> BTreeMap<String, String> {
     crate::perfcore::scan_mods(&profile_dir.join("mods"))
         .into_iter()
-        .filter(|m: &ModJar| m.id != FLINT_RUNTIME_ID && m.file != crate::runtime::FILE_NAME)
+        .filter(|m: &ModJar| m.id != TGG_LAUNCHER_RUNTIME_ID && m.file != crate::runtime::FILE_NAME)
         .map(|m| (m.id, m.version))
         .collect()
 }
@@ -115,7 +115,7 @@ pub fn attribute(rel: &str, mods: &BTreeMap<String, String>) -> Option<(String, 
     if sensitive(rel) || rel.split('/').any(|part| part.starts_with('.') || part.is_empty()) {
         return None;
     }
-    if rel == "flint-performance.json" || rel == "flintclient.json" || rel.starts_with("flintclient/") {
+    if rel == "tggclient-performance.json" || rel == "tgglauncher.json" || rel.starts_with("tgglauncher/") {
         return None;
     }
     if let Some(adapter) = adapter_for(rel) {
@@ -409,8 +409,8 @@ mod tests {
         assert_eq!(attribute("sodium-mixins.properties", &installed), None);
         assert_eq!(attribute("transition.json", &installed), None, "a bundled library, not an installed mod");
         assert_eq!(attribute("iris.properties", &installed), None, "Iris isn't installed");
-        assert_eq!(attribute("flint-performance.json", &installed), None);
-        assert_eq!(attribute("flintclient/control-center.json", &installed), None);
+        assert_eq!(attribute("tggclient-performance.json", &installed), None);
+        assert_eq!(attribute("tgglauncher/control-center.json", &installed), None);
         assert_eq!(attribute("xaero.json.tmp", &installed), None);
         assert_eq!(attribute("xaero/.hidden.json", &installed), None);
         assert_eq!(attribute("unknownmod.json", &installed), None);

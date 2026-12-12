@@ -21,7 +21,7 @@ final class EntityVertices {
 	static final int SIZE = 36;
 	private static final int MAX_VERTICES = 16777215;
 	private static final boolean LITTLE_ENDIAN = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN;
-	static boolean enabled = LITTLE_ENDIAN && !"false".equals(System.getProperty("flint.cosmetics.directWrite"));
+	static boolean enabled = LITTLE_ENDIAN && !"false".equals(System.getProperty("tggclient.cosmetics.directWrite"));
 
 	private EntityVertices() {
 	}

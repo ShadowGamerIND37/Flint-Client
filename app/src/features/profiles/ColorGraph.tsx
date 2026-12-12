@@ -3,7 +3,7 @@ import { hexToHsv, hsvToHex, normalizeHex, type Hsv } from "../../lib/color";
 import { useT } from "../../lib/i18n";
 
 /** The colours picked most recently (newest first), kept on this computer. */
-const RECENT_KEY = "flint.iconColors";
+const RECENT_KEY = "tggclient.iconColors";
 const RECENT_MAX = 8;
 
 function readRecent(): string[] {

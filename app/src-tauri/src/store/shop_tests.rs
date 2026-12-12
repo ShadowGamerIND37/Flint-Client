@@ -93,7 +93,7 @@ async fn the_catalog_is_asked_again_with_its_etag_and_not_more_than_once_a_minut
 }
 
 #[test]
-fn listed_items_flint_cant_show_are_left_out() {
+fn listed_items_tggclient_cant_show_are_left_out() {
     let id = "00000000-0000-4000-8000-000000000001";
     let body = serde_json::json!({ "schema": 1, "items": [
         { "cosmetic_id": id, "kind": "back", "name": "Old wings name", "price_coins": 10 },

@@ -59,7 +59,7 @@ public final class Recaps {
 		return Clips.service();
 	}
 
-	/** The library's folder: {@code <gameDir>/flint/clips}. */
+	/** The library's folder: {@code <gameDir>/tggclient/clips}. */
 	public static Path root() {
 		ClipService e = engine();
 		if (e != null) {
@@ -69,7 +69,7 @@ public final class Recaps {
 				return exports.getParent();
 			}
 		}
-		return Path.of("flint", "clips").toAbsolutePath().normalize();
+		return Path.of("tggclient", "clips").toAbsolutePath().normalize();
 	}
 
 	private static synchronized ClipLibrary library() {

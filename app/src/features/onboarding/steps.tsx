@@ -654,8 +654,8 @@ export function ModsStep({ answers, set, setCanContinue }: StepProps) {
   const store = useStore();
   const t = useT();
   // AI suggestions need the gateway and TGGClient Assist (Settings → General); otherwise TGGClient's smart search answers.
-  const { flintAssist } = useSettings().settings;
-  const aiOn = store.info.gatewayConfigured && flintAssist;
+  const { tggclientAssist } = useSettings().settings;
+  const aiOn = store.info.gatewayConfigured && tggclientAssist;
   const fabric = versionMeta(answers.version).fabric;
   const [busy, setBusy] = useState<"idle" | "connecting" | "thinking" | "matching">("idle");
   const [status, setStatus] = useState<{ tone: "info" | "warn" | "error"; text: string } | null>(null);

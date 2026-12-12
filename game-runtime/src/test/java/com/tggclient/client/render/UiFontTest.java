@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 /** The one font setting every TGGClient screen draws in (Minecraft's font or TGGClient's own), and what it leaves alone. */
 class UiFontTest {
 	@AfterEach
-	void backToFlints() {
+	void backToTGGClients() {
 		UiFont.set(false);
 	}
 
@@ -93,7 +93,7 @@ class UiFontTest {
 	}
 
 	@Test
-	void gothicIsOneOfFlintsOwnFacesNotMinecrafts() {
+	void gothicIsOneOfTGGClientsOwnFacesNotMinecrafts() {
 		UiFont.setFamily(UiFont.Family.GOTHIC);
 		assertTrue(UiFont.gothic(), "the gothic face is on");
 		assertEquals(false, UiFont.minecraft(), "it is not Minecraft's font");

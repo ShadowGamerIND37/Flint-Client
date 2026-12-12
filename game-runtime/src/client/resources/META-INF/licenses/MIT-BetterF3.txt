@@ -1,4 +1,4 @@
-TGGClient's Custom F3 adapts code and translations from BetterF3 (https://github.com/TreyRuffy/BetterF3) by cominixo and TreyRuffy: control/platform/Mc263BetterF3.java, the Custom F3 mixins and assets/flintf3/lang. BetterF3 is under the MIT licence:
+TGGClient's Custom F3 adapts code and translations from BetterF3 (https://github.com/TreyRuffy/BetterF3) by cominixo and TreyRuffy: control/platform/Mc263BetterF3.java, the Custom F3 mixins and assets/tgglauncherf3/lang. BetterF3 is under the MIT licence:
 
 MIT License
 

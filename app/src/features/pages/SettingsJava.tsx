@@ -192,7 +192,7 @@ function JavaPathControl({ java, onSaved }: { java: JavaOverview | null; onSaved
           spellCheck={false}
         />
         <Button size="sm" onClick={() => void check()} loading={checking}>
-          {t(value.trim() ? "settings.java.checkAndSave" : "settings.java.custom.useFlint")}
+          {t(value.trim() ? "settings.java.checkAndSave" : "settings.java.custom.useTGGClient")}
         </Button>
       </div>
       {result && (

@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
- * TGGClient's small, optional fixes for other mods a player may have installed ({@code flintclient.thirdparty.mixins.json}):
+ * TGGClient's small, optional fixes for other mods a player may have installed ({@code tgglauncher.thirdparty.mixins.json}):
  * each applies only when its mod is loaded, and a mixin that no longer finds its target in a newer release of that mod is
  * simply skipped (the config isn't required and requires no injection), so the other mod always keeps working.
  *

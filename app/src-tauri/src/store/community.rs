@@ -54,13 +54,13 @@ fn bare(url: &Url) -> bool {
     url.username().is_empty() && url.password().is_none() && url.fragment().is_none()
 }
 
-/// The Store's callback page Discord sends the browser back to: `https://<this Store, or a flintclient.com host>/connect/
+/// The Store's callback page Discord sends the browser back to: `https://<this Store, or a tggclient.com host>/connect/
 /// discord/callback/` (in development, also http on this computer: the Store's local demo).
 fn redirect_ok(value: Option<&String>, store: &Url, loopback: bool) -> bool {
     let Some(url) = value.and_then(|v| Url::parse(v).ok()) else { return false };
     let host = url.host_str().unwrap_or_default();
-    let flint = host == "flintclient.com" || host.ends_with(".flintclient.com") || Some(host) == store.host_str();
-    let place = (url.scheme() == "https" && flint && url.port().is_none()) || (loopback && url.scheme() == "http" && loopback_host(&url));
+    let tggclient = host == "tggclient.com" || host.ends_with(".tggclient.com") || Some(host) == store.host_str();
+    let place = (url.scheme() == "https" && tggclient && url.port().is_none()) || (loopback && url.scheme() == "http" && loopback_host(&url));
     place && bare(&url) && url.query().is_none() && url.path() == "/connect/discord/callback/"
 }
 
@@ -512,7 +512,7 @@ fn parse_reward_status(value: &Value) -> Option<RewardStatus> {
     let said = value["action"]["kind"].as_str().filter(|k| ACTIONS.contains(k)).unwrap_or("none");
     // Only a locked reward has something to do; the Store says so too.
     let kind = if status == "locked" { said } else { "none" };
-    // Every invite action is for TGGClient's own server, so it opens discord.gg/flintclient whatever invite the Store has stored
+    // Every invite action is for TGGClient's own server, so it opens discord.gg/tggclient whatever invite the Store has stored
     // (owner, 1.0.4).
     let url = INVITE_ACTIONS.contains(&kind).then(|| crate::data::DISCORD_INVITE.to_owned());
     Some(RewardStatus { permanence: permanence_of(&requirement, &value["permanence"]), cosmetic_id, requirement, status, action: RewardAction { kind: kind.into(), url } })
@@ -763,14 +763,14 @@ fn open_in_browser(app: &AppHandle, url: &Url) -> bool {
 
 #[tauri::command]
 pub async fn store_connections(state: State<'_, AppState>, uuid: String) -> CmdResult<ConnectionsView> {
-    let (uuid, _) = flint_account(&state, &uuid)?;
+    let (uuid, _) = tggclient_account(&state, &uuid)?;
     Ok(connections(&state, &uuid).await)
 }
 
 /// Starts linking Discord and opens Discord's own page in the system browser (never in TGGClient).
 #[tauri::command]
 pub async fn store_discord_link_start(app: AppHandle, state: State<'_, AppState>, uuid: String) -> CmdResult<LinkStart> {
-    let (uuid, account) = flint_account(&state, &uuid)?;
+    let (uuid, account) = tggclient_account(&state, &uuid)?;
     if account.qa || account.offline {
         return Err("This offline identity has no authenticated Minecraft account, so it can't connect Discord.".into());
     }
@@ -783,32 +783,32 @@ pub async fn store_discord_link_start(app: AppHandle, state: State<'_, AppState>
 /// Opens Discord's page for the account's open attempt again.
 #[tauri::command]
 pub async fn store_discord_link_reopen(app: AppHandle, state: State<'_, AppState>, uuid: String, attempt_id: String) -> CmdResult<()> {
-    let (uuid, _) = flint_account(&state, &uuid)?;
+    let (uuid, _) = tggclient_account(&state, &uuid)?;
     let url = reopen_url(&state, &uuid, &attempt_id)?;
     open_in_browser(&app, &url).then_some(()).ok_or_else(|| "TGGClient couldn't open your browser.".to_owned())
 }
 
 #[tauri::command]
 pub async fn store_discord_link_attempt(state: State<'_, AppState>, uuid: String, attempt_id: String) -> CmdResult<AttemptView> {
-    let (uuid, _) = flint_account(&state, &uuid)?;
+    let (uuid, _) = tggclient_account(&state, &uuid)?;
     attempt(&state, &uuid, &attempt_id).await
 }
 
 #[tauri::command]
 pub async fn store_discord_unlink(state: State<'_, AppState>, uuid: String) -> CmdResult<ConnectionsView> {
-    let (uuid, _) = flint_account(&state, &uuid)?;
+    let (uuid, _) = tggclient_account(&state, &uuid)?;
     unlink(&state, &uuid).await
 }
 
 #[tauri::command]
 pub async fn store_rewards(state: State<'_, AppState>, uuid: String) -> CmdResult<RewardsView> {
-    let (uuid, _) = flint_account(&state, &uuid)?;
+    let (uuid, _) = tggclient_account(&state, &uuid)?;
     Ok(rewards(&state, &uuid).await)
 }
 
 #[tauri::command]
 pub async fn store_rewards_recheck(state: State<'_, AppState>, uuid: String) -> CmdResult<Recheck> {
-    let (uuid, _) = flint_account(&state, &uuid)?;
+    let (uuid, _) = tggclient_account(&state, &uuid)?;
     recheck(&state, &uuid).await
 }
 

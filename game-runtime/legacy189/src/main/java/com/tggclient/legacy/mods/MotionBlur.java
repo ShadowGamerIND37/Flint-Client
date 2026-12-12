@@ -44,7 +44,7 @@ import org.lwjgl.util.vector.Matrix4f;
  * <p><b>How:</b> 1.8.9 keeps its depth in a render buffer, so each velocity pass copies the depth into a depth texture of its own
  * and the image into a colour texture ({@code glCopyTexSubImage2D}, no framebuffer of TGGClient's own needed), then draws one
  * screen-covering quad over Minecraft's framebuffer with the same shader the newer lines run, in GLSL 1.20 for 1.8.9's OpenGL
- * 2.1 ({@code assets/flintclient/shaders/gl120}). Frame blending copies the image into a ring of kept frames and draws their
+ * 2.1 ({@code assets/tgglauncher/shaders/gl120}). Frame blending copies the image into a ring of kept frames and draws their
  * blend; the trail draws the blend and keeps a copy of it. Texture units 0–7 are bound through {@code GlStateManager} (its cache
  * stays true), 8–11 (frame blending only) directly, each with its filter set again; the program, depth test, blending, culling,
  * alpha test and Minecraft's own textures on units 0 and 1 are put back (1.8.9's world pass sets filters on whatever texture
@@ -658,7 +658,7 @@ public final class MotionBlur extends Module {
 	}
 
 	private static String source(String file) {
-		String path = "assets/flintclient/shaders/gl120/" + file;
+		String path = "assets/tgglauncher/shaders/gl120/" + file;
 		try (InputStream in = MotionBlur.class.getClassLoader().getResourceAsStream(path)) {
 			if (in == null) {
 				throw new IllegalStateException("missing " + path);

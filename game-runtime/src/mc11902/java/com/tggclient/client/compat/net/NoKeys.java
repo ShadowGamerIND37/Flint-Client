@@ -68,8 +68,8 @@ public final class NoKeys extends ProfileKeyPairManager {
 	public static final ProfileKeyPairManager MANAGER = new NoKeys();
 
 	private NoKeys() {
-		// A key file that never exists ("flint-no-signing-keys/profilekeys/<nil>.json"): the manager finds none and asks the service.
-		super(NO_KEY_SERVICE, Util.NIL_UUID, Path.of("flint-no-signing-keys"));
+		// A key file that never exists ("tggclient-no-signing-keys/profilekeys/<nil>.json"): the manager finds none and asks the service.
+		super(NO_KEY_SERVICE, Util.NIL_UUID, Path.of("tggclient-no-signing-keys"));
 	}
 
 	@Override

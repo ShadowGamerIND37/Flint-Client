@@ -4,7 +4,7 @@
  * features/shell/ExternalLinkConfirm.tsx, which registers here; without it (tests, early start-up) links open as before.
  */
 
-const KEY = "flint-trusted-link-hosts";
+const KEY = "tggclient-trusted-link-hosts";
 let memory: string[] | null = null;
 let confirmer: ((url: string, host: string) => Promise<boolean>) | null = null;
 

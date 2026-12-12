@@ -37,7 +37,7 @@ public final class VoiceChatPlugin implements VoicechatPlugin {
 
 	@Override
 	public String getPluginId() {
-		return "flintclient";
+		return "tgglauncher";
 	}
 
 	@Override

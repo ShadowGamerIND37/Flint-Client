@@ -49,7 +49,7 @@ pub fn record(state: &AppState, profile_id: &str, started: std::time::SystemTime
     let started = started.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
     let session = Session { profile_id: profile_id.to_owned(), started, seconds };
     if let Err(error) = append(&state.paths.root, session) {
-        eprintln!("[flint] the play session wasn't recorded: {error}");
+        eprintln!("[tggclient] the play session wasn't recorded: {error}");
     }
 }
 

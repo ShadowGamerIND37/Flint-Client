@@ -33,9 +33,9 @@ abstract class FogRendererMixin {
 	@Shadow
 	private static float fogBlue;
 	@Unique
-	private static final FogData FLINT$FOG = new FogData();
+	private static final FogData TGGCLIENT$FOG = new FogData();
 	@Unique
-	private static final FogData FLINT$CLOUDS = new FogData();
+	private static final FogData TGGCLIENT$CLOUDS = new FogData();
 	@Unique
 	private static float tgg$start;
 
@@ -51,10 +51,10 @@ abstract class FogRendererMixin {
 		// The sky's fog, or a fog set up for the clouds (Sodium's clouds set one up while CloudFogMixin has them drawing).
 		boolean sky = mode == FogRenderer.FogMode.FOG_SKY || FogData.drawingClouds;
 		McCompat.fogColor.set(fogRed, fogGreen, fogBlue, 1.0F);
-		FogData fog = FLINT$FOG.set(tgg$start, end);
+		FogData fog = TGGCLIENT$FOG.set(tgg$start, end);
 		Mc263Features.fog(fog, type, sky);
 		if (!sky) {
-			FogData clouds = FLINT$CLOUDS.set(tgg$start, end);
+			FogData clouds = TGGCLIENT$CLOUDS.set(tgg$start, end);
 			Mc263Features.fog(clouds, type, true);
 			boolean own = clouds.start() != fog.start() || clouds.end() != fog.end();
 			FogData.cloudsStart = own ? clouds.start() : Float.NaN;

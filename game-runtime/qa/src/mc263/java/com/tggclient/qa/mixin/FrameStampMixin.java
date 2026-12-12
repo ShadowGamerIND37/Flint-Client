@@ -22,7 +22,7 @@ abstract class FrameStampMixin {
 
 	@Inject(method = "renderFrame", at = @At(value = "INVOKE",
 		target = "Lcom/mojang/renderpearl/api/device/GpuSurface;blitFromTexture(Lcom/mojang/renderpearl/api/commands/CommandEncoder;Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V"))
-	private void flintqa$stamp(boolean advanceGameTime, CallbackInfo ci) {
+	private void tggclientqa$stamp(boolean advanceGameTime, CallbackInfo ci) {
 		if (!QaStamp.active()) {
 			return;
 		}
@@ -39,12 +39,12 @@ abstract class FrameStampMixin {
 	}
 
 	@Inject(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuSurface;present()V"))
-	private void flintqa$beforePresent(boolean advanceGameTime, CallbackInfo ci) {
+	private void tggclientqa$beforePresent(boolean advanceGameTime, CallbackInfo ci) {
 		QaStamp.beforePresent();
 	}
 
 	@Inject(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuSurface;present()V", shift = At.Shift.AFTER))
-	private void flintqa$afterPresent(boolean advanceGameTime, CallbackInfo ci) {
+	private void tggclientqa$afterPresent(boolean advanceGameTime, CallbackInfo ci) {
 		QaStamp.afterPresent();
 	}
 }

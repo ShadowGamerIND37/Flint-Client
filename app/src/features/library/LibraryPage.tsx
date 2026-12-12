@@ -81,7 +81,7 @@ export default function LibraryPage({ navigate, target }: { navigate: Navigate; 
   const store = useStoreSelect((s) => ({ profiles: s.profiles, selectedId: s.selectedId, selected: s.selected, contentRevision: s.contentRevision, touchContent: s.touchContent }));
   const toast = useToast();
   // Settings → General → TGGClient Assist: when off, the Library is plain search with no AI entry point.
-  const { flintAssist } = useSettings().settings;
+  const { tggclientAssist } = useSettings().settings;
   const initialProfile = target && store.profiles.some((p) => p.id === target.split(":")[0]) ? target.split(":")[0] : store.selectedId ?? ANY;
   const initialTab = (target?.split(":")[1] as Tab | undefined) ?? "mod";
   const [tab, setTab] = useState<Tab>(TABS.some((item) => item.id === initialTab) ? initialTab : "mod");
@@ -120,7 +120,7 @@ export default function LibraryPage({ navigate, target }: { navigate: Navigate; 
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
   const [sort, setSort] = useState<LibrarySearchParams["index"]>("relevance");
-  const [view, setView] = useState<"grid" | "list">(() => (localStorage.getItem("flint-library-view") as "grid" | "list") ?? "grid");
+  const [view, setView] = useState<"grid" | "list">(() => (localStorage.getItem("tggclient-library-view") as "grid" | "list") ?? "grid");
   // Category picks belong to a tab and a source (the two sites' categories differ), and the page to one set of filters:
   // both are derived while rendering (not reset by an effect afterwards), so a change sends one search, not a stale one first.
   const [categoryPick, setCategoryPick] = useState<{ tab: Tab; source: ContentSource; list: string[] }>({ tab, source, list: NONE });
@@ -172,7 +172,7 @@ export default function LibraryPage({ navigate, target }: { navigate: Navigate; 
   const ownedItems = profile && owned?.profileId === profile.id ? owned.items : NO_ITEMS;
   const byProject = useMemo(() => installedByProject(ownedItems), [ownedItems]);
 
-  useEffect(() => localStorage.setItem("flint-library-view", view), [view]);
+  useEffect(() => localStorage.setItem("tggclient-library-view", view), [view]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebounced(query.trim()), SEARCH_DELAY);
@@ -381,7 +381,7 @@ export default function LibraryPage({ navigate, target }: { navigate: Navigate; 
               />
               {query && <IconButton icon="x" size="sm" label={t("library.search.clear")} onClick={() => setQuery("")} />}
             </label>
-            {flintAssist && (
+            {tggclientAssist && (
               <button
                 type="button"
                 className="lib-ai"
@@ -435,7 +435,7 @@ export default function LibraryPage({ navigate, target }: { navigate: Navigate; 
           </div>
 
           <div className="lib-results" ref={listRef}>
-            {flintAssist && assisting && aiProfile && (
+            {tggclientAssist && assisting && aiProfile && (
               <Suspense fallback={null}>
                 <TGGClientAI
                   key={aiProfile.id}

@@ -413,15 +413,15 @@ public final class StoreCapes<T> {
 	private long frameWriteNanos;
 	private long frameWriteMax;
 	/**
-	 * QA ({@code -Dflint.qa.writeFrames=true}): every frame change writes the frame into the one texture, as before frame
+	 * QA ({@code -Dtggclient.qa.writeFrames=true}): every frame change writes the frame into the one texture, as before frame
 	 * textures (for a before/after measure in the same build).
 	 */
-	private static final boolean WRITE_FRAMES = Boolean.getBoolean("flint.qa.writeFrames");
+	private static final boolean WRITE_FRAMES = Boolean.getBoolean("tggclient.qa.writeFrames");
 	/**
-	 * QA ({@code -Dflint.qa.keepCpuFrames=true}): frames on the GPU keep their heap copies too, as before they were freed (for
+	 * QA ({@code -Dtggclient.qa.keepCpuFrames=true}): frames on the GPU keep their heap copies too, as before they were freed (for
 	 * a before/after heap measure in the same build).
 	 */
-	private static final boolean KEEP_CPU_FRAMES = Boolean.getBoolean("flint.qa.keepCpuFrames");
+	private static final boolean KEEP_CPU_FRAMES = Boolean.getBoolean("tggclient.qa.keepCpuFrames");
 	/** Frame changes that only copied a frame already on the GPU ({@link Textures#show}), and what they took. */
 	private long frameSwitches;
 	private long frameSwitchNanos;
@@ -1808,8 +1808,8 @@ public final class StoreCapes<T> {
 
 	// ---------- the preview player's own texture ----------
 
-	/** QA's before/after: {@code -Dflint.qa.wornCapePreview=true} draws the preview with the worn texture, as before 1.0.5 round 8. */
-	private static final boolean WORN_PREVIEW = Boolean.getBoolean("flint.qa.wornCapePreview");
+	/** QA's before/after: {@code -Dtggclient.qa.wornCapePreview=true} draws the preview with the worn texture, as before 1.0.5 round 8. */
+	private static final boolean WORN_PREVIEW = Boolean.getBoolean("tggclient.qa.wornCapePreview");
 	/** The preview's frames (Java heap) at most: past this they are made at fewer pixels per unit. */
 	static final long PREVIEW_BYTES = 64L * 1024 * 1024;
 	/** A preview not drawn for this long gives its frames and texture back. */
@@ -2070,7 +2070,7 @@ public final class StoreCapes<T> {
 	}
 
 	/** A pick's asset has no address: it is never downloaded. */
-	private static final java.net.URI LOCAL = java.net.URI.create("flint-local:cape");
+	private static final java.net.URI LOCAL = java.net.URI.create("tggclient-local:cape");
 
 	// ---------- the loader thread ----------
 
@@ -2242,10 +2242,10 @@ public final class StoreCapes<T> {
 	}
 
 	/**
-	 * QA ({@code -Dflint.capes.pixelLog=true}): each animated strip decoded is logged with its format, size, decode time and a
+	 * QA ({@code -Dtggclient.capes.pixelLog=true}): each animated strip decoded is logged with its format, size, decode time and a
 	 * SHA-256 of its decoded pixels, so a WebP copy and its PNG can be checked to give the very same frames in game.
 	 */
-	private static final boolean PIXEL_LOG = Boolean.getBoolean("flint.capes.pixelLog");
+	private static final boolean PIXEL_LOG = Boolean.getBoolean("tggclient.capes.pixelLog");
 
 	private static void logStripPixels(int index, CapeAnimation.Strip s, int bytes, long nanos, int[] argb) {
 		try {

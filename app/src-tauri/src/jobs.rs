@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager, State};
 
-pub const PART_SUFFIX: &str = ".flint-part";
+pub const PART_SUFFIX: &str = ".tggclient-part";
 
 #[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -210,7 +210,7 @@ pub fn host_allowed(url: &str, hosts: &[&str]) -> CmdResult<url::Url> {
     Ok(parsed)
 }
 
-/// Streams a file to `<target>.flint-part`, verifies its published hash, then moves it into place.
+/// Streams a file to `<target>.tggclient-part`, verifies its published hash, then moves it into place.
 /// A mismatched file is always removed, so an interrupted download never looks installed; a dropped connection keeps a
 /// large partial file to be continued (resume.rs). Two jobs downloading the same target take turns (`resume::claim`), so
 /// neither writes into the other's partial file.
@@ -383,10 +383,10 @@ pub fn part_path(target: &Path) -> PathBuf {
 }
 
 /// Whether a folder in `profiles/` is a staging folder TGGClient made for a profile still being copied in (an import, a
-/// duplicate, a modpack): exactly `<id>.flint-importing` with a 12-character hex id. A profile's own folder can never look
-/// like that (`profilefolder::wanted`), so a player's profile named "... .flint-importing" is never taken for one.
+/// duplicate, a modpack): exactly `<id>.tggclient-importing` with a 12-character hex id. A profile's own folder can never look
+/// like that (`profilefolder::wanted`), so a player's profile named "... .tggclient-importing" is never taken for one.
 pub fn is_staging_name(name: &str) -> bool {
-    name.strip_suffix(".flint-importing").is_some_and(|id| id.len() == 12 && id.bytes().all(|b| b.is_ascii_hexdigit()))
+    name.strip_suffix(".tggclient-importing").is_some_and(|id| id.len() == 12 && id.bytes().all(|b| b.is_ascii_hexdigit()))
 }
 
 /// A partial download kept for the next try of the same file (resume.rs): large enough to be worth continuing and from

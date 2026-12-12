@@ -15,18 +15,18 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(value = PlayerInfo.class, priority = 500)
 abstract class PlayerInfoSkinMixin {
 	@Unique
-	private static boolean flintqa$broken;
+	private static boolean tggclientqa$broken;
 
 	@ModifyReturnValue(method = "getSkin", at = @At("RETURN"))
-	private PlayerSkin flintqa$minecraftCape(PlayerSkin skin) {
-		if (flintqa$broken) {
+	private PlayerSkin tggclientqa$minecraftCape(PlayerSkin skin) {
+		if (tggclientqa$broken) {
 			return skin;
 		}
 		try {
 			return QaSkin.minecraft((PlayerInfo) (Object) this, skin);
 		} catch (LinkageError e) {
 			// A newer Minecraft than this QA build (a forward-compatibility run): as Minecraft gave it.
-			flintqa$broken = true;
+			tggclientqa$broken = true;
 			return skin;
 		}
 	}

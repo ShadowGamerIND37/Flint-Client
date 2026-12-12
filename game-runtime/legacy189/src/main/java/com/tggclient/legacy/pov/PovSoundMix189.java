@@ -165,7 +165,7 @@ final class PovSoundMix189 {
 		CodecJOrbis codec = new CodecJOrbis();
 		try {
 			// The codec reads a URL; this one opens the packs' resource, as Minecraft's own sound engine does.
-			URL url = new URL(null, "flintpov:" + path, new URLStreamHandler() {
+			URL url = new URL(null, "tggclientpov:" + path, new URLStreamHandler() {
 				@Override
 				protected URLConnection openConnection(URL u) {
 					return new URLConnection(u) {

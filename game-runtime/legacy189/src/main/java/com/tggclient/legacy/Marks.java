@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  * {@code §r} per mark kind, which the font skips) and two spaces: Minecraft's own measuring leaves room for the mark, and
  * where the name is drawn {@link #draw} takes the marker out and draws the mark's picture in the room. Shown while "TGGClient
  * icon on nametags" is on, for you and for those TGGClient presence reports. The pictures are the other lines' badge textures
- * ({@code assets/flintclient/textures/font/tag_<mark>.png}), read from this jar into dynamic textures on first use: 1.8.9's
+ * ({@code assets/tgglauncher/textures/font/tag_<mark>.png}), read from this jar into dynamic textures on first use: 1.8.9's
  * Fabric has no resource loader, so the game's resource manager never sees TGGClient's assets (bound by name they were the
  * missing-texture checkerboard). Render thread.
  */
@@ -46,7 +46,7 @@ public final class Marks {
 			return name;
 		}
 		try {
-			if (!Shared.settings().gameBool(GameOptions.FLINT_BADGE)) {
+			if (!Shared.settings().gameBool(GameOptions.TGGCLIENT_BADGE)) {
 				return name;
 			}
 			Minecraft mc = Minecraft.getInstance();
@@ -101,7 +101,7 @@ public final class Marks {
 		if (!TRIED[index]) {
 			TRIED[index] = true;
 			String name = TGGPlayers.Tag.values()[index].name().toLowerCase(Locale.ROOT);
-			try (InputStream in = Marks.class.getResourceAsStream("/assets/flintclient/textures/font/tag_" + name + ".png")) {
+			try (InputStream in = Marks.class.getResourceAsStream("/assets/tgglauncher/textures/font/tag_" + name + ".png")) {
 				if (in == null) {
 					throw new IllegalStateException("not in the jar");
 				}
@@ -113,7 +113,7 @@ public final class Marks {
 				DynamicTexture texture = new DynamicTexture(w, h);
 				image.getRGB(0, 0, w, h, texture.getPixels(), 0, w);
 				texture.upload();
-				Identifier id = new Identifier("flintclient", "marks/tag_" + name);
+				Identifier id = new Identifier("tgglauncher", "marks/tag_" + name);
 				Minecraft.getInstance().getTextureManager().register(id, texture);
 				PICTURES[index] = id;
 			} catch (Exception e) {

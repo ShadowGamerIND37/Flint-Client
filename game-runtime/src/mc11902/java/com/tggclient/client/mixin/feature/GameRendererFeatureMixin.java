@@ -35,9 +35,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GameRenderer.class)
 abstract class GameRendererFeatureMixin {
 	@Unique
-	private static final org.joml.Matrix4f FLINT$VIEW = new org.joml.Matrix4f();
+	private static final org.joml.Matrix4f TGGCLIENT$VIEW = new org.joml.Matrix4f();
 	@Unique
-	private static final org.joml.Matrix4f FLINT$PROJECTION = new org.joml.Matrix4f();
+	private static final org.joml.Matrix4f TGGCLIENT$PROJECTION = new org.joml.Matrix4f();
 
 	/** Animations' Disable hit direction and Hurt Cam's Old type: the hurt tilt always leans the same way. */
 	@ModifyExpressionValue(method = "bobHurt", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/LivingEntity;hurtDir:F"))
@@ -76,8 +76,8 @@ abstract class GameRendererFeatureMixin {
 		target = "Lnet/minecraft/client/renderer/LevelRenderer;renderLevel(Lcom/mojang/blaze3d/vertex/PoseStack;FJZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;Lcom/mojang/math/Matrix4f;)V"))
 	private void tgg$worldMatrices(LevelRenderer level, PoseStack pose, float partialTick, long nanos, boolean outline, Camera camera,
 		GameRenderer renderer, LightTexture light, Matrix4f projection, Operation<Void> original) {
-		McCompat.worldMatrices(((MatrixBridge) (Object) projection).tgg$get(FLINT$PROJECTION),
-			((MatrixBridge) (Object) pose.last().pose()).tgg$get(FLINT$VIEW), camera.getPosition());
+		McCompat.worldMatrices(((MatrixBridge) (Object) projection).tgg$get(TGGCLIENT$PROJECTION),
+			((MatrixBridge) (Object) pose.last().pose()).tgg$get(TGGCLIENT$VIEW), camera.getPosition());
 		original.call(level, pose, partialTick, nanos, outline, camera, renderer, light, projection);
 	}
 }

@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Minecraft.class)
 abstract class FriendsKeyMixin {
 	@Unique
-	private static final long FLINT_JOIN_GRACE_NANOS = 5_000_000_000L;
+	private static final long TGGCLIENT_JOIN_GRACE_NANOS = 5_000_000_000L;
 	@Unique
 	private @Nullable ClientLevel tgg$lastLevel;
 	@Unique
@@ -43,7 +43,7 @@ abstract class FriendsKeyMixin {
 		if (minecraft.gui.screen() != null || minecraft.level == null) {
 			return;
 		}
-		boolean justJoined = System.nanoTime() - tgg$joinedAt < FLINT_JOIN_GRACE_NANOS;
+		boolean justJoined = System.nanoTime() - tgg$joinedAt < TGGCLIENT_JOIN_GRACE_NANOS;
 		boolean listOff;
 		try {
 			listOff = !minecraft.getPlayerSocialManager().isFriendListEnabled();

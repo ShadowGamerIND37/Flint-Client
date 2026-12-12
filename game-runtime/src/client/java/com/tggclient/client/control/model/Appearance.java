@@ -22,7 +22,7 @@ public record Appearance(@Nullable HudThemeId theme, @Nullable HudColor textColo
 	@Nullable Integer backgroundColor, @Nullable Boolean border, @Nullable Integer borderColor, @Nullable Integer borderThickness,
 	@Nullable Boolean textShadow) {
 
-	public static final ChoiceSetting<HudThemeId> THEME = new ChoiceSetting<>("theme", "Style", null, HudThemeId.class, HudThemeId.FLINT);
+	public static final ChoiceSetting<HudThemeId> THEME = new ChoiceSetting<>("theme", "Style", null, HudThemeId.class, HudThemeId.TGGCLIENT);
 	public static final ColorSetting TEXT_COLOR = new ColorSetting("textColor", "Text color", null, HudColor.DEFAULT);
 	/** Labels, units and the default pressed-key colour; Default is the style's own. */
 	public static final ColorSetting ACCENT_COLOR = new ColorSetting("accentColor", "Accent color",
@@ -48,7 +48,7 @@ public record Appearance(@Nullable HudThemeId theme, @Nullable HudColor textColo
 	 * A new layout's shared style: TGGClient, the style's text colour, padding 3, labels on; the panel and the accent
 	 * colour follow the style until one is chosen (so a layout file only names them once set).
 	 */
-	public static final Appearance DEFAULTS = new Appearance(HudThemeId.FLINT, HudColor.DEFAULT, null, null, 3, true, null);
+	public static final Appearance DEFAULTS = new Appearance(HudThemeId.TGGCLIENT, HudColor.DEFAULT, null, null, 3, true, null);
 
 	public Appearance {
 		backgroundOpacity = backgroundOpacity == null ? null : BACKGROUND_OPACITY.clamp(backgroundOpacity);
@@ -143,9 +143,9 @@ public record Appearance(@Nullable HudThemeId theme, @Nullable HudColor textColo
 		} else if (field == BACKGROUND_COLOR) {
 			return style == HudThemeId.CLASSIC ? 0x000000 : BACKGROUND_COLOR.defaultValue();
 		} else if (field == BORDER) {
-			return style == HudThemeId.FLINT;
+			return style == HudThemeId.TGGCLIENT;
 		} else if (field == TEXT_SHADOW) {
-			return style != HudThemeId.FLINT;
+			return style != HudThemeId.TGGCLIENT;
 		}
 		return field.defaultValue();
 	}

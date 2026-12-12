@@ -30,23 +30,23 @@ const CATEGORIES: [&str; 15] = [
 ];
 
 /// A staging gateway's access key, from the environment at run time only (never compiled in and
-/// never stored): `FLINT_AI_ACCESS_KEY`, development and measurement builds only. Production gateways rely on
+/// never stored): `TGGCLIENT_AI_ACCESS_KEY`, development and measurement builds only. Production gateways rely on
 /// Mojang-verified sessions.
 fn access_key() -> Option<String> {
     if !crate::channel::dev_overrides_allowed() {
         return None;
     }
-    std::env::var("FLINT_AI_ACCESS_KEY").ok().map(|k| k.trim().to_owned()).filter(|k| k.len() >= 32 && k.len() <= 256 && k.chars().all(|c| c.is_ascii_graphic()))
+    std::env::var("TGGCLIENT_AI_ACCESS_KEY").ok().map(|k| k.trim().to_owned()).filter(|k| k.len() >= 32 && k.len() <= 256 && k.chars().all(|c| c.is_ascii_graphic()))
 }
 
 fn with_access(request: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
     match access_key() {
-        Some(key) => request.header("x-flint-access", key),
+        Some(key) => request.header("x-tggclient-access", key),
         None => request,
     }
 }
 
-/// QA builds only (debug, isolated data, FLINT_QA=1): the local test identity can't join a Minecraft
+/// QA builds only (debug, isolated data, TGGCLIENT_QA=1): the local test identity can't join a Minecraft
 /// server, so with a staging access key it uses the staging gateway's direct mode as a synthetic test
 /// player instead of a session. Release builds never have `state.qa`.
 const QA_DIRECT: &str = "qa-direct:";
@@ -54,7 +54,7 @@ const QA_DIRECT: &str = "qa-direct:";
 /// Adds the session (or, for the QA identity, the staging test player) to a gateway request.
 fn authorize(request: reqwest::RequestBuilder, session: &str) -> reqwest::RequestBuilder {
     match session.strip_prefix(QA_DIRECT) {
-        Some(player) => request.header("x-flint-test-player", player),
+        Some(player) => request.header("x-tggclient-test-player", player),
         None => request.bearer_auth(session),
     }
 }
@@ -363,7 +363,7 @@ async fn read_reply(response: reqwest::Response) -> (u16, CmdResult<Value>) {
 /// Settings → General → TGGClient Assist. When it's off, no AI request (or quota check) leaves the app,
 /// even if a screen still asks.
 fn assist_enabled(state: &AppState) -> CmdResult<()> {
-    if crate::data::load_settings(state)["flintAssist"].as_bool().unwrap_or(true) {
+    if crate::data::load_settings(state)["tggclientAssist"].as_bool().unwrap_or(true) {
         Ok(())
     } else {
         Err("TGGClient Assist is turned off. Turn it on in Settings → General to use TGGClient AI.".into())
@@ -535,13 +535,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn flint_assist_off_blocks_every_ai_request() {
+    fn tggclient_assist_off_blocks_every_ai_request() {
         let dir = TestDir::new();
         let state = AppState::for_tests(dir.0.clone());
         assert!(assist_enabled(&state).is_ok(), "on by default (no settings file)");
-        write_json(&state.paths.settings(), &json!({ "flintAssist": false })).unwrap();
+        write_json(&state.paths.settings(), &json!({ "tggclientAssist": false })).unwrap();
         assert!(assist_enabled(&state).unwrap_err().contains("Settings → General"));
-        write_json(&state.paths.settings(), &json!({ "flintAssist": true })).unwrap();
+        write_json(&state.paths.settings(), &json!({ "tggclientAssist": true })).unwrap();
         assert!(assist_enabled(&state).is_ok());
     }
 
@@ -627,7 +627,7 @@ mod tests {
     }
 
     #[test]
-    fn gateway_statuses_map_to_flint_codes() {
+    fn gateway_statuses_map_to_tggclient_codes() {
         assert_eq!(status_error(429), "AI_RATE_LIMIT");
         assert_eq!(status_error(502), "AI_INVALID");
         assert_eq!(status_error(504), "AI_TIMEOUT");

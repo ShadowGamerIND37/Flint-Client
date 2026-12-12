@@ -14,13 +14,13 @@ import org.jspecify.annotations.Nullable;
 /**
  * The mod cards' line icons: one per mod, picked by what the mod does, from Lucide (ISC licence, lucide.dev; see
  * META-INF/licenses/ISC-Lucide.txt). They are stored flattened to polylines on Lucide's 24-unit grid in
- * {@code assets/flintclient/icons/cards.txt} (made by the tools' make-icons.js) and drawn like TGGClient's own line icons, a
+ * {@code assets/tgglauncher/icons/cards.txt} (made by the tools' make-icons.js) and drawn like TGGClient's own line icons, a
  * little lighter. Loaded once, on first use. Render thread.
  */
 public final class CardIcons {
 	/** Lucide's stroke is 2 units; the cards draw them a touch lighter, which reads cleaner at their size. */
 	public static final float STROKE = 1.6F;
-	private static final String FILE = "/assets/flintclient/icons/cards.txt";
+	private static final String FILE = "/assets/tgglauncher/icons/cards.txt";
 	private static @Nullable Map<String, Integer> byKey;
 	private static final List<Sdf.Path> PATHS = new ArrayList<>();
 

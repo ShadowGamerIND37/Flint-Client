@@ -16,10 +16,10 @@ class TextEditStateTest {
 
 	@Test
 	void typingInsertsAtTheCaretAndReplacesTheSelection() {
-		TextEditState state = typed("flint");
+		TextEditState state = typed("tggclient");
 		state.home(false);
 		state.insert("my ");
-		assertEquals("my flint", state.text());
+		assertEquals("my tggclient", state.text());
 		assertEquals(3, state.caret());
 		state.end(true);
 		state.insert("HUD");

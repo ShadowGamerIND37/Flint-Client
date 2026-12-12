@@ -24,7 +24,7 @@ class RecapEncodeTest {
 	private static final int W = 320;
 	private static final int H = 180;
 	/** Outside the tests' temp folders: Windows keeps loaded DLLs locked, so JUnit couldn't delete them afterwards. */
-	private static final Path NATIVES = Path.of(System.getProperty("java.io.tmpdir"), "flint-recap-test-natives");
+	private static final Path NATIVES = Path.of(System.getProperty("java.io.tmpdir"), "tggclient-recap-test-natives");
 
 	@Test
 	void liveBufferSaveAndPlayBack(@TempDir Path dir) throws Exception {

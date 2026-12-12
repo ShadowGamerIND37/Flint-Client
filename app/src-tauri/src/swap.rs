@@ -20,7 +20,7 @@ use std::time::Duration;
 use tauri::{AppHandle, Manager};
 
 /// Tells TGGClient's runtime that its game is the restarted one (hidden and silent until it is back where the player was).
-pub const ENV_STANDBY: &str = "FLINT_SWAP_STANDBY";
+pub const ENV_STANDBY: &str = "TGGCLIENT_SWAP_STANDBY";
 /// How long a handed-over game is waited for to end before the new one starts anyway.
 const OLD_GAME_ENDS: Duration = Duration::from_secs(90);
 
@@ -98,7 +98,7 @@ impl Swaps {
         let mut still_down = false;
         self.with(profile, |s| {
             if s.generation == generation && s.phase != Phase::Failed(reason.clone()) {
-                eprintln!("[flint] restart: the new game couldn't start: {reason}");
+                eprintln!("[tggclient] restart: the new game couldn't start: {reason}");
                 still_down = true;
                 s.phase = Phase::Failed(reason);
                 s.secret = None;
@@ -171,7 +171,7 @@ pub fn restart(app: &AppHandle, profile: &str) -> CmdResult<Value> {
     let asked = all.ask(profile).is_some();
     all.changed.notify_waiters();
     if asked {
-        eprintln!("[flint] restart: the player asked to restart Minecraft with the new mods");
+        eprintln!("[tggclient] restart: the player asked to restart Minecraft with the new mods");
     }
     Ok(json!({ "restarting": true }))
 }
@@ -227,7 +227,7 @@ pub fn joined(app: &AppHandle, profile: &str, secret: &str, frames: u32) -> Valu
             crate::swapstill::close_soon(&app);
         });
     } else if ok == Some(true) {
-        eprintln!("[flint] restart: the new game reported {frames} frames on screen; the still stays up");
+        eprintln!("[tggclient] restart: the new game reported {frames} frames on screen; the still stays up");
     }
     json!({ "joined": ok == Some(true) })
 }
@@ -285,7 +285,7 @@ pub async fn go(app: &AppHandle, profile: &str, handover: Value) -> CmdResult<Va
             return;
         }
         if let Err(reason) = crate::game::launch_standby(&app, &state, &profile, generation).await {
-            eprintln!("[flint] restart: the new game couldn't start after the old one ended: {reason}");
+            eprintln!("[tggclient] restart: the new game couldn't start after the old one ended: {reason}");
             swaps(&app).drop_swap(&profile, generation);
             crate::swapstill::close(&app);
             crate::game::emit_ready(&app, &state, &profile);
@@ -307,7 +307,7 @@ pub fn mods_without_pending(game_dir: &std::path::Path, pending: &std::collectio
         return Ok(None);
     }
     let mods = game_dir.join("mods");
-    let target = game_dir.join(".flint-swap-mods");
+    let target = game_dir.join(".tggclient-swap-mods");
     let _ = std::fs::remove_dir_all(&target);
     std::fs::create_dir_all(&target).map_err(err("Could not prepare the new game's mods"))?;
     for entry in std::fs::read_dir(&mods).map_err(err("Could not read the mods folder"))?.flatten() {
@@ -343,7 +343,7 @@ mod tests {
 
     #[test]
     fn the_new_games_copy_leaves_out_the_mods_taken_out() {
-        let dir = std::env::temp_dir().join(format!("flint-swap-{}", random_hex(4)));
+        let dir = std::env::temp_dir().join(format!("tggclient-swap-{}", random_hex(4)));
         std::fs::create_dir_all(dir.join("mods")).unwrap();
         for name in ["appleskin.jar", "sodium.jar", "notes.txt", ".hidden.jar"] {
             std::fs::write(dir.join("mods").join(name), name).unwrap();

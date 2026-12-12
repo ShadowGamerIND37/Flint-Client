@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Clips {
 	/** The mod's id in the Right Shift catalog and settings (the UI's ClipMods.Recap card). */
-	public static final String MOD_ID = "flint_clips";
+	public static final String MOD_ID = "tggclient_clips";
 	/** Default save key: F8 (GLFW key code; 26.3's SDL scancode is 65; 1.8.9's LWJGL2 KEY_F8 is 66). */
 	public static final int DEFAULT_KEY_GLFW = 297;
 

@@ -65,7 +65,7 @@ final class Probe {
 			return mc.levelExtractor.countRenderedSections() > 10 && mc.levelRenderer.hasRenderedAllSections();
 		} catch (LinkageError e) {
 			if (terrainAvailable) {
-				TGGBench.LOGGER.warn("[flintbench] terrain API unavailable; load times will omit terrain", e);
+				TGGBench.LOGGER.warn("[tggclientbench] terrain API unavailable; load times will omit terrain", e);
 			}
 			terrainAvailable = false;
 			return false;
@@ -74,7 +74,7 @@ final class Probe {
 			// The terrain timeout ends the wait if this keeps happening.
 			if (!terrainErrorLogged) {
 				terrainErrorLogged = true;
-				TGGBench.LOGGER.warn("[flintbench] terrain check failed; retrying every tick", e);
+				TGGBench.LOGGER.warn("[tggclientbench] terrain check failed; retrying every tick", e);
 			}
 			return false;
 		}

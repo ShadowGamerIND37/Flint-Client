@@ -64,10 +64,10 @@ public final class Mc263LootBeams {
 	private static final HookGuard GUARD = new HookGuard("loot beams",
 		(path, error) -> TGGClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int BEAMS = Mods.index(LootBeams.ID);
-	private static final Identifier MAIN_BEAM = Identifier.fromNamespaceAndPath("flintclient", "textures/lootbeams/main_beam.png");
-	private static final Identifier BEAM_TOP = Identifier.fromNamespaceAndPath("flintclient", "textures/lootbeams/beam_top.png");
-	private static final Identifier GLOW = Identifier.fromNamespaceAndPath("flintclient", "textures/lootbeams/glow.png");
-	private static final SoundEvent DROP = SoundEvent.createFixedRangeEvent(Identifier.fromNamespaceAndPath("flintclient", "loot_beams.drop"), 8);
+	private static final Identifier MAIN_BEAM = Identifier.fromNamespaceAndPath("tgglauncher", "textures/lootbeams/main_beam.png");
+	private static final Identifier BEAM_TOP = Identifier.fromNamespaceAndPath("tgglauncher", "textures/lootbeams/beam_top.png");
+	private static final Identifier GLOW = Identifier.fromNamespaceAndPath("tgglauncher", "textures/lootbeams/glow.png");
+	private static final SoundEvent DROP = SoundEvent.createFixedRangeEvent(Identifier.fromNamespaceAndPath("tgglauncher", "loot_beams.drop"), 8);
 	private static final String[] RARITY = {"Common", "Uncommon", "Rare", "Epic"};
 	private static final int FULL_BRIGHT = 15728880;
 	private static final byte UNDECIDED = 0;

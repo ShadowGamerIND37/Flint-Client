@@ -59,11 +59,11 @@ struct Attempt {
 }
 
 /// The Supabase projects partner pictures may come from: this build's channel's project, and the project the build was
-/// given (a development build may also name one with `FLINT_PARTNER_MEDIA_PROJECT`).
+/// given (a development build may also name one with `TGGCLIENT_PARTNER_MEDIA_PROJECT`).
 pub fn media_projects() -> Vec<String> {
     let mut out = vec![if crate::channel::STAGING { STAGING_PROJECT } else { PRODUCTION_PROJECT }.to_owned()];
-    let built = option_env!("FLINT_SUPABASE_URL").and_then(project_of);
-    let dev = cfg!(debug_assertions).then(|| std::env::var("FLINT_PARTNER_MEDIA_PROJECT").ok().or_else(|| std::env::var("FLINT_SUPABASE_URL").ok().and_then(|u| project_of(&u)))).flatten();
+    let built = option_env!("TGGCLIENT_SUPABASE_URL").and_then(project_of);
+    let dev = cfg!(debug_assertions).then(|| std::env::var("TGGCLIENT_PARTNER_MEDIA_PROJECT").ok().or_else(|| std::env::var("TGGCLIENT_SUPABASE_URL").ok().and_then(|u| project_of(&u)))).flatten();
     for p in [built, dev].into_iter().flatten() {
         if p.len() == 20 && p.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit()) && !out.contains(&p) {
             out.push(p);
@@ -102,7 +102,7 @@ fn usable(cache: Option<CacheFile>) -> Option<CacheFile> {
 
 fn save_cache(state: &AppState, file: &CacheFile) {
     if let Err(error) = write_json(&cache_path(state), file) {
-        eprintln!("[flint] couldn't keep a copy of the partner listings: {error}");
+        eprintln!("[tggclient] couldn't keep a copy of the partner listings: {error}");
     }
 }
 

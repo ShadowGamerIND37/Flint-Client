@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  * (see {@link Clock}). Render thread.
  */
 public final class TrueTypeText {
-	private static final String DIR = "/assets/flintclient/font/";
+	private static final String DIR = "/assets/tgglauncher/font/";
 	/** What a face lacks is drawn from this one, as the 26.x font sets do (platform/FontSets there). */
 	private static final String FALLBACK = "inter-semibold.ttf";
 	/** A glyph page's side in pixels. */

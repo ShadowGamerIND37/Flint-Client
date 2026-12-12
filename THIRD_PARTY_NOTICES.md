@@ -620,7 +620,7 @@ licence is the SPDX expression the crate declares.
 | JUnit Jupiter / Platform | BOM 5.14.0 | EPL-2.0 | tests only |
 | Gradle wrapper (`gradle/wrapper/gradle-wrapper.jar`) | see gradle-wrapper.properties | Apache-2.0 | build tool, tracked in git |
 
-Fabric API is not a dependency. No `include`, `shadow` or jar-in-jar configuration exists, so the mod jar contains only TGG Client classes plus `assets/flintclient/**` (fonts, two GUI images, shaders, lang, generated whats_new.json) and `META-INF/licenses/OFL-*.txt`. The built mod jar is embedded into the desktop app binary at compile time (app/src-tauri/build.rs, runtime.rs).
+Fabric API is not a dependency. No `include`, `shadow` or jar-in-jar configuration exists, so the mod jar contains only TGG Client classes plus `assets/tgglauncher/**` (fonts, two GUI images, shaders, lang, generated whats_new.json) and `META-INF/licenses/OFL-*.txt`. The built mod jar is embedded into the desktop app binary at compile time (app/src-tauri/build.rs, runtime.rs).
 
 The launcher downloads Fabric Loader and its libraries from meta.fabricmc.net / maven.fabricmc.net and mods from Modrinth at run time on the user's machine; these are not redistributed by TGG Client.
 
@@ -649,7 +649,7 @@ None of the bundled OFL texts declares a Reserved Font Name. All fonts are bundl
 | app/src/assets/wallpapers/cards/1_8_9.jpg | TGGClient project render of a classic Minecraft scene; retained because no exact-version official promotional art was found | Minecraft content (c) Mojang/Microsoft; not covered by this project's licence |
 | app/src/assets/news/tggclient-*-cover.png | TGGClient release artwork | GPL-3.0-only (TGGClient) |
 | app/src/assets/news/tggclient-campfire.jpg | "A fire with sparks" by Wes Hicks (unsplash.com/photos/-zI5SUBdbwg), cropped | Unsplash License (free to use; not covered by this project's licence) |
-| game-runtime/src/client/resources/assets/flintclient/textures/gui/menu_background.png | A rendered Minecraft scene (game screenshot) | Minecraft content (c) Mojang/Microsoft; not covered by this project's licence |
+| game-runtime/src/client/resources/assets/tgglauncher/textures/gui/menu_background.png | A rendered Minecraft scene (game screenshot) | Minecraft content (c) Mojang/Microsoft; not covered by this project's licence |
 
 The instance-card crops are derived from Mojang Studios update artwork. Artwork rights remain with Mojang Studios / Microsoft;
 they are included as Minecraft content, not relicensed under this repository's GPL. The upstream artwork archive records

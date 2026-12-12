@@ -136,7 +136,7 @@ s-in {ui/screen/TGGTitleScreen.java,ui/screen/TGGPageScreen.java,ui/screen/MenuS
 # Utilities: 1.8.9 has no accessibility settings.
 file ui/screen/UtilitiesScreen.java
 s import com\.tggclient\.client\.mc\.AccessibilityOptionsScreen;\n =>
-s \t\t\tnew Row\("flintclient\.utilities\.accessibility"[^\n]*\n =>
+s \t\t\tnew Row\("tgglauncher\.utilities\.accessibility"[^\n]*\n =>
 
 # Clip POV: the sidecar formats and recorder rings, identical on every line (1.8.9 has its own recorder and viewer).
 include clips/pov/*.java

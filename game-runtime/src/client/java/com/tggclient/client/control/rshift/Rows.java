@@ -65,7 +65,7 @@ final class Rows {
 
 	/** The line for {@code row}. */
 	static Node line(Host host, Catalog.Row row) {
-		if (!row.inFlint()) {
+		if (!row.inTGGClient()) {
 			return new Missing(row.label(), row.unavailable());
 		}
 		if (Catalog.THEME.equals(row.action())) {
@@ -307,7 +307,7 @@ final class Rows {
 		private HudThemeId style() {
 			HudThemeId own = module != null ? ControlState.layout().module(module).appearance().theme() : null;
 			HudThemeId profile = ControlState.layout().appearance().theme();
-			return own != null ? own : profile != null ? profile : HudThemeId.FLINT;
+			return own != null ? own : profile != null ? profile : HudThemeId.TGGCLIENT;
 		}
 
 		private Object effective(SettingDescriptor<?> f) {
@@ -660,7 +660,7 @@ final class Rows {
 
 		/** The added ids' rows for {@code row}, or null when it isn't a list the player adds to. */
 		static @Nullable AddedRows of(Catalog.Row row) {
-			if (!row.inFlint() || row.action() != null || !(row.setting() instanceof IdValuesSetting values) || !values.addable()) {
+			if (!row.inTGGClient() || row.action() != null || !(row.setting() instanceof IdValuesSetting values) || !values.addable()) {
 				return null;
 			}
 			return new AddedRows(Access.of(row), values);
@@ -1189,7 +1189,7 @@ final class Rows {
 				return;
 			}
 			conflictFor = bound;
-			List<String> uses = KeyConflicts.flintUses(ControlState.layout(), (String) bound, access.module().id(), key.id());
+			List<String> uses = KeyConflicts.tggclientUses(ControlState.layout(), (String) bound, access.module().id(), key.id());
 			// Minecraft's controls don't act while chat is open.
 			if (!key.chatOnly()) {
 				for (String mapping : MenuHost.mappingsUsing((String) bound, key.screensOnly())) {

@@ -85,7 +85,7 @@ public final class Mc263BetterF3 {
 		(path, error) -> TGGClient.LOGGER.warn("TGGClient: the {} hook failed; it's off for this session", path, error));
 	private static final int F3 = Mods.index(CustomF3.ID);
 	/** What Minecraft's entry loop is given while this draws: an id no entry has, so none of its lines are gathered. */
-	private static final List<Identifier> NONE = List.of(Identifier.fromNamespaceAndPath("flintclient", "custom_f3"));
+	private static final List<Identifier> NONE = List.of(Identifier.fromNamespaceAndPath("tgglauncher", "custom_f3"));
 	private static final int TEXT = 0xFFE0E0E0;
 	private static final int LINE_HEIGHT = 9;
 
@@ -349,10 +349,10 @@ public final class Mc263BetterF3 {
 			int by = shift ? -1 : 1;
 			if (control) {
 				mc.options.simulationDistance().set(Mth.clamp(mc.options.simulationDistance().get() + by, 5, 32));
-				feedback.accept(Component.translatable("debug.flintf3.cycle_simulationdistance.message", mc.options.simulationDistance().get()));
+				feedback.accept(Component.translatable("debug.tgglauncherf3.cycle_simulationdistance.message", mc.options.simulationDistance().get()));
 			} else {
 				mc.options.renderDistance().set(Mth.clamp(mc.options.renderDistance().get() + by, 2, 32));
-				feedback.accept(Component.translatable("debug.flintf3.cycle_renderdistance.message", mc.options.renderDistance().get()));
+				feedback.accept(Component.translatable("debug.tgglauncherf3.cycle_renderdistance.message", mc.options.renderDistance().get()));
 			}
 			return true;
 		} catch (RuntimeException | LinkageError e) {
@@ -511,12 +511,12 @@ public final class Mc263BetterF3 {
 		}
 
 		String lineName(String id) {
-			return lang("text.flintf3.line." + id);
+			return lang("text.tgglauncherf3.line." + id);
 		}
 
 		/** "Name: value" (or {@code format}), the name in the name colour and the value in the value colour; nothing if empty. */
 		void line(String id, boolean inReduced, @Nullable Object val) {
-			line(id, inReduced, val, "format.flintf3.default_format");
+			line(id, inReduced, val, "format.tgglauncherf3.default_format");
 		}
 
 		void line(String id, boolean inReduced, @Nullable Object val, String format) {
@@ -573,22 +573,22 @@ public final class Mc263BetterF3 {
 				}
 			}
 			if (module == CustomF3.MISC_RIGHT && shows("misc_right", true)) {
-				lines.add(split("TGGClient Version: " + TGGInfo.flintVersion(), name, value));
+				lines.add(split("TGGClient Version: " + TGGInfo.tggclientVersion(), name, value));
 			}
 		}
 
 		void minecraft(Minecraft mc) {
 			line("minecraft", true, SharedConstants.getCurrentVersion().name() + " (" + mc.getLaunchedVersion() + "/"
-				+ ClientBrandRetriever.getClientModName() + ")", "format.flintf3.default_no_colon");
+				+ ClientBrandRetriever.getClientModName() + ")", "format.tgglauncherf3.default_no_colon");
 		}
 
 		void fps(Minecraft mc) {
 			int fps = mc.getFps();
 			int limit = mc.options.framerateLimit().get();
-			String text = lang("format.flintf3.fps", fps, limit == 260 ? lang("text.flintf3.line.fps.unlimited") : limit,
-				mc.options.enableVsync().get() ? lang("text.flintf3.line.fps.vsync") : "").trim();
+			String text = lang("format.tgglauncherf3.fps", fps, limit == 260 ? lang("text.tgglauncherf3.line.fps.unlimited") : limit,
+				mc.options.enableVsync().get() ? lang("text.tgglauncherf3.line.fps.vsync") : "").trim();
 			int color = fps >= 60 ? s.rgb(CustomF3.FPS_HIGH) : fps >= 20 ? s.rgb(CustomF3.FPS_MEDIUM) : s.rgb(CustomF3.FPS_LOW);
-			custom("fps", true, "format.flintf3.no_format", styled(text, color));
+			custom("fps", true, "format.tgglauncherf3.no_format", styled(text, color));
 		}
 
 		void graphics(Minecraft mc) {
@@ -597,8 +597,8 @@ public final class Mc263BetterF3 {
 			line("render_distance", true, distance != null && distance.find() ? distance.group(1) : mc.options.getEffectiveRenderDistance());
 			line("graphics", false, McCompat.f3Graphics());
 			CloudStatus clouds = mc.options.cloudStatus().get();
-			line("clouds", false, lang(clouds == CloudStatus.OFF ? "text.flintf3.line.off" : clouds == CloudStatus.FAST ? "text.flintf3.line.fast"
-				: "text.flintf3.line.fancy"));
+			line("clouds", false, lang(clouds == CloudStatus.OFF ? "text.tgglauncherf3.line.off" : clouds == CloudStatus.FAST ? "text.tgglauncherf3.line.fast"
+				: "text.tgglauncherf3.line.fancy"));
 			line("biome_blend_radius", true, mc.options.biomeBlendRadius().get());
 			line("shader", false, McCompat.f3PostEffects());
 		}
@@ -608,15 +608,15 @@ public final class Mc263BetterF3 {
 			ClientPacketListener connection = mc.getConnection();
 			String brand = "";
 			if (integrated != null) {
-				brand = lang("text.flintf3.line.integrated_server");
+				brand = lang("text.tgglauncherf3.line.integrated_server");
 			} else if (mc.player != null && connection != null && connection.serverBrand() != null) {
 				brand = connection.serverBrand();
 			}
 			if (integrated != null) {
-				custom("server_tick", true, "format.flintf3.server_tick", styled(brand, name),
+				custom("server_tick", true, "format.tgglauncherf3.server_tick", styled(brand, name),
 					styled(Integer.toString(Math.round(integrated.getCurrentSmoothedTickTime())), name));
 			} else {
-				custom("server_tick", true, "format.flintf3.no_format", styled(brand, name));
+				custom("server_tick", true, "format.tgglauncherf3.no_format", styled(brand, name));
 			}
 			if (connection != null) {
 				line("packets_sent", true, Math.round(connection.getConnection().getAverageSentPackets()));
@@ -632,7 +632,7 @@ public final class Mc263BetterF3 {
 				} else if (ticks.isFrozen()) {
 					status = "frozen";
 				}
-				line("tick_manager_status", true, lang("text.flintf3.line.tick_manager_status." + status));
+				line("tick_manager_status", true, lang("text.tgglauncherf3.line.tick_manager_status." + status));
 			}
 		}
 
@@ -645,18 +645,18 @@ public final class Mc263BetterF3 {
 			int y = s.rgb(CustomF3.COORDS_Y);
 			int z = s.rgb(CustomF3.COORDS_Z);
 			MutableComponent xyz = styled("X", x).append(styled("Y", y)).append(styled("Z", z));
-			custom("player_coords", false, "format.flintf3.coords", xyz, styled(String.format(Locale.ROOT, "%.3f", camera.getX()), x),
+			custom("player_coords", false, "format.tgglauncherf3.coords", xyz, styled(String.format(Locale.ROOT, "%.3f", camera.getX()), x),
 				styled(String.format(Locale.ROOT, "%.5f", camera.getY()), y), styled(String.format(Locale.ROOT, "%.3f", camera.getZ()), z));
 			BlockPos pos = camera.blockPosition();
-			custom("block_coords", false, "format.flintf3.coords", styled(pos.getX(), x), styled(pos.getY(), y), styled(pos.getZ(), z));
-			custom("chunk_relative_coords", true, "format.flintf3.coords", styled(pos.getX() & 15, x), styled(pos.getY() & 15, y),
+			custom("block_coords", false, "format.tgglauncherf3.coords", styled(pos.getX(), x), styled(pos.getY(), y), styled(pos.getZ(), z));
+			custom("chunk_relative_coords", true, "format.tgglauncherf3.coords", styled(pos.getX() & 15, x), styled(pos.getY() & 15, y),
 				styled(pos.getZ() & 15, z));
-			custom("chunk_coords", false, "format.flintf3.coords", styled(pos.getX() >> 4, x), styled(pos.getY() >> 4, y),
+			custom("chunk_coords", false, "format.tgglauncherf3.coords", styled(pos.getX() >> 4, x), styled(pos.getY() >> 4, y),
 				styled(pos.getZ() >> 4, z));
 			Vec3 velocity = velocity(mc, camera);
 			// A tick's movement (or a frame's, below the tick rate) times how many there are in a second.
 			float perSecond = Math.min(mc.getFps(), Mc263HudData.tickrate());
-			custom("velocity", false, "format.flintf3.coords", styled(String.format(Locale.ROOT, "%.3f", velocity.x * perSecond), x),
+			custom("velocity", false, "format.tgglauncherf3.coords", styled(String.format(Locale.ROOT, "%.3f", velocity.x * perSecond), x),
 				styled(String.format(Locale.ROOT, "%.3f", velocity.y * perSecond), y),
 				styled(String.format(Locale.ROOT, "%.3f", velocity.z * perSecond), z));
 			int red = CustomF3.COORDS.nameColor.defaultValue();
@@ -673,10 +673,10 @@ public final class Mc263BetterF3 {
 			String stats = McCompat.f3SectionStats();
 			Matcher sections = stats == null ? null : COUNTS.matcher(stats);
 			boolean found = sections != null && sections.find();
-			custom("chunk_sections", true, "format.flintf3.total", styled(lang("text.flintf3.line.rendered"), value),
-				styled(lang("text.flintf3.line.total"), total), styled(found ? sections.group(1) : "0", value), styled(found ? sections.group(2) : "0", total));
-			line("chunk_culling", false, mc.smartCull ? styled(lang("text.flintf3.line.enabled"), s.rgb(CustomF3.CHUNKS_ENABLED))
-				: styled(lang("text.flintf3.line.disabled"), s.rgb(CustomF3.CHUNKS_DISABLED)));
+			custom("chunk_sections", true, "format.tgglauncherf3.total", styled(lang("text.tgglauncherf3.line.rendered"), value),
+				styled(lang("text.tgglauncherf3.line.total"), total), styled(found ? sections.group(1) : "0", value), styled(found ? sections.group(2) : "0", total));
+			line("chunk_culling", false, mc.smartCull ? styled(lang("text.tgglauncherf3.line.enabled"), s.rgb(CustomF3.CHUNKS_ENABLED))
+				: styled(lang("text.tgglauncherf3.line.disabled"), s.rgb(CustomF3.CHUNKS_DISABLED)));
 			int[] queues = McCompat.f3SectionQueues();
 			if (queues != null) {
 				line("pending_chunks", true, queues[0]);
@@ -724,13 +724,13 @@ public final class Mc263BetterF3 {
 			StringBuilder highest = new StringBuilder();
 			StringBuilder highestServer = new StringBuilder();
 			if (clientChunk.isEmpty()) {
-				light = lang("text.flintf3.line.waiting_chunk");
+				light = lang("text.tgglauncherf3.line.waiting_chunk");
 			} else {
-				light = lang("format.flintf3.chunklight", level.getChunkSource().getLightEngine().getRawBrightness(pos, 0),
+				light = lang("format.tgglauncherf3.chunklight", level.getChunkSource().getLightEngine().getRawBrightness(pos, 0),
 					level.getBrightness(LightLayer.SKY, pos), level.getBrightness(LightLayer.BLOCK, pos));
 				net.minecraft.world.level.Level lightLevel = server != null ? server : level;
 				LevelLightEngine engine = lightLevel.getChunkSource().getLightEngine();
-				lightServer = lang("format.flintf3.chunklight_server", engine.getLayerListener(LightLayer.SKY).getLightValue(pos),
+				lightServer = lang("format.tgglauncherf3.chunklight_server", engine.getLayerListener(LightLayer.SKY).getLightValue(pos),
 					engine.getLayerListener(LightLayer.BLOCK).getLightValue(pos));
 				ChunkAccess serverChunk = server == null ? clientChunk : serverChunk(server, chunkX, chunkZ);
 				for (Heightmap.Types type : Heightmap.Types.values()) {
@@ -752,20 +752,20 @@ public final class Mc263BetterF3 {
 					DifficultyInstance local = server != null ? server.getCurrentDifficultyAt(pos)
 						: new DifficultyInstance(level.getDifficulty(), McCompat.f3Clock(level), clientChunk.getInhabitedTime(),
 							McCompat.f3MoonBrightness(level, pos));
-					difficulty = String.format(Locale.ROOT, "%.2f  " + lang("text.flintf3.line.clamped") + ": %.2f", local.getEffectiveDifficulty(),
+					difficulty = String.format(Locale.ROOT, "%.2f  " + lang("text.tgglauncherf3.line.clamped") + ": %.2f", local.getEffectiveDifficulty(),
 						local.getSpecialMultiplier());
 				}
 				if (server != null) {
 					boolean slimy = WorldgenRandom.seedSlimeChunk(chunkX, chunkZ, server.getSeed(), 987234911L).nextInt(10) == 0;
-					slime = lang(slimy ? "text.flintf3.line.slime_chunk.true" : "text.flintf3.line.slime_chunk.false");
+					slime = lang(slimy ? "text.tgglauncherf3.line.slime_chunk.true" : "text.tgglauncherf3.line.slime_chunk.false");
 				} else {
-					slime = lang("text.flintf3.line.slime_chunk.unknown");
+					slime = lang("text.tgglauncherf3.line.slime_chunk.unknown");
 				}
 			}
 			line("dimension", false, level.dimension().identifier());
 			Direction facing = camera.getDirection();
-			line("facing", false, String.format("%s (%s)", lang("text.flintf3.line." + facing.toString().toLowerCase(Locale.ROOT)), towards(facing)));
-			line("rotation", false, lang("format.flintf3.rotation", String.format("%.1f", Mth.wrapDegrees(camera.getYRot())),
+			line("facing", false, String.format("%s (%s)", lang("text.tgglauncherf3.line." + facing.toString().toLowerCase(Locale.ROOT)), towards(facing)));
+			line("rotation", false, lang("format.tgglauncherf3.rotation", String.format("%.1f", Mth.wrapDegrees(camera.getYRot())),
 				String.format("%.1f", Mth.wrapDegrees(camera.getXRot()))));
 			line("light", false, light);
 			line("light_server", false, lightServer);
@@ -789,8 +789,8 @@ public final class Mc263BetterF3 {
 			String stats = McCompat.f3EntityStats();
 			Matcher counts = stats == null ? null : COUNTS.matcher(stats);
 			boolean found = counts != null && counts.find();
-			custom("entities", true, "format.flintf3.total", styled(lang("text.flintf3.line.rendered"), value),
-				styled(lang("text.flintf3.line.total"), total), styled(found ? counts.group(1) : "0", value), styled(level.getEntityCount(), total));
+			custom("entities", true, "format.tgglauncherf3.total", styled(lang("text.tgglauncherf3.line.rendered"), value),
+				styled(lang("text.tgglauncherf3.line.total"), total), styled(found ? counts.group(1) : "0", value), styled(level.getEntityCount(), total));
 			IntegratedServer integrated = mc.getSingleplayerServer();
 			ServerLevel server = integrated == null ? null : integrated.getLevel(level.dimension());
 			NaturalSpawner.SpawnState spawn = server == null ? null : server.getChunkSource().getLastSpawnState();
@@ -808,11 +808,11 @@ public final class Mc263BetterF3 {
 			Matcher counts = SOUNDS.matcher(McCompat.f3SoundStats());
 			if (counts.find()) {
 				int maximum = s.rgb(CustomF3.SOUND_MAXIMUM);
-				String playing = lang("text.flintf3.line.playing");
-				String max = lang("text.flintf3.line.maximum");
-				custom("sounds", false, "format.flintf3.total", styled(playing, value), styled(max, maximum), styled(counts.group(1), value),
+				String playing = lang("text.tgglauncherf3.line.playing");
+				String max = lang("text.tgglauncherf3.line.maximum");
+				custom("sounds", false, "format.tgglauncherf3.total", styled(playing, value), styled(max, maximum), styled(counts.group(1), value),
 					styled(counts.group(2), maximum));
-				custom("ambient_sounds", false, "format.flintf3.total", styled(playing, value), styled(max, maximum), styled(counts.group(3), value),
+				custom("ambient_sounds", false, "format.tgglauncherf3.total", styled(playing, value), styled(max, maximum), styled(counts.group(3), value),
 					styled(counts.group(4), maximum));
 			}
 			if (mc.player != null) {
@@ -821,15 +821,15 @@ public final class Mc263BetterF3 {
 		}
 
 		void help(Minecraft mc) {
-			String visible = lang("text.flintf3.line.visible");
-			String hidden = lang("text.flintf3.line.hidden");
+			String visible = lang("text.tgglauncherf3.line.visible");
+			String hidden = lang("text.tgglauncherf3.line.hidden");
 			int on = s.rgb(CustomF3.HELP_ENABLED);
 			int off = s.rgb(CustomF3.HELP_DISABLED);
 			Charts charts = (Charts) mc.getDebugOverlay();
 			line("pie_graph_new", true, mc.getDebugOverlay().showProfilerChart() ? styled(visible, on) : styled(hidden, off));
 			line("fps_tps_new", true, charts.tgg$fpsCharts() ? styled(visible, on) : styled(hidden, off));
 			line("ping", true, mc.getDebugOverlay().showNetworkCharts() ? styled(visible, on) : styled(hidden, off));
-			line("help", true, lang("text.flintf3.line.help_press"));
+			line("help", true, lang("text.tgglauncherf3.line.help_press"));
 		}
 
 		void system(Minecraft mc) {
@@ -909,10 +909,10 @@ public final class Mc263BetterF3 {
 
 	private static String towards(Direction facing) {
 		return switch (facing) {
-			case NORTH -> lang("text.flintf3.line.negative_z");
-			case SOUTH -> lang("text.flintf3.line.positive_z");
-			case WEST -> lang("text.flintf3.line.negative_x");
-			case EAST -> lang("text.flintf3.line.positive_x");
+			case NORTH -> lang("text.tgglauncherf3.line.negative_z");
+			case SOUTH -> lang("text.tgglauncherf3.line.positive_z");
+			case WEST -> lang("text.tgglauncherf3.line.negative_x");
+			case EAST -> lang("text.tgglauncherf3.line.positive_x");
 			default -> "";
 		};
 	}

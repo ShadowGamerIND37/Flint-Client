@@ -375,7 +375,7 @@ async function main() {
 	// --no-smooth-sharing: turn TGG Client's own Smooth screen sharing off, so TGG Client doesn't reset the game's GPU priority every tick
 	// and each segment's --gpuPriority is what's actually in effect (to A/B the GPU-priority the feature itself sets).
 	if (flag("no-smooth-sharing")) {
-		const fc = path.join(game, "config", "flintclient");
+		const fc = path.join(game, "config", "tgglauncher");
 		fs.mkdirSync(fc, { recursive: true });
 		fs.writeFileSync(path.join(fc, "control-center.json"), JSON.stringify({ schema: 1, game: { smoothScreenSharing: false } }, null, 2));
 	}
@@ -386,7 +386,7 @@ async function main() {
 		fs.writeFileSync(path.join(game, "config", "iris.properties"), `shaderPack=${path.basename(opt("shader"))}\nenableShaders=true\n`);
 	}
 	// --perf-json JSON: TGG Client Performance Core's config for this game (as the launcher writes it), e.g. '{"modules":{"framePacing":false}}'.
-	if (opt("perf-json", null)) fs.writeFileSync(path.join(game, "config", "flint-performance.json"), opt("perf-json"));
+	if (opt("perf-json", null)) fs.writeFileSync(path.join(game, "config", "tggclient-performance.json"), opt("perf-json"));
 	// --sodium-ahead N: Sodium's CPU render-ahead limit (frames in flight to the GPU; Sodium's default is 3).
 	if (opt("sodium-ahead", null)) {
 		fs.writeFileSync(path.join(game, "config", "sodium-options.json"), JSON.stringify({ advanced: { cpu_render_ahead_limit: Number(opt("sodium-ahead")) } }, null, 2));

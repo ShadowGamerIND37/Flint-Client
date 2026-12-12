@@ -13,7 +13,7 @@ public final class PixelFace implements FontFace {
 	/** Minecraft's capitals are 7 font pixels tall. */
 	private static final float CAP_PIXELS = 7.0F;
 	/** The cap height (fraction of the em) of the TGGClient face it stands in for. */
-	private static final float FLINT_CAP = 0.705F;
+	private static final float TGGCLIENT_CAP = 0.705F;
 	private static final Map<Integer, PixelFace> FACES = new HashMap<>();
 	private static final Map<Integer, PixelFace> FIXED = new HashMap<>();
 	/** Off. */
@@ -74,7 +74,7 @@ public final class PixelFace implements FontFace {
 	/** Minecraft's font at {@code pixelScale} screen pixels per font pixel, whatever the canvas scale (shared per scale). */
 	public static PixelFace fixed(int pixelScale) {
 		int s = Math.max(1, pixelScale);
-		return FIXED.computeIfAbsent(s, k -> new PixelFace(k * CAP_PIXELS / FLINT_CAP, k));
+		return FIXED.computeIfAbsent(s, k -> new PixelFace(k * CAP_PIXELS / TGGCLIENT_CAP, k));
 	}
 
 	/** The pixel scale this face is fixed at, or 0 when it follows its size. */
@@ -103,7 +103,7 @@ public final class PixelFace implements FontFace {
 			return fixedScale;
 		}
 		// Rounded up from a little past a half: Minecraft's letters are wider, but at 1x they read as too small beside TGGClient's.
-		return Math.max(1, Math.round(size * FLINT_CAP * scale / CAP_PIXELS + 0.35F));
+		return Math.max(1, Math.round(size * TGGCLIENT_CAP * scale / CAP_PIXELS + 0.35F));
 	}
 
 	@Override

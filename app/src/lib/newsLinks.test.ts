@@ -5,9 +5,9 @@ import notes from "../data/releaseNotes.json" with { type: "json" };
 import { NEWS_SINCE, newsReleases, releasePage } from "./newsLinks.ts";
 
 test("every TGGClient release opens its matching GitHub release tag", () => {
-  for (const note of notes) assert.equal(releasePage(note), `https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v${note.version}`, note.version);
-  assert.equal(releasePage({ version: "1.0.0", page_url: "https://evil.example/" }), "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.0", "never trust a feed-provided URL");
-  assert.equal(releasePage({ version: "1.0.0" }), "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v1.0.0", "links derive from the validated tag version");
+  for (const note of notes) assert.equal(releasePage(note), `https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v${note.version}`, note.version);
+  assert.equal(releasePage({ version: "1.0.0", page_url: "https://evil.example/" }), "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.0", "never trust a feed-provided URL");
+  assert.equal(releasePage({ version: "1.0.0" }), "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v1.0.0", "links derive from the validated tag version");
   assert.equal(releasePage({ version: "../1.0.0" }), null);
 });
 
@@ -21,7 +21,7 @@ const atLeastSince = (version: string) => {
 };
 /** This build's own releases that count as news, newest first (the notes are newest first). */
 const ownNews = () => versions(notes.filter((n) => atLeastSince(n.version)));
-const feedRelease = (version: string, extra: Record<string, unknown> = {}) => ({ version, date: "2026-11-20", title: "Next", summary: "What's new.", page_url: `https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v${version}`, ...extra });
+const feedRelease = (version: string, extra: Record<string, unknown> = {}) => ({ version, date: "2026-11-20", title: "Next", summary: "What's new.", page_url: `https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v${version}`, ...extra });
 
 test("news is this build's own releases when the feed can't be read", () => {
   const own = ownNews().slice(0, 3);
@@ -34,10 +34,10 @@ test("a release this build doesn't know comes from the feed, newest first, and o
   // 9.x: newer than any release this build ships notes for.
   const shown = newsReleases(notes, [feedRelease("9.0.2"), feedRelease("0.9.1", { title: "Changed" })]);
   assert.deepEqual(versions(shown), ["9.0.2", ...ownNews()].slice(0, 3));
-  assert.equal(releasePage(shown[0]), "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v9.0.2", "a feed URL cannot redirect a release row away from its fixed GitHub repo");
+  assert.equal(releasePage(shown[0]), "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v9.0.2", "a feed URL cannot redirect a release row away from its fixed GitHub repo");
 	assert.equal(newsReleases(notes, [feedRelease(NEWS_SINCE, { title: "Changed" })], 20).find((n) => n.version === NEWS_SINCE)?.title, notes.find((n) => n.version === NEWS_SINCE)?.title, "this build's own notes win for a version both have");
   assert.deepEqual(versions(newsReleases(notes, [feedRelease("9.0.9"), feedRelease("9.0.10")])).slice(0, 2), ["9.0.10", "9.0.9"], "by number, not text");
-  assert.equal(releasePage(newsReleases(notes, [feedRelease("9.0.2", { page_url: null })])[0]), "https://github.com/ShadowGamerIND37/Flint-Client/releases/tag/v9.0.2", "the fixed tag URL needs no feed-supplied page_url");
+  assert.equal(releasePage(newsReleases(notes, [feedRelease("9.0.2", { page_url: null })])[0]), "https://github.com/ShadowGamerIND37/TGGClient/releases/tag/v9.0.2", "the fixed tag URL needs no feed-supplied page_url");
 });
 
 test("news starts at ${NEWS_SINCE}: older releases never show, from this build or the feed", () => {

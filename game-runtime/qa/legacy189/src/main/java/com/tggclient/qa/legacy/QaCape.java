@@ -13,7 +13,7 @@ import net.minecraft.resource.Identifier;
  * Store cape takes its place and that it comes back when the Store cape is taken off. Dev-only, like the rest of this mod.
  */
 public final class QaCape {
-	private static final Identifier CAPE = new Identifier("flintqa", "minecraft_cape_stand_in");
+	private static final Identifier CAPE = new Identifier("tggclientqa", "minecraft_cape_stand_in");
 	private static volatile boolean on;
 	private static boolean registered;
 

@@ -21,7 +21,7 @@ abstract class ShieldSpecialRendererCosmeticsMixin {
 	private ShieldModel shieldModel;
 
 	@Inject(method = "renderByItem", at = @At("HEAD"), cancellable = true)
-	private void tgg$flintShield(ItemStack stack, ItemTransforms.TransformType context, PoseStack pose, MultiBufferSource buffers, int light,
+	private void tgg$tggclientShield(ItemStack stack, ItemTransforms.TransformType context, PoseStack pose, MultiBufferSource buffers, int light,
 		int overlay, CallbackInfo callback) {
 		if (stack.is(Items.SHIELD) && Mc263Shields.render(shieldModel, pose, buffers, light, overlay)) {
 			callback.cancel();

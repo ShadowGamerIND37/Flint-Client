@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ServerSelectionList.OnlineServerEntry.class)
 abstract class NcrOnlineServerEntryMixin extends ServerSelectionList.Entry {
 	@Unique
-	private static final Identifier VERIFIED = Identifier.fromNamespaceAndPath("flintclient", "no_chat_reports/verified_server");
+	private static final Identifier VERIFIED = Identifier.fromNamespaceAndPath("tgglauncher", "no_chat_reports/verified_server");
 	@Shadow
 	@Final
 	private Minecraft minecraft;

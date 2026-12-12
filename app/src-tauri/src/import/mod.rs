@@ -7,7 +7,7 @@
 //!   in TGGClient (a TGGClient profile's `origin.key`);
 //! - `scan::plan` reads a source game folder: what each part holds and what stays behind, within limits, never
 //!   following a link;
-//! - `run` copies each chosen profile into `profiles/<id>.flint-importing`, checks every copied file's size, and only
+//! - `run` copies each chosen profile into `profiles/<id>.tggclient-importing`, checks every copied file's size, and only
 //!   then registers it (`commit`). A cancelled or failed profile's staging folder is removed; one left by a crash is
 //!   removed at the next start (`jobs::clean_partials`).
 //!
@@ -21,7 +21,7 @@ mod tests;
 
 use crate::core::*;
 use crate::data::{clean_name, load_profiles, save_profiles, Profile, ProfilesFile, SUPPORTED_VERSIONS};
-use crate::flintpack::unique_name;
+use crate::tggclientpack::unique_name;
 use adapters::{Adapter, Found};
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
@@ -352,7 +352,7 @@ pub struct Env {
     /// Where copies of other launchers' databases are read (each in a fresh folder, removed after).
     pub temp: PathBuf,
     /// TGGClient's own data folder: never read as another launcher's.
-    pub flint_root: Option<PathBuf>,
+    pub tggclient_root: Option<PathBuf>,
     /// The environment variables launchers use to move their data (`ENV_VARS`), as set for TGGClient.
     pub vars: HashMap<String, PathBuf>,
     /// Whether places fixed on this system (`C:\MultiMC`, `/Applications/…`) are probed; off in tests.
@@ -363,7 +363,7 @@ pub struct Env {
 const ENV_VARS: [&str; 4] = ["THESEUS_CONFIG_DIR", "PRISMLAUNCHER_DATA_DIR", "DAWN_LAUNCHER_HOME", "GDL_RUNTIME_PATH"];
 
 impl Env {
-    pub fn system(flint_root: &Path) -> Self {
+    pub fn system(tggclient_root: &Path) -> Self {
         Self {
             home: dirs::home_dir(),
             appdata: dirs::data_dir(),
@@ -371,7 +371,7 @@ impl Env {
             config: dirs::config_dir(),
             documents: dirs::document_dir(),
             temp: std::env::temp_dir(),
-            flint_root: Some(flint_root.to_path_buf()),
+            tggclient_root: Some(tggclient_root.to_path_buf()),
             vars: ENV_VARS.iter().filter_map(|k| std::env::var_os(k).filter(|v| !v.is_empty()).map(|v| (k.to_string(), PathBuf::from(v)))).collect(),
             fixed_places: true,
         }
@@ -383,8 +383,8 @@ impl Env {
 
     /// Whether `path` is TGGClient's own data folder or inside it (a folder holding it is fine: only a chosen folder's own
     /// entries are read, never what is below its other folders).
-    pub fn is_flint(&self, path: &Path) -> bool {
-        let Some(root) = &self.flint_root else { return false };
+    pub fn is_tggclient(&self, path: &Path) -> bool {
+        let Some(root) = &self.tggclient_root else { return false };
         let (path, root) = (canonical_text(path), canonical_text(root));
         path == root || path.starts_with(&format!("{root}{}", std::path::MAIN_SEPARATOR))
     }
@@ -489,7 +489,7 @@ pub fn origin_key(launcher: LauncherId, id: Option<&str>, game_dir_text: &str) -
         Some(id) => format!("id:{id}"),
         None => format!("dir:{game_dir_text}"),
     };
-    let digest = Sha256::digest(format!("flint-import-v1\n{}\n{native}", launcher.as_str()).as_bytes());
+    let digest = Sha256::digest(format!("tggclient-import-v1\n{}\n{native}", launcher.as_str()).as_bytes());
     hex::encode(&digest[..16])
 }
 
@@ -650,8 +650,8 @@ fn listing(id: LauncherId, name: &str, sources: Vec<Source>, message: Option<Str
 }
 
 /// A profile whose game folder is TGGClient's own (another launcher pointed at a TGGClient profile) is never imported back.
-fn flag_flint_folders(env: &Env, sources: &mut [Source]) {
-    for source in sources.iter_mut().filter(|s| s.problem.is_none() && env.is_flint(&s.game_dir)) {
+fn flag_tggclient_folders(env: &Env, sources: &mut [Source]) {
+    for source in sources.iter_mut().filter(|s| s.problem.is_none() && env.is_tggclient(&s.game_dir)) {
         source.problem = Some("Its game folder is one of TGGClient's own profiles.".into());
     }
 }
@@ -665,7 +665,7 @@ pub fn discover(adapter: &dyn Adapter, env: &Env, existing: &ProfilesFile) -> Op
     for root in adapter.locations(env) {
         // A data folder the launcher itself uses may be a link (moved to another drive); links inside it never are
         // followed. The same folder named twice (Roaming is both `appdata` and `config` on Windows) is read once.
-        if !root.is_dir() || env.is_flint(&root) || !read.insert(canonical_text(&root)) {
+        if !root.is_dir() || env.is_tggclient(&root) || !read.insert(canonical_text(&root)) {
             continue;
         }
         match adapter.read(&root, env) {
@@ -683,7 +683,7 @@ pub fn discover(adapter: &dyn Adapter, env: &Env, existing: &ProfilesFile) -> Op
     if !installed {
         return None;
     }
-    flag_flint_folders(env, &mut sources);
+    flag_tggclient_folders(env, &mut sources);
     let message = (!problems.is_empty()).then(|| problems.join(" "));
     Some(listing(adapter.id(), adapter.name(), sources, message, existing))
 }
@@ -786,7 +786,7 @@ pub fn discover_folder(adapters: &[&dyn Adapter], folder: &Path, env: &Env, exis
     } else {
         sources.is_empty().then(|| NO_PROFILES.to_owned())
     };
-    flag_flint_folders(env, &mut sources);
+    flag_tggclient_folders(env, &mut sources);
     let mut listed = listing(LauncherId::Folder, &name, sources, message, existing);
     if listed.listing.profiles.is_empty() && listed.listing.launcher.status == LauncherStatus::Unreadable && problems.is_empty() {
         listed.listing.launcher.status = LauncherStatus::Empty;
@@ -1180,7 +1180,7 @@ pub fn run(state: &AppState, listed: &Listed, request: &ImportRequest, job: &str
         let (loader, _) = how_for(source, request.worlds);
         let plan = std::mem::take(&mut planned[i].plan);
         let id = random_hex(6);
-        let staging = profiles_dir.join(format!("{id}.flint-importing"));
+        let staging = profiles_dir.join(format!("{id}.tggclient-importing"));
         progress.profiles[i].state = ProgressState::Copying;
         (hooks.progress)(&progress, true);
 
@@ -1311,7 +1311,7 @@ fn checked_folder(env: &Env, folder: Option<&str>) -> CmdResult<PathBuf> {
     if !path.is_absolute() || !path.is_dir() {
         return Err("That folder doesn't exist anymore.".into());
     }
-    if env.is_flint(&path) {
+    if env.is_tggclient(&path) {
         return Err("That's TGGClient's own folder. Choose another launcher's folder or a Minecraft folder.".into());
     }
     Ok(path)

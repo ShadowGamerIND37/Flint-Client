@@ -12,7 +12,7 @@ import java.util.Locale;
 /**
  * Ambient Sounds' settings: every option of AmbientSounds 6.3.11 (LGPL-3.0, by CreativeMD and AriaFreeze): its general
  * options, the engine's fades and silent dimensions, and a volume for each dimension, region, region sound and sound
- * category of the engine (TGGClient's "basic" engine, {@code assets/flintclient/ambientsounds/basic}, which keeps the
+ * category of the engine (TGGClient's "basic" engine, {@code assets/tgglauncher/ambientsounds/basic}, which keeps the
  * original's dimensions, regions and categories). The names below match that data; a test checks they stay in step.
  */
 public final class AmbientSoundsSettings {

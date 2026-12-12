@@ -1,6 +1,6 @@
 // Development only (`vite` in a browser, src/lib/devMockPartners.ts): stand-in pictures for the partner fixtures
 // (src/lib/partnerFixtures.json `media`), served at /__dev-partner-media/<sha256> the way the launcher serves real ones
-// at flint-partner://localhost/<sha256>. Each is drawn here as an SVG scene (blocky ridges, a sky, a glow) from the
+// at tggclient-partner://localhost/<sha256>. Each is drawn here as an SVG scene (blocky ridges, a sky, a glow) from the
 // listing's hue and motif, so the directory and Home look like they will with real artwork. Never part of a build.
 import { readFileSync } from "node:fs";
 
@@ -101,7 +101,7 @@ function logo({ hue, slug, motif }) {
 
 export function partnerMediaPlugin(fixtures) {
   return {
-    name: "flint-dev-partner-media",
+    name: "tggclient-dev-partner-media",
     apply: "serve",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {

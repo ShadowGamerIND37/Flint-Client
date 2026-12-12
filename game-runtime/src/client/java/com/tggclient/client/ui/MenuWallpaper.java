@@ -20,8 +20,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * This game's menu wallpaper: the picture the TGGClient app chose for this launch (a different one each launch, from its shuffle
  * of the bundled wallpapers), shown behind TGGClient's main menu, its pages and the windows opened from it, in place of TGGClient's
- * menu artwork ({@link Backdrop}). The app copies it to {@code config/flint/menu-wallpaper.jpg} and names it in the runtime's
- * config ({@code ui.wallpaper} in {@code flint-performance.json}); a launch without that name keeps the artwork. The bundled
+ * menu artwork ({@link Backdrop}). The app copies it to {@code config/tggclient/menu-wallpaper.jpg} and names it in the runtime's
+ * config ({@code ui.wallpaper} in {@code tggclient-performance.json}); a launch without that name keeps the artwork. The bundled
  * pictures are pixel art at their own grid (640 × 360 blocks, lossless PNG).
  *
  * <p>It is read and decoded on a worker thread from TGGClient's start ({@link #start}, while Minecraft is still loading) and
@@ -35,8 +35,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class MenuWallpaper {
 	/** Where the app puts it, under the game's config folder. */
-	static final String FILE = "flint/menu-wallpaper.png";
-	private static final String CONFIG_FILE = "flint-performance.json";
+	static final String FILE = "tggclient/menu-wallpaper.png";
+	private static final String CONFIG_FILE = "tggclient-performance.json";
 	/** The largest size it is kept at (the bundled pictures' own); a larger picture is scaled down to fit. */
 	static final int MAX_W = 2560;
 	static final int MAX_H = 1440;

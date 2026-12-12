@@ -48,14 +48,14 @@ class PerfConfigTest {
 	void aMissingFileMeansDefaults() {
 		PerfConfig config = PerfConfig.load(dir.resolve(PerfConfig.FILE_NAME));
 		assertDefaults(config);
-		assertEquals("defaults (no flint-performance.json)", config.source());
+		assertEquals("defaults (no tggclient-performance.json)", config.source());
 	}
 
 	@Test
 	void readsTheLauncherFile() throws IOException {
 		PerfConfig config = PerfConfig.load(write(LAUNCHER_FILE));
 		assertDefaults(config);
-		assertEquals("flint-performance.json from TGGClient 0.5.0", config.source());
+		assertEquals("tggclient-performance.json from TGGClient 0.5.0", config.source());
 	}
 
 	@Test
@@ -91,7 +91,7 @@ class PerfConfigTest {
 	void missingKeysAndUnknownKeysKeepDefaults() {
 		assertDefaults(PerfConfig.parse("{}"));
 		assertDefaults(PerfConfig.parse("{\"schema\": 1, \"future\": [1, {\"x\": null}], \"dev\": {\"later\": 3}}"));
-		assertEquals("flint-performance.json", PerfConfig.parse("{}").source());
+		assertEquals("tggclient-performance.json", PerfConfig.parse("{}").source());
 	}
 
 	@Test
@@ -139,7 +139,7 @@ class PerfConfigTest {
 		}) {
 			PerfConfig config = PerfConfig.load(write(json));
 			assertDefaults(config);
-			assertEquals("defaults (flint-performance.json unusable)", config.source(), json);
+			assertEquals("defaults (tggclient-performance.json unusable)", config.source(), json);
 		}
 	}
 }

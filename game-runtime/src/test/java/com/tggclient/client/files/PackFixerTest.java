@@ -92,10 +92,10 @@ class PackFixerTest {
 		fixer().scan(Kind.RESOURCE_PACKS, true, false);
 		Path made = game.resolve("resourcepacks/My Pack.zip");
 		assertEquals(new TreeSet<>(List.of("assets/minecraft/textures/a.png", "pack.mcmeta")), names(made));
-		assertTrue(java.util.Arrays.equals(original, Files.readAllBytes(game.resolve("flint/originals/resourcepacks/My Pack.zip"))), "kept as it was");
+		assertTrue(java.util.Arrays.equals(original, Files.readAllBytes(game.resolve("tggclient/originals/resourcepacks/My Pack.zip"))), "kept as it was");
 		assertEquals(List.of("“My Pack” is ready in your resource packs"), said);
 		assertEquals(List.of(true), changed);
-		assertFalse(Files.exists(game.resolve("flint/unpacking")) && Files.list(game.resolve("flint/unpacking")).findAny().isPresent(), "no scratch left");
+		assertFalse(Files.exists(game.resolve("tggclient/unpacking")) && Files.list(game.resolve("tggclient/unpacking")).findAny().isPresent(), "no scratch left");
 	}
 
 	@Test
@@ -107,7 +107,7 @@ class PackFixerTest {
 		fixer.scan(Kind.RESOURCE_PACKS, true, false);
 		assertEquals(before, Files.getLastModifiedTime(pack).toMillis());
 		assertEquals(List.of(), said);
-		assertFalse(Files.exists(game.resolve("flint/originals")));
+		assertFalse(Files.exists(game.resolve("tggclient/originals")));
 	}
 
 	@Test
@@ -165,7 +165,7 @@ class PackFixerTest {
 		fixer().scan(Kind.WORLDS, false, false);
 		assertEquals("lvl", Files.readString(game.resolve("saves/Parkour Map/level.dat")));
 		assertTrue(Files.isRegularFile(game.resolve("saves/Parkour Map/region/r.0.0.mca")));
-		assertTrue(Files.isRegularFile(game.resolve("flint/originals/saves/Parkour Map.zip")));
+		assertTrue(Files.isRegularFile(game.resolve("tggclient/originals/saves/Parkour Map.zip")));
 		assertEquals(List.of("“Parkour Map” is ready in your worlds"), said);
 	}
 
@@ -174,7 +174,7 @@ class PackFixerTest {
 		put(Kind.WORLDS, "Sneaky.zip", zip(entries("../../escaped.txt", "x", "/abs.txt", "y", "W/level.dat", "lvl", "W/C:evil", "z")));
 		fixer().scan(Kind.WORLDS, false, false);
 		assertTrue(Files.isRegularFile(game.resolve("saves/Sneaky/level.dat")));
-		for (Path near : List.of(game, game.resolve("saves"), game.getParent(), game.resolve("flint/unpacking"))) {
+		for (Path near : List.of(game, game.resolve("saves"), game.getParent(), game.resolve("tggclient/unpacking"))) {
 			assertFalse(Files.exists(near.resolve("escaped.txt")), near.toString());
 		}
 		try (var files = Files.list(game.resolve("saves/Sneaky"))) {
@@ -192,7 +192,7 @@ class PackFixerTest {
 		assertTrue(Files.isRegularFile(game.resolve("resourcepacks/Faithful/pack.mcmeta")));
 		assertTrue(Files.isDirectory(game.resolve("resourcepacks/Faithful/assets")));
 		assertEquals(new TreeSet<>(List.of("Faithful")), listing(Kind.RESOURCE_PACKS));
-		assertTrue(Files.isRegularFile(game.resolve("flint/originals/resourcepacks/Faithful/Thumbs.db")), "what was left is kept");
+		assertTrue(Files.isRegularFile(game.resolve("tggclient/originals/resourcepacks/Faithful/Thumbs.db")), "what was left is kept");
 		assertEquals(List.of("“Faithful” is ready in your resource packs"), said);
 	}
 
@@ -205,7 +205,7 @@ class PackFixerTest {
 		fixer().scan(Kind.RESOURCE_PACKS, true, false);
 		assertEquals(List.of(), said);
 		assertTrue(Files.isDirectory(game.resolve("saves/some-mod-data/a")) && Files.isDirectory(game.resolve("resourcepacks/My packs/Red")));
-		assertFalse(Files.exists(game.resolve("flint/originals")));
+		assertFalse(Files.exists(game.resolve("tggclient/originals")));
 	}
 
 	@Test
@@ -223,7 +223,7 @@ class PackFixerTest {
 		fixer().scan(Kind.RESOURCE_PACKS, false, false);
 		assertEquals(List.of("Couldn't open “Pack.rar”: no archiver in this test"), said);
 		assertTrue(Files.isRegularFile(rar));
-		assertFalse(Files.exists(game.resolve("flint/originals")));
+		assertFalse(Files.exists(game.resolve("tggclient/originals")));
 	}
 
 	@Test
@@ -264,7 +264,7 @@ class PackFixerTest {
 		fixer(PackFixer.Archiver.system()).scan(Kind.RESOURCE_PACKS, false, false);
 		assertEquals(List.of("“Pack ✦” is ready in your resource packs"), said);
 		assertEquals(new TreeSet<>(List.of("assets/a.txt", "pack.mcmeta")), names(game.resolve("resourcepacks/Pack ✦.zip")));
-		assertTrue(Files.isRegularFile(game.resolve("flint/originals/resourcepacks/Pack ✦.7z")));
+		assertTrue(Files.isRegularFile(game.resolve("tggclient/originals/resourcepacks/Pack ✦.7z")));
 	}
 
 	@Test

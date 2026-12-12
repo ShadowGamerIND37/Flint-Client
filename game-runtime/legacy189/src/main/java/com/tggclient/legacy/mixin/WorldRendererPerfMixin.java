@@ -28,7 +28,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(WorldRenderer.class)
 public abstract class WorldRendererPerfMixin {
 	@Unique
-	private static final Direction[] FLINT$DIRECTIONS = Direction.values();
+	private static final Direction[] TGGCLIENT$DIRECTIONS = Direction.values();
 
 	@Shadow
 	private ClientWorld world;
@@ -82,6 +82,6 @@ public abstract class WorldRendererPerfMixin {
 
 	@Redirect(method = "setupRender", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/math/Direction;values()[Lnet/minecraft/util/math/Direction;"))
 	private Direction[] tgg$directions() {
-		return FLINT$DIRECTIONS;
+		return TGGCLIENT$DIRECTIONS;
 	}
 }

@@ -57,8 +57,8 @@ npm run release          # NSIS installer in src-tauri\target.noindex\release\bu
   public key and update address in `app/src-tauri/tauri.conf.json`, and set `TAURI_SIGNING_PRIVATE_KEY` and
   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` when building.
 - **TGG Client Assist** (AI suggestions) needs a gateway address. This source has none configured: set one in Settings or
-  with the `FLINT_AI_GATEWAY_URL` environment variable.
-- **Separate test data.** `FLINT_DATA_DIR=/absolute/path` runs the launcher with its own data folder, leaving your
+  with the `TGGCLIENT_AI_GATEWAY_URL` environment variable.
+- **Separate test data.** `TGGCLIENT_DATA_DIR=/absolute/path` runs the launcher with its own data folder, leaving your
   normal TGG Client profiles and accounts alone.
 - **Minecraft versions.** TGG Client has native runtime builds for 26.3, 26.2, 26.1.x, 1.21.11, 1.21.10, 1.21.1 and 1.8.9
   (`game-runtime/legacy189`). Minecraft 26.4 is listed in the launcher and currently uses the 26.3 compatibility jar; this

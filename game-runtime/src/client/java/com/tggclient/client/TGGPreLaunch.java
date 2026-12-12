@@ -61,8 +61,8 @@ public final class TGGPreLaunch implements PreLaunchEntrypoint {
 		}
 	}
 
-	private static String builtFor(ModContainer flint) {
-		var value = flint.getMetadata().getCustomValue("flintclient:builtFor");
+	private static String builtFor(ModContainer tggclient) {
+		var value = tggclient.getMetadata().getCustomValue("tgglauncher:builtFor");
 		return value == null ? "" : value.getAsString();
 	}
 
@@ -70,15 +70,15 @@ public final class TGGPreLaunch implements PreLaunchEntrypoint {
 	public static final class SoftMixins implements IMixinErrorHandler {
 		@Override
 		public ErrorAction onPrepareError(IMixinConfig config, Throwable error, IMixinInfo mixin, ErrorAction action) {
-			return flint(config) ? warn(mixin, error) : action;
+			return tggclient(config) ? warn(mixin, error) : action;
 		}
 
 		@Override
 		public ErrorAction onApplyError(String target, Throwable error, IMixinInfo mixin, ErrorAction action) {
-			return mixin != null && flint(mixin.getConfig()) ? warn(mixin, error) : action;
+			return mixin != null && tggclient(mixin.getConfig()) ? warn(mixin, error) : action;
 		}
 
-		private static boolean flint(IMixinConfig config) {
+		private static boolean tggclient(IMixinConfig config) {
 			return config != null && config.getName().startsWith(TGGClient.MOD_ID + ".");
 		}
 

@@ -21,7 +21,7 @@ class MenuHintTest {
 
 	@AfterEach
 	void clearProperty() {
-		System.clearProperty("flint.onboardingFile");
+		System.clearProperty("tggclient.onboardingFile");
 	}
 
 	/** A launch of the game in {@code <data>/profiles/<profile>}: its settings read, the hint's state read. */
@@ -97,8 +97,8 @@ class MenuHintTest {
 	@Test
 	void aProfileThatShowedItBefore105IsDone() throws IOException {
 		Path config = data.resolve("profiles").resolve("Old-26.3").resolve("config");
-		Files.createDirectories(config.resolve("flintclient"));
-		Files.writeString(config.resolve("flintclient").resolve("control-center.json"), "{\"schema\": 1, \"onboarding\": {\"hintShown\": true}}");
+		Files.createDirectories(config.resolve("tgglauncher"));
+		Files.writeString(config.resolve("tgglauncher").resolve("control-center.json"), "{\"schema\": 1, \"onboarding\": {\"hintShown\": true}}");
 		assertFalse(playOnce("Old-26.3"));
 	}
 
@@ -113,7 +113,7 @@ class MenuHintTest {
 	@Test
 	void aNamedFileWins() {
 		Path named = data.resolve("elsewhere.json");
-		System.setProperty("flint.onboardingFile", named.toString());
+		System.setProperty("tggclient.onboardingFile", named.toString());
 		assertEquals(named, MenuHint.sharedFile(data.resolve("x").resolve("config")));
 	}
 

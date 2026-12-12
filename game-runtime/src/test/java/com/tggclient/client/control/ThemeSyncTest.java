@@ -23,7 +23,7 @@ class ThemeSyncTest {
 
 	@Test
 	void everyLauncherThemeHasItsLook() {
-		assertEquals(MenuTheme.Look.FLINT, MenuTheme.Look.forLauncher("ember"));
+		assertEquals(MenuTheme.Look.TGGCLIENT, MenuTheme.Look.forLauncher("ember"));
 		assertEquals(MenuTheme.Look.ICE_CREAM, MenuTheme.Look.forLauncher("obsidian"), "Obsidian was remade as Ice Cream");
 		assertEquals(MenuTheme.Look.ICE_CREAM, MenuTheme.Look.forLauncher("icecream"));
 		assertEquals(MenuTheme.Look.AURORA, MenuTheme.Look.forLauncher("aurora"));
@@ -36,7 +36,7 @@ class ThemeSyncTest {
 		for (MenuTheme.Look look : MenuTheme.Look.values()) {
 			assertEquals(look, MenuTheme.Look.forLauncher(look.launcherId()), "round trip " + look);
 		}
-		assertEquals("ember", MenuTheme.Look.FLINT.launcherId());
+		assertEquals("ember", MenuTheme.Look.TGGCLIENT.launcherId());
 	}
 
 	@Test
@@ -45,7 +45,7 @@ class ThemeSyncTest {
 		assertNull(ThemeSync.themeIn("{\"schema\":1}"), "an older app's config has none");
 		assertNull(ThemeSync.themeIn("{\"ui\":{\"theme\":3}}"));
 		assertNull(ThemeSync.themeIn("[]"));
-		Path file = dir.resolve("flint-performance.json");
+		Path file = dir.resolve("tggclient-performance.json");
 		assertNull(ThemeSync.launchTheme(file), "no file");
 		Files.writeString(file, "{not json");
 		assertNull(ThemeSync.launchTheme(file), "unreadable");
@@ -57,7 +57,7 @@ class ThemeSyncTest {
 	void theAppsFontStaysTheAppsAndTheGameDrawsMinecrafts(@TempDir Path dir) throws Exception {
 		assertEquals(com.tggclient.client.render.UiFont.Family.MINECRAFT, ThemeSync.IN_GAME_FONT,
 				"every TGGClient screen in the game (Right Shift first) is in Minecraft's own font, whatever the app's font is");
-		Path file = dir.resolve("flint-performance.json");
+		Path file = dir.resolve("tggclient-performance.json");
 		Files.writeString(file, "{\"ui\":{\"theme\":\"moss\",\"font\":\"default\"}}");
 		assertEquals("moss", ThemeSync.launchTheme(file), "the app's font in the config doesn't get in the theme's way");
 	}
@@ -84,7 +84,7 @@ class ThemeSyncTest {
 		assertEquals(0xFF6B7FE3, Palette.ACCENT, "Blueberry (saved as aurora): its blueberry accent");
 		assertTrue(!Palette.light());
 		assertEquals(0xFFFFFFFF, NoticeStyle.TEXT);
-		ThemeSync.useLook(MenuTheme.Look.FLINT);
+		ThemeSync.useLook(MenuTheme.Look.TGGCLIENT);
 		assertTrue(Palette.ember());
 		assertEquals(Palette.EMBER_ACCENT, Palette.ACCENT, "Ember is TGGClient's orange, as before");
 		assertEquals(0x33FF8139, Palette.themed(0x33FF8139), "and a screen's own orange stays exactly itself");

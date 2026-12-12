@@ -6,7 +6,7 @@
 //   node scripts/wardrobe-preview.cjs <out dir> [base url] [prefix]   (vite: npx vite --port 5821 --strictPort)
 const path = require("node:path");
 const fs = require("node:fs");
-const { chromium } = require(process.env.FLINT_PLAYWRIGHT || "playwright-core");
+const { chromium } = require(process.env.TGGCLIENT_PLAYWRIGHT || "playwright-core");
 
 const out = path.resolve(process.argv[2] || "wardrobe-preview");
 const base = process.argv[3] || "http://localhost:5821";

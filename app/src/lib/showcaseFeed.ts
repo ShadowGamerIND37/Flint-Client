@@ -14,13 +14,13 @@ import { EMPTY, FOCUS_MIN_MS, imageType, REFRESH_MS, sameSet, sane, type Slide, 
 import { onWindowFocus } from "./windowFocus";
 
 /** TGGClient Admin's launcher slides (Store → Showcase), as the launcher checked them. */
-const flintAdmin: SlideSource = {
+const tggclientAdmin: SlideSource = {
   load: () => api.showcaseSlides(),
   image: (slide) => api.showcaseImage(slide.id),
   open: (slide) => api.showcaseOpen(slide.id),
 };
 
-const source: SlideSource = flintAdmin;
+const source: SlideSource = tggclientAdmin;
 
 // ---------- the slides ----------
 

@@ -24,7 +24,7 @@ import { WindowChrome } from "./WindowChrome";
 import { UpdateButton } from "./UpdateButton";
 import { StatusChip } from "./StatusChip";
 import { startUpdateChecks } from "../../lib/updater";
-import { usePackOpenRequests } from "../../lib/flintpack";
+import { usePackOpenRequests } from "../../lib/tggclientpack";
 import { outcome } from "../import/model";
 import { importOnScreen } from "../import/useImportFlow";
 import { FriendsBadge, FriendsProvider } from "../friends/FriendsProvider";
@@ -75,7 +75,7 @@ const NAV: { id: Page; label: MessageKey; icon: IconName }[] = [
 /** Import Profile: in the rail above Settings only when Settings → General shows it. No shortcut, so the others keep theirs. */
 const IMPORT_ITEM: { id: Page; label: MessageKey; icon: IconName } = { id: "import", label: "shell.nav.import", icon: "import" };
 
-/** A launcher import's job result (a `.flintpack` import is an "import" job too, with a single profile). */
+/** A launcher import's job result (a `.tggclientpack` import is an "import" job too, with a single profile). */
 const isImportResult = (result: unknown): result is ImportResult => Array.isArray((result as ImportResult | null)?.profiles);
 
 export function Shell() {
@@ -122,7 +122,7 @@ export function Shell() {
   // Quiet update checks: a few seconds after start-up, then every few hours (never blocks the launcher).
   useEffect(() => startUpdateChecks(), []);
 
-  // A double-clicked .flintpack opens its import preview on Profiles.
+  // A double-clicked .tggclientpack opens its import preview on Profiles.
   usePackOpenRequests(() => navigate("profiles"));
 
   // The profile Play would start: the Library opens on it, so its first page is fetched ahead for it.

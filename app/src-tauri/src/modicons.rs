@@ -3,7 +3,7 @@
 //! another launcher or unknown to Modrinth (a CurseForge-only mod, say) shows its own logo and name this way, and so
 //! does every mod while TGGClient is offline.
 //!
-//! Icons reach the page through the `flint-modicon` scheme (`url`), one request per visible row, read off the main
+//! Icons reach the page through the `tggclient-modicon` scheme (`url`), one request per visible row, read off the main
 //! thread. Only jars in that profile's own mods folder are opened, only a PNG named by the jar's metadata is returned,
 //! and nothing in the jar is run.
 
@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::SystemTime;
 
-pub const SCHEME: &str = "flint-modicon";
+pub const SCHEME: &str = "tggclient-modicon";
 /// The largest metadata file or icon read out of a jar.
 const MAX_JSON: u64 = 1024 * 1024;
 const MAX_ICON: u64 = 1024 * 1024;
@@ -217,7 +217,7 @@ mod tests {
 
     #[test]
     fn only_a_real_png_named_by_the_metadata_is_returned() {
-        let dir = std::env::temp_dir().join(format!("flint-modicons-{}", crate::core::random_hex(6)));
+        let dir = std::env::temp_dir().join(format!("tggclient-modicons-{}", crate::core::random_hex(6)));
         std::fs::create_dir_all(&dir).unwrap();
         let png: &[u8] = b"\x89PNG\r\n\x1a\nrest-of-image";
         let good = jar(&dir, "good.jar", &[("fabric.mod.json", br#"{"id":"good","name":"Good Mod","icon":"assets/good/icon.png"}"#), ("assets/good/icon.png", png)]);
@@ -236,7 +236,7 @@ mod tests {
 
     #[test]
     fn jars_read_together_answer_as_each_read_alone() {
-        let dir = std::env::temp_dir().join(format!("flint-modicons-{}", crate::core::random_hex(6)));
+        let dir = std::env::temp_dir().join(format!("tggclient-modicons-{}", crate::core::random_hex(6)));
         std::fs::create_dir_all(&dir).unwrap();
         let mut jars: Vec<PathBuf> = (0..12).map(|n| jar(&dir, &format!("m{n}.jar"), &[("fabric.mod.json", format!(r#"{{"id":"m{n}","name":"Mod {n}","version":"1.{n}"}}"#).as_bytes())])).collect();
         std::fs::write(dir.join("broken.jar"), b"not a zip").unwrap();
@@ -264,7 +264,7 @@ mod tests {
         assert_eq!(decode(parts.next().unwrap()).as_deref(), Some("a1b2c3"));
         assert_eq!(decode(parts.next().unwrap()).as_deref(), Some("Xaero's Minimap 25.2 [Fabric].jar"));
         assert_eq!(decode("%2"), None);
-        let state = crate::core::AppState::for_tests(std::env::temp_dir().join(format!("flint-modicons-state-{}", crate::core::random_hex(6))));
+        let state = crate::core::AppState::for_tests(std::env::temp_dir().join(format!("tggclient-modicons-state-{}", crate::core::random_hex(6))));
         for bad in ["/../x.jar", "/p/..%2Fsecret.jar", "/p/a%5Cb.jar", "/p/options.txt", "/nobody/mod.jar", "/p/"] {
             assert_eq!(requested_jar(&state, bad), None, "{bad}");
         }

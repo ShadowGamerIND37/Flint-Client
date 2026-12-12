@@ -255,7 +255,7 @@ public final class Mc263Items {
 	}
 
 	/** Whether the size ({@link DroppedItemState#tgg$scale}) was already applied by {@link #turn} (TGGClient's own pose). */
-	public static boolean scaledByFlint(ItemEntityRenderState state) {
+	public static boolean scaledByTGGClient(ItemEntityRenderState state) {
 		int mode = ((DroppedItemState) state).tgg$mode();
 		return mode != 0 && mode != STATIC;
 	}

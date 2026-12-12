@@ -23,7 +23,7 @@ abstract class CameraOrbitMixin {
 	protected abstract void setRotation(float yRot, float xRot);
 
 	@Inject(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;move(FFF)V"), require = 0)
-	private void flintqa$orbit(float partialTicks, CallbackInfo ci) {
+	private void tggclientqa$orbit(float partialTicks, CallbackInfo ci) {
 		if (QaCapes.orbit != 0) {
 			setRotation(yRot + QaCapes.orbit, xRot);
 		}

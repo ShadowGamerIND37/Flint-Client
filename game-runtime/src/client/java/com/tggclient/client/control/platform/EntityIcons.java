@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  * a frame's drawing allocates nothing.
  */
 public final class EntityIcons {
-	private static final Identifier ATLAS_ID = Identifier.fromNamespaceAndPath("flintclient", "maps/entity_heads");
+	private static final Identifier ATLAS_ID = Identifier.fromNamespaceAndPath("tgglauncher", "maps/entity_heads");
 	private static final int ATLAS_W = 512;
 	private static final int ATLAS_H = 512;
 	private static final int CELL = 50;

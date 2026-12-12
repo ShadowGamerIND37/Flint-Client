@@ -25,7 +25,7 @@ class ControlSettingsTest {
 	Path config;
 
 	private Path file() {
-		return config.resolve("flintclient").resolve("control-center.json");
+		return config.resolve("tgglauncher").resolve("control-center.json");
 	}
 
 	private void write(String json) throws IOException {
@@ -148,11 +148,11 @@ class ControlSettingsTest {
 	@Test
 	void aFileFromBeforeMessageNotificationsGetsTheNewDefaultAndKeepsAnOffChoice() throws IOException {
 		// 1.0.4 wrote every game option once any one changed: friendNotices true there is the old default, not a choice.
-		write("{\"schema\":1,\"game\":{\"friendNotices\":true,\"flintBadge\":false,\"clock12hDefault\":true}}");
+		write("{\"schema\":1,\"game\":{\"friendNotices\":true,\"tggclientBadge\":false,\"clock12hDefault\":true}}");
 		ControlSettings read = settings();
 		assertFalse(read.gameBool(GameOptions.FRIEND_MESSAGE_NOTICES), "the new default: off");
 		assertTrue(read.gameBool(GameOptions.FRIEND_NOTICES));
-		assertFalse(read.gameBool(GameOptions.FLINT_BADGE), "other choices untouched");
+		assertFalse(read.gameBool(GameOptions.TGGCLIENT_BADGE), "other choices untouched");
 
 		// A player who had turned Friends notifications off keeps every Friends card off.
 		write("{\"schema\":1,\"game\":{\"friendNotices\":false,\"clock12hDefault\":true}}");
@@ -389,7 +389,7 @@ class ControlSettingsTest {
 	@Test
 	void theMenuThemeCompactViewAndFoldedSectionsSurviveARestart(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) {
 		ControlSettings first = new ControlSettings(dir, JsonStoreTest.CLOCK);
-		com.tggclient.client.control.model.MenuTheme theme = com.tggclient.client.control.model.MenuTheme.FLINT
+		com.tggclient.client.control.model.MenuTheme theme = com.tggclient.client.control.model.MenuTheme.TGGCLIENT
 			.withLook(com.tggclient.client.control.model.MenuTheme.Look.BLOODSTONE).withFont(com.tggclient.client.control.model.MenuTheme.Font.MINECRAFT);
 		first.setMenuTheme(theme);
 		first.setCompactView(true);
@@ -417,9 +417,9 @@ class ControlSettingsTest {
 	}
 
 	@Test
-	void aMissingMenuSectionMeansFlintsOwnLook(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) {
+	void aMissingMenuSectionMeansTGGClientsOwnLook(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) {
 		ControlSettings settings = new ControlSettings(dir, JsonStoreTest.CLOCK);
-		assertEquals(com.tggclient.client.control.model.MenuTheme.FLINT, settings.menuTheme());
+		assertEquals(com.tggclient.client.control.model.MenuTheme.TGGCLIENT, settings.menuTheme());
 		assertFalse(settings.compactView());
 		assertFalse(settings.dirty());
 	}
@@ -441,4 +441,5 @@ class ControlSettingsTest {
 		write("{\"schema\": 1, \"menu\": {\"recentColors\": [\"#abcdef\", \"red\", \"#ABCDEF\", 5, \"#12345\", \"#00ff00\"]}}");
 		assertArrayEquals(new int[] {0xABCDEF, 0x00FF00}, settings().recentColors(), "bad and repeated entries are dropped");
 	}
+
 }

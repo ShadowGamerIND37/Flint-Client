@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(AbstractClientPlayer.class)
 abstract class AbstractClientPlayerMixin {
 	@Inject(method = "getSkin", at = @At("RETURN"), cancellable = true)
-	private void flintqa$skin(CallbackInfoReturnable<PlayerSkin> callback) {
+	private void tggclientqa$skin(CallbackInfoReturnable<PlayerSkin> callback) {
 		if ((Object) this == Minecraft.getInstance().player) {
 			callback.setReturnValue(QaSkin.apply(callback.getReturnValue()));
 		}

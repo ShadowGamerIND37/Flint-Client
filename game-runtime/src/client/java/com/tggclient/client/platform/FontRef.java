@@ -23,7 +23,7 @@ public final class FontRef {
 
 	/**
 	 * A bundled face: {@code file} (a TrueType file in TGGClient's assets) at {@code size} GUI units, rasterised for
-	 * {@code oversample} pixels per unit, named {@code flintclient:<name>}. Its font set is made the first time it is drawn
+	 * {@code oversample} pixels per unit, named {@code tgglauncher:<name>}. Its font set is made the first time it is drawn
 	 * ({@link FontSets}). Render thread.
 	 */
 	public static FontRef bundled(String name, String file, float size, int oversample) {

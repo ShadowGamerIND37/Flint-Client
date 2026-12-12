@@ -7,22 +7,22 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Entry point of the flintbench probe, a dev-only benchmark tool that is never shipped in the TGGClient app.
- * It does nothing unless the JVM is started with {@code -Dflintbench.out=<absolute path of the result
+ * Entry point of the tggclientbench probe, a dev-only benchmark tool that is never shipped in the TGGClient app.
+ * It does nothing unless the JVM is started with {@code -Dtggclientbench.out=<absolute path of the result
  * JSON>}: every hook first checks {@link #ENABLED}, and the recording buffers are not even allocated.
  *
- * <p>Other properties: {@code flintbench.seed} (world seed, default 20261015), {@code flintbench.label}
- * (free text copied into the result) and {@code flintbench.quick=true} (every segment a fifth as long,
+ * <p>Other properties: {@code tggclientbench.seed} (world seed, default 20261015), {@code tggclientbench.label}
+ * (free text copied into the result) and {@code tggclientbench.quick=true} (every segment a fifth as long,
  * for harness smoke tests).
  */
 public final class TGGBench implements ClientModInitializer {
-	public static final boolean ENABLED = System.getProperty("flintbench.out") != null;
+	public static final boolean ENABLED = System.getProperty("tggclientbench.out") != null;
 
-	static final Logger LOGGER = LoggerFactory.getLogger("flintbench");
-	static final String OUT = System.getProperty("flintbench.out");
-	static final long SEED = Long.getLong("flintbench.seed", 20261015L);
-	static final String LABEL = System.getProperty("flintbench.label", "");
-	static final boolean QUICK = Boolean.getBoolean("flintbench.quick");
+	static final Logger LOGGER = LoggerFactory.getLogger("tggclientbench");
+	static final String OUT = System.getProperty("tggclientbench.out");
+	static final long SEED = Long.getLong("tggclientbench.seed", 20261015L);
+	static final String LABEL = System.getProperty("tggclientbench.label", "");
+	static final boolean QUICK = Boolean.getBoolean("tggclientbench.quick");
 
 	// About 16 MB of primitive arrays, only when enabled. Capacity: 600k frames, 100k client ticks.
 	static final FrameRecorder FRAMES = ENABLED ? new FrameRecorder(600_000, 100_000) : null;
@@ -34,12 +34,12 @@ public final class TGGBench implements ClientModInitializer {
 		if (!ENABLED) {
 			return;
 		}
-		LOGGER.info("[flintbench] enabled: out={} seed={} label={} quick={}", OUT, SEED, LABEL, QUICK);
+		LOGGER.info("[tggclientbench] enabled: out={} seed={} label={} quick={}", OUT, SEED, LABEL, QUICK);
 		List<String> gcBeans;
 		try {
 			gcBeans = GcListener.install(GC);
 		} catch (Throwable t) {
-			LOGGER.warn("[flintbench] GC notifications unavailable", t);
+			LOGGER.warn("[tggclientbench] GC notifications unavailable", t);
 			gcBeans = List.of();
 		}
 		BenchDirector.init(gcBeans);

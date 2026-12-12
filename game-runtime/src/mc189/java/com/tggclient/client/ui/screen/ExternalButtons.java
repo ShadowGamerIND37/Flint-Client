@@ -36,7 +36,7 @@ public final class ExternalButtons {
 	static final int MAX = 6;
 	/** Minecraft 1.8.9's own title screen buttons, by id. */
 	private static final Set<Integer> VANILLA_IDS = Set.of(0, 1, 2, 4, 5, 11, 12, 14);
-	private static final Set<String> SKIPPED = Set.of("minecraft", "java", "fabricloader", "flintclient");
+	private static final Set<String> SKIPPED = Set.of("minecraft", "java", "fabricloader", "tgglauncher");
 
 	private static boolean probing;
 	private static boolean warned;

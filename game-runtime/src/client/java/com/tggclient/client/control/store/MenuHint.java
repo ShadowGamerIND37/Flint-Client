@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
  * game the TGGClient app started from one of its profiles ({@code <TGGClient data>/profiles/<profile>}), once for every profile in
  * {@code <TGGClient data>/game-onboarding.json}, so a new profile or another Minecraft version doesn't show it again. The two are
  * merged (the larger count; opened in either is opened). A QA game keeps it to its own folder unless
- * {@code -Dflint.onboardingFile} names a file. Platform-free; render thread.
+ * {@code -Dtggclient.onboardingFile} names a file. Platform-free; render thread.
  */
 public final class MenuHint {
 	/** The most launches the hint is shown on. */
@@ -137,15 +137,15 @@ public final class MenuHint {
 	}
 
 	/**
-	 * The file every profile shares for a game in {@code configDir}: {@code -Dflint.onboardingFile} when set; none for a QA game;
+	 * The file every profile shares for a game in {@code configDir}: {@code -Dtggclient.onboardingFile} when set; none for a QA game;
 	 * else {@code <TGGClient data>/game-onboarding.json} when the game's folder is one of the TGGClient app's profiles; else none.
 	 */
 	static @Nullable Path sharedFile(Path configDir) {
-		String named = System.getProperty("flint.onboardingFile");
+		String named = System.getProperty("tggclient.onboardingFile");
 		if (named != null && !named.isBlank()) {
 			return Path.of(named);
 		}
-		if (System.getProperty("flintqa.script") != null) {
+		if (System.getProperty("tggclientqa.script") != null) {
 			return null;
 		}
 		return sharedFileFor(configDir);

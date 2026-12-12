@@ -82,7 +82,7 @@ public final class QaStamp {
 		for (int i = 0; i < count; i++) {
 			csv.append(NUMBER[i]).append(',').append(BEFORE[i]).append(',').append(AFTER[i]).append('\n');
 		}
-		Path out = Path.of(System.getProperty("flintqa.out", "."));
+		Path out = Path.of(System.getProperty("tggclientqa.out", "."));
 		Files.writeString(out.resolve("stamps-" + name + ".csv"), csv, StandardCharsets.UTF_8);
 		return "stamps " + name + " frames=" + count;
 	}

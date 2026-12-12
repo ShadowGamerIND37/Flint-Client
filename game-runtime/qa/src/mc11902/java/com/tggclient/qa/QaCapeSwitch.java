@@ -27,7 +27,7 @@ public final class QaCapeSwitch {
 	private static long pendingGap;
 	private static long gapFrames;
 	private static int gaps;
-	private static boolean seenFlint;
+	private static boolean seenTGGClient;
 
 	private QaCapeSwitch() {
 	}
@@ -39,7 +39,7 @@ public final class QaCapeSwitch {
 		pendingGap = 0;
 		gapFrames = 0;
 		gaps = 0;
-		seenFlint = false;
+		seenTGGClient = false;
 		start = System.nanoTime();
 		recording = true;
 		return "recording";
@@ -57,15 +57,15 @@ public final class QaCapeSwitch {
 		frames++;
 		ResourceLocation cape = player.getCloakTextureLocation();
 		String id = cape == null ? "none" : cape.toString();
-		boolean flint = id.contains("store-capes/");
-		if (flint) {
-			if (seenFlint && pendingGap > 0) {
+		boolean tggclient = id.contains("store-capes/");
+		if (tggclient) {
+			if (seenTGGClient && pendingGap > 0) {
 				gaps++;
 				gapFrames += pendingGap;
 			}
 			pendingGap = 0;
-			seenFlint = true;
-		} else if (seenFlint) {
+			seenTGGClient = true;
+		} else if (seenTGGClient) {
 			pendingGap++;
 		}
 		if (!id.equals(last)) {
@@ -76,10 +76,10 @@ public final class QaCapeSwitch {
 
 	public static String end(String name) throws Exception {
 		recording = false;
-		Path out = Path.of(System.getProperty("flintqa.out", "."), "cape-switch-" + name + ".csv");
+		Path out = Path.of(System.getProperty("tggclientqa.out", "."), "cape-switch-" + name + ".csv");
 		Files.writeString(out, "seconds,cape\n" + String.join("\n", CHANGES) + "\n", StandardCharsets.UTF_8);
-		long flintChanges = CHANGES.stream().filter(c -> c.contains("store-capes/")).count();
-		return "frames=" + frames + " changes=" + CHANGES.size() + " flintCapes=" + flintChanges + " gapsBetweenTGGCapes=" + gaps
+		long tggclientChanges = CHANGES.stream().filter(c -> c.contains("store-capes/")).count();
+		return "frames=" + frames + " changes=" + CHANGES.size() + " tggclientCapes=" + tggclientChanges + " gapsBetweenTGGCapes=" + gaps
 			+ " gapFrames=" + gapFrames + " csv=" + out;
 	}
 }

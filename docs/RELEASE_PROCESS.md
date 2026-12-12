@@ -5,7 +5,7 @@ step that can use the signing key runs only when the owner starts it (the only a
 `main` or a `v*` tag, and never from a pull request.
 
 ```
-private repo (Flint-Client-Development)              public repo (Flint-Client)
+private repo (TGG-Client-Development)              public repo (TGGClient)
   push / pull request ──► CI: tests, lint, build, secrets scan   (nothing delivered)
   tag v0.5.1 or "Release" (owner) ──► signed builds ──► DRAFT release v0.5.1 + latest.json
                                                          owner tests the downloads, publishes the release
@@ -14,7 +14,7 @@ private repo (Flint-Client-Development)              public repo (Flint-Client)
 
 ## One-time setup
 
-1. **Repositories.** See docs/GITHUB_REPOSITORIES.md (private `Flint-Client-Development`, public `Flint-Client`).
+1. **Repositories.** See docs/GITHUB_REPOSITORIES.md (private `TGG-Client-Development`, public `TGGClient`).
 2. **Back up the signing key** (docs/UPDATE_SYSTEM.md → Signing key). Do this before anything else.
 3. **Environment `release`** in the private repository: **done on 2026-10-17.** Its deployment branches and tags are
    limited to `main` and `v*`, so its secrets never reach other branches or pull requests. Required reviewers aren't
@@ -28,18 +28,18 @@ private repo (Flint-Client-Development)              public repo (Flint-Client)
    a chat, issue, repository file, or workflow log.
    - `PUBLIC_RELEASE_TOKEN`: only if the separate private-repository release workflow is used, follow its setup and
      permissions there; it is not required by the public Windows beta build workflow.
-5. **Public repository settings**: In `ShadowGamerIND37/Flint-Client`, add `TAURI_SIGNING_PRIVATE_KEY` and
+5. **Public repository settings**: In `ShadowGamerIND37/TGGClient`, add `TAURI_SIGNING_PRIVATE_KEY` and
    `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` as secrets under Settings → Environments → `release`. Version-tagged Windows
    builds need these to sign the NSIS installer used directly by Tauri v2's updater; without them the workflow stops rather than publishing
    a no-platform manifest. Keep the secrets out of repository files and logs. The runtime-assets workflow uses public
    environment variables and the GitHub-provided token to upload runtime files.
 6. **Online game services** (presence, Daily Rewards and short profile codes). The game runtime is built with the TGG Client backend's
-   Supabase address and its **publishable (anon)** key, read from the build's environment by `game-runtime/flint-services.gradle`
-   and written into each runtime jar as `assets/flintclient/flint-services.json`. These are public values limited by the
+   Supabase address and its **publishable (anon)** key, read from the build's environment by `game-runtime/tggclient-services.gradle`
+   and written into each runtime jar as `assets/tgglauncher/tggclient-services.json`. These are public values limited by the
    database, never service-role secrets. Add them as **variables** in the `release` environment in both the private release
-   repository and the public `ShadowGamerIND37/Flint-Client` repository (Settings → Environments → `release` → Add variable):
-   - `FLINT_SUPABASE_URL`: `https://<project ref>.supabase.co`
-   - `FLINT_SUPABASE_ANON_KEY`: Supabase → Project Settings → API Keys → the publishable (anon) key. The build refuses
+   repository and the public `ShadowGamerIND37/TGGClient` repository (Settings → Environments → `release` → Add variable):
+   - `TGGCLIENT_SUPABASE_URL`: `https://<project ref>.supabase.co`
+   - `TGGCLIENT_SUPABASE_ANON_KEY`: Supabase → Project Settings → API Keys → the publishable (anon) key. The build refuses
      a secret / service-role key.
 
    For a local runtime build, set the same two in the shell before Gradle. Without them a local build remains possible,
@@ -104,7 +104,7 @@ passes on a real PC, including an update from one Windows build to a newer one. 
 
 The updater key (`TAURI_SIGNING_PRIVATE_KEY`) only lets installed copies trust updates; it is not a Windows publisher
 signature. A Microsoft Store/Partner Center developer account doesn't sign installers either. The release workflow
-signs `flint-app.exe` and the installer with Azure Artifact Signing once these exist in the private repository
+signs `tggclient-app.exe` and the installer with Azure Artifact Signing once these exist in the private repository
 (Settings → Secrets and variables → Actions):
 
 - Variables: `ARTIFACT_SIGNING_ENDPOINT` (the account's region endpoint, e.g. `https://eus.codesigning.azure.net`),

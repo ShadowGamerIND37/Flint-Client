@@ -13,10 +13,10 @@
 //
 // usage: node app/scripts/mock-curseforge.mjs [--port 4810] [--mode ok|unavailable|busy|unreachable|missing] [--slow-ms N]
 //        [--real]
-// Point a development or isolated build at it: FLINT_CURSEFORGE_URL=http://127.0.0.1:4810
+// Point a development or isolated build at it: TGGCLIENT_CURSEFORGE_URL=http://127.0.0.1:4810
 //
 // --real: forwards every allowed request to the real api.curseforge.com with the key read from
-// %USERPROFILE%\.flint-secrets\curseforge.key (only if that file exists; it is never printed or logged), for checking
+// %USERPROFILE%\.tggclient-secrets\curseforge.key (only if that file exists; it is never printed or logged), for checking
 // the app against live data before the Store's proxy is deployed. Downloads then come from CurseForge's CDN.
 // Logs one line per request (method, path, status). Listens on 127.0.0.1 only.
 import crypto from "node:crypto";
@@ -40,12 +40,12 @@ const GAME = 432;
 
 let realKey = null;
 if (real) {
-  const keyFile = path.join(os.homedir(), ".flint-secrets", "curseforge.key");
+  const keyFile = path.join(os.homedir(), ".tggclient-secrets", "curseforge.key");
   if (!fs.existsSync(keyFile)) {
-    console.error("--real needs the key file in .flint-secrets (not found); serving fixtures instead");
+    console.error("--real needs the key file in .tggclient-secrets (not found); serving fixtures instead");
   } else {
     realKey = fs.readFileSync(keyFile, "utf8").trim();
-    console.log("--real: forwarding to api.curseforge.com (key loaded from .flint-secrets, not shown)");
+    console.log("--real: forwarding to api.curseforge.com (key loaded from .tggclient-secrets, not shown)");
   }
 }
 
@@ -357,7 +357,7 @@ const server = http.createServer(async (req, res) => {
     if (mode === "unreachable") return send(res, 502, { error: "curseforge_unreachable" }), done(502);
     if (mode === "missing") return send(res, 404, ""), done(404);
     const [status, body] = realKey ? await forward(req, res, url) : await route(req, res, url);
-    send(res, status, body, status === 200 && req.method === "GET" ? { "cache-control": "public, max-age=90", "x-flint-cache": "MISS" } : {});
+    send(res, status, body, status === 200 && req.method === "GET" ? { "cache-control": "public, max-age=90", "x-tggclient-cache": "MISS" } : {});
     done(status);
   } catch (error) {
     console.error(`${req.method} ${url.pathname}: ${error?.message ?? error}`);

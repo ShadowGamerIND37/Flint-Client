@@ -251,7 +251,7 @@ public final class PlayerMods {
 			.section("Indicator Settings", TOOL_DAMAGE, PROJECTILES, PLAYER_INDICATOR, ELYTRA)
 			.note("Custom Crosshair Mod's crosshair, drawn over the whole HUD while no screen is open, in place of Minecraft's (its attack "
 				+ "indicator is drawn with it). Highlighting colors it by what you aim at: players, then hostile and neutral mobs, then "
-				+ "animals. Draw your own on the page's pad (the Drawn style); it is kept in config/flintclient/crosshair-drawn.png. Copy code puts your whole design (not the drawing or the key) on the "
+				+ "animals. Draw your own on the page's pad (the Drawn style); it is kept in config/tgglauncher/crosshair-drawn.png. Copy code puts your whole design (not the drawing or the key) on the "
 				+ "clipboard as one line to share; Paste code takes a friend's.").build();
 	}
 

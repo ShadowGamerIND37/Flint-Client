@@ -50,7 +50,7 @@ const hsl = (h: number, s: number, l: number, a = 1) => `hsla(${((h % 360) + 360
 
 /** A 1200×400 promotion: a blocky sky and ridges in the slide's hue, its words on the left. */
 async function paint(id: string): Promise<ArrayBuffer> {
-  const art = ART[id] ?? { hue: 30, night: false, eyebrow: "SPONSOR", title: "FLINT", line: "A fictional promotion", cta: "Learn more" };
+  const art = ART[id] ?? { hue: 30, night: false, eyebrow: "SPONSOR", title: "TGGCLIENT", line: "A fictional promotion", cta: "Learn more" };
   const [w, h] = [1200, 400];
   const canvas = document.createElement("canvas");
   canvas.width = w;

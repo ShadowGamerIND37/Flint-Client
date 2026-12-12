@@ -53,7 +53,7 @@ export function Wallpaper({ src, parallax, crossfade }: { src: string; parallax:
     void (async () => {
       let next = src;
       if (!(await decodeOnce(src))) {
-        console.error(`[flint] wallpaper failed to load: ${src}`);
+        console.error(`[tggclient] wallpaper failed to load: ${src}`);
         next = fallback;
         await decodeOnce(fallback);
       }

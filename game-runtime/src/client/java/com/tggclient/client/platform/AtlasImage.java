@@ -56,7 +56,7 @@ public final class AtlasImage {
 		com.tggclient.client.compat.McCompat.writeRows(texture.getTexture(), texture.getPixels(), top, bottom);
 	}
 
-	/** Registers it as {@code flintclient:<path>} (uploading nothing more), to draw from. */
+	/** Registers it as {@code tgglauncher:<path>} (uploading nothing more), to draw from. */
 	public Texture register(String path) {
 		Texture handle = new Texture(Texture.id(path));
 		Minecraft.getInstance().getTextureManager().register(handle.id(), texture);
