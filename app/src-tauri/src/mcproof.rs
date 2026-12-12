@@ -2,7 +2,7 @@
 //!
 //! Every signed-in player gets a short-lived key pair from Minecraft services, the one Minecraft
 //! uses to sign chat. Mojang signs the public half (with the player's UUID and the key's expiry).
-//! TGGClient signs a fresh "tggclient-ai-session" message with the private half, on this computer, and
+//! TGGClient signs a fresh "flint-ai-session" message with the private half, on this computer, and
 //! sends the gateway only the player's UUID, the public key, Mojang's signature and its own
 //! signature. The gateway checks both signatures against Mojang's published keys. The Minecraft
 //! access token is used only to fetch the certificate from Minecraft services, never sent elsewhere,
@@ -112,7 +112,7 @@ impl Certificate {
 
     /// The signed proof sent to the gateway's /v1/session.
     pub fn proof(&self, uuid: &str, nonce: &str, issued_at: i64) -> Value {
-        let message = format!("tggclient-ai-session\n{uuid}\n{nonce}\n{issued_at}");
+        let message = format!("flint-ai-session\n{uuid}\n{nonce}\n{issued_at}");
         let signature = SigningKey::<Sha256>::new(self.key.clone()).sign(message.as_bytes());
         json!({
             "uuid": uuid,
@@ -178,7 +178,7 @@ mod tests {
         let spki = STANDARD.decode(proof["publicKey"].as_str().unwrap()).unwrap();
         let verifier = VerifyingKey::<Sha256>::new(RsaPublicKey::from_public_key_der(&spki).unwrap());
         let signature = Signature::try_from(STANDARD.decode(proof["signature"].as_str().unwrap()).unwrap().as_slice()).unwrap();
-        let message = "tggclient-ai-session\n0123456789abcdef0123456789abcdef\nnonce-0123456789abcdef\n1791954000000";
+        let message = "flint-ai-session\n0123456789abcdef0123456789abcdef\nnonce-0123456789abcdef\n1791954000000";
         assert!(verifier.verify(message.as_bytes(), &signature).is_ok());
         assert!(verifier.verify(b"something else", &signature).is_err());
     }
@@ -189,7 +189,7 @@ mod tests {
         let spki = STANDARD.decode(include_str!("../tests/fixtures/proof-spki.b64").trim()).unwrap();
         let signature = STANDARD.decode(include_str!("../tests/fixtures/proof-signature.b64").trim()).unwrap();
         let verifier = VerifyingKey::<Sha256>::new(RsaPublicKey::from_public_key_der(&spki).unwrap());
-        let message = "tggclient-ai-session\n0123456789abcdef0123456789abcdef\nnonce-test-0123456789\n1791954000000";
+        let message = "flint-ai-session\n0123456789abcdef0123456789abcdef\nnonce-test-0123456789\n1791954000000";
         assert!(verifier.verify(message.as_bytes(), &Signature::try_from(signature.as_slice()).unwrap()).is_ok());
     }
 

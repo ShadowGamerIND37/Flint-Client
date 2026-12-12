@@ -584,7 +584,7 @@ async fn the_community_catalog_is_asked_once_a_minute_with_its_etag_and_follows_
     let first = rig.fake.with(|w| w.add_reward("first-launch", "first_launch", FIRST_ART));
     let c = catalog(&rig.state).await;
     assert_eq!((c.state, c.enabled, c.discord_enabled), (Avail::Ok, true, true));
-    assert_eq!(c.invite_url.as_deref(), Some("https://discord.gg/tggclient"), "the catalog names TGGClient's Discord server");
+    assert_eq!(c.invite_url.as_deref(), Some("https://discord.gg/flintclient"), "the existing catalog invite is still the live Discord contract");
     assert_eq!(c.rewards.iter().map(|r| r.cosmetic_id.clone()).collect::<Vec<_>>(), [member.clone(), booster.clone(), first.clone()]);
     let m = &c.rewards[0];
     assert_eq!((m.requirement.kind.as_str(), m.requirement.label.as_str(), m.permanence.as_str()), ("discord_member", "Member of the TGGClient Discord server", "conditional"));

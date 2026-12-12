@@ -3693,7 +3693,7 @@ mod tests {
         let cache = dir.0.join("verified.json");
         remember_verified(&cache, &[(jar.clone(), sha1.clone())]);
         let mut verified: VerifiedFiles = read_json(&cache);
-        let item = Download { url: String::new(), path: jar.clone(), sha1: Some(sha1), size: Some(5), executable: false };
+        let item = Download { url: String::new(), path: jar.clone(), sha1: Some(sha1), size: Some(9), executable: false };
         // Trusted: the remembered stamp matches, so the file isn't hashed again.
         assert!(!needs_download(&item, true, &mut verified, true));
         assert_eq!(verified.len(), 1);
