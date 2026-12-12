@@ -112,6 +112,8 @@ jobs:
           # Used only to sign this launcher build's game launches. build.rs checks that its public half matches
           # the verifier embedded in the runtime; it never logs or writes the secret to the build log.
           TGGCLIENT_ATTEST_SK: ${{ secrets.TGGCLIENT_ATTEST_SK }}
+          # Branch builds are explicitly unsigned and never published; version tags must have the signing key configured.
+          TGGCLIENT_ATTEST_ALLOW_UNSIGNED: ${{ !startsWith(github.ref, 'refs/tags/v') && '1' || '' }}
           # Used only to sign the NSIS installer used by Tauri's updater; never logged or written into the app as a secret.
           TAURI_SIGNING_PRIVATE_KEY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
