@@ -61,11 +61,11 @@ for (const [line, minecraft] of [["26.3", "26.3"], ["26.2", "26.2"], ["26.1", "2
 }
 console.log("All supported game runtimes built; starting the Tauri bundle build.");
 
-// Signed update archives (the files installed copies update from) need the updater signing key
+// Signed update artifacts (the installer files installed copies update from) need the updater signing key
 // (docs/UPDATE_SYSTEM.md). Without it, for example on a contributor's machine or in CI checks, the build
-// still makes a working app and installer, just no update archive.
+// still makes a working app and installer, just no signed updater artifact.
 const signing = Boolean(process.env.TAURI_SIGNING_PRIVATE_KEY);
-if (!signing) console.log("No updater signing key (TAURI_SIGNING_PRIVATE_KEY): building without update archives.");
+if (!signing) console.log("No updater signing key (TAURI_SIGNING_PRIVATE_KEY): building without signed updater artifacts.");
 
 // `npm run release -- --bundles app,dmg` picks the bundle types (default: the .app on macOS, the NSIS
 // installer on Windows).
