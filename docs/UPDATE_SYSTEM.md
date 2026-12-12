@@ -32,9 +32,11 @@ is installed. This document describes how it works, what was tested, and its lim
 
 **Why v1.0.11 could not update:** release v1.0.12's `latest.json` has an empty `platforms` object. The check therefore
 has no Windows package to offer, and automatic download/install can never start. This is a release-pipeline issue, not a
-button or polling issue. The Windows workflow now requires the updater signing secrets on version tags, produces the
-signed NSIS updater archive, and refuses to publish a no-platform manifest. If either secret is absent, the tagged build
-fails before publishing updater assets; configure the secrets in the public repository's `release` environment first.
+button or polling issue. The Windows workflow requires the updater signing secrets on version tags, produces the signed NSIS installer and its
+signature, and refuses to publish a no-platform manifest. Tauri v2's updater installs this signed installer directly;
+`.nsis.zip` is only for its legacy v1-compatible updater format, which this app does not use. If either secret is absent,
+the tagged build fails before publishing updater assets; configure the secrets in the public repository's `release`
+environment first.
 Do not weaken signature verification to work around missing release assets.
 
 ### Safety properties
@@ -64,8 +66,8 @@ Do not weaken signature verification to work around missing release assets.
 | `app/src-tauri/src/lib.rs` | Registers the updater and process plugins |
 | `app/src-tauri/capabilities/default.json` | `updater:default`, `process:allow-restart` |
 | `app/scripts/updater-manifest.mjs` | Writes `latest.json` from the signed build outputs |
-| `app/scripts/release-build.mjs` | Release build; produces signed update archives when the key is present |
-| `.github/workflows/windows-beta.yml` | Builds Windows release artifacts; version tags require the updater key and publish a signed NSIS archive and non-empty manifest |
+| `app/scripts/release-build.mjs` | Release build; produces signed updater installers when the key is present |
+| `.github/workflows/windows-beta.yml` | Builds Windows release artifacts; version tags require the updater key and publish the signed NSIS installer, its signature and a non-empty manifest |
 
 ## The update manifest (`latest.json`)
 

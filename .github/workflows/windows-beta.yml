@@ -1,5 +1,5 @@
 # TGGClient Windows release build. Branch builds stay unsigned for CI; version-tag builds require the updater signing
-# secrets and publish a signed NSIS update archive plus the installer and manifest to that tag's GitHub release.
+# secrets and publish the signed NSIS installer, its signature and manifest to that tag's GitHub release.
 # Windows SmartScreen may still warn until a separate publisher certificate is configured.
 name: TGGClient Windows beta build
 
@@ -106,13 +106,13 @@ jobs:
             throw "Versioned releases need TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD in the release environment. No unsigned/no-platform updater release will be produced."
           }
 
-      - name: Release build (runtime jar + signed NSIS updater archive)
+      - name: Release build (runtime jar + signed NSIS updater installer)
         working-directory: app
         env:
           # Used only to sign this launcher build's game launches. build.rs checks that its public half matches
           # the verifier embedded in the runtime; it never logs or writes the secret to the build log.
           FLINT_ATTEST_SK: ${{ secrets.FLINT_ATTEST_SK }}
-          # Used only for Tauri's signed updater archive; never logged or written into the app as a secret.
+          # Used only to sign the NSIS installer used by Tauri's updater; never logged or written into the app as a secret.
           TAURI_SIGNING_PRIVATE_KEY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
         shell: pwsh
@@ -173,9 +173,8 @@ jobs:
         with:
           name: tggclient-windows-beta
           path: |
-            app/src-tauri/target.noindex/release/bundle/nsis/*.exe
-            app/src-tauri/target.noindex/release/bundle/nsis/*.nsis.zip
-            app/src-tauri/target.noindex/release/bundle/nsis/*.nsis.zip.sig
+            app/src-tauri/target.noindex/release/bundle/nsis/*-setup.exe
+            app/src-tauri/target.noindex/release/bundle/nsis/*-setup.exe.sig
           retention-days: 14
 
       - name: Keep the game runtime mods
@@ -208,18 +207,14 @@ jobs:
           $bundleFiles = @(Get-ChildItem -LiteralPath $bundleDir -File | ForEach-Object { "$($_.Name) ($($_.Length) bytes)" }) -join "; "
           Write-Output "NSIS bundle outputs: $bundleFiles"
           $installer = Get-ChildItem "$bundleDir/*-setup.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-          $archive = Get-ChildItem "$bundleDir/*.nsis.zip" -ErrorAction SilentlyContinue | Select-Object -First 1
           if ($null -eq $installer) {
-            Write-Output "::error title=Missing Windows installer::No *-setup.exe found. Bundle outputs: $bundleFiles"
+            Write-Output "::error title=Missing Windows updater installer::No *-setup.exe found. Bundle outputs: $bundleFiles"
             exit 1
           }
-          if ($null -eq $archive) {
-            Write-Output "::error title=Missing signed updater archive::No *.nsis.zip found. Bundle outputs: $bundleFiles"
-            exit 1
-          }
-          $signature = "$($archive.FullName).sig"
+          # Tauri v2's updater installs signed NSIS setup executables directly; .nsis.zip is only the legacy v1 format.
+          $signature = "$($installer.FullName).sig"
           if (!(Test-Path -LiteralPath $signature)) {
-            Write-Output "::error title=Missing updater signature::Expected $($archive.Name).sig. Bundle outputs: $bundleFiles"
+            Write-Output "::error title=Missing updater signature::Expected $($installer.Name).sig. Bundle outputs: $bundleFiles"
             exit 1
           }
           $releaseEntry = Get-Content "src/data/releaseNotes.json" -Raw | ConvertFrom-Json | Where-Object { $_.version -eq $version } | Select-Object -First 1
@@ -231,14 +226,14 @@ jobs:
           $notesPath = "$env:RUNNER_TEMP\release-notes.txt"
           [System.IO.File]::WriteAllText($notesPath, ($noteLines -join "`n`n"), [System.Text.UTF8Encoding]::new($false))
           $manifest = "$env:RUNNER_TEMP\latest.json"
-          $assetUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:RELEASE_TAG/$($archive.Name)"
+          $assetUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:RELEASE_TAG/$($installer.Name)"
           node scripts/updater-manifest.mjs --version $version --notes-file $notesPath --out $manifest --platform "windows-x86_64=$assetUrl,$signature"
           if ($LASTEXITCODE -ne 0) {
             Write-Output "::error title=Updater manifest generator::Node exited with code $LASTEXITCODE."
             exit $LASTEXITCODE
           }
 
-      - name: Attach installer, signed updater archive, signature and manifest to the release
+      - name: Attach signed installer, signature and manifest to the release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
@@ -247,10 +242,9 @@ jobs:
         run: |
           $bundleDir = "app/src-tauri/target.noindex/release/bundle/nsis"
           $installer = Get-ChildItem "$bundleDir/*-setup.exe" | Select-Object -First 1
-          $archive = Get-ChildItem "$bundleDir/*.nsis.zip" | Select-Object -First 1
-          if ($null -eq $installer -or $null -eq $archive) { throw "The installer or signed updater archive is missing." }
-          $signature = "$($archive.FullName).sig"
+          if ($null -eq $installer) { throw "The signed NSIS installer is missing." }
+          $signature = "$($installer.FullName).sig"
           $manifest = "$env:RUNNER_TEMP\latest.json"
           foreach ($file in @($signature, $manifest)) { if (!(Test-Path -LiteralPath $file)) { throw "Required updater asset is missing: $file" } }
-          gh release upload "$env:RELEASE_TAG" $installer.FullName $archive.FullName $signature $manifest --clobber --repo "$env:GITHUB_REPOSITORY"
+          gh release upload "$env:RELEASE_TAG" $installer.FullName $signature $manifest --clobber --repo "$env:GITHUB_REPOSITORY"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

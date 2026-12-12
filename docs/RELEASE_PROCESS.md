@@ -30,7 +30,7 @@ private repo (Flint-Client-Development)              public repo (Flint-Client)
      permissions there; it is not required by the public Windows beta build workflow.
 5. **Public repository settings**: In `ShadowGamerIND37/Flint-Client`, add `TAURI_SIGNING_PRIVATE_KEY` and
    `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` as secrets under Settings → Environments → `release`. Version-tagged Windows
-   builds need these to make the signed in-place updater archive; without them the workflow stops rather than publishing
+   builds need these to sign the NSIS installer used directly by Tauri v2's updater; without them the workflow stops rather than publishing
    a no-platform manifest. Keep the secrets out of repository files and logs. The runtime-assets workflow uses public
    environment variables and the GitHub-provided token to upload runtime files.
 6. **Online game services** (presence, Daily Rewards and short profile codes). The game runtime is built with the TGG Client backend's
