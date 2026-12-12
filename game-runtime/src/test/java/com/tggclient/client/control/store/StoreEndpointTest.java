@@ -23,7 +23,7 @@ class StoreEndpointTest {
 
 	@Test
 	void productionBrowserPagesUseThePublicWebsiteAliasButStoreApisKeepTheirOrigin() {
-		assertEquals("https://tgglauncher.netlify.app/cosmetics/flint-bound-4b8ra/", StoreEndpoint.browserUrl("https://tgglauncher.netlify.app/cosmetics/flint-bound-4b8ra/"));
+		assertEquals("https://tgglauncher.netlify.app/cosmetics/tggclient-bound-4b8ra/", StoreEndpoint.browserUrl("https://tgglauncher.netlify.app/cosmetics/tggclient-bound-4b8ra/"));
 		assertEquals("https://tgglauncher.netlify.app/cosmetics/?for=gift&to=abc", StoreEndpoint.browserUrl("https://tgglauncher.netlify.app/cosmetics/?for=gift&to=abc"));
 		assertEquals("https://tgglauncher.netlify.app/api/v1/catalog/cosmetics/", StoreEndpoint.defaults().origin() + "/api/v1/catalog/cosmetics/");
 		assertEquals("https://staging.example.workers.dev/cosmetics/item/", StoreEndpoint.browserUrl("https://staging.example.workers.dev/cosmetics/item/"));
@@ -103,16 +103,16 @@ class StoreEndpointTest {
 
 	@Test
 	void tggclientsAssetCdnIsAllowedOverHttpsOnly() {
-		assertTrue(STORE.allowsAsset(URI.create("https://assets.flintclient.com/cosmetic-assets/animated/a.png")));
+		assertTrue(STORE.allowsAsset(URI.create("https://assets.tggclient.com/cosmetic-assets/animated/a.png")));
 		assertTrue(STORE.allowsAsset(URI.create("https://ASSETS.flintclient.com/x.png")));
-		assertFalse(STORE.allowsAsset(URI.create("http://assets.flintclient.com/x.png")), "never http");
-		assertFalse(STORE.allowsAsset(URI.create("https://assets.flintclient.com:443/x.png")), "no port");
-		assertFalse(STORE.allowsAsset(URI.create("https://assets.flintclient.com:8443/x.png")));
-		assertFalse(STORE.allowsAsset(URI.create("https://assets.flintclient.com/x.png?v=1")), "no query");
-		assertFalse(STORE.allowsAsset(URI.create("https://user:pw@assets.flintclient.com/x.png")), "no credentials");
-		assertFalse(STORE.allowsAsset(URI.create("https://assets.flintclient.com/")), "the root isn't a file");
-		assertFalse(STORE.allowsAsset(URI.create("https://assets.flintclient.com/a/../x.png")));
-		assertFalse(STORE.allowsAsset(URI.create("https://assets.flintclient.com.evil.example/x.png")));
-		assertFalse(STORE.allowsAsset(URI.create("https://evilassets.flintclient.com/x.png")));
+		assertFalse(STORE.allowsAsset(URI.create("http://assets.tggclient.com/x.png")), "never http");
+		assertFalse(STORE.allowsAsset(URI.create("https://assets.tggclient.com:443/x.png")), "no port");
+		assertFalse(STORE.allowsAsset(URI.create("https://assets.tggclient.com:8443/x.png")));
+		assertFalse(STORE.allowsAsset(URI.create("https://assets.tggclient.com/x.png?v=1")), "no query");
+		assertFalse(STORE.allowsAsset(URI.create("https://user:pw@assets.tggclient.com/x.png")), "no credentials");
+		assertFalse(STORE.allowsAsset(URI.create("https://assets.tggclient.com/")), "the root isn't a file");
+		assertFalse(STORE.allowsAsset(URI.create("https://assets.tggclient.com/a/../x.png")));
+		assertFalse(STORE.allowsAsset(URI.create("https://assets.tggclient.com.evil.example/x.png")));
+		assertFalse(STORE.allowsAsset(URI.create("https://evilassets.tggclient.com/x.png")));
 	}
 }

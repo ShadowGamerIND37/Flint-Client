@@ -877,7 +877,7 @@ class StoreCapesAnimatedTest {
 		Game game = new Game(cache);
 		byte[] file = "{\"format_version\":\"1.12.0\"}".getBytes(StandardCharsets.UTF_8);
 		String sha = StoreCapes.sha256(file);
-		URI cdn = URI.create("https://assets.flintclient.com/cosmetic-assets/models/g.json");
+		URI cdn = URI.create("https://assets.tggclient.com/cosmetic-assets/models/g.json");
 		URI url = URI.create(AnimatedCapeFixture.BUCKET + "models/g.json");
 		game.store.files.put(cdn.toString(), file);
 		assertArrayEquals(file, game.capes.file(cdn, url, sha, 1000, "3D file"));

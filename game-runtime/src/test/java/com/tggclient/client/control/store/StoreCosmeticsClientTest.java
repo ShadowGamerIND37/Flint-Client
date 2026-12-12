@@ -305,7 +305,7 @@ class StoreCosmeticsClientTest {
 
 	// ---------- TGGClient's CDN (cdn_url) first, the Store's url when it fails ----------
 
-	private static final String CDN = "https://assets.flintclient.com/cosmetic-assets/ember.png";
+	private static final String CDN = "https://assets.tggclient.com/cosmetic-assets/ember.png";
 	private static final byte[] FILE = "the cape's bytes".getBytes(StandardCharsets.UTF_8);
 
 	private static Asset withCdn(String cdn) {

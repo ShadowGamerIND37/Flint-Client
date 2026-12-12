@@ -118,7 +118,7 @@ class MenuLinkTest {
 	void slidesAreCheckedAndTheTurnIsKeptReasonable() {
 		Showcase s = MenuLink.readShowcase(json("""
 			{"ok":true,"rotateMs":100,"slides":[
-			 {"id":"season-4","title":"Season 4","alt":"Season 4","link":"https://flintclient.com/s","width":960,"height":540,"weight":10,"endsAt":null},
+			 {"id":"season-4","title":"Season 4","alt":"Season 4","link":"https://example.com/s","width":960,"height":540,"weight":10,"endsAt":null},
 			 {"id":"no-link","title":"","alt":"Alt words","link":null,"width":1920,"height":1080,"weight":1,"endsAt":1800000000000},
 			 {"id":"../evil","title":"x","width":960,"height":540},
 			 {"id":"tiny","title":"x","width":8,"height":8},

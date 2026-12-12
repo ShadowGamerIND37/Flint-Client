@@ -48,29 +48,29 @@ class TGGPresenceTest {
 		String name = path.substring(path.lastIndexOf('/') + 1);
 		calls.add(name);
 		bodies.add(body);
-		if (name.equals("tggclient_presence_heartbeat") && heldBeats != null) {
+		if (name.equals("flint_presence_heartbeat") && heldBeats != null) {
 			CompletableFuture<ProfileShareClient.Reply> held = new CompletableFuture<>();
 			heldBeats.add(held);
 			return held;
 		}
-		if (name.equals("tggclient_presence_lookup") && heldLookups != null) {
+		if (name.equals("flint_presence_lookup") && heldLookups != null) {
 			CompletableFuture<ProfileShareClient.Reply> held = new CompletableFuture<>();
 			heldLookups.add(held);
 			return held;
 		}
 		String answer = switch (name) {
 			case "join" -> "";
-			case "tggclient_signin_challenge" -> challengeAnswer;
-			case "tggclient_presence_announce_v2" -> announceAnswer != null ? announceAnswer
+			case "flint_signin_challenge" -> challengeAnswer;
+			case "flint_presence_announce_v2" -> announceAnswer != null ? announceAnswer
 				: "{\"ok\":true,\"token\":\"" + TOKEN + "\",\"tag\":\"" + announceTag + "\"}";
-			case "tggclient_presence_heartbeat" -> beatAnswer;
-			case "tggclient_presence_lookup" -> body.contains(friend.toString()) ? "{\"" + friend + "\":\"" + friendTag + "\"}" : "{}";
+			case "flint_presence_heartbeat" -> beatAnswer;
+			case "flint_presence_lookup" -> body.contains(friend.toString()) ? "{\"" + friend + "\":\"" + friendTag + "\"}" : "{}";
 			default -> "{\"ok\":true}";
 		};
 		int status = switch (name) {
 			case "join" -> mojangStatus;
-			case "tggclient_signin_challenge" -> challengeStatus;
-			case "tggclient_presence_lookup" -> lookupStatus;
+			case "flint_signin_challenge" -> challengeStatus;
+			case "flint_presence_lookup" -> lookupStatus;
 			default -> 200;
 		};
 		return CompletableFuture.completedFuture(new ProfileShareClient.Reply(status, answer));
@@ -86,7 +86,7 @@ class TGGPresenceTest {
 	@Test
 	void announcesThenShowsTheTGGPlayersInTheList() {
 		presence.tick(0, account, true, true, List.of(friend, stranger));
-		assertEquals(List.of("tggclient_signin_challenge", "join", "tggclient_presence_announce_v2", "tggclient_presence_lookup"), calls);
+		assertEquals(List.of("flint_signin_challenge", "join", "flint_presence_announce_v2", "flint_presence_lookup"), calls);
 		assertNull(TGGPlayers.tag(friend), "answers are taken on the next tick, on the game's thread");
 		presence.tick(SECOND, account, true, true, List.of(friend, stranger));
 		assertEquals(TGGPlayers.Tag.DEFAULT, TGGPlayers.tag(friend));
@@ -101,25 +101,25 @@ class TGGPresenceTest {
 		presence.tick(TGGPresence.HEARTBEAT_NANOS, account, true, false, List.of());
 		assertEquals(List.of(), calls, "not yet");
 		presence.tick(TGGPresence.HEARTBEAT_NANOS + SECOND, account, true, false, List.of());
-		assertEquals(List.of("tggclient_presence_heartbeat"), calls);
+		assertEquals(List.of("flint_presence_heartbeat"), calls);
 		// Its answer is taken on the next tick, five minutes before the next beat.
 		presence.tick(TGGPresence.HEARTBEAT_NANOS + 2 * SECOND, account, true, false, List.of());
 		beatAnswer = "{\"ok\":false,\"error\":\"expired\"}";
 		presence.tick(2 * TGGPresence.HEARTBEAT_NANOS + 2 * SECOND, account, true, false, List.of());
 		presence.tick(2 * TGGPresence.HEARTBEAT_NANOS + 3 * SECOND, account, true, false, List.of());
-		assertEquals(List.of("tggclient_presence_heartbeat", "tggclient_presence_heartbeat", "tggclient_signin_challenge", "join", "tggclient_presence_announce_v2"), calls);
+		assertEquals(List.of("flint_presence_heartbeat", "flint_presence_heartbeat", "flint_signin_challenge", "join", "flint_presence_announce_v2"), calls);
 	}
 
 	@Test
 	void sharingOffStillProvesTheAccountButHidesIt() {
 		presence.tick(0, account, false, false, List.of());
-		assertEquals(List.of("tggclient_signin_challenge", "join", "tggclient_presence_announce_v2"), calls);
+		assertEquals(List.of("flint_signin_challenge", "join", "flint_presence_announce_v2"), calls);
 		assertTrue(bodies.get(2).contains("\"p_visible\":false"), "hidden from the start");
 		presence.tick(SECOND, account, false, false, List.of());
 		assertEquals(TOKEN, presence.token(), "the proof is kept for daily rewards");
 		assertEquals(TGGPresence.Proof.PROVEN, presence.proof());
 		presence.tick(2 * SECOND, account, true, false, List.of());
-		assertEquals(List.of("tggclient_signin_challenge", "join", "tggclient_presence_announce_v2", "tggclient_presence_heartbeat"), calls, "turned on: told at once");
+		assertEquals(List.of("flint_signin_challenge", "join", "flint_presence_announce_v2", "flint_presence_heartbeat"), calls, "turned on: told at once");
 		assertTrue(bodies.get(3).contains("\"p_visible\":true"));
 	}
 
@@ -127,7 +127,7 @@ class TGGPresenceTest {
 	void anotherAccountLeavesAsTheFirstAndAnnouncesAsTheSecond() {
 		presence.tick(0, account, true, false, List.of());
 		presence.tick(SECOND, new TGGPresence.Account(UUID.randomUUID(), "Alex", "t2"), true, false, List.of());
-		assertEquals(List.of("tggclient_signin_challenge", "join", "tggclient_presence_announce_v2", "tggclient_presence_leave", "tggclient_signin_challenge", "join", "tggclient_presence_announce_v2"), calls);
+		assertEquals(List.of("flint_signin_challenge", "join", "flint_presence_announce_v2", "flint_presence_leave", "flint_signin_challenge", "join", "flint_presence_announce_v2"), calls);
 	}
 
 	@Test
@@ -135,7 +135,7 @@ class TGGPresenceTest {
 		mojangStatus = 403;
 		presence.tick(0, account, true, false, List.of());
 		presence.tick(TimeUnit.HOURS.toNanos(2), account, true, false, List.of());
-		assertEquals(List.of("tggclient_signin_challenge", "join"), calls, "one challenge and Mojang's refusal, never again");
+		assertEquals(List.of("flint_signin_challenge", "join"), calls, "one challenge and Mojang's refusal, never again");
 	}
 
 	@Test
@@ -201,7 +201,7 @@ class TGGPresenceTest {
 		presence.tick(2 * SECOND, null, true, true, List.of());
 		assertNull(TGGPlayers.tag(friend), "nobody listed (left the server): nobody known");
 		presence.tick(3 * SECOND, null, true, false, List.of(friend));
-		assertEquals(List.of("tggclient_presence_lookup"), calls, "marks off: nobody is asked about");
+		assertEquals(List.of("flint_presence_lookup"), calls, "marks off: nobody is asked about");
 	}
 
 	@Test
@@ -265,10 +265,10 @@ class TGGPresenceTest {
 	void servicesWithoutTheChallengeAreAskedAgainWithBackOffWhileLookupsGoOn() {
 		// Production before Backend 6500: no challenge function (PostgREST answers 404).
 		challengeStatus = 404;
-		challengeAnswer = "{\"code\":\"PGRST202\",\"message\":\"Could not find the function public.tggclient_signin_challenge\"}";
+		challengeAnswer = "{\"code\":\"PGRST202\",\"message\":\"Could not find the function public.flint_signin_challenge\"}";
 		presence.tick(0, account, true, true, List.of(friend), 1);
 		presence.tick(SECOND, account, true, true, List.of(friend), 1);
-		assertEquals(List.of("tggclient_signin_challenge", "tggclient_presence_lookup"), calls);
+		assertEquals(List.of("flint_signin_challenge", "flint_presence_lookup"), calls);
 		assertEquals(TGGPresence.Proof.OFFLINE, presence.proof());
 		assertEquals(TGGPlayers.Tag.DEFAULT, TGGPlayers.tag(friend), "others' marks don't need your proof");
 		// Asked again after 1, 2, then 4 minutes.
@@ -279,7 +279,7 @@ class TGGPresenceTest {
 			assertEquals(List.of(), calls, "not before " + wait + " min");
 			t += TimeUnit.MINUTES.toNanos(wait);
 			presence.tick(t, account, true, false, List.of(), 0);
-			assertEquals(List.of("tggclient_signin_challenge"), calls, "after " + wait + " min");
+			assertEquals(List.of("flint_signin_challenge"), calls, "after " + wait + " min");
 			t += SECOND;
 			presence.tick(t, account, true, false, List.of(), 0);
 		}
@@ -291,7 +291,7 @@ class TGGPresenceTest {
 		t += TimeUnit.MINUTES.toNanos(8);
 		presence.tick(t, account, true, false, List.of(), 0);
 		presence.tick(t + SECOND, account, true, false, List.of(), 0);
-		assertEquals(List.of("tggclient_signin_challenge", "join", "tggclient_presence_announce_v2"), calls);
+		assertEquals(List.of("flint_signin_challenge", "join", "flint_presence_announce_v2"), calls);
 		assertEquals(TGGPresence.Proof.OFFLINE, presence.proof());
 		// Once the services have it, the next try proves the account.
 		announceAnswer = null;

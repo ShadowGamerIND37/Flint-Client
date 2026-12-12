@@ -383,10 +383,10 @@ class CapeAnimationTest {
 	void aStripsCdnAddressIsReadWhenItIsAllowed() {
 		JsonObject a = standard();
 		String hash = strip(a, 0).get("sha256").getAsString();
-		strip(a, 0).addProperty("cdn_url", "https://assets.flintclient.com/cosmetic-assets/animated/" + hash + ".png");
+		strip(a, 0).addProperty("cdn_url", "https://assets.tggclient.com/cosmetic-assets/animated/" + hash + ".png");
 		strip(a, 1).addProperty("cdn_url", "https://evil.example/x.png");
 		CapeAnimation parsed = parse(a);
-		assertEquals(URI.create("https://assets.flintclient.com/cosmetic-assets/animated/" + hash + ".png"), parsed.strips().get(0).cdnUrl());
+		assertEquals(URI.create("https://assets.tggclient.com/cosmetic-assets/animated/" + hash + ".png"), parsed.strips().get(0).cdnUrl());
 		assertNull(parsed.strips().get(1).cdnUrl(), "an address TGGClient doesn't download from is dropped, the strip kept");
 		assertNotNull(parsed.strips().get(1).url());
 	}

@@ -460,14 +460,14 @@ fn only_a_safe_store_address_is_accepted() {
     assert!(asset_url(&local, "https://p.supabase.co/storage/v1/object/public/cosmetic-assets/a.png").is_some());
     assert!(asset_url(&local, "http://elsewhere.example/a.png").is_none());
     // TGGClient's CDN, over https only, without a port, query or credentials; nowhere else off the Store.
-    assert!(asset_url(&local, "https://assets.flintclient.com/cosmetic-assets/animated/a.png").is_some());
+    assert!(asset_url(&local, "https://assets.tggclient.com/cosmetic-assets/animated/a.png").is_some());
     for bad in [
-        "http://assets.flintclient.com/a.png",
-        "https://assets.flintclient.com:8443/a.png",
-        "https://assets.flintclient.com/a.png?v=1",
-        "https://u:p@assets.flintclient.com/a.png",
-        "https://assets.flintclient.com/",
-        "https://assets.flintclient.com.evil.example/a.png",
+        "http://assets.tggclient.com/a.png",
+        "https://assets.tggclient.com:8443/a.png",
+        "https://assets.tggclient.com/a.png?v=1",
+        "https://u:p@assets.tggclient.com/a.png",
+        "https://assets.tggclient.com/",
+        "https://assets.tggclient.com.evil.example/a.png",
         "https://evil.example/storage/v1/object/public/cosmetic-assets/a.png",
         "https://p.supabase.co/storage/v1/object/public/other/a.png",
         "https://p.supabase.co/storage/v1/object/public/cosmetic-assets/a.png?x=1",
@@ -1135,12 +1135,12 @@ fn the_old_per_account_caches_are_removed() {
 #[test]
 fn a_strips_cdn_address_is_kept_for_the_game() {
     let strips: Vec<Value> = (0..2)
-        .map(|s| json!({ "path": "animated/x.png", "url": format!("https://p.supabase.co/storage/v1/object/public/cosmetic-assets/{s}.png"), "cdn_url": format!("https://assets.flintclient.com/cosmetic-assets/{s}.png"), "sha256": format!("{s:0>64}"), "bytes": 1000, "frames": 7.min(10 - s * 7) }))
+        .map(|s| json!({ "path": "animated/x.png", "url": format!("https://p.supabase.co/storage/v1/object/public/cosmetic-assets/{s}.png"), "cdn_url": format!("https://assets.tggclient.com/cosmetic-assets/{s}.png"), "sha256": format!("{s:0>64}"), "bytes": 1000, "frames": 7.min(10 - s * 7) }))
         .collect();
     let a = anim::parse(&json!({ "v": 1, "layout": "cape-atlas-22x17", "scale": 16, "width": 352, "height": 272, "frame_count": 10, "durations_ms": vec![100; 10], "duration_ms": 1000, "frames_per_strip": 7, "strips": strips })).unwrap();
-    assert_eq!(a.strips[0].cdn_url.as_deref(), Some("https://assets.flintclient.com/cosmetic-assets/0.png"));
+    assert_eq!(a.strips[0].cdn_url.as_deref(), Some("https://assets.tggclient.com/cosmetic-assets/0.png"));
     let written = anim::manifest(&a).unwrap();
-    assert_eq!(written["strips"][1]["cdn_url"], "https://assets.flintclient.com/cosmetic-assets/1.png", "the game's Cosmetics window tries it too");
+    assert_eq!(written["strips"][1]["cdn_url"], "https://assets.tggclient.com/cosmetic-assets/1.png", "the game's Cosmetics window tries it too");
 }
 
 // ---------- cosmetics v2: every kind, 3D models and the emote wheel ----------

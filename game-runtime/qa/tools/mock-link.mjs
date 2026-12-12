@@ -268,7 +268,7 @@ function slide(id, title, top, bottom, hue, night) {
 	text(c, bottom, 48, 150 + 9 * 10, 6, hsl(hue + 30, 0.95, 0.68));
 	c.rect(48, 360, 210, 54, hsl(hue + 25, 0.95, 0.55));
 	text(c, "PLAY NOW", 48 + (210 - textWidth("PLAY NOW", 4)) / 2, 360 + 13, 4, [24, 14, 4]);
-	return { id, title, alt: title, link: `https://flintclient.com/showcase/${id}`, width: 960, height: 540, weight: 10, endsAt: null, png: png(c.w, c.h, c.px) };
+	return { id, title, alt: title, link: `https://example.com/showcase/${id}`, width: 960, height: 540, weight: 10, endsAt: null, png: png(c.w, c.h, c.px) };
 }
 const SLIDES = flag("--no-showcase") ? [] : [
 	slide("season-4", "Emberfall Season 4 is live", "SEASON 4", "EMBERFALL", 22, false),
