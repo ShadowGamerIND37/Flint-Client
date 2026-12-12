@@ -191,7 +191,7 @@ pub fn load(data_root: &Path) -> Loaded {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Loaded::Missing,
         Err(_) => Loaded::Damaged,
         Ok(bytes) => match serde_json::from_slice::<State>(&bytes) {
-            Ok(state) if state.schema <= SCHEMA => Loaded::Ok(state)
+            Ok(state) if state.schema <= SCHEMA => Loaded::Ok(state),
             _ => Loaded::Damaged,
         },
     }
@@ -301,7 +301,7 @@ pub fn load_profile(profile_dir: &Path) -> Option<ProfileSync> {
         Ok(bytes) => bytes,
     };
     match serde_json::from_slice::<ProfileSync>(&bytes) {
-        Ok(sync) if sync.schema <= SCHEMA => Some(sync)
+        Ok(sync) if sync.schema <= SCHEMA => Some(sync),
         _ => Some(ProfileSync { pending_baseline: true, ..ProfileSync::new(0) }),
     }
 }
