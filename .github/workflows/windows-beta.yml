@@ -195,29 +195,48 @@ jobs:
         shell: pwsh
         run: |
           $version = node -p 'require("./package.json").version'
-          if ($env:RELEASE_TAG -ne "v$version") { throw "Tag $env:RELEASE_TAG does not match launcher version $version." }
+          if ($env:RELEASE_TAG -ne "v$version") {
+            Write-Output "::error title=Release tag mismatch::Tag $env:RELEASE_TAG does not match launcher version $version."
+            exit 1
+          }
           $bundleDir = "src-tauri/target.noindex/release/bundle/nsis"
           Write-Output "Release tag: $env:RELEASE_TAG; package version: $version"
-          if (Test-Path -LiteralPath $bundleDir) {
-            Get-ChildItem -LiteralPath $bundleDir -File | ForEach-Object { Write-Output "Bundle output: $($_.Name) ($($_.Length) bytes)" }
-          } else {
-            throw "The NSIS bundle directory does not exist: $bundleDir"
+          if (!(Test-Path -LiteralPath $bundleDir)) {
+            Write-Output "::error title=Missing NSIS bundle directory::Expected $bundleDir"
+            exit 1
           }
+          $bundleFiles = @(Get-ChildItem -LiteralPath $bundleDir -File | ForEach-Object { "$($_.Name) ($($_.Length) bytes)" }) -join "; "
+          Write-Output "NSIS bundle outputs: $bundleFiles"
           $installer = Get-ChildItem "$bundleDir/*-setup.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
           $archive = Get-ChildItem "$bundleDir/*.nsis.zip" -ErrorAction SilentlyContinue | Select-Object -First 1
-          if ($null -eq $installer) { throw "The Windows installer was not built. Bundle directory: $bundleDir" }
-          if ($null -eq $archive) { throw "The signed NSIS updater archive was not built. Refusing to publish an update manifest without it. Bundle contents are listed above." }
+          if ($null -eq $installer) {
+            Write-Output "::error title=Missing Windows installer::No *-setup.exe found. Bundle outputs: $bundleFiles"
+            exit 1
+          }
+          if ($null -eq $archive) {
+            Write-Output "::error title=Missing signed updater archive::No *.nsis.zip found. Bundle outputs: $bundleFiles"
+            exit 1
+          }
           $signature = "$($archive.FullName).sig"
-          if (!(Test-Path -LiteralPath $signature)) { throw "The signed updater archive's .sig file is missing: $signature" }
+          if (!(Test-Path -LiteralPath $signature)) {
+            Write-Output "::error title=Missing updater signature::Expected $($archive.Name).sig. Bundle outputs: $bundleFiles"
+            exit 1
+          }
           $releaseEntry = Get-Content "src/data/releaseNotes.json" -Raw | ConvertFrom-Json | Where-Object { $_.version -eq $version } | Select-Object -First 1
-          if ($null -eq $releaseEntry) { throw "Release notes for $version are missing." }
+          if ($null -eq $releaseEntry) {
+            Write-Output "::error title=Missing release notes::No entry for $version in src/data/releaseNotes.json"
+            exit 1
+          }
           $noteLines = @($releaseEntry.title, $releaseEntry.summary) + @($releaseEntry.points | ForEach-Object { "• $_" })
           $notesPath = "$env:RUNNER_TEMP\release-notes.txt"
           [System.IO.File]::WriteAllText($notesPath, ($noteLines -join "`n`n"), [System.Text.UTF8Encoding]::new($false))
           $manifest = "$env:RUNNER_TEMP\latest.json"
           $assetUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:RELEASE_TAG/$($archive.Name)"
           node scripts/updater-manifest.mjs --version $version --notes-file $notesPath --out $manifest --platform "windows-x86_64=$assetUrl,$signature"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($LASTEXITCODE -ne 0) {
+            Write-Output "::error title=Updater manifest generator::Node exited with code $LASTEXITCODE."
+            exit $LASTEXITCODE
+          }
 
       - name: Attach installer, signed updater archive, signature and manifest to the release
         if: startsWith(github.ref, 'refs/tags/v')
