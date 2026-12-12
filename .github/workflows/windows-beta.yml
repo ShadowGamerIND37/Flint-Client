@@ -197,12 +197,18 @@ jobs:
           $version = node -p 'require("./package.json").version'
           if ($env:RELEASE_TAG -ne "v$version") { throw "Tag $env:RELEASE_TAG does not match launcher version $version." }
           $bundleDir = "src-tauri/target.noindex/release/bundle/nsis"
-          $installer = Get-ChildItem "$bundleDir/*-setup.exe" | Select-Object -First 1
-          $archive = Get-ChildItem "$bundleDir/*.nsis.zip" | Select-Object -First 1
-          if ($null -eq $installer) { throw "The Windows installer was not built." }
-          if ($null -eq $archive) { throw "The signed NSIS updater archive was not built. Refusing to publish an update manifest without it." }
+          Write-Output "Release tag: $env:RELEASE_TAG; package version: $version"
+          if (Test-Path -LiteralPath $bundleDir) {
+            Get-ChildItem -LiteralPath $bundleDir -File | ForEach-Object { Write-Output "Bundle output: $($_.Name) ($($_.Length) bytes)" }
+          } else {
+            throw "The NSIS bundle directory does not exist: $bundleDir"
+          }
+          $installer = Get-ChildItem "$bundleDir/*-setup.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          $archive = Get-ChildItem "$bundleDir/*.nsis.zip" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($null -eq $installer) { throw "The Windows installer was not built. Bundle directory: $bundleDir" }
+          if ($null -eq $archive) { throw "The signed NSIS updater archive was not built. Refusing to publish an update manifest without it. Bundle contents are listed above." }
           $signature = "$($archive.FullName).sig"
-          if (!(Test-Path -LiteralPath $signature)) { throw "The signed updater archive's .sig file is missing." }
+          if (!(Test-Path -LiteralPath $signature)) { throw "The signed updater archive's .sig file is missing: $signature" }
           $releaseEntry = Get-Content "src/data/releaseNotes.json" -Raw | ConvertFrom-Json | Where-Object { $_.version -eq $version } | Select-Object -First 1
           if ($null -eq $releaseEntry) { throw "Release notes for $version are missing." }
           $noteLines = @($releaseEntry.title, $releaseEntry.summary) + @($releaseEntry.points | ForEach-Object { "• $_" })
