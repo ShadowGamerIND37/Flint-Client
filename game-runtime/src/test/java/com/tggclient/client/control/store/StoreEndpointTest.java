@@ -104,7 +104,7 @@ class StoreEndpointTest {
 	@Test
 	void tggclientsAssetCdnIsAllowedOverHttpsOnly() {
 		assertTrue(STORE.allowsAsset(URI.create("https://assets.tggclient.com/cosmetic-assets/animated/a.png")));
-		assertTrue(STORE.allowsAsset(URI.create("https://ASSETS.flintclient.com/x.png")));
+		assertTrue(STORE.allowsAsset(URI.create("https://ASSETS.tggclient.com/x.png")));
 		assertFalse(STORE.allowsAsset(URI.create("http://assets.tggclient.com/x.png")), "never http");
 		assertFalse(STORE.allowsAsset(URI.create("https://assets.tggclient.com:443/x.png")), "no port");
 		assertFalse(STORE.allowsAsset(URI.create("https://assets.tggclient.com:8443/x.png")));

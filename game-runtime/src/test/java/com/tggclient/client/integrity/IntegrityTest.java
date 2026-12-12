@@ -19,22 +19,21 @@ import org.junit.jupiter.api.io.TempDir;
 class IntegrityTest {
 	// Public half of the test-only key that produced TOKEN below. Never the production launch key.
 	private static final String TEST_PUBLIC_KEY_B64 =
-		"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAylBwZkc77N/3a6VHkhwk"
-			+ "KOHLRoIIdI8fe86gutzQci72iDkasfIEIYZH4yHFawn6NwMJ6PAjW+sNqXtwoGZ"
-			+ "4Irpn8plVplkD8Syhy6ZUklw75XJM2NCsE0G/PDOgmTmuFsCB1XYQyLzFGKkGyE"
-			+ "/Xjm98ShJzrXCkBw2/2aEvFPQAlx72RNLsjNPh/C/LktAP0G/aMQilSNleP/0Y6"
-			+ "q+YgPuA+KGdvn9Q0QVUBxg4+Jx/4bnfnuRdEIVoRryktYkejkSmBKArrpOgZsb8"
-			+ "KcC7Xg8aHcMKiHN5HWg93QMwj2CMrTdiH50W5ZpJt9hdNYoN/RofYpnnPzvk8Oj"
-			+ "1TXB/zQIDAQAB";
+		"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqed5mnLB1cx4Sm2cRjGcU6CZL9UVY2eEmmdYg9VMe+TzpQ6FIGoeFveUPeqgW8kF"
+			+ "U6QPT1/chh2ziNHYytg4tW14AqEvWsITut+ORWvGMJaTFxtMRyPx5cnodkgBPLNZgK1XuUraV3CEypb1zccnqlNqx/DqEqMLXFth/1+ltBkMBDB"
+			+ "aXFW6o8klcPWdtvphYjaIzFGoHb6NffJqNGvXbj1EwDUJd8WI5VeBi1K+ODfwmYCXlPOql2xyirriKXnXiUjO0NPakCAKO54xfHexBe3OZ3mRAN"
+			+ "modUm2CvGOQx/XFDDCB6CfbqXa29u/3cM+iyeyKYQlm90sRS5G8tmU9wIDAQAB";
 
 	// Golden vector shared with integrity.rs's tests.
 	private static final String NONCE = "ssS/ynUuXmNyfmG+beTbIA==";
 	private static final String BIND = "demo|1.21.11|1";
 	private static final String TOKEN =
-		"m2H5qAvoxpwLeZdJuSYsmzREZ21f0DeZqJWXHBT6TefqBG/w/JW6AZPXKlqAbCNiJnMuo4rbfz5nn8tTJeafHDTBcIyo/NpqmiOeTPWCHC2rQqW3x09"
-			+ "OcedOFOccEiaCjC0ZTV/jlhQe55LUSJyjP6N2pkg1cYzWWZtgC0D+vmYYPMLK85hSU0L/WMZRtgQsWP7jlZD9L5Wi5cNxLmVDlvudv8brnX6wVT"
-			+ "UBJJOnhVOLDCmMDJwF8eIlX5z2HGVJAs8Sutb2ls/LJAPYLjvw8GJeVocgWNgdplfQsa6qxpSK9zKPPcfwPKCcaBwvYi4UKyIZO4CohgViT8sAb"
-			+ "esqbg==";
+		"QD3dhKFio/jwbmGQQEpFHiRyKvj7MblSzdOQKGDgpg/doEXUFbTorApt2jShUMfL"
+		+ "88Dn84kyOBq24AOkd17byQ1NPGAE8u5+FUdrvsNvfLnx8apiwpKTsFYNAD6132jb"
+		+ "UwMAFywrmNX0CiR+LvlAPkz9xDI/EJfY7ppyw87VwvR5kZupVT0rrL96Ive1J70U"
+		+ "owQkafkFQmXcOSsClSX3WjxOnmjkbyMmhtscGxIw74YUx6ixyWYKdGXNyZMyuWSd"
+		+ "/+30DozMzHEg62nPO8lFcNt50ww8t9uSsFU8pJ8scp6KfB5Lo0sCSUMIEkNazMOh"
+		+ "JF4cSx8K7hibd6RwtuJTVQ==";
 	// The 5 companion shares (hex), matching integrity.rs's SHARES.
 	private static final String[] SHARES_HEX = {
 		"340d54ebfc189737375ac8c1b799f0476da25929461c88f7366ad49032f5f54c",
